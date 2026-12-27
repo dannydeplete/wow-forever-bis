@@ -1847,7 +1847,7 @@ function catalogItemRecord(itemId,rawName){
     : null;
   if(!modelRecord&&!enriched&&!requestedName)return null;
 
-  const merged={...(enriched||{}),...(modelRecord||{})};
+  const merged={...(armoryFallback||{}),...(enriched||{}),...(modelRecord||{})};
   const source=merged;
   const baseTooltip=(modelRecord?.tooltip&&typeof modelRecord.tooltip==='object')
     ? modelRecord.tooltip
