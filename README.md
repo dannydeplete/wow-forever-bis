@@ -63,4 +63,4 @@ The Worker exposes:
 - `/search?region=eu&q=Character%20Name` – public character search
 - `/profile?region=eu&slug=forename-surname` – full public character profile
 
-Name searches and profile data are briefly cached at the Worker edge. Saved profiles remain in the browser and do not need another Armory request on every visit. This local cache is per browser/device; cross-device sync and automatic Battle.net character sync are future work.
+The frontend fetches a profile only when it is first imported or when the user explicitly clicks Refresh. Saved profiles remain in IndexedDB and do not need another Armory request on every visit. This local cache is per browser/device; cross-device sync and automatic Battle.net character sync are future work.
