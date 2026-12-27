@@ -41,7 +41,7 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 .item-option:last-child{border-bottom:0}
 .item-option:hover,.item-option[aria-selected="true"]{background:#1d2b3a}
 .item-option-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #526276;border-radius:8px;background:#1a2532;color:#d4deeb;font-size:22px;overflow:hidden}
-.item-option-icon img{width:100%;height:100%;object-fit:cover}
+.item-option-icon{position:relative}.item-option-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.item-icon-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:20px}
 .item-option-icon.q0{border-color:#777;background:#292d34}
 .item-option-icon.q1{border-color:#bcc4ce;background:#303945}
 .item-option-icon.q2{border-color:#3ab66b;background:#123d2b}
@@ -91,7 +91,7 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
   <div class="panel-head"><h2>Item finden</h2><p>Item eintippen oder aus der Liste auswählen. Die Ergebnisse zeigen nur Specs, in deren Top 3 das Item vorkommt.</p></div>
   <div class="panel-body">
    <div class="searchbar">
-    <div class="field item-picker-field"><label for="itemSearch">Item suchen</label><div class="item-picker" id="itemPicker"><div class="item-search-row"><input id="itemSearch" type="search" placeholder="Itemname eingeben oder Liste öffnen …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itemDropdown"><button class="item-picker-toggle" id="toggleItemDropdown" type="button" aria-label="Itemliste öffnen" title="Itemliste öffnen">⌄</button></div><div class="item-dropdown" id="itemDropdown" hidden><div class="item-dropdown-head"><span id="itemResultCount">Itemliste wird geladen …</span><select id="itemSort" aria-label="Items sortieren"><option value="az">A–Z</option><option value="popular">Popularität</option></select></div><div class="item-option-list" id="itemOptionList" role="listbox" aria-label="Items"></div></div></div></div>
+    <div class="field item-picker-field"><label for="itemSearch">Item suchen</label><div class="item-picker" id="itemPicker"><div class="item-search-row"><input id="itemSearch" type="search" placeholder="Itemname eingeben oder Liste öffnen …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itemDropdown"><button class="item-picker-toggle" id="toggleItemDropdown" type="button" aria-label="Itemliste öffnen" title="Itemliste öffnen">⌄</button></div><div class="item-dropdown" id="itemDropdown" hidden><div class="item-dropdown-head"><span id="itemResultCount">BiS-Items werden geladen …</span><span class="item-sort-label">Seltenheit ↓</span></div><div class="item-option-list" id="itemOptionList" role="listbox" aria-label="Items"></div></div></div></div>
     <div class="field"><label for="itemSpecFilter">Spec filtern</label><select id="itemSpecFilter"><option value="">Alle Specs</option></select></div>
     <button class="btn" id="clearItem">Zurücksetzen</button>
    </div>
@@ -136,14 +136,20 @@ let itemCatalog = [];
 let itemCatalogLoaded = false;
 let itemCatalogError = false;
 let itemCatalogPromise = null;
+let bisItemMetadataByName = new Map();
+let bisMetadataLoaded = false;
+let bisMetadataPromise = null;
 let itemPool = [];
 let itemCatalogByName = new Map();
 let itemDropdownOpen = false;
 let itemDropdownResults = [];
 let itemDropdownRendered = 0;
 const ITEM_CATALOG_URL = 'https://gblaku.github.io/wow-forever-kb/api/items.json';
+const BIS_ITEM_METADATA_URL = './data/bis-items.json';
 const WOWSIMS_ITEM_DB_URL = 'https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json';
 const ITEM_CHUNK_SIZE = 80;
+const SEARCH_MIN_LENGTH = 3;
+const SEARCH_NAME_RATIO = 0.25;
 let wowSimsItemByName = new Map();
 let wowSimsItemDbLoaded = false;
 let wowSimsItemDbPromise = null;
@@ -166,7 +172,29 @@ function itemQuality(item){const q=Number(itemMeta(item).quality??2);return Numb
 function itemIcon(item){const meta=itemMeta(item);const src=meta.icon;return src ? `<img class="mini-icon" src="${esc(src)}" alt="" loading="lazy">` : `<span class="item-quality-mark q${itemQuality(item)}" aria-hidden="true">◆</span>`;}
 function itemMetaLine(meta){const parts=[];if(meta.item_class||meta.subclass)parts.push([meta.item_class,meta.subclass].filter(Boolean).join(' · '));if(meta.item_level)parts.push('Item-Level '+meta.item_level);if(meta.slot)parts.push(meta.slot);if(Array.isArray(meta.classes)&&meta.classes.length)parts.push(meta.classes.join(', '));return parts.join(' · ')||'WoW-Forever-Gegenstand';}
 function iconUrlFromName(value){if(!value)return '';if(String(value).startsWith('http'))return value;return 'https://wow.zamimg.com/images/wow/icons/large/'+encodeURIComponent(value)+'.jpg';}
-function buildItemPool(){const map=new Map();for(const raw of itemCatalog){const name=String(raw.name||'').trim();if(!name)continue;const key=name.toLowerCase();const sim=wowSimsItemByName.get(key)||{};const hits=itemMap.get(name)||[];const popular=new Set(hits.map(r=>r.spec)).size;const ilvl=raw.item_level??sim.scalingOptions?.['0']?.ilvl??0;map.set(key,{...sim,...raw,name,icon:iconUrlFromName(sim.icon||raw.icon||''),quality:raw.quality??sim.quality,item_level:ilvl,popularity:popular,bisCount:hits.length});}for(const name of items){const key=name.toLowerCase();if(!map.has(key)){const sim=wowSimsItemByName.get(key)||{};const hits=itemMap.get(name)||[];map.set(key,{...sim,name,icon:iconUrlFromName(sim.icon||''),quality:sim.quality,item_level:sim.scalingOptions?.['0']?.ilvl??0,popularity:new Set(hits.map(r=>r.spec)).size,bisCount:hits.length});}}itemPool=[...map.values()];itemCatalogByName=new Map(itemPool.map(x=>[x.name.toLowerCase(),x]));if(itemDropdownOpen)renderItemDropdown(true);}
+function buildItemPool(){
+  const pool=[];
+  itemCatalogByName=new Map();
+  for(const name of items){
+    const key=name.toLocaleLowerCase();
+    const meta=bisItemMetadataByName.get(key)||{};
+    const sim=wowSimsItemByName.get(key)||{};
+    const hits=itemMap.get(name)||[];
+    const entry={
+      ...sim,...meta,name,
+      icon:meta.icon||iconUrlFromName(sim.icon||''),
+      quality:meta.quality??sim.quality??2,
+      item_level:meta.item_level??sim.scalingOptions?.['0']?.ilvl??0,
+      popularity:new Set(hits.map(r=>r.spec)).size,
+      bisCount:hits.length,
+      isBis:true
+    };
+    pool.push(entry);
+    itemCatalogByName.set(key,entry);
+  }
+  itemPool=pool;
+  if(itemDropdownOpen)renderItemDropdown(true);
+}
 function itemUrl(item){ const r=itemMeta(item); return r.itemUrl || wowheadSearch(item); }
 function syncStatus(text,kind='ok'){const el=$('syncStatus');if(!el)return;el.className='sync-status '+kind;el.innerHTML=`<span class="status-dot"></span><span>${esc(text)}</span>`;}
 function updateStats(){
@@ -208,6 +236,28 @@ function fillControls(){
   $('specSelect').innerHTML=specs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
   buildItemPool();
 }
+async function loadBisItemMetadata(){
+  if(bisMetadataLoaded)return bisItemMetadataByName;
+  if(bisMetadataPromise)return bisMetadataPromise;
+  bisMetadataPromise=(async()=>{
+    try{
+      const response=await fetch(BIS_ITEM_METADATA_URL,{cache:'default'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      const list=Array.isArray(data.items)?data.items:[];
+      bisItemMetadataByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLocaleLowerCase(),x]));
+      bisMetadataLoaded=true;
+      buildItemPool();
+      return bisItemMetadataByName;
+    }catch(error){
+      console.warn('BiS item metadata unavailable:',error);
+      bisMetadataLoaded=true;
+      buildItemPool();
+      return bisItemMetadataByName;
+    }finally{bisMetadataPromise=null;}
+  })();
+  return bisMetadataPromise;
+}
 async function loadItemCatalog(){
   if(itemCatalogLoaded)return itemCatalog;
   if(itemCatalogPromise)return itemCatalogPromise;
@@ -219,17 +269,14 @@ async function loadItemCatalog(){
       if(!Array.isArray(data))throw new Error('Unerwartetes Katalogformat');
       itemCatalog=data;
       itemCatalogLoaded=true;
-      buildItemPool();
       return itemCatalog;
     }catch(error){
       console.warn('WoW Forever item catalog unavailable:',error);
       itemCatalog=[];
       itemCatalogError=true;
-      buildItemPool();
+      itemCatalogLoaded=true;
       return itemCatalog;
-    }finally{
-      itemCatalogPromise=null;
-    }
+    }finally{itemCatalogPromise=null;}
   })();
   return itemCatalogPromise;
 }
@@ -242,16 +289,37 @@ async function loadWoWSimsItemDb(){
       if(!response.ok)throw new Error('HTTP '+response.status);
       const db=await response.json();
       const list=Array.isArray(db.items)?db.items:[];
-      wowSimsItemByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLowerCase(),x]));
+      wowSimsItemByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLocaleLowerCase(),x]));
       wowSimsItemDbLoaded=true;
-      buildItemPool();
       return wowSimsItemByName;
     }catch(error){
       console.warn('WoWSims item icon database unavailable:',error);
+      wowSimsItemDbLoaded=true;
       return wowSimsItemByName;
     }finally{wowSimsItemDbPromise=null;}
   })();
   return wowSimsItemDbPromise;
+}
+function itemMatchesSearchThreshold(name,query){
+  return query.length>=Math.max(SEARCH_MIN_LENGTH,Math.ceil(name.length*SEARCH_NAME_RATIO));
+}
+function catalogEntry(raw){
+  const name=String(raw.name||'').trim();
+  const key=name.toLocaleLowerCase();
+  const sim=wowSimsItemByName.get(key)||{};
+  return {
+    ...sim,...raw,name,
+    icon:iconUrlFromName(sim.icon||raw.icon||''),
+    quality:raw.quality??sim.quality??2,
+    item_level:raw.item_level??sim.scalingOptions?.['0']?.ilvl??0,
+    bisCount:0,popularity:0,isBis:false
+  };
+}
+async function loadExpandedItemSearch(query){
+  if(query.length<SEARCH_MIN_LENGTH||itemCatalogLoaded||itemCatalogPromise)return;
+  $('itemResultCount').textContent='BiS-Treffer · erweiterte Suche wird geladen …';
+  await Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]);
+  if(itemDropdownOpen)renderItemDropdown(true);
 }
 function closeItemDropdown(){
   itemDropdownOpen=false;
@@ -265,9 +333,9 @@ function openItemDropdown(){
   $('itemSearch').setAttribute('aria-expanded','true');
   $('toggleItemDropdown').setAttribute('aria-expanded','true');
   renderItemDropdown(true);
-  if(!itemCatalogLoaded){
-    $('itemResultCount').textContent='Itemkatalog wird geladen …';
-    Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{if(itemDropdownOpen)renderItemDropdown(true);});
+  if(!bisMetadataLoaded){
+    $('itemResultCount').textContent='BiS-Items werden vorbereitet …';
+    loadBisItemMetadata().then(()=>{if(itemDropdownOpen)renderItemDropdown(true);});
   }
 }
 function selectItem(name){
@@ -278,38 +346,54 @@ function selectItem(name){
 function renderItemDropdown(reset=true){
   if(!itemDropdownOpen)return;
   const query=$('itemSearch').value.trim().toLocaleLowerCase();
-  const sort=$('itemSort').value;
   const list=$('itemOptionList');
   if(reset){
     itemDropdownRendered=0;
-    itemDropdownResults=itemPool.filter(x=>!query||x.name.toLocaleLowerCase().includes(query));
-    if(sort==='popular'){
-      itemDropdownResults.sort((a,b)=>(b.popularity||0)-(a.popularity||0)||(b.bisCount||0)-(a.bisCount||0)||a.name.localeCompare(b.name));
-    }else{
-      itemDropdownResults.sort((a,b)=>a.name.localeCompare(b.name));
+    const matches=itemPool.filter(x=>!query||x.name.toLocaleLowerCase().includes(query));
+    const resultMap=new Map(matches.map(x=>[x.name.toLocaleLowerCase(),x]));
+    if(query.length>=SEARCH_MIN_LENGTH&&itemCatalogLoaded){
+      for(const raw of itemCatalog){
+        const name=String(raw.name||'').trim();
+        if(!name||!name.toLocaleLowerCase().includes(query)||!itemMatchesSearchThreshold(name,query))continue;
+        const key=name.toLocaleLowerCase();
+        if(!resultMap.has(key)){
+          const entry=catalogEntry(raw);
+          resultMap.set(key,entry);
+          itemCatalogByName.set(key,entry);
+        }
+      }
     }
+    itemDropdownResults=[...resultMap.values()].sort((a,b)=>
+      (Number(b.quality??2)-Number(a.quality??2))||
+      (Number(b.bisCount??0)-Number(a.bisCount??0))||
+      (Number(b.item_level??0)-Number(a.item_level??0))||
+      a.name.localeCompare(b.name)
+    );
     list.innerHTML='';
+    if(!itemDropdownResults.length){
+      list.innerHTML='<div class="item-dropdown-empty">Keine passenden Items gefunden.</div>';
+    }
+    const bisCount=matches.length;
+    if(query.length<SEARCH_MIN_LENGTH){
+      $('itemResultCount').textContent=`${bisCount} BiS-Items · Gesamtkatalog ab ${SEARCH_MIN_LENGTH} Zeichen`;
+    }else if(!itemCatalogLoaded){
+      $('itemResultCount').textContent=`${bisCount} BiS-Treffer · erweiterte Suche wird geladen …`;
+    }else{
+      $('itemResultCount').textContent=`${itemDropdownResults.length} Treffer · nach Seltenheit sortiert`;
+    }
   }
   const total=itemDropdownResults.length;
   const shown=itemDropdownResults.slice(itemDropdownRendered,itemDropdownRendered+ITEM_CHUNK_SIZE);
-  if(itemDropdownRendered===0&&total===0){
-    list.innerHTML='<div class="item-dropdown-empty">Keine passenden Items gefunden.</div>';
-  }else if(itemDropdownRendered===0){
-    const summary=itemCatalogLoaded?`${total.toLocaleString('de-DE')} Items gefunden`:itemCatalogError?`${total} BiS-Items · Vollkatalog nicht erreichbar`:`${total} BiS-Items · vollständiger Katalog wird geladen`;
-    $('itemResultCount').textContent=summary;
-  }
-  const html=shown.map(x=>{
+  const htmlRows=shown.map(x=>{
     const quality=Math.max(0,Math.min(5,Number(x.quality??2)));
     const meta=[x.item_class,x.subclass,x.item_level?'Item-Level '+x.item_level:null,x.slot,x.estimated?'Werte geschätzt (Classic-Daten)':null].filter(Boolean).join(' · ')||'WoW-Forever-Gegenstand';
-    const icon=x.icon? `<img src="${esc(x.icon)}" alt="" loading="lazy">` : `<span class="item-option-icon q${quality}">◆</span>`;
-    return `<button type="button" class="item-option" role="option" aria-selected="false" data-item-name="${esc(x.name)}"><span class="item-option-icon q${quality}">${icon.startsWith('<img')?icon:'◆'}</span><span class="item-option-copy"><span class="item-option-name q${quality}">${esc(x.name)}</span><span class="item-option-meta">${esc(meta)}</span></span></button>`;
+    const icon=x.icon?'<img src="'+esc(x.icon)+'" alt="" loading="eager" decoding="async" onerror="this.style.display=\'none\'">':'';
+    return `<button type="button" class="item-option" role="option" aria-selected="false" data-item-name="${esc(x.name)}"><span class="item-option-icon q${quality}"><span class="item-icon-fallback">◆</span>${icon}</span><span class="item-option-copy"><span class="item-option-name q${quality}">${esc(x.name)}</span><span class="item-option-meta">${esc(meta)}</span></span></button>`;
   }).join('');
-  if(html)list.insertAdjacentHTML('beforeend',html);
+  if(htmlRows)list.insertAdjacentHTML('beforeend',htmlRows);
   itemDropdownRendered+=shown.length;
   if(total>0&&itemDropdownRendered<total){
     $('itemResultCount').textContent=`${itemDropdownRendered.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} Items · weiter scrollen`;
-  }else if(total>0){
-    $('itemResultCount').textContent=`${total.toLocaleString('de-DE')} Items gefunden`;
   }
   list.querySelectorAll('[data-item-name]').forEach(button=>{
     button.addEventListener('click',()=>selectItem(button.dataset.itemName));
@@ -385,13 +469,13 @@ function setView(id){
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 $('itemSearch').addEventListener('focus',openItemDropdown);
 $('itemSearch').addEventListener('click',openItemDropdown);
-$('itemSearch').addEventListener('input',()=>{if(!itemDropdownOpen)openItemDropdown();else renderItemDropdown(true);renderItem();});
+$('itemSearch').addEventListener('input',()=>{if(!itemDropdownOpen)openItemDropdown();else renderItemDropdown(true);const q=$('itemSearch').value.trim().toLocaleLowerCase();if(q.length>=SEARCH_MIN_LENGTH&&!itemCatalogLoaded&&!itemCatalogError)loadExpandedItemSearch(q);renderItem();});
 $('itemSearch').addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeItemDropdown();return;}
   if(event.key==='ArrowDown'){event.preventDefault();if(!itemDropdownOpen)openItemDropdown();const first=$('itemOptionList').querySelector('[data-item-name]');first?.focus();}
 });
 $('toggleItemDropdown').addEventListener('click',event=>{event.preventDefault();if(itemDropdownOpen)closeItemDropdown();else{openItemDropdown();$('itemSearch').focus();}});
-$('itemSort').addEventListener('change',()=>renderItemDropdown(true));
+
 $('itemOptionList').addEventListener('scroll',()=>{
   const el=$('itemOptionList');
   if(itemDropdownOpen&&el.scrollTop+el.clientHeight>=el.scrollHeight-70&&itemDropdownRendered<itemDropdownResults.length)renderItemDropdown(false);
@@ -411,6 +495,7 @@ $('globalFaction').addEventListener('change',()=>{
   renderItem();renderMatrix();renderSpec();
 });
 renderItem();renderMatrix();renderSpec();
+loadBisItemMetadata();
 async function loadLatestData(){
   if(!['http:','https:'].includes(location.protocol)){syncStatus(`Lokaler Fallback · Stand ${DB.meta?.updatedAt||DB.generated||'26.12.2026'}`,'warn');return;}
   try{
