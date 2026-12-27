@@ -2704,6 +2704,7 @@ function renderMatrix(){
     if((q&&!item.toLocaleLowerCase().includes(q))||raidMismatch||rarityMismatch||!matches.length)return null;
     return {
       item,
+      itemType:matrixItemTypeLabel(item),
       rows:matches,
       specCount:new Set(matches.map(row=>row.spec)).size,
       bestRank:Math.min(...matches.map(row=>Number(row.rank)||99)),
@@ -2715,6 +2716,7 @@ function renderMatrix(){
     };
   }).filter(Boolean);
   shown.sort((a,b)=>{
+    if(matrixColumnSort)return matrixCompareColumnSort(a,b);
     if(sortKey==='coverage')return b.specCount-a.specCount||a.bestRank-b.bestRank||a.item.localeCompare(b.item);
     if(sortKey==='rank')return a.bestRank-b.bestRank||b.specCount-a.specCount||a.item.localeCompare(b.item);
     if(sortKey==='itemlevel'){
@@ -2765,14 +2767,14 @@ function renderMatrix(){
   const specColumnWidth=54;
   let h='<colgroup><col class="matrix-col-item" style="width:'+itemColumnWidth+'px"><col class="matrix-col-type" style="width:'+typeColumnWidth+'px">'+
     shownSpecs.map(()=>'<col class="matrix-col-spec" style="width:'+specColumnWidth+'px">').join('')+
-    '</colgroup><thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
+    '</colgroup><thead><tr><th class="matrix-fixed-head" rowspan="2" aria-sort="'+(matrixColumnSortIsActive('item')?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton('Item','item')+'</th><th class="matrix-fixed-head matrix-type-head" rowspan="2" aria-sort="'+(matrixColumnSortIsActive('type')?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton('Itemtyp','type')+'</th>';
   for(const group of classGroups){
     h+='<th class="matrix-class-head" colspan="'+group.specs.length+'">'+esc(group.label)+'</th>';
   }
   h+='</tr><tr>';
   for(const group of classGroups){
     for(const spec of group.specs){
-      h+='<th class="matrix-spec-head" title="'+esc(group.label)+'">'+esc(matrixSpecLabel(spec,group.className))+'</th>';
+      h+='<th class="matrix-spec-head" title="'+esc(group.label)+'" aria-sort="'+(matrixColumnSortIsActive('spec',spec)?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton(matrixSpecLabel(spec,group.className),'spec',spec)+'</th>';
     }
   }
   h+='</tr></thead><tbody>';
@@ -2780,7 +2782,7 @@ function renderMatrix(){
     const bySpec={};
     for(const row of entry.rows)bySpec[row.spec]=row;
     h+='<tr><td class="matrix-item-name-cell"><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+'<span class="matrix-item-name">'+esc(entry.item)+'</span></button></td>';
-    const itemType=matrixItemTypeLabel(entry.item);
+    const itemType=entry.itemType;
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
       const row=bySpec[spec];
@@ -2793,6 +2795,12 @@ function renderMatrix(){
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
   $('matrixTable').style.width=(itemColumnWidth+typeColumnWidth+shownSpecs.length*specColumnWidth)+'px';
+  $('matrixTable').querySelectorAll('[data-matrix-sort-column]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort(button.dataset.matrixSortColumn);
+  }));
+  $('matrixTable').querySelectorAll('[data-matrix-sort-spec]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort('spec',button.dataset.matrixSortSpec);
+  }));
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
 }
 function renderSpec(){
