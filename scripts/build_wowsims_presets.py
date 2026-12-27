@@ -133,7 +133,42 @@ PRESETS = [
     {"classId": "warlock", "specId": "destruction-warlock", "specName": "Destruction Warlock",
      "path": "ui/specs/warlock/dps/gear_sets/destro.gear.json", "format": "json",
      "name": "P1 Destruction", "group": "Destro", "tier": "raid", "phase": "Phase 1",
-     "configurationPath": "ui/specs/warlock/dps/presets.ts"},
+     "configurationPath": "ui/specs/warlock/dps/presets.ts"},,
+
+    # Additional active gear presets verified against the upstream presets.ts.
+    # Excludes commented-out gear and one-item swaps; hunter sets keep their
+    # upstream Weave/Turret/Melee group distinctions.
+    {"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_weave.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Weave","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_weave_cheap.gear.siml","format":"siml-gear","name":"Pre-BiS (Cheap)","group":"Weave","tier":"budget","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Turret","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret_cheap.gear.siml","format":"siml-gear","name":"Pre-BiS (Cheap)","group":"Turret","tier":"budget","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"beast-mastery-hunter","specName":"Beast Mastery Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Turret","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"beast-mastery-hunter","specName":"Beast Mastery Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret_cheap.gear.siml","format":"siml-gear","name":"Pre-BiS (Cheap)","group":"Turret","tier":"budget","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"marksmanship-hunter","specName":"Marksmanship Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Turret","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"marksmanship-hunter","specName":"Marksmanship Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_turret_cheap.gear.siml","format":"siml-gear","name":"Pre-BiS (Cheap)","group":"Turret","tier":"budget","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_melee.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Melee","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/prebis_melee_cheap.gear.siml","format":"siml-gear","name":"Pre-BiS (Cheap)","group":"Melee","tier":"budget","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/bis_weave.gear.siml","format":"siml-gear","name":"BiS","group":"Weave","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"marksmanship-hunter","specName":"Marksmanship Hunter","path":"ui/specs/hunter/dps/gear_sets/bis_turret.gear.siml","format":"siml-gear","name":"BiS","group":"Turret","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"hunter","specId":"survival-hunter","specName":"Survival Hunter","path":"ui/specs/hunter/dps/gear_sets/bis_melee.gear.siml","format":"siml-gear","name":"BiS","group":"Melee","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/hunter/dps/presets.ts"},
+{"classId":"rogue","specId":"combat-rogue","specName":"Combat Rogue","path":"ui/specs/rogue/dps/gear_sets/backstab/backstab_preraid.gear.json","format":"json","name":"Pre-raid","group":"Backstab","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"combat-rogue","specName":"Combat Rogue","path":"ui/specs/rogue/dps/gear_sets/backstab/backstab.gear.json","format":"json","name":"BiS","group":"Backstab","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"subtlety-rogue","specName":"Subtlety Rogue","path":"ui/specs/rogue/dps/gear_sets/hemo/hemo_preraid.gear.json","format":"json","name":"Pre-raid","group":"Hemorrhage","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"subtlety-rogue","specName":"Subtlety Rogue","path":"ui/specs/rogue/dps/gear_sets/hemo/hemo.gear.json","format":"json","name":"BiS","group":"Hemorrhage","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"assassination-rogue","specName":"Assassination Rogue","path":"ui/specs/rogue/dps/gear_sets/muti/muti_preraid.gear.json","format":"json","name":"Pre-raid","group":"Mutilate","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"assassination-rogue","specName":"Assassination Rogue","path":"ui/specs/rogue/dps/gear_sets/muti/muti.gear.json","format":"json","name":"BiS","group":"Mutilate","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"combat-rogue","specName":"Combat Rogue","path":"ui/specs/rogue/dps/gear_sets/sinister/sinister_preraid.gear.json","format":"json","name":"Pre-raid","group":"Sinister Strike","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"rogue","specId":"combat-rogue","specName":"Combat Rogue","path":"ui/specs/rogue/dps/gear_sets/sinister/sinister_ar.gear.json","format":"json","name":"BiS","group":"Sinister Strike","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/rogue/dps/presets.ts"},
+{"classId":"warrior","specId":"arms-warrior","specName":"Arms Warrior","path":"ui/specs/warrior/dps/gear_sets/prebis_arms.gear.json","format":"json","name":"Pre-BiS","group":"Arms","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/warrior/dps/presets.ts"},
+{"classId":"warrior","specId":"arms-warrior","specName":"Arms Warrior","path":"ui/specs/warrior/dps/gear_sets/bis_arms.gear.json","format":"json","name":"BiS","group":"Arms","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/warrior/dps/presets.ts"},
+{"classId":"warrior","specId":"fury-warrior","specName":"Fury Warrior","path":"ui/specs/warrior/dps/gear_sets/prebis_fury.gear.json","format":"json","name":"Pre-BiS","group":"Fury","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/warrior/dps/presets.ts"},
+{"classId":"warrior","specId":"fury-warrior","specName":"Fury Warrior","path":"ui/specs/warrior/dps/gear_sets/bis_fury.gear.json","format":"json","name":"BiS","group":"Fury","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/warrior/dps/presets.ts"},
+{"classId":"shaman","specId":"enhancement-shaman","specName":"Enhancement Shaman","path":"ui/specs/shaman/enhancement/defaults.siml","format":"siml-defaults","name":"Phase 1 BiS","group":"Enhancement","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/shaman/enhancement/defaults.siml"},
+{"classId":"shaman","specId":"enhancement-shaman","specName":"Enhancement Shaman","path":"ui/specs/shaman/enhancement/gear_sets/pre_raid.gear.siml","format":"siml-gear","name":"Pre-Raid BiS","group":"Enhancement","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/shaman/enhancement/presets.ts"},
+{"classId":"paladin","specId":"retribution-paladin","specName":"Retribution Paladin","path":"ui/specs/paladin/retribution/gear_sets/default.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Unsealed Wrath","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/paladin/retribution/presets.ts"},
+{"classId":"paladin","specId":"retribution-paladin","specName":"Retribution Paladin","path":"ui/specs/paladin/retribution/gear_sets/holy_shock.gear.siml","format":"siml-gear","name":"Pre-BiS","group":"Holy Shock","tier":"pre-raid","phase":"Phase 1","configurationPath":"ui/specs/paladin/retribution/presets.ts"},
+{"classId":"paladin","specId":"retribution-paladin","specName":"Retribution Paladin","path":"ui/specs/paladin/retribution/gear_sets/p1_holy_shock.gear.siml","format":"siml-gear","name":"P1 BiS","group":"Holy Shock","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/paladin/retribution/presets.ts"},
+{"classId":"paladin","specId":"retribution-paladin","specName":"Retribution Paladin","path":"ui/specs/paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml","format":"siml-gear","name":"P1 BiS","group":"Unsealed Wrath","tier":"raid","phase":"Phase 1","configurationPath":"ui/specs/paladin/retribution/presets.ts"}
 ]
 
 
@@ -360,6 +395,11 @@ def main() -> int:
     args = parser.parse_args()
 
     global RAW_ROOT, SOURCE_REF
+    if len({(definition["classId"], definition["specId"], slug(definition["name"]), slug(definition["group"])) for definition in PRESETS}) != len(PRESETS):
+        raise ValueError("PRESETS manifest contains duplicate preset identifiers")
+    for definition in PRESETS:
+        if definition["format"] not in {"json", "siml-gear", "siml-defaults"}:
+            raise ValueError(f"Unknown preset format for {definition['path']}: {definition['format']}")
     last_ref_error = None
     for attempt in range(3):
         try:
