@@ -1518,9 +1518,13 @@ const MATRIX_CASTER_SPEC_IDS=new Set([
   'affliction-warlock','demonology-warlock','demonology-fire-warlock','demonology-shadow-warlock','destruction-warlock',
   'shockadin-paladin'
 ]);
+const MATRIX_RANGED_SPEC_IDS=new Set([
+  'beast-mastery-hunter','marksmanship-hunter','survival-hunter'
+]);
 const MATRIX_ARCHETYPES=[
   {id:'caster',label:'Caster',hint:'Zauberbasierte DPS-Builds'},
-  {id:'melee',label:'Melee',hint:'Physische DPS-Builds, inklusive Jäger'},
+  {id:'melee',label:'Melee',hint:'Nahkampf-Builds'},
+  {id:'ranged',label:'Fernkampf',hint:'Physische Fernkampf-Builds, insbesondere Jäger'},
   {id:'tank',label:'Tank',hint:'Tank-Spezialisierungen'},
   {id:'healer',label:'Heiler',hint:'Heilungs-Spezialisierungen'}
 ];
@@ -2079,7 +2083,9 @@ function matrixSpecArchetype(row){
   if(row.role==='tank')return 'tank';
   if(row.role==='healer')return 'healer';
   if(row.role!=='dps')return null;
-  return MATRIX_CASTER_SPEC_IDS.has(row.specId)?'caster':'melee';
+  if(MATRIX_CASTER_SPEC_IDS.has(row.specId))return 'caster';
+  if(MATRIX_RANGED_SPEC_IDS.has(row.specId))return 'ranged';
+  return 'melee';
 }
 function matrixSpecsForArchetype(archetype){
   return [...new Set(rows.filter(row=>matrixSpecArchetype(row)===archetype).map(row=>row.spec).filter(Boolean))]
