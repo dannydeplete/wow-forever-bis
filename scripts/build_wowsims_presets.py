@@ -147,6 +147,7 @@ def clean(value: Any) -> str:
 def slug(value: Any) -> str:
     value = unicodedata.normalize("NFKD", clean(value))
     value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    value = value.replace("’", "").replace("'", "")
     return re.sub(r"[^a-zA-Z0-9]+", "_", value).strip("_").lower()
 
 
