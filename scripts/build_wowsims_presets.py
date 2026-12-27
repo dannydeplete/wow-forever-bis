@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -356,15 +357,26 @@ def main() -> int:
     args = parser.parse_args()
 
     global RAW_ROOT, SOURCE_REF
-    commit_response = requests.get(
-        "https://api.github.com/repos/wowsims/forever/commits/master",
-        headers={**HEADERS, "Accept": "application/vnd.github+json"},
-        timeout=TIMEOUT,
-    )
-    commit_response.raise_for_status()
-    SOURCE_REF = clean(commit_response.json().get("sha"))
-    if not re.fullmatch(r"[a-f0-9]{40}", SOURCE_REF):
-        raise ValueError("Could not resolve a stable WoWSims commit SHA")
+    last_ref_error = None
+    for attempt in range(3):
+        try:
+            ref_result = subprocess.run(
+                ["git", "ls-remote", "https://github.com/wowsims/forever.git", "refs/heads/master"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            SOURCE_REF = clean(ref_result.stdout.split()[0] if ref_result.stdout.split() else "")
+            if not re.fullmatch(r"[a-f0-9]{40}", SOURCE_REF):
+                raise ValueError("git ls-remote did not return a valid WoWSims commit SHA")
+            break
+        except Exception as exc:
+            last_ref_error = exc
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+    if not SOURCE_REF:
+        raise RuntimeError(f"Could not resolve a stable WoWSims commit SHA: {last_ref_error}")
     RAW_ROOT = f"https://raw.githubusercontent.com/wowsims/forever/{SOURCE_REF}/"
 
     db_text = None
