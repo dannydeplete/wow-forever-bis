@@ -850,6 +850,20 @@ body.matrix-item-dialog-open{overflow:hidden}
  .armory-bis-upgrade-current span,.armory-bis-upgrade-target strong{font-size:8px}
  .armory-bis-upgrade-slot{font-size:8px}
 }
+
+/* Subtle item-card hatching keyed to the existing BiS rank colors. */
+.armory-slot.bis-r1{
+ border-color:#315c4b;
+ background:repeating-linear-gradient(135deg,rgba(46,125,91,.18) 0 2px,rgba(16,25,34,.10) 2px 10px),linear-gradient(110deg,#172433,#101922);
+}
+.armory-slot.bis-r2{
+ border-color:#62502e;
+ background:repeating-linear-gradient(135deg,rgba(166,125,49,.19) 0 2px,rgba(16,25,34,.10) 2px 10px),linear-gradient(110deg,#172433,#101922);
+}
+.armory-slot.bis-r3{
+ border-color:#65403c;
+ background:repeating-linear-gradient(135deg,rgba(159,72,65,.19) 0 2px,rgba(16,25,34,.10) 2px 10px),linear-gradient(110deg,#172433,#101922);
+}
 </style>
 </head>
 <body>
@@ -3277,7 +3291,8 @@ function armorySlotMarkup(def,profile,entries){
   :canEnchant?'<span class="armory-slot-enchant is-empty">Keine Verzauberung</span>':'';
  const itemButton='<button type="button" class="catalog-item-button q'+displayQuality+'" data-item-id="'+esc(itemId)+'" data-item-token="'+esc(name)+'" aria-label="Itemdetails öffnen: '+esc(name)+'">'+
   iconMarkup+'<span class="armory-slot-text"><span class="catalog-item-label">'+esc(name)+'</span>'+enchantMarkup+'</span></button>';
- return '<article class="armory-slot">'+
+ const bisShadeClass=rank&&rank<=3?' bis-r'+rank:'';
+ return '<article class="armory-slot'+bisShadeClass+'">'+
   '<header class="armory-slot-head"><span class="armory-slot-label">'+esc(slotLabel)+'</span>'+
    (armorClass?'<span class="armory-slot-armor-class">'+esc(armorClass)+'</span>':'')+
   '</header>'+
