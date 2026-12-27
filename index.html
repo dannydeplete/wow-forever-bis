@@ -907,6 +907,42 @@ body.matrix-item-dialog-open{overflow:hidden}
   padding:4px 7px 3px;
  }
 }
+
+/* Matrix follow-up: rarity chips, strict column sizing and sticky-header correction. */
+.matrix-filter-empty{align-self:center;color:#8fa0b2;font-size:10px;padding:5px 3px}
+.matrix-rarity-chip{display:inline-flex;align-items:center;gap:6px}
+.matrix-rarity-chip:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--matrix-rarity-color,#91a1b2)}
+.matrix-rarity-chip.quality-q0{--matrix-rarity-color:#9d9d9d}
+.matrix-rarity-chip.quality-q1{--matrix-rarity-color:#f1f1f1}
+.matrix-rarity-chip.quality-q2{--matrix-rarity-color:#1eff00}
+.matrix-rarity-chip.quality-q3{--matrix-rarity-color:#0070dd}
+.matrix-rarity-chip.quality-q4{--matrix-rarity-color:#a335ee}
+.matrix-rarity-chip.quality-q5{--matrix-rarity-color:#ff8000}
+.matrix-rarity-chip.quality-q6{--matrix-rarity-color:#e6cc80}
+.matrix-rarity-chip.quality-q7{--matrix-rarity-color:#00ccff}
+.matrix{table-layout:fixed;width:max-content;min-width:0}
+.matrix .matrix-col-item{width:280px}
+.matrix .matrix-col-type{width:116px}
+.matrix .matrix-col-spec{width:54px}
+.matrix thead tr:first-child th.matrix-fixed-head:first-child,
+.matrix tbody td:first-child{width:280px;min-width:280px;max-width:280px}
+.matrix thead tr:first-child th.matrix-fixed-head:first-child{position:sticky;left:0;z-index:4;background:#203044}
+.matrix thead tr:nth-child(2) th.matrix-spec-head:first-child{
+  position:sticky;left:auto;z-index:2;width:54px;min-width:54px;max-width:54px;
+  background:#131e2a
+}
+.matrix th.matrix-type-head,.matrix td.matrix-item-type{
+  width:116px;min-width:116px;max-width:116px;overflow:hidden;text-overflow:ellipsis
+}
+.matrix .matrix-spec-head{width:54px;min-width:54px;max-width:54px;padding-left:3px;padding-right:3px;white-space:normal;overflow-wrap:anywhere}
+.matrix td.matrix-bis-cell,.matrix td.matrix-empty-cell{width:54px;min-width:54px;max-width:54px}
+.matrix tbody td.matrix-item-name-cell{overflow:hidden}
+.matrix .itembutton{
+  display:flex;align-items:center;width:100%;max-width:100%;min-width:0;gap:0;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.matrix .itembutton .mini-icon{flex:0 0 22px}
+.matrix .matrix-item-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
