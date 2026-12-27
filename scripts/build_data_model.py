@@ -613,6 +613,12 @@ def main() -> int:
         simulator["upstreamCommit"] = class_spec_catalog.get("generatedFrom", {}).get("commit")
 
         role = clean(catalog_spec.get("role")) or "unknown"
+        faction_restriction = clean(catalog_spec.get("factionRestriction")).lower()
+        if faction_restriction not in {"", "horde", "alliance"}:
+            raise ValueError(
+                f"Spec {spec_id} has invalid factionRestriction {faction_restriction!r}; "
+                "expected 'horde', 'alliance', or an omitted value"
+            )
         gear_tracks = json.loads(json.dumps(catalog_spec.get("gearTracks", [])))
         gear_track_ids = [clean(track.get("id")) for track in gear_tracks]
         if role == "healer" and set(gear_track_ids) != {"healing", "damage"}:
@@ -642,6 +648,9 @@ def main() -> int:
             "role": clean(catalog_spec.get("role")) or existing.get("role") or "unknown",
             "specializationType": clean(catalog_spec.get("specializationType")) or "talent-tree",
             "parentSpecId": catalog_spec.get("parentSpecId"),
+            # Only explicit guide restrictions are carried through. Missing faction
+            # rows in imported data describe coverage, not faction exclusivity.
+            "factionRestriction": faction_restriction or None,
             "simulator": simulator,
             "gearTracks": gear_tracks,
             "bisCoverage": {
