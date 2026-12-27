@@ -15,13 +15,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: wow-forever-pages
+  group: wow-forever-pages-v2
   cancel-in-progress: true
 
 jobs:
   refresh-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
