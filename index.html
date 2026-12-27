@@ -2878,6 +2878,7 @@ function armoryRenderCurrentSheet(){
   return;
  }
  armoryUpdateTooltipCache(profile);
+ const bisControls=armoryRenderBisControls(profile);
  const entries=armoryGetBisEntries(profile);
  const background=armorySafeImageUrl(profile.render?.background);
  const foreground=armorySafeImageUrl(profile.render?.foreground);
@@ -2910,7 +2911,7 @@ function armoryRenderCurrentSheet(){
     '</div><div class="armory-sheet-hero-actions">'+armoryLink+
      '<button class="armory-sheet-action" type="button" data-armory-refresh>Aktualisieren</button>'+
     '</div></header>'+
-   '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+armoryRenderBisControls(profile)+'</div>'+
+   '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+bisControls+'</div>'+
     '<div class="armory-paperdoll"><div class="armory-slot-column">'+leftSlots+'</div>'+
      '<div class="armory-character-stage">'+(foreground?'<img src="'+esc(foreground)+'" alt="">':'<div class="stage-empty">⚔</div>')+
       '<span class="stage-caption">'+esc(profile.name)+' · '+esc(classInfo)+'</span></div>'+
