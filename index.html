@@ -986,6 +986,32 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 .matrix .itembutton .mini-icon{flex:0 0 22px}
 .matrix .matrix-item-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Click-to-sort matrix headers. */
+.matrix .matrix-sort-trigger{
+ display:inline-flex;align-items:center;gap:7px;max-width:100%;
+ padding:2px 0;border:0;background:transparent;color:inherit;
+ font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;
+ cursor:pointer;
+}
+.matrix .matrix-sort-trigger:hover{color:#f3d48f}
+.matrix .matrix-sort-trigger:focus-visible{
+ outline:2px solid #d5b875;outline-offset:3px;border-radius:3px
+}
+.matrix .matrix-sort-indicator{
+ display:inline-block;flex:0 0 auto;color:#71849a;font-size:10px;
+ line-height:1;opacity:.72;
+}
+.matrix .matrix-sort-trigger.is-active .matrix-sort-indicator{
+ color:#f0d18e;opacity:1;font-size:11px
+}
+.matrix th.matrix-fixed-head .matrix-sort-trigger{justify-content:flex-start}
+.matrix th.matrix-spec-head .matrix-sort-trigger{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:4px;width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+.matrix th.matrix-spec-head .matrix-sort-indicator{font-size:9px}
+.matrix th.matrix-spec-head .matrix-sort-trigger.is-active .matrix-sort-indicator{font-size:10px}
 </style>
 </head>
 <body>
