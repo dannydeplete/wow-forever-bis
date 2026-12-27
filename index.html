@@ -597,11 +597,16 @@ function renderMatrixItemDrawerContent(item){
     if(!$('matrixItemOverlay').classList.contains('is-open')||$('matrixItemDrawerTitle').textContent!==item)return false;
     const record=catalogItemRecord('',item);
     const tooltip=record?.tooltip;
+    const authoritativeTooltip=tooltip&&['wow-forever-kb','wowsims'].includes(tooltip.dataSource);
     const hasTooltip=Boolean(tooltip&&(
-      tooltip.itemLevel!==undefined||tooltip.armor!==undefined||
-      Object.keys(tooltip.stats||{}).length||tooltip.minDamage!==undefined||
+      authoritativeTooltip||
+      tooltip.armor!=null||
+      Object.keys(tooltip.stats||{}).length||
+      tooltip.minDamage!=null||tooltip.maxDamage!=null||
       (tooltip.effects||[]).length||(tooltip.sources||[]).length||
-      tooltip.itemSet||tooltip.description
+      (tooltip.otherStats||[]).length||
+      tooltip.itemSet||tooltip.description||tooltip.bonding||
+      (tooltip.itemLevel!=null&&(tooltip.slot||tooltip.itemClass||tooltip.subclass))
     ));
     const loading=content.querySelector('.matrix-item-tooltip-loading');
     if(!hasTooltip){
