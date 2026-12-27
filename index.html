@@ -934,16 +934,24 @@ body.matrix-item-dialog-open{overflow:hidden}
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
    <div class="filters matrix-filters">
-    <div class="field"><label for="matrixSearch">Item filtern</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <div class="field"><label for="matrixClass">Klasse</label><select id="matrixClass"><option value="">Alle Klassen</option></select></div>
-    <div class="field"><label for="matrixSpec">Spezialisierung</label><select id="matrixSpec"><option value="">Alle Specs</option></select></div>
+    <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
     <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
     <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
-    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Zurücksetzen</button>
+    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
    </div>
-   <div class="matrix-slot-filter-wrap">
-    <span class="matrix-slot-filter-label">Slot-Schnellfilter</span>
-    <div class="matrix-slot-filter-list" id="matrixSlotFilters" aria-label="Nach Ausrüstungsslot filtern"></div>
+   <div class="matrix-filter-stage">
+    <section class="matrix-filter-step" id="matrixClassFilterStep">
+     <div class="matrix-filter-step-head"><span>1 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
+     <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
+    </section>
+    <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
+     <div class="matrix-filter-step-head"><span>2 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
+     <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
+    </section>
+    <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
+     <div class="matrix-filter-step-head"><span>3 · Ausrüstungsslots</span><small>Slots der ausgewählten Specs</small></div>
+     <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
+    </section>
    </div>
    <div class="matrix-preset-toolbar">
     <div class="matrix-preset-intro"><strong>Meine Ansichten</strong><span>Filterkombination speichern und später wieder laden</span></div>
