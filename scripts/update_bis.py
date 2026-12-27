@@ -221,7 +221,7 @@ def parse_item_line(node: Tag) -> dict | None:
     enchant = ""
     enchant_match = re.search(r",\s*enchant:\s*(.+?)(?=,\s*alternatives:|$)", main_segment, re.I)
     if enchant_match:
-        enchant = clean(enchant_match.group(1))
+        enchant = clean(enchant_match.group(1)).rstrip(" ,")
         main_segment = main_segment[:enchant_match.start()].strip()
 
     item_links = [
