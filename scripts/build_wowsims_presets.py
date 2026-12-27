@@ -133,7 +133,7 @@ PRESETS = [
     {"classId": "warlock", "specId": "destruction-warlock", "specName": "Destruction Warlock",
      "path": "ui/specs/warlock/dps/gear_sets/destro.gear.json", "format": "json",
      "name": "P1 Destruction", "group": "Destro", "tier": "raid", "phase": "Phase 1",
-     "configurationPath": "ui/specs/warlock/dps/presets.ts"},,
+     "configurationPath": "ui/specs/warlock/dps/presets.ts"},
 
     # Additional active gear presets verified against the upstream presets.ts.
     # Excludes commented-out gear and one-item swaps; hunter sets keep their
