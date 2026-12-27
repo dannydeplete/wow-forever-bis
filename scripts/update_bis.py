@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh the WoW Forever Phase 1 ranged-caster Raid BiS lists from Zockify.
+"""Refresh all WoW Forever Phase 1 class/spec Raid BiS lists from Zockify.
 
-The script is fail-closed: it replaces data/current.json only after all 20
-(faction x spec) pages have been fetched and validated.
+The script is fail-closed: it replaces data/current.json only after all 62
+(faction x build) pages in the curated source catalog have been fetched and validated.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 BASE_URL = "https://www.zockify.com/forever/bis/"
-USER_AGENT = "WoWForeverCasterBiS/1.1 (daily read-only guide refresh)"
+USER_AGENT = "WoWForeverBiS/2.0 (+https://github.com/dannydeplete/wow-forever-bis; read-only guide refresh)"
 
 def load_specs(catalog_path: Path) -> list[dict]:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
@@ -236,7 +236,7 @@ def parse_ranked_items(
 
 def fetch_page(session: requests.Session, url: str) -> str:
     last_error = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             response = session.get(url, timeout=(4, 8))
             response.raise_for_status()
@@ -309,10 +309,15 @@ def main() -> int:
     parser.add_argument("--output", default="data/current.json")
     parser.add_argument("--catalog", default="data/class-spec-catalog.json")
     parser.add_argument("--delay", type=float, default=1.0)
+    parser.add_argument("--validate-catalog-only", action="store_true", help="Validate the 31-build source manifest without making HTTP requests")
     args = parser.parse_args()
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     spec_definitions = load_specs(Path(args.catalog))
+    if args.validate_catalog_only:
+        class_count = len({item["class_id"] for item in spec_definitions})
+        print(f"Validated {len(spec_definitions)} Zockify BiS builds across {class_count} classes.")
+        return 0
 
     session = requests.Session()
     session.headers.update({
