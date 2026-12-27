@@ -2294,6 +2294,14 @@ function reconcileMatrixFilterSelections(){
     .filter(row=>selectedSpecs.has(row.spec)&&matrixRowPassesSelectedRarity(row))
     .map(row=>row.slot).filter(Boolean));
   matrixSelectedSlots=[...new Set(matrixSelectedSlots)].filter(slot=>availableSlots.has(slot));
+  if(matrixColumnSort?.kind==='spec'){
+    const sortSpecStillVisible=classRows.some(row=>row.spec===matrixColumnSort.key&&
+      (!selectedSpecs.size||selectedSpecs.has(row.spec)));
+    if(!sortSpecStillVisible){
+      matrixColumnSort=null;
+      matrixUpdateColumnSortOption();
+    }
+  }
 }
 function matrixFilterChip(label,attribute,value,pressed,title=''){
   return '<button type="button" class="matrix-filter-chip" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+Boolean(pressed)+'"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'</button>';
@@ -4279,7 +4287,14 @@ $('matrixRarityFilters').addEventListener('click',event=>{
   handleMatrixRarityFilter(button.dataset.matrixRarity);
 });
 $('matrixRank').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
-$('matrixSort').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
+$('matrixSort').addEventListener('change',()=>{
+  if($('matrixSort').value!=='column'){
+    matrixColumnSort=null;
+    matrixUpdateColumnSortOption();
+  }
+  markMatrixPresetDirty();
+  renderMatrix();
+});
 $('matrixSlotFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-slot]');
   if(!button)return;
@@ -4294,7 +4309,9 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   matrixSelectedRarities=[];
   matrixSelectedSlots=[];
   $('matrixRank').value='';
+  matrixColumnSort=null;
   $('matrixSort').value='name';
+  matrixUpdateColumnSortOption();
   renderMatrixFilterControls();
   renderMatrixPresetOptions();
   $('matrixPresetName').value='';
