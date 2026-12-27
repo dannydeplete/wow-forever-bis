@@ -2127,27 +2127,29 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
 }
 function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
-  const classFilter=$('matrixClass').value;
-  const specFilter=$('matrixSpec').value;
+  const selectedClasses=new Set(matrixSelectedClasses);
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const selectedSlots=new Set(matrixSelectedSlots);
   const rankFilter=Number($('matrixRank').value||0);
-  const slotFilter=$('matrixSlotFilters').dataset.activeSlot||'';
   const sortKey=$('matrixSort').value||'name';
+  const inClassScope=row=>!selectedClasses.size||selectedClasses.has(row.class);
+  const inSpecScope=row=>!selectedSpecs.size||selectedSpecs.has(row.spec);
+  const inSlotScope=row=>!selectedSlots.size||selectedSlots.has(row.slot);
+
   const shown=items.map(item=>{
-    const matches=(itemMap.get(item)||[]).filter(r=>
-      (!classFilter||r.class===classFilter)&&
-      (!specFilter||r.spec===specFilter)&&
-      (!rankFilter||Number(r.rank)===rankFilter)&&
-      (!slotFilter||r.slot===slotFilter)
+    const matches=(itemMap.get(item)||[]).filter(row=>
+      inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
+      (!rankFilter||Number(row.rank)===rankFilter)
     );
     if((q&&!item.toLocaleLowerCase().includes(q))||!matches.length)return null;
     return {
       item,
       rows:matches,
-      specCount:new Set(matches.map(r=>r.spec)).size,
-      bestRank:Math.min(...matches.map(r=>Number(r.rank)||99)),
+      specCount:new Set(matches.map(row=>row.spec)).size,
+      bestRank:Math.min(...matches.map(row=>Number(row.rank)||99)),
       itemLevel:Number(itemMeta(item).item_level)||0,
-      slotIndex:Math.min(...matches.map(r=>{
-        const ix=MATRIX_SLOT_ORDER.indexOf(r.slot);
+      slotIndex:Math.min(...matches.map(row=>{
+        const ix=MATRIX_SLOT_ORDER.indexOf(row.slot);
         return ix<0?999:ix;
       }))
     };
@@ -2164,25 +2166,30 @@ function renderMatrix(){
     return a.item.localeCompare(b.item);
   });
 
-  // Group specialization columns by class; order classes alphabetically by their English names.
+  // Keep the column scope independent of the rank/slot/search filters so selected
+  // specialization columns remain stable while the visible item rows narrow.
   const classToSpecs=new Map();
-  for(const spec of specs){
-    if(specFilter&&spec!==specFilter)continue;
-    const specRows=rows.filter(r=>r.spec===spec&&(!classFilter||r.class===classFilter));
-    if(!specRows.length)continue;
-    const className=specRows[0].class;
-    if(!classToSpecs.has(className))classToSpecs.set(className,[]);
-    classToSpecs.get(className).push(spec);
+  for(const row of rows){
+    if(!inClassScope(row)||!inSpecScope(row)||!row.spec||!row.class)continue;
+    if(!classToSpecs.has(row.class))classToSpecs.set(row.class,new Set());
+    classToSpecs.get(row.class).add(row.spec);
   }
   const classGroups=[...classToSpecs.entries()]
     .map(([className,classSpecs])=>({
       className,
       label:matrixClassLabel(className),
-      specs:classSpecs.sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)))
+      specs:[...classSpecs].sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)))
     }))
     .sort((a,b)=>a.label.localeCompare(b.label));
   const shownSpecs=classGroups.flatMap(group=>group.specs);
-  const filterSummary=[classFilter||'Alle Klassen',specFilter||'Alle Specs',rankFilter?rankLabel(rankFilter):'Alle Ränge',slotFilter||'Alle Slots'].join(' · ');
+
+  const classSummary=matrixSelectedClasses.length===0?'Alle Klassen':
+    matrixSelectedClasses.length===1?matrixSelectedClasses[0]:matrixSelectedClasses.length+' Klassen';
+  const specSummary=matrixSelectedSpecs.length===0?'Alle Specs':
+    matrixSelectedSpecs.length===1?matrixSelectedSpecs[0]:matrixSelectedSpecs.length+' Specs';
+  const slotSummary=matrixSelectedSlots.length===0?'Alle Slots':
+    matrixSelectedSlots.length===1?matrixSelectedSlots[0]:matrixSelectedSlots.length+' Slots';
+  const filterSummary=[classSummary,specSummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
   $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
 
   let h='<thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
@@ -2198,21 +2205,21 @@ function renderMatrix(){
   h+='</tr></thead><tbody>';
   for(const entry of shown){
     const bySpec={};
-    for(const r of entry.rows)bySpec[r.spec]=r;
+    for(const row of entry.rows)bySpec[row.spec]=row;
     h+='<tr><td><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+esc(entry.item)+'</button></td>';
     const itemType=matrixItemTypeLabel(entry.item);
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
-      const r=bySpec[spec];
-      if(!r)h+='<td><span class="empty">—</span></td>';
-      else h+='<td title="'+esc(r.slot)+' · '+rankLabel(r.rank)+'"><span class="cellrank '+rankClass(r.rank)+'">'+r.rank+'</span><span class="matrix-cell-slot">'+esc(r.slot)+'</span></td>';
+      const row=bySpec[spec];
+      if(!row)h+='<td><span class="empty">—</span></td>';
+      else h+='<td title="'+esc(row.slot)+' · '+rankLabel(row.rank)+'"><span class="cellrank '+rankClass(row.rank)+'">'+row.rank+'</span><span class="matrix-cell-slot">'+esc(row.slot)+'</span></td>';
     }
     h+='</tr>';
   }
   if(!shown.length)h+='<tr><td colspan="'+(shownSpecs.length+2)+'"><div class="empty-state">Keine Items passen zu dieser Filterkombination.</div></td></tr>';
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
-  $('matrixTable').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openMatrixItem(b.dataset.item,b)));
+  $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
 }
 function renderSpec(){
   const spec=$('specSelect').value;
