@@ -1392,26 +1392,28 @@ function applyMatrixPreset(id){
   const requestedClasses=Array.isArray(state.classes)?state.classes:(legacyClass?[legacyClass]:[]);
   matrixSelectedClasses=requestedClasses.filter(name=>availableClasses.includes(name));
 
-  const classScopedRows=rows.filter(r=>!matrixSelectedClasses.length||matrixSelectedClasses.includes(r.class));
-  const availableSpecs=[...new Set(classScopedRows.map(r=>r.spec).filter(Boolean))];
   const legacySpec=String(state.spec||'');
-  const requestedSpecs=Array.isArray(state.specs)?state.specs:(legacySpec?[legacySpec]:[]);
-
-  // Older saved views could pick a spec without first choosing a class.
+  const hasSpecArray=Array.isArray(state.specs);
+  const requestedSpecs=hasSpecArray?state.specs:(legacySpec?[legacySpec]:[]);
   if(!Array.isArray(state.classes)&&legacySpec&&!matrixSelectedClasses.length){
-    const inferredClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
-    matrixSelectedClasses=inferredClasses;
+    matrixSelectedClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
   }
-  matrixSelectedSpecs=requestedSpecs.filter(name=>availableSpecs.includes(name));
 
-  // Preserve old slot-only presets by making the full spec scope explicit.
   const legacySlot=String(state.slot||'');
   const requestedSlots=Array.isArray(state.slots)?state.slots:(legacySlot?[legacySlot]:[]);
+  // Old views could filter a slot without a class/spec. Make that legacy scope
+  // explicit so the new dependent Slot stage can still be displayed.
+  if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length&&!matrixSelectedClasses.length){
+    matrixSelectedClasses=[...availableClasses];
+  }
+
+  const classScopedRows=rows.filter(r=>!matrixSelectedClasses.length||matrixSelectedClasses.includes(r.class));
+  const availableSpecs=[...new Set(classScopedRows.map(r=>r.spec).filter(Boolean))];
+  matrixSelectedSpecs=requestedSpecs.filter(name=>availableSpecs.includes(name));
   if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
-    matrixSelectedSpecs=[...new Set(classScopedRows.map(r=>r.spec))];
+    matrixSelectedSpecs=availableSpecs;
   }
   matrixSelectedSlots=requestedSlots;
-
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
   $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
   renderMatrixFilterControls();
