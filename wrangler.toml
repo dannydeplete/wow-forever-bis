@@ -1,0 +1,7 @@
+name = "wow-forever-armory"
+main = "worker/wow-forever-armory.mjs"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[observability]
+enabled = true
