@@ -499,6 +499,52 @@ def main() -> int:
     for stable_id, count in item_usage.items():
         item_map[stable_id]["bisUsageCount"] = count
 
+    # Attach the full Knowledge Base tooltip and loot-source records to each
+    # canonical item. The metadata builder only emits items in the shared pool.
+    tooltip_count = 0
+    for item_record in item_map.values():
+        metadata = item_metadata.get(normalize(item_record.get("name")))
+        if not metadata:
+            continue
+        tooltip = metadata.get("tooltip")
+        if isinstance(tooltip, dict) and tooltip:
+            metadata_item_id = clean(metadata.get("id"))
+            canonical_item_id = clean(item_record.get("itemId"))
+            if metadata_item_id and canonical_item_id and metadata_item_id != canonical_item_id:
+                # The builder resolved ambiguous names only by a matching numeric
+                # ID or a unique exact name, so preserve the source record but
+                # make the cross-source ID difference explicit in provenance.
+                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "wow-forever-kb-exact-name"
+            else:
+                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "wow-forever-kb-id"
+            item_record["tooltip"] = tooltip
+            item_record.setdefault("fieldSources", {})["tooltip"] = "wow-forever-kb"
+            tooltip_count += 1
+        if not item_record.get("wowheadUrl") and metadata.get("wowhead"):
+            item_record["wowheadUrl"] = metadata["wowhead"]
+            item_record.setdefault("fieldSources", {})["wowheadUrl"] = "wow-forever-kb"
+        if not item_record.get("icon") and metadata.get("icon"):
+            item_record["icon"] = metadata["icon"]
+            item_record.setdefault("fieldSources", {})["icon"] = "wowsims-or-kb"
+        if item_record.get("quality") is None and metadata.get("quality") is not None:
+            item_record["quality"] = metadata["quality"]
+            item_record.setdefault("fieldSources", {})["quality"] = "wow-forever-kb"
+        if item_record.get("itemLevel") is None and metadata.get("item_level") is not None:
+            item_record["itemLevel"] = metadata["item_level"]
+            item_record.setdefault("fieldSources", {})["itemLevel"] = "wow-forever-kb"
+        if not item_record.get("itemClass") and metadata.get("item_class"):
+            item_record["itemClass"] = metadata["item_class"]
+            item_record.setdefault("fieldSources", {})["itemClass"] = "wow-forever-kb"
+        if not item_record.get("subclass") and metadata.get("subclass"):
+            item_record["subclass"] = metadata["subclass"]
+            item_record.setdefault("fieldSources", {})["subclass"] = "wow-forever-kb"
+        if not item_record.get("catalogSlot") and metadata.get("slot"):
+            item_record["catalogSlot"] = metadata["slot"]
+            item_record.setdefault("fieldSources", {})["catalogSlot"] = "wow-forever-kb"
+        if not item_record.get("classRestrictions") and metadata.get("classes"):
+            item_record["classRestrictions"] = metadata["classes"]
+            item_record.setdefault("fieldSources", {})["classRestrictions"] = "wow-forever-kb"
+
     # Expand the class/spec directory independently of current BiS coverage.
     # This lets the site list every supported specialization before every
     # specialization has a fully curated gear source.
@@ -711,6 +757,14 @@ def main() -> int:
                 "metricSpread", "simulatedAt",
             ],
             "note": "Damage and healing results use separate gear tracks and metric types. Static gear presets are not measured simulation results."
+        },
+        "itemTooltipSchema": {
+            "source": "wow-forever-kb",
+            "sourceItemsUrl": "https://gblaku.github.io/wow-forever-kb/api/items.json",
+            "sourceDetailsUrl": "https://gblaku.github.io/wow-forever-kb/api/item_sources.json",
+            "coverage": "only canonical items in the shared BiS/WoWSims item pool",
+            "fields": ["binding", "slot", "armor", "stats", "otherStats", "effects", "itemSet", "requiredLevel", "requiredReputation", "sellPriceCopper", "sources", "estimated"],
+            "note": "Tooltip values are source-backed. Missing values are omitted rather than inferred."
         },
         "legacy": {
             "currentDataPath": "data/current.json",
