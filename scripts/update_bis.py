@@ -202,7 +202,7 @@ def fetch_page(session: requests.Session, url: str) -> str:
     last_error = None
     for attempt in range(2):
         try:
-            response = session.get(url, timeout=(8, 12))
+            response = session.get(url, timeout=(4, 8))
             response.raise_for_status()
             if "text/html" not in response.headers.get("Content-Type", "text/html"):
                 raise ValueError(f"Unexpected content type at {url}")
