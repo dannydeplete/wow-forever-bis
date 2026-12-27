@@ -27,6 +27,18 @@ def main() -> int:
     args = parser.parse_args()
     model = json.loads(Path(args.model).read_text(encoding="utf-8"))
 
+    stat_rules = model.get("itemStatDisplayRules", {})
+    rating_rules = stat_rules.get("ratingPerPercent", {}) if isinstance(stat_rules, dict) else {}
+    expected_rating_keys = {"hit", "crit", "haste", "expertise", "dodge", "parry", "block"}
+    if set(rating_rules) != expected_rating_keys:
+        raise ValueError(f"Item stat display rules must define exactly {sorted(expected_rating_keys)}")
+    if any(float(value) <= 0 for value in rating_rules.values()):
+        raise ValueError("Item stat rating conversions must all be positive")
+    if stat_rules.get("source") != "wowsims-forever" or not stat_rules.get("sourcePath"):
+        raise ValueError("Item stat display rules must retain their WoWSims source provenance")
+    if stat_rules.get("sourceRef") and not __import__("re").fullmatch(r"[a-f0-9]{40}", str(stat_rules["sourceRef"])):
+        raise ValueError("Item stat display rules have an invalid WoWSims source ref")
+
     classes = unique_index(model.get("classes", []), "class")
     specs = unique_index(model.get("specs", []), "spec")
     profiles = unique_index(model.get("profiles", []), "profile")

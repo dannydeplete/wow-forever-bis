@@ -184,9 +184,11 @@ def main() -> int:
     DEFAULT_TRACK_BY_ROLE = {"dps": "damage", "tank": "tank", "healer": "healing"}
 
     item_metadata: dict[str, dict[str, Any]] = {}
+    item_stat_display_rules: dict[str, Any] = {}
     item_file = Path(args.items)
     if item_file.exists():
         payload = json.loads(item_file.read_text(encoding="utf-8"))
+        item_stat_display_rules = payload.get("statDisplayRules", {}) if isinstance(payload.get("statDisplayRules"), dict) else {}
         for item in payload.get("items", []):
             name = clean(item.get("name"))
             if name:
@@ -766,6 +768,7 @@ def main() -> int:
             ],
             "note": "Damage and healing results use separate gear tracks and metric types. Static gear presets are not measured simulation results."
         },
+        "itemStatDisplayRules": item_stat_display_rules,
         "itemTooltipSchema": {
             "preferredSource": "wow-forever-kb",
             "fallbackSource": "wowsims",

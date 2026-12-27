@@ -20,6 +20,20 @@ KB_ITEMS_URL = "https://gblaku.github.io/wow-forever-kb/api/items.json"
 KB_SOURCES_URL = "https://gblaku.github.io/wow-forever-kb/api/item_sources.json"
 SIMS_URL = "https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json"
 SIMS_TOOLTIPS_PATH = "tooltips.json"
+SIMS_MECHANICS_PATH = "ui/sim/constants/mechanics.ts"
+DEFAULT_RATING_PER_PERCENT = {
+    "hit": 10, "crit": 14, "haste": 10, "expertise": 10,
+    "dodge": 12, "parry": 15, "block": 5,
+}
+MECHANICS_CONSTANTS = {
+    "hit": "HIT_RATING_PER_HIT_PERCENT",
+    "crit": "CRIT_RATING_PER_CRIT_PERCENT",
+    "haste": "HASTE_RATING_PER_HASTE_PERCENT",
+    "expertise": "EXPERTISE_RATING_PER_EXPERTISE_PERCENT",
+    "dodge": "DODGE_RATING_PER_DODGE_PERCENT",
+    "parry": "PARRY_RATING_PER_PARRY_PERCENT",
+    "block": "BLOCK_RATING_PER_BLOCK_PERCENT",
+}
 HEADERS = {"User-Agent": "WoWForeverBiS/1.0 (build-time item tooltip metadata)"}
 
 STAT_FIELDS = (
@@ -43,6 +57,49 @@ def fetch_json(url: str):
     except Exception as exc:
         print(f"Warning: could not fetch {url}: {exc}")
         return None
+
+
+def fetch_text(url: str) -> str | None:
+    try:
+        response = requests.get(url, headers=HEADERS, timeout=(10, 90))
+        response.raise_for_status()
+        return response.text
+    except Exception as exc:
+        print(f"Warning: could not fetch {url}: {exc}")
+        return None
+
+
+def load_stat_display_rules(source_ref: str) -> dict[str, Any]:
+    """Read the exact Forever rating conversions from the pinned WoWSims source."""
+    url = f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/{SIMS_MECHANICS_PATH}"
+    text = fetch_text(url)
+    rules = dict(DEFAULT_RATING_PER_PERCENT)
+    source_mode = "verified-fallback"
+    missing = list(MECHANICS_CONSTANTS.values())
+    if text:
+        extracted = {}
+        for stat, constant in MECHANICS_CONSTANTS.items():
+            match = re.search(rf"export const {re.escape(constant)} = ([0-9]+(?:\\.[0-9]+)?);", text)
+            if match:
+                extracted[stat] = float(match.group(1))
+        if len(extracted) == len(MECHANICS_CONSTANTS):
+            rules = {key: int(value) if float(value).is_integer() else value for key, value in extracted.items()}
+            source_mode = "pinned-upstream-source"
+            missing = []
+        else:
+            missing = [constant for stat, constant in MECHANICS_CONSTANTS.items() if stat not in extracted]
+            print("Warning: incomplete WoWSims rating rules; using the last verified Forever values for: " + ", ".join(missing))
+    else:
+        print("Warning: WoWSims mechanics constants unavailable; using the last verified Forever rating values.")
+
+    return {
+        "ratingPerPercent": rules,
+        "source": "wowsims-forever",
+        "sourceRef": source_ref,
+        "sourcePath": SIMS_MECHANICS_PATH,
+        "sourceMode": source_mode,
+        "missingSourceConstants": missing,
+    }
 
 
 def as_int(value: Any) -> int | None:
@@ -395,6 +452,7 @@ def main() -> int:
     if not re.fullmatch(r"[a-f0-9]{40}", source_ref):
         source_ref = "master"
     sims_base = f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/assets/database/"
+    stat_display_rules = load_stat_display_rules(source_ref)
     sims_data = fetch_json(sims_base + "db.json") or fetch_json(SIMS_URL)
     sims_tooltips = fetch_json(sims_base + SIMS_TOOLTIPS_PATH)
     if not isinstance(sims_tooltips, dict):
@@ -548,6 +606,7 @@ def main() -> int:
 
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "statDisplayRules": stat_display_rules,
         "itemCount": len(output),
         "tooltipItemCount": kb_tooltip_count + wowsims_tooltip_count,
         "knowledgeBaseTooltipCount": kb_tooltip_count,
