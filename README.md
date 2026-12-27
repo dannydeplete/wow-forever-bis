@@ -30,7 +30,7 @@ WoWSims support is recorded separately from imported presets and BiS coverage. T
 
 ## Build and deployment
 
-GitHub Actions validates the Python data builders, refreshes/imports source snapshots where possible, builds the normalized model, and deploys the static site to GitHub Pages. If an external source fails, the workflow keeps the last known-good BiS snapshot rather than publishing partial data.
+GitHub Actions validates the Python data builders, refreshes/imports source snapshots where possible, builds the normalized model, and deploys the static site to GitHub Pages. If an external source fails, the workflow keeps the last known-good BiS snapshot rather than publishing partial data. A deliberate full class/spec source refresh can be triggered by a merge commit containing the marker `[refresh-bis]`; scheduled and manually dispatched refreshes remain supported as well.
 
 See [DATA_MODEL.md](DATA_MODEL.md) for the schema, source provenance and current data limitations.
 
