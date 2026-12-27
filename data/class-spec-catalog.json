@@ -1,0 +1,551 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedFrom": {
+    "repository": "https://github.com/wowsims/forever",
+    "commit": "98b4a38efcd3cfe77dc5c8004c21ad26121eb413",
+    "sourceObservedAt": "2026-12-27T09:41:17Z",
+    "license": "MIT",
+    "attributionRequired": true,
+    "note": "Catalog is curated from the upstream ui/specs module tree and preset names at the pinned commit. A shared simulator module can serve multiple talent-tree specializations."
+  },
+  "roleDefinitions": [
+    {
+      "id": "dps",
+      "name": "Damage Dealer"
+    },
+    {
+      "id": "tank",
+      "name": "Tank"
+    },
+    {
+      "id": "healer",
+      "name": "Healer"
+    }
+  ],
+  "classes": [
+    {
+      "id": "druid",
+      "name": "Druide",
+      "englishName": "Druid"
+    },
+    {
+      "id": "hunter",
+      "name": "Jäger",
+      "englishName": "Hunter"
+    },
+    {
+      "id": "mage",
+      "name": "Magier",
+      "englishName": "Mage"
+    },
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "englishName": "Paladin"
+    },
+    {
+      "id": "priest",
+      "name": "Priester",
+      "englishName": "Priest"
+    },
+    {
+      "id": "rogue",
+      "name": "Schurke",
+      "englishName": "Rogue"
+    },
+    {
+      "id": "shaman",
+      "name": "Schamane",
+      "englishName": "Shaman"
+    },
+    {
+      "id": "warlock",
+      "name": "Hexenmeister",
+      "englishName": "Warlock"
+    },
+    {
+      "id": "warrior",
+      "name": "Krieger",
+      "englishName": "Warrior"
+    }
+  ],
+  "specs": [
+    {
+      "id": "balance-druid",
+      "classId": "druid",
+      "name": "Balance Druid",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "druid/balance",
+        "protoSpec": "SpecBalanceDruid",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/druid/balance",
+        "buildNames": [
+          "Balance"
+        ]
+      }
+    },
+    {
+      "id": "feral-cat-druid",
+      "classId": "druid",
+      "name": "Feral Druid (Cat)",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "druid/feralcat",
+        "protoSpec": "SpecFeralCatDruid",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/druid/feralcat",
+        "buildNames": [
+          "Cat",
+          "Hybrid"
+        ]
+      }
+    },
+    {
+      "id": "feral-bear-druid",
+      "classId": "druid",
+      "name": "Feral Druid (Bear)",
+      "role": "tank",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "druid/feralbear",
+        "protoSpec": "SpecFeralBearDruid",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/druid/feralbear",
+        "buildNames": [
+          "Bear",
+          "Hybrid"
+        ]
+      }
+    },
+    {
+      "id": "restoration-druid",
+      "classId": "druid",
+      "name": "Restoration Druid",
+      "role": "healer",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "gear-planner-only",
+        "modulePath": "druid/restoration",
+        "protoSpec": "SpecRestorationDruid",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/druid/restoration",
+        "buildNames": [],
+        "limitation": "Gear planner only: the upstream module states that healing spells are not implemented, so this spec has no simulation."
+      }
+    },
+    {
+      "id": "beast-mastery-hunter",
+      "classId": "hunter",
+      "name": "Beast Mastery Hunter",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "hunter/dps",
+        "protoSpec": "SpecHunter",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
+        "buildNames": [
+          "BM"
+        ]
+      }
+    },
+    {
+      "id": "marksmanship-hunter",
+      "classId": "hunter",
+      "name": "Marksmanship Hunter",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "hunter/dps",
+        "protoSpec": "SpecHunter",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
+        "buildNames": [
+          "MM"
+        ]
+      }
+    },
+    {
+      "id": "survival-hunter",
+      "classId": "hunter",
+      "name": "Survival Hunter",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "hunter/dps",
+        "protoSpec": "SpecHunter",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
+        "buildNames": [
+          "SV",
+          "SV Weave",
+          "SV Melee"
+        ]
+      }
+    },
+    {
+      "id": "arcane-mage",
+      "classId": "mage",
+      "name": "Arcane Mage",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "mage/dps",
+        "protoSpec": "SpecMage",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
+        "buildNames": [
+          "Arcane",
+          "Arcane Fire"
+        ]
+      }
+    },
+    {
+      "id": "fire-mage",
+      "classId": "mage",
+      "name": "Fire Mage",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "mage/dps",
+        "protoSpec": "SpecMage",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
+        "buildNames": [
+          "Fire"
+        ]
+      }
+    },
+    {
+      "id": "frost-mage",
+      "classId": "mage",
+      "name": "Frost Mage",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "mage/dps",
+        "protoSpec": "SpecMage",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
+        "buildNames": [
+          "Frost Incin",
+          "Frost Med"
+        ]
+      }
+    },
+    {
+      "id": "frostfire-mage",
+      "classId": "mage",
+      "name": "Frostfire Mage",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "frost-mage",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "mage/dps",
+        "protoSpec": "SpecMage",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
+        "buildNames": [
+          "FFB"
+        ]
+      }
+    },
+    {
+      "id": "holy-paladin",
+      "classId": "paladin",
+      "name": "Holy Paladin",
+      "role": "healer",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "paladin/holy",
+        "protoSpec": "SpecHolyPaladin",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/paladin/holy",
+        "buildNames": [
+          "Holy Testing"
+        ]
+      }
+    },
+    {
+      "id": "protection-paladin",
+      "classId": "paladin",
+      "name": "Protection Paladin",
+      "role": "tank",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "paladin/protection",
+        "protoSpec": "SpecProtectionPaladin",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/paladin/protection",
+        "buildNames": [
+          "Balanced",
+          "Offensive"
+        ]
+      }
+    },
+    {
+      "id": "retribution-paladin",
+      "classId": "paladin",
+      "name": "Retribution Paladin",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "paladin/retribution",
+        "protoSpec": "SpecRetributionPaladin",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/paladin/retribution",
+        "buildNames": [
+          "Unsealed Wrath",
+          "Holy Shock"
+        ]
+      }
+    },
+    {
+      "id": "discipline-priest",
+      "classId": "priest",
+      "name": "Discipline Priest",
+      "role": "healer",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "priest/healer",
+        "protoSpec": "SpecHealerPriest",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/priest/healer",
+        "buildNames": [
+          "Disc Testing"
+        ]
+      }
+    },
+    {
+      "id": "holy-priest",
+      "classId": "priest",
+      "name": "Holy Priest",
+      "role": "healer",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "priest/healer",
+        "protoSpec": "SpecHealerPriest",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/priest/healer",
+        "buildNames": [
+          "Holy Testing"
+        ]
+      }
+    },
+    {
+      "id": "shadow-priest",
+      "classId": "priest",
+      "name": "Shadow Priest",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "priest/dps",
+        "protoSpec": "SpecDpsPriest",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/priest/dps",
+        "buildNames": [
+          "Shadow"
+        ]
+      }
+    },
+    {
+      "id": "assassination-rogue",
+      "classId": "rogue",
+      "name": "Assassination Rogue",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "rogue/dps",
+        "protoSpec": "SpecRogue",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/rogue/dps",
+        "buildNames": [
+          "Mutilate"
+        ]
+      }
+    },
+    {
+      "id": "combat-rogue",
+      "classId": "rogue",
+      "name": "Combat Rogue",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "rogue/dps",
+        "protoSpec": "SpecRogue",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/rogue/dps",
+        "buildNames": [
+          "Combat Sinister Strike",
+          "Combat Backstab",
+          "Combat Venom"
+        ]
+      }
+    },
+    {
+      "id": "subtlety-rogue",
+      "classId": "rogue",
+      "name": "Subtlety Rogue",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "rogue/dps",
+        "protoSpec": "SpecRogue",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/rogue/dps",
+        "buildNames": [
+          "Subtlety Death Mark",
+          "Hemo Seal Fate"
+        ]
+      }
+    },
+    {
+      "id": "elemental-shaman",
+      "classId": "shaman",
+      "name": "Elemental Shaman",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "shaman/elemental",
+        "protoSpec": "SpecElementalShaman",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/shaman/elemental",
+        "buildNames": [
+          "Elemental"
+        ]
+      }
+    },
+    {
+      "id": "enhancement-shaman",
+      "classId": "shaman",
+      "name": "Enhancement Shaman",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "shaman/enhancement",
+        "protoSpec": "SpecEnhancementShaman",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/shaman/enhancement",
+        "buildNames": [
+          "Enhancement"
+        ]
+      }
+    },
+    {
+      "id": "restoration-shaman",
+      "classId": "shaman",
+      "name": "Restoration Shaman",
+      "role": "healer",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "shaman/restoration",
+        "protoSpec": "SpecRestorationShaman",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/shaman/restoration",
+        "buildNames": [
+          "Restoration"
+        ]
+      }
+    },
+    {
+      "id": "affliction-warlock",
+      "classId": "warlock",
+      "name": "Affliction Warlock",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warlock/dps",
+        "protoSpec": "SpecWarlock",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
+        "buildNames": [
+          "Aff (Wrack)"
+        ]
+      }
+    },
+    {
+      "id": "demonology-warlock",
+      "classId": "warlock",
+      "name": "Demonology Warlock",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warlock/dps",
+        "protoSpec": "SpecWarlock",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
+        "buildNames": [
+          "Demo (Fire Brand)",
+          "Demo (Shadow Brand)"
+        ]
+      }
+    },
+    {
+      "id": "destruction-warlock",
+      "classId": "warlock",
+      "name": "Destruction Warlock",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warlock/dps",
+        "protoSpec": "SpecWarlock",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
+        "buildNames": [
+          "Destro"
+        ]
+      }
+    },
+    {
+      "id": "arms-warrior",
+      "classId": "warrior",
+      "name": "Arms Warrior",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warrior/dps",
+        "protoSpec": "SpecDpsWarrior",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warrior/dps",
+        "buildNames": [
+          "Arms"
+        ]
+      }
+    },
+    {
+      "id": "fury-warrior",
+      "classId": "warrior",
+      "name": "Fury Warrior",
+      "role": "dps",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warrior/dps",
+        "protoSpec": "SpecDpsWarrior",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warrior/dps",
+        "buildNames": [
+          "Fury"
+        ]
+      }
+    },
+    {
+      "id": "protection-warrior",
+      "classId": "warrior",
+      "name": "Protection Warrior",
+      "role": "tank",
+      "specializationType": "talent-tree",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warrior/protection",
+        "protoSpec": "SpecProtectionWarrior",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warrior/protection",
+        "buildNames": [
+          "Balanced",
+          "Offensive"
+        ]
+      }
+    }
+  ]
+}
