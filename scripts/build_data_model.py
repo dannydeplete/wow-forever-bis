@@ -230,7 +230,7 @@ def main() -> int:
 
         faction_id = slug(faction_name)
         class_id = CLASS_IDS.get(class_name, slug(class_name))
-        spec_id = slug(spec_name)
+        spec_id = clean(row.get("specId")) or slug(spec_name)
         catalog_spec = catalog_spec_lookup.get(spec_id, {})
         role = clean(catalog_spec.get("role")) or ROLE_BY_SPEC.get(normalize(spec_name), "unknown")
         gear_track_id = clean(row.get("gearTrackId")) or DEFAULT_TRACK_BY_ROLE.get(role, "unclassified")
@@ -556,7 +556,7 @@ def main() -> int:
     # specialization has a fully curated gear source.
     bis_coverage: dict[str, dict[str, Any]] = {}
     for row in rows:
-        spec_id = slug(row.get("spec"))
+        spec_id = clean(row.get("specId")) or slug(row.get("spec"))
         faction_id = slug(row.get("faction") or "Unknown")
         source_id = source_for_url(clean(row.get("source"))) or "zockify"
         record = bis_coverage.setdefault(spec_id, {
@@ -737,7 +737,7 @@ def main() -> int:
             "schemaVersion": class_spec_catalog.get("schemaVersion", "1.0.0"),
             "source": class_spec_catalog.get("generatedFrom", {}),
             "roleDefinitions": class_spec_catalog.get("roleDefinitions", []),
-            "note": "The catalog lists the complete class/spec structure independently of BiS data coverage. Simulator modules can serve multiple talent-tree specializations.",
+            "note": "The catalog lists all class/spec and source-listed build variants independently of BiS data coverage. Simulator modules can serve multiple talent-tree specializations.",
         },
         "coverage": {
             "phase": phase,
