@@ -636,7 +636,7 @@ function saveCurrentMatrixPreset(){
   const existing=matrixPresets.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
   const id=existing?.id||('matrix-view-'+Date.now());
   const preset={id,name,state:matrixPresetState(),updatedAt:new Date().toISOString()};
-  matrixPresets=existing?matrixPresets.map(p=>p.id===id?preset:preset).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i):[...matrixPresets,preset];
+  matrixPresets=existing?matrixPresets.map(p=>p.id===id?preset:p):[...matrixPresets,preset];
   if(!writeMatrixPresets())return;
   renderMatrixPresetOptions(id);
   $('matrixPresetName').value=name;
@@ -671,8 +671,9 @@ function deleteCurrentMatrixPreset(){
   const id=$('matrixPresetSelect').value;
   if(!id)return;
   const preset=matrixPresets.find(p=>p.id===id);
+  const previous=matrixPresets;
   matrixPresets=matrixPresets.filter(p=>p.id!==id);
-  if(!writeMatrixPresets())return;
+  if(!writeMatrixPresets()){matrixPresets=previous;return;}
   renderMatrixPresetOptions();
   $('matrixPresetName').value='';
   $('matrixPresetStatus').textContent=preset?'Ansicht „'+preset.name+'“ gelöscht.':'Ansicht gelöscht.';
@@ -937,7 +938,7 @@ function renderMatrix(){
     (!specFilter||s===specFilter)
   );
   const filterSummary=[classFilter||'Alle Klassen',specFilter||'Alle Specs',rankFilter?rankLabel(rankFilter):'Alle Ränge',slotFilter||'Alle Slots'].join(' · ');
-  $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klick auf einen Itemnamen öffnet die Item-Suche.';
+  $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klick auf einen Itemnamen öffnet die Item-Details. Zurück führt direkt in diese Matrix-Ansicht.';
   let h='<thead><tr><th>Item</th>'+shownSpecs.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>';
   for(const entry of shown){
     const bySpec={};
