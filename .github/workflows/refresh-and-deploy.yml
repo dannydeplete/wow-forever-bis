@@ -79,9 +79,6 @@ jobs:
         if: steps.refresh.outcome == 'failure'
         run: echo "::warning::BiS refresh did not complete. The last known-good JSON will be deployed unchanged."
 
-      - name: Build lightweight BiS item metadata
-        run: python scripts/build_bis_item_metadata.py --bis data/current.json --output data/bis-items.json
-
       - name: Import WoWSims gear presets
         id: wowsims
         continue-on-error: true
@@ -90,6 +87,9 @@ jobs:
       - name: Report WoWSims preset fallback
         if: steps.wowsims.outcome == 'failure'
         run: echo "::warning::WoWSims presets could not be refreshed. The normalized model will be built without the new preset snapshot."
+
+      - name: Build enriched shared item tooltips and loot sources
+        run: python scripts/build_bis_item_metadata.py --bis data/current.json --wowsims-presets data/wowsims-presets.json --output data/bis-items.json
 
       - name: Build normalized data model
         run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --wowsims-presets data/wowsims-presets.json --catalog data/class-spec-catalog.json --output data/model.json

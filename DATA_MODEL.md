@@ -50,7 +50,7 @@ A catalog entry is not a claim that the spec has a complete or validated BiS lis
 
 Each BiS entry records its source ID, source URL and source update date when exposed by the source.
 
-Each item stores a `fieldSources` map so later source-priority rules can tell where individual values came from (for example, item quality, item level, icon and Wowhead link). A missing or unverified value is kept empty rather than being presented as authoritative.
+Each item stores a `fieldSources` map so later source-priority rules can tell where individual values came from (for example, item quality, item level, icon and Wowhead link). The nested `tooltip` record contains the Knowledge Base item stats and loot-source rows used by the WoW-style hover and comparison tooltips. A missing or unverified value is kept empty rather than being presented as authoritative.
 
 The initial source registry includes Zockify, WoW Forever KB and WoWSims. Registry presence does not imply that every source currently supplies BiS rankings. Actual field provenance is recorded per item.
 
@@ -110,3 +110,10 @@ The model declares German (`de-DE`) as the enabled default locale and English (`
 ## Validation
 
 The deployment runs `scripts/validate_data_model.py` after generation. It checks unique IDs, class/spec/profile/item references, role-to-gear-track compatibility, healer-specific track semantics, preset metric consistency, duplicate equipment slots, item resolution counts and track-level coverage counters. Known unresolved upstream item tokens are allowed but must remain explicitly unresolved.
+
+
+## Item tooltip data
+
+The deployment enriches each shared canonical item with the matching WoW Forever Knowledge Base record when an exact name and, where available, item ID can be confirmed. The tooltip object contains item level, required level, binding, slot, armor/subclass, armor value, weapon damage/speed/DPS, numeric stats, additional stats, equip/use effects, set name, reputation requirements, sell price, description, estimated-data status and detailed acquisition sources.
+
+Loot sources are kept as separate records with kind, source/NPC/quest/object ID, name, zone, extra context, drop chance and a Wowhead link. The frontend displays only values actually supplied by the source. Missing durability or unprovided stat fields are not synthesized. The data validator checks tooltip structure, stat maps, effects, source records, drop chance ranges and source-link formats.

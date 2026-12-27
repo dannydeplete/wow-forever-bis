@@ -34,6 +34,35 @@ def main() -> int:
     unique_index(model.get("bisEntries", []), "BiS entry")
     presets = unique_index(model.get("simPresets", []), "sim preset")
 
+    tooltip_count = 0
+    tooltip_source_count = 0
+    for item in items.values():
+        tooltip = item.get("tooltip")
+        if tooltip is None:
+            continue
+        if not isinstance(tooltip, dict):
+            raise ValueError(f"Item {item['id']} tooltip must be an object")
+        if not isinstance(tooltip.get("stats", {}), dict):
+            raise ValueError(f"Item {item['id']} tooltip stats must be an object")
+        if not isinstance(tooltip.get("effects", []), list):
+            raise ValueError(f"Item {item['id']} tooltip effects must be an array")
+        if not isinstance(tooltip.get("sources", []), list):
+            raise ValueError(f"Item {item['id']} tooltip sources must be an array")
+        quality = tooltip.get("quality")
+        if quality is not None and not 0 <= int(quality) <= 7:
+            raise ValueError(f"Item {item['id']} has invalid tooltip quality {quality!r}")
+        for source in tooltip.get("sources", []):
+            if not isinstance(source, dict) or not source.get("kind"):
+                raise ValueError(f"Item {item['id']} has a malformed loot source")
+            chance = source.get("chance")
+            if chance is not None and not 0 <= float(chance) <= 100:
+                raise ValueError(f"Item {item['id']} has invalid drop chance {chance!r}")
+            link = source.get("wowhead")
+            if link and not str(link).startswith(("https://", "http://")):
+                raise ValueError(f"Item {item['id']} has an invalid source link")
+            tooltip_source_count += 1
+        tooltip_count += 1
+
     for spec in specs.values():
         if spec.get("classId") not in classes:
             raise ValueError(f"Spec {spec['id']} references unknown class {spec.get('classId')!r}")
@@ -115,7 +144,8 @@ def main() -> int:
     print(
         f"Validated model: {len(classes)} classes, {len(specs)} specs, "
         f"{len(items)} items, {len(model.get('bisEntries', []))} BiS entries, "
-        f"{len(presets)} gear presets; healer tracks and cross-references are consistent."
+        f"{len(presets)} gear presets, {tooltip_count} item tooltips and "
+        f"{tooltip_source_count} loot sources; healer tracks and cross-references are consistent."
     )
     return 0
 
