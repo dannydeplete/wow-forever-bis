@@ -1186,6 +1186,15 @@ function catalogItemRecord(itemId,rawName){
   const sim=normalized?wowSimsItemByName.get(normalized)||{}:{};
   const scaling=sim.scalingOptions&&typeof sim.scalingOptions==='object'?sim.scalingOptions:{};
   const defaultScale=scaling['0']||{};
+  const fallbackStats={...(source.stats&&typeof source.stats==='object'?source.stats:{})};
+  for(const key of [
+    'agility','strength','stamina','intellect','spirit','attack_power','ranged_attack_power',
+    'hit','crit','haste','spell_power','healing','spell_damage','mp5','defense','dodge',
+    'parry','block','block_value','bonus_armor','fire_res','frost_res','nature_res',
+    'shadow_res','arcane_res','expertise'
+  ]){
+    if(source[key]!==undefined&&source[key]!==null&&Number(source[key])!==0)fallbackStats[key]=Number(source[key]);
+  }
   const tooltip=existingTooltip||{
     itemId:source.itemId||source.id||sim.id||null,
     quality:source.quality??sim.quality??null,
@@ -1201,7 +1210,7 @@ function catalogItemRecord(itemId,rawName){
     speed:source.speed??sim.weaponSpeed??null,
     dps:source.dps??defaultScale.unroundedDps??null,
     armor:source.armor??null,
-    stats:source.stats&&typeof source.stats==='object'?source.stats:{},
+    stats:fallbackStats,
     otherStats:Array.isArray(source.otherStats)?source.otherStats:[],
     effects:Array.isArray(source.effects)?source.effects:[],
     itemSet:source.itemSet||null,
