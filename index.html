@@ -367,6 +367,18 @@ body.matrix-item-dialog-open{overflow:hidden}
 .matrix .matrix-type-head{min-width:145px}
 .matrix .matrix-class-head{background:#1b2a3a;color:#f0d18e;text-align:center;font-size:12px;font-weight:850;letter-spacing:.04em;border-bottom:1px solid #80673b;padding:9px 10px}
 .matrix .matrix-spec-head{background:#131e2a;color:#d4deea;text-align:center;font-size:11px;font-weight:750;padding:8px 9px;border-bottom:1px solid #344558}
+.matrix .matrix-spec-head{width:66px;min-width:56px;max-width:76px;white-space:normal;line-height:1.2;padding:7px 4px;overflow-wrap:anywhere}
+.matrix td.matrix-bis-cell,.matrix td.matrix-empty-cell{width:52px;min-width:48px;max-width:56px;padding:0 3px;text-align:center;white-space:nowrap}
+.matrix td.matrix-bis-cell{font-size:13px;font-weight:850;border-right-color:#263747}
+.matrix .matrix-cell-rank{display:block;width:100%;line-height:1;padding:13px 0}
+.matrix td.matrix-bis-cell.r1{background:#163b2d;color:#8de4bd}
+.matrix td.matrix-bis-cell.r2{background:#403219;color:#f5cf7a}
+.matrix td.matrix-bis-cell.r3{background:#402522;color:#f1a39c}
+.matrix tr:hover td.matrix-bis-cell.r1{background:#1b4938}
+.matrix tr:hover td.matrix-bis-cell.r2{background:#4b3b20}
+.matrix tr:hover td.matrix-bis-cell.r3{background:#4b2d29}
+.matrix td.matrix-empty-cell{background:#0f161e}
+.matrix tr:hover td.matrix-empty-cell{background:#192838}
 .matrix .matrix-item-type{min-width:145px;color:#91a5b8;font-size:10px;line-height:1.35;white-space:normal}
 .matrix .matrix-cell-slot{color:#aab8c7;margin-left:5px;font-size:10px}
 .matrix .matrix-class-head+th{border-left:2px solid #405269}
@@ -2222,8 +2234,8 @@ function renderMatrix(){
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
       const row=bySpec[spec];
-      if(!row)h+='<td><span class="empty">—</span></td>';
-      else h+='<td title="'+esc(row.slot)+' · '+rankLabel(row.rank)+'"><span class="cellrank '+rankClass(row.rank)+'">'+row.rank+'</span><span class="matrix-cell-slot">'+esc(row.slot)+'</span></td>';
+      if(!row)h+='<td class="matrix-empty-cell"><span class="empty">—</span></td>';
+      else h+='<td class="matrix-bis-cell '+rankClass(row.rank)+'" title="'+esc(row.slot)+' · '+rankLabel(row.rank)+'" aria-label="'+esc(rankLabel(row.rank)+' · '+row.slot)+'"><span class="matrix-cell-rank">'+Number(row.rank)+'</span></td>';
     }
     h+='</tr>';
   }
