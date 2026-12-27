@@ -149,6 +149,7 @@ def main() -> int:
     parser.add_argument("--bis", default="data/current.json")
     parser.add_argument("--items", default="data/bis-items.json")
     parser.add_argument("--wowsims-presets", default="data/wowsims-presets.json")
+    parser.add_argument("--catalog", default="data/class-spec-catalog.json")
     parser.add_argument("--output", default="data/model.json")
     args = parser.parse_args()
 
@@ -159,6 +160,15 @@ def main() -> int:
     rows = bis.get("data", [])
     if not isinstance(rows, list) or not rows:
         raise ValueError("BiS data must contain a non-empty 'data' array")
+
+    catalog_path = Path(args.catalog)
+    if not catalog_path.exists():
+        raise FileNotFoundError(f"Class/spec catalog not found: {catalog_path}")
+    class_spec_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog_classes = class_spec_catalog.get("classes", [])
+    catalog_specs = class_spec_catalog.get("specs", [])
+    if not catalog_classes or not catalog_specs:
+        raise ValueError("Class/spec catalog must contain classes and specs")
 
     item_metadata: dict[str, dict[str, Any]] = {}
     item_file = Path(args.items)
@@ -446,6 +456,96 @@ def main() -> int:
     for stable_id, count in item_usage.items():
         item_map[stable_id]["bisUsageCount"] = count
 
+    # Expand the class/spec directory independently of current BiS coverage.
+    # This lets the site list every supported specialization before every
+    # specialization has a fully curated gear source.
+    bis_coverage: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        spec_id = slug(row.get("spec"))
+        faction_id = slug(row.get("faction") or "Unknown")
+        source_id = source_for_url(clean(row.get("source"))) or "zockify"
+        record = bis_coverage.setdefault(spec_id, {
+            "status": "seed-data-present",
+            "factions": [],
+            "sourceIds": [],
+            "entryCount": 0,
+        })
+        if faction_id not in record["factions"]:
+            record["factions"].append(faction_id)
+        if source_id not in record["sourceIds"]:
+            record["sourceIds"].append(source_id)
+        record["entryCount"] += 1
+
+    preset_counts: Counter[tuple[str, str]] = Counter(
+        (clean(preset.get("classId")), clean(preset.get("specId")))
+        for preset in sim_presets
+    )
+
+    class_roles: dict[str, set[str]] = defaultdict(set)
+    for catalog_spec in catalog_specs:
+        class_id = clean(catalog_spec.get("classId"))
+        role = clean(catalog_spec.get("role"))
+        if class_id and role:
+            class_roles[class_id].add(role)
+
+    for catalog_class in catalog_classes:
+        class_id = clean(catalog_class.get("id"))
+        if not class_id:
+            continue
+        existing = classes.get(class_id, {})
+        classes[class_id] = {
+            **existing,
+            "id": class_id,
+            "name": existing.get("name") or clean(catalog_class.get("name")),
+            "englishName": clean(catalog_class.get("englishName")) or existing.get("englishName") or clean(catalog_class.get("name")),
+            "roles": sorted(class_roles.get(class_id, set())),
+        }
+
+    for catalog_spec in catalog_specs:
+        spec_id = clean(catalog_spec.get("id"))
+        class_id = clean(catalog_spec.get("classId"))
+        if not spec_id or not class_id:
+            continue
+
+        simulator = dict(catalog_spec.get("simulator") or {})
+        imported_preset_count = preset_counts.get((class_id, spec_id), 0)
+        simulator["importedPresetCount"] = imported_preset_count
+        simulator["presetImportStatus"] = "imported" if imported_preset_count else "not-yet-imported"
+        simulator["upstreamCommit"] = class_spec_catalog.get("generatedFrom", {}).get("commit")
+
+        coverage = bis_coverage.get(spec_id, {
+            "status": "not-yet-imported",
+            "factions": [],
+            "sourceIds": [],
+            "entryCount": 0,
+        })
+        existing = specs.get(spec_id, {})
+        specs[spec_id] = {
+            **existing,
+            "id": spec_id,
+            "name": clean(catalog_spec.get("name")) or existing.get("name") or spec_id,
+            "classId": class_id,
+            "role": clean(catalog_spec.get("role")) or existing.get("role") or "unknown",
+            "specializationType": clean(catalog_spec.get("specializationType")) or "talent-tree",
+            "parentSpecId": catalog_spec.get("parentSpecId"),
+            "simulator": simulator,
+            "bisCoverage": {
+                **coverage,
+                "factions": sorted(coverage.get("factions", [])),
+                "sourceIds": sorted(coverage.get("sourceIds", [])),
+            },
+        }
+
+    # Preserve any source-discovered spec that is not yet in the curated catalog.
+    for spec_id, record in specs.items():
+        if not record.get("bisCoverage"):
+            record["bisCoverage"] = bis_coverage.get(spec_id, {
+                "status": "not-yet-imported",
+                "factions": [],
+                "sourceIds": [],
+                "entryCount": 0,
+            })
+
     ordered_slots = []
     for index, (slot_id, slot_name) in enumerate(slot_names.items()):
         ordered_slots.append({"id": slot_id, "name": slot_name, "order": index})
@@ -499,6 +599,12 @@ def main() -> int:
         "schemaVersion": "1.0.0",
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "game": {"id": "wow-forever", "name": "WoW Forever"},
+        "catalog": {
+            "schemaVersion": class_spec_catalog.get("schemaVersion", "1.0.0"),
+            "source": class_spec_catalog.get("generatedFrom", {}),
+            "roleDefinitions": class_spec_catalog.get("roleDefinitions", []),
+            "note": "The catalog lists the complete class/spec structure independently of BiS data coverage. Simulator modules can serve multiple talent-tree specializations.",
+        },
         "coverage": {
             "phase": phase,
             "scope": clean(meta.get("scope")) or "Current BiS source coverage",
