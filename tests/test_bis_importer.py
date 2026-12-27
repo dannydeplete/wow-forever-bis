@@ -82,7 +82,7 @@ class BisImporterTests(unittest.TestCase):
         self.assertEqual(len(specs), 35)
         self.assertEqual(len({s["class_id"] for s in specs}), 9)
         self.assertEqual(len({s["source_path"] for s in specs}), 35)
-        self.assertNotIn("zockify", update_bis.SOURCE_ID)
+        self.assertEqual(update_bis.SOURCE_ID, "wow-forever-bis-list")
 
     def test_parses_alliance_and_horde_slot_override(self):
         rows, slot_order, source_page, _ = update_bis.parse_page(fixture(), self.spec)
