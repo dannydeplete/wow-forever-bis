@@ -1898,11 +1898,30 @@ function matrixAvailableRowsForSelectedClasses(){
   const selected=new Set(matrixSelectedClasses);
   return rows.filter(r=>!selected.size||selected.has(r.class));
 }
+function matrixRowsForSelectedSpecs(){
+  const selected=new Set(matrixSelectedSpecs);
+  return matrixAvailableRowsForSelectedClasses().filter(row=>selected.has(row.spec));
+}
+function matrixAvailableRarityIds(){
+  const available=new Set();
+  for(const row of matrixRowsForSelectedSpecs()){
+    const quality=matrixItemRarity(row.item);
+    if(quality!==null)available.add(quality);
+  }
+  return MATRIX_RARITIES.filter(rarity=>available.has(rarity.id));
+}
+function matrixRowPassesSelectedRarity(row){
+  if(!matrixSelectedRarities.length)return true;
+  const quality=matrixItemRarity(row.item);
+  if(quality===null&&!bisMetadataLoaded)return true;
+  return quality!==null&&matrixSelectedRarities.includes(quality);
+}
 function reconcileMatrixFilterSelections(){
   const availableClasses=new Set(matrixAvailableClasses());
   matrixSelectedClasses=[...new Set(matrixSelectedClasses)].filter(name=>availableClasses.has(name));
   if(!matrixSelectedClasses.length){
     matrixSelectedSpecs=[];
+    matrixSelectedRarities=[];
     matrixSelectedSlots=[];
     return;
   }
@@ -1910,11 +1929,23 @@ function reconcileMatrixFilterSelections(){
   const availableSpecs=new Set(classRows.map(r=>r.spec).filter(Boolean));
   matrixSelectedSpecs=[...new Set(matrixSelectedSpecs)].filter(name=>availableSpecs.has(name));
   if(!matrixSelectedSpecs.length){
+    matrixSelectedRarities=[];
     matrixSelectedSlots=[];
     return;
   }
+  const rarityAvailable=matrixAvailableRarityIds();
+  if(bisMetadataLoaded||rarityAvailable.length){
+    const availableRarities=new Set(rarityAvailable.map(rarity=>rarity.id));
+    matrixSelectedRarities=[...new Set(matrixSelectedRarities.map(Number))]
+      .filter(id=>availableRarities.has(id));
+  }else{
+    matrixSelectedRarities=[...new Set(matrixSelectedRarities.map(Number))]
+      .filter(id=>Number.isInteger(id)&&id>=0&&id<=7);
+  }
   const selectedSpecs=new Set(matrixSelectedSpecs);
-  const availableSlots=new Set(classRows.filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean));
+  const availableSlots=new Set(classRows
+    .filter(row=>selectedSpecs.has(row.spec)&&matrixRowPassesSelectedRarity(row))
+    .map(row=>row.slot).filter(Boolean));
   matrixSelectedSlots=[...new Set(matrixSelectedSlots)].filter(slot=>availableSlots.has(slot));
 }
 function matrixFilterChip(label,attribute,value,pressed,title=''){
@@ -1954,6 +1985,25 @@ function renderMatrixSpecFilters(){
   }
   host.innerHTML=html;
 }
+function renderMatrixRarityFilters(){
+  const step=$('matrixRarityFilterStep');
+  const host=$('matrixRarityFilters');
+  if(!matrixSelectedSpecs.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  let available=matrixAvailableRarityIds();
+  if(!available.length&&!bisMetadataLoaded)available=MATRIX_RARITIES;
+  const selected=new Set(matrixSelectedRarities);
+  let html=matrixFilterChip('Alle Seltenheiten','matrix-rarity','',selected.size===0);
+  html+=available.map(rarity=>
+    '<button type="button" class="matrix-filter-chip matrix-rarity-chip quality-q'+rarity.id+'" data-matrix-rarity="'+rarity.id+'" aria-pressed="'+selected.has(rarity.id)+'" title="'+esc(rarity.name)+'">'+esc(rarity.name)+'</button>'
+  ).join('');
+  if(!available.length)html+='<span class="matrix-filter-empty">Für diese Auswahl sind keine Seltenheitsdaten verfügbar.</span>';
+  host.innerHTML=html;
+}
 function renderMatrixSlotFilters(){
   const step=$('matrixSlotFilterStep');
   const host=$('matrixSlotFilters');
@@ -1963,9 +2013,8 @@ function renderMatrixSlotFilters(){
     return;
   }
   step.hidden=false;
-  const selectedSpecs=new Set(matrixSelectedSpecs);
-  const available=[...new Set(matrixAvailableRowsForSelectedClasses()
-    .filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean))]
+  const available=[...new Set(matrixRowsForSelectedSpecs()
+    .filter(matrixRowPassesSelectedRarity).map(row=>row.slot).filter(Boolean))]
     .sort((a,b)=>{
       const ai=MATRIX_SLOT_ORDER.indexOf(a),bi=MATRIX_SLOT_ORDER.indexOf(b);
       return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
@@ -1978,12 +2027,14 @@ function renderMatrixFilterControls(){
   reconcileMatrixFilterSelections();
   renderMatrixClassFilters();
   renderMatrixSpecFilters();
+  renderMatrixRarityFilters();
   renderMatrixSlotFilters();
 }
 function handleMatrixClassFilter(value){
   if(!value){
     matrixSelectedClasses=[];
     matrixSelectedSpecs=[];
+    matrixSelectedRarities=[];
     matrixSelectedSlots=[];
   }else if(matrixSelectedClasses.includes(value)){
     matrixSelectedClasses=matrixSelectedClasses.filter(name=>name!==value);
@@ -1996,11 +2047,26 @@ function handleMatrixClassFilter(value){
 function handleMatrixSpecFilter(value){
   if(!value){
     matrixSelectedSpecs=[];
+    matrixSelectedRarities=[];
     matrixSelectedSlots=[];
   }else if(matrixSelectedSpecs.includes(value)){
     matrixSelectedSpecs=matrixSelectedSpecs.filter(name=>name!==value);
   }else{
     matrixSelectedSpecs=[...matrixSelectedSpecs,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixRarityFilter(value){
+  if(value===''||value===null||value===undefined){
+    matrixSelectedRarities=[];
+  }else{
+    const rarity=Number(value);
+    if(matrixSelectedRarities.includes(rarity)){
+      matrixSelectedRarities=matrixSelectedRarities.filter(id=>id!==rarity);
+    }else{
+      matrixSelectedRarities=[...matrixSelectedRarities,rarity];
+    }
   }
   renderMatrixFilterControls();
   renderMatrix();
