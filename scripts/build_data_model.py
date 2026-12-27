@@ -399,6 +399,7 @@ def main() -> int:
 
         if not clean(target.get("itemId")):
             target["itemId"] = upstream_id
+            target.setdefault("fieldSources", {})["itemId"] = "wowsims"
         for model_field, upstream_field in (
             ("quality", "quality"),
             ("itemLevel", "itemLevel"),
@@ -497,6 +498,16 @@ def main() -> int:
         "items": sorted(item_map.values(), key=lambda value: value["name"].casefold()),
         "bisEntries": entries,
         "simPresets": sim_presets,
+        "simulationResults": [],
+        "simulationResultsSchema": {
+            "status": "not-yet-populated",
+            "requiredContext": [
+                "profileId", "specId", "gearItemIds", "talents", "rotation",
+                "encounter", "buffs", "debuffs", "consumables", "professions",
+                "simulatorVersion", "iterations", "dpsMean", "simulatedAt",
+            ],
+            "note": "Gear presets are not simulation results. Only measured runs with their full configuration belong here.",
+        },
         "legacy": {
             "currentDataPath": "data/current.json",
             "note": "The legacy file remains available while the frontend migrates to this normalized model.",
