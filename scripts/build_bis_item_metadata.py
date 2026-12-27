@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +20,11 @@ import requests
 KB_ITEMS_URL = "https://gblaku.github.io/wow-forever-kb/api/items.json"
 KB_SOURCES_URL = "https://gblaku.github.io/wow-forever-kb/api/item_sources.json"
 SIMS_URL = "https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json"
+LAST_VERIFIED_WOWSIMS_SOURCE_REF = "98b4a38efcd3cfe77dc5c8004c21ad26121eb413"
+LAST_VERIFIED_SIM_TOOLTIPS_URL = (
+    "https://raw.githubusercontent.com/wowsims/forever/"
+    + LAST_VERIFIED_WOWSIMS_SOURCE_REF + "/assets/database/tooltips.json"
+)
 SIMS_TOOLTIPS_PATH = "tooltips.json"
 SIMS_MECHANICS_PATH = "ui/sim/constants/mechanics.ts"
 DEFAULT_RATING_PER_PERCENT = {
@@ -50,23 +56,33 @@ def normalize(value: Any) -> str:
 
 
 def fetch_json(url: str):
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=(10, 90))
-        response.raise_for_status()
-        return response.json()
-    except Exception as exc:
-        print(f"Warning: could not fetch {url}: {exc}")
-        return None
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, headers=HEADERS, timeout=(10, 90))
+            response.raise_for_status()
+            return response.json()
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(attempt + 1)
+    print(f"Warning: could not fetch {url} after 3 attempts: {last_error}")
+    return None
 
 
 def fetch_text(url: str) -> str | None:
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=(10, 90))
-        response.raise_for_status()
-        return response.text
-    except Exception as exc:
-        print(f"Warning: could not fetch {url}: {exc}")
-        return None
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, headers=HEADERS, timeout=(10, 90))
+            response.raise_for_status()
+            return response.text
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(attempt + 1)
+    print(f"Warning: could not fetch {url} after 3 attempts: {last_error}")
+    return None
 
 
 def load_stat_display_rules(source_ref: str) -> dict[str, Any]:
@@ -450,13 +466,17 @@ def main() -> int:
 
     source_ref = str(wowsims_payload.get("source", {}).get("sourceRef") or "").strip()
     if not re.fullmatch(r"[a-f0-9]{40}", source_ref):
-        source_ref = "master"
+        # The preset importer can temporarily fail on GitHub raw-content 503s.
+        # Keep the last verified immutable upstream snapshot instead of writing
+        # an unversioned "master" ref into the model's tooltip rules.
+        source_ref = LAST_VERIFIED_WOWSIMS_SOURCE_REF
+        print("Warning: no current WoWSims preset snapshot; using last verified item-data revision " + source_ref)
     sims_base = f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/assets/database/"
     stat_display_rules = load_stat_display_rules(source_ref)
     sims_data = fetch_json(sims_base + "db.json") or fetch_json(SIMS_URL)
-    sims_tooltips = fetch_json(sims_base + SIMS_TOOLTIPS_PATH)
+    sims_tooltips = fetch_json(sims_base + SIMS_TOOLTIPS_PATH) or fetch_json(LAST_VERIFIED_SIM_TOOLTIPS_URL)
     if not isinstance(sims_tooltips, dict):
-        print("Warning: WoWSims item tooltip index could not be loaded; KB tooltips remain available.")
+        print("Warning: WoWSims item tooltip index unavailable after retries; KB tooltips remain available.")
 
     sims_by_name: dict[str, list[dict[str, Any]]] = defaultdict(list)
     sims_by_id: dict[str, dict[str, Any]] = {}
