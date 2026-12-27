@@ -1330,15 +1330,19 @@ function renderMatrixPresetOptions(selectedId=''){
   select.value=matrixPresets.some(p=>p.id===selectedId)?selectedId:'';
   $('deleteMatrixPreset').disabled=!select.value;
 }
+let matrixSelectedClasses=[];
+let matrixSelectedSpecs=[];
+let matrixSelectedSlots=[];
+
 function matrixPresetState(){
   return {
     faction:activeFaction,
     search:$('matrixSearch').value,
-    className:$('matrixClass').value,
-    spec:$('matrixSpec').value,
+    classes:[...matrixSelectedClasses],
+    specs:[...matrixSelectedSpecs],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
-    slot:$('matrixSlotFilters').dataset.activeSlot||''
+    slots:[...matrixSelectedSlots]
   };
 }
 function markMatrixPresetDirty(){
@@ -1363,7 +1367,7 @@ function saveCurrentMatrixPreset(){
 function applyMatrixPreset(id){
   const preset=matrixPresets.find(p=>p.id===id);
   if(!preset)return;
-  const state=preset.state;
+  const state=preset.state||{};
   if(state.faction&&state.faction!==activeFaction&&[...$('globalFaction').options].some(o=>o.value===state.faction)){
     $('globalFaction').value=state.faction;
     activeFaction=state.faction;
@@ -1372,19 +1376,42 @@ function applyMatrixPreset(id){
     $('itemSearch').value=items.includes($('itemSearch').value)?$('itemSearch').value:(items.includes('Bark of the Scale')?'Bark of the Scale':items[0]||'');
     renderItem();renderSpec();renderCatalogView();
   }
+
   $('matrixSearch').value=String(state.search||'');
-  $('matrixClass').value=[...$('matrixClass').options].some(o=>o.value===state.className)?state.className:'';
-  updateMatrixSpecOptions();
-  $('matrixSpec').value=[...$('matrixSpec').options].some(o=>o.value===state.spec)?state.spec:'';
+  const availableClasses=[...new Set(rows.map(r=>r.class).filter(Boolean))];
+  const legacyClass=String(state.className||'');
+  const requestedClasses=Array.isArray(state.classes)?state.classes:(legacyClass?[legacyClass]:[]);
+  matrixSelectedClasses=requestedClasses.filter(name=>availableClasses.includes(name));
+
+  const classScopedRows=rows.filter(r=>!matrixSelectedClasses.length||matrixSelectedClasses.includes(r.class));
+  const availableSpecs=[...new Set(classScopedRows.map(r=>r.spec).filter(Boolean))];
+  const legacySpec=String(state.spec||'');
+  const requestedSpecs=Array.isArray(state.specs)?state.specs:(legacySpec?[legacySpec]:[]);
+
+  // Older saved views could pick a spec without first choosing a class.
+  if(!Array.isArray(state.classes)&&legacySpec&&!matrixSelectedClasses.length){
+    const inferredClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
+    matrixSelectedClasses=inferredClasses;
+  }
+  matrixSelectedSpecs=requestedSpecs.filter(name=>availableSpecs.includes(name));
+
+  // Preserve old slot-only presets by making the full spec scope explicit.
+  const legacySlot=String(state.slot||'');
+  const requestedSlots=Array.isArray(state.slots)?state.slots:(legacySlot?[legacySlot]:[]);
+  if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
+    matrixSelectedSpecs=[...new Set(classScopedRows.map(r=>r.spec))];
+  }
+  matrixSelectedSlots=requestedSlots;
+
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
   $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
-  $('matrixSlotFilters').dataset.activeSlot=String(state.slot||'');
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   renderMatrixPresetOptions(id);
   $('matrixPresetName').value=preset.name;
   $('matrixPresetStatus').textContent='Ansicht „'+preset.name+'“ geladen.';
   renderMatrix();
 }
+
 function deleteCurrentMatrixPreset(){
   const id=$('matrixPresetSelect').value;
   if(!id)return;
