@@ -287,19 +287,28 @@ body.compare-dock-open .shell{padding-bottom:clamp(190px,22vh,260px)!important}
 }
 
 
-/* Loot-Matrix: kombinierbare Filter und kompakte Slot-Schnellwahl. */
-.matrix-filters{grid-template-columns:minmax(210px,1.45fr) repeat(4,minmax(125px,.78fr)) auto;align-items:end}
-.matrix-clear{white-space:nowrap;min-width:104px}
-.matrix-slot-filter-wrap{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 12px}
-.matrix-slot-filter-label{padding:7px 0 0;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
-.matrix-slot-filter-list{display:flex;flex:1;flex-wrap:wrap;gap:6px}
-.matrix-slot-chip{min-height:29px;padding:5px 9px;border:1px solid #344558;border-radius:7px;background:#101a25;color:#b9c7d5;font:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.matrix-slot-chip:hover{border-color:#8a713d;color:#f1d18d}
-.matrix-slot-chip[aria-pressed="true"]{border-color:#8a713d;background:#382d1c;color:#f3d48f;box-shadow:inset 0 0 0 1px #8a713d55}
-@media(max-width:1180px){.matrix-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix-clear{width:100%}}
-@media(max-width:650px){.matrix-filters{grid-template-columns:1fr}.matrix-slot-filter-wrap{display:block}.matrix-slot-filter-label{display:block;padding:0 0 7px}.matrix-slot-filter-list{gap:5px}.matrix-slot-chip{min-height:31px}}
-
-
+/* Loot-Matrix: cascading multi-select filters. */
+.matrix-filters{grid-template-columns:minmax(230px,1.5fr) minmax(140px,.72fr) minmax(180px,1fr) auto;align-items:end;margin-bottom:8px}
+.matrix-search-field{min-width:220px}
+.matrix-clear{white-space:nowrap;min-width:136px}
+.matrix-filter-stage{margin:2px 0 13px}
+.matrix-filter-step{padding:9px 0 10px;border-bottom:1px solid #253445}
+.matrix-filter-step:last-child{border-bottom:0}
+.matrix-filter-step[hidden]{display:none!important}
+.matrix-filter-step-head{display:flex;align-items:baseline;gap:12px;margin:0 0 7px}
+.matrix-filter-step-head span{color:#dbe5ef;font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.matrix-filter-step-head small{color:#8294a8;font-size:10px}
+.matrix-filter-chip-list{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.matrix-filter-chip{min-height:30px;padding:5px 10px;border:1px solid #344558;border-radius:7px;background:#101a25;color:#b9c7d5;font:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.matrix-filter-chip:hover{border-color:#8a713d;color:#f1d18d}
+.matrix-filter-chip[aria-pressed="true"]{border-color:#8a713d;background:#382d1c;color:#f3d48f;box-shadow:inset 0 0 0 1px #8a713d55}
+.matrix-spec-filter-groups{display:flex;flex-direction:column;gap:8px}
+.matrix-spec-filter-group{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.matrix-spec-filter-class{flex:0 0 94px;padding:8px 0 0;color:#8294a8;font-size:10px;font-weight:800;letter-spacing:.04em}
+.matrix-spec-filter-group .matrix-filter-chip-list{flex:1}
+@media(max-width:1180px){.matrix-filters{grid-template-columns:minmax(200px,1.5fr) minmax(125px,.75fr) minmax(150px,1fr) auto}.matrix-clear{min-width:125px}}
+@media(max-width:850px){.matrix-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.matrix-search-field{grid-column:1/-1}.matrix-clear{width:100%;min-width:0}}
+@media(max-width:620px){.matrix-filters{grid-template-columns:1fr}.matrix-search-field{grid-column:auto}.matrix-filter-step-head{flex-direction:column;align-items:flex-start;gap:3px}.matrix-spec-filter-group{display:block}.matrix-spec-filter-class{display:block;padding:0 0 5px}.matrix-filter-chip-list{gap:5px}.matrix-filter-chip{min-height:32px;padding:6px 9px}}
 /* Personal matrix views are stored locally in this browser. */
 .matrix-preset-toolbar{display:grid;grid-template-columns:minmax(170px,.8fr) minmax(190px,1fr) minmax(190px,1fr) auto;gap:10px;align-items:end;margin:5px 0 15px;padding:12px;border:1px solid #2d3e50;border-radius:11px;background:linear-gradient(120deg,#172331,#111923)}
 .matrix-preset-intro{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:42px;padding:0 3px 4px}
@@ -934,16 +943,24 @@ body.matrix-item-dialog-open{overflow:hidden}
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
    <div class="filters matrix-filters">
-    <div class="field"><label for="matrixSearch">Item filtern</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <div class="field"><label for="matrixClass">Klasse</label><select id="matrixClass"><option value="">Alle Klassen</option></select></div>
-    <div class="field"><label for="matrixSpec">Spezialisierung</label><select id="matrixSpec"><option value="">Alle Specs</option></select></div>
+    <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
     <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
     <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
-    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Zurücksetzen</button>
+    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
    </div>
-   <div class="matrix-slot-filter-wrap">
-    <span class="matrix-slot-filter-label">Slot-Schnellfilter</span>
-    <div class="matrix-slot-filter-list" id="matrixSlotFilters" aria-label="Nach Ausrüstungsslot filtern"></div>
+   <div class="matrix-filter-stage">
+    <section class="matrix-filter-step" id="matrixClassFilterStep">
+     <div class="matrix-filter-step-head"><span>1 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
+     <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
+    </section>
+    <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
+     <div class="matrix-filter-step-head"><span>2 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
+     <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
+    </section>
+    <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
+     <div class="matrix-filter-step-head"><span>3 · Ausrüstungsslots</span><small>Slots der ausgewählten Specs</small></div>
+     <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
+    </section>
    </div>
    <div class="matrix-preset-toolbar">
     <div class="matrix-preset-intro"><strong>Meine Ansichten</strong><span>Filterkombination speichern und später wieder laden</span></div>
@@ -1322,15 +1339,19 @@ function renderMatrixPresetOptions(selectedId=''){
   select.value=matrixPresets.some(p=>p.id===selectedId)?selectedId:'';
   $('deleteMatrixPreset').disabled=!select.value;
 }
+let matrixSelectedClasses=[];
+let matrixSelectedSpecs=[];
+let matrixSelectedSlots=[];
+
 function matrixPresetState(){
   return {
     faction:activeFaction,
     search:$('matrixSearch').value,
-    className:$('matrixClass').value,
-    spec:$('matrixSpec').value,
+    classes:[...matrixSelectedClasses],
+    specs:[...matrixSelectedSpecs],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
-    slot:$('matrixSlotFilters').dataset.activeSlot||''
+    slots:[...matrixSelectedSlots]
   };
 }
 function markMatrixPresetDirty(){
@@ -1355,7 +1376,7 @@ function saveCurrentMatrixPreset(){
 function applyMatrixPreset(id){
   const preset=matrixPresets.find(p=>p.id===id);
   if(!preset)return;
-  const state=preset.state;
+  const state=preset.state||{};
   if(state.faction&&state.faction!==activeFaction&&[...$('globalFaction').options].some(o=>o.value===state.faction)){
     $('globalFaction').value=state.faction;
     activeFaction=state.faction;
@@ -1364,19 +1385,44 @@ function applyMatrixPreset(id){
     $('itemSearch').value=items.includes($('itemSearch').value)?$('itemSearch').value:(items.includes('Bark of the Scale')?'Bark of the Scale':items[0]||'');
     renderItem();renderSpec();renderCatalogView();
   }
+
   $('matrixSearch').value=String(state.search||'');
-  $('matrixClass').value=[...$('matrixClass').options].some(o=>o.value===state.className)?state.className:'';
-  updateMatrixSpecOptions();
-  $('matrixSpec').value=[...$('matrixSpec').options].some(o=>o.value===state.spec)?state.spec:'';
+  const availableClasses=[...new Set(rows.map(r=>r.class).filter(Boolean))];
+  const legacyClass=String(state.className||'');
+  const requestedClasses=Array.isArray(state.classes)?state.classes:(legacyClass?[legacyClass]:[]);
+  matrixSelectedClasses=requestedClasses.filter(name=>availableClasses.includes(name));
+
+  const legacySpec=String(state.spec||'');
+  const hasSpecArray=Array.isArray(state.specs);
+  const requestedSpecs=hasSpecArray?state.specs:(legacySpec?[legacySpec]:[]);
+  if(!Array.isArray(state.classes)&&legacySpec&&!matrixSelectedClasses.length){
+    matrixSelectedClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
+  }
+
+  const legacySlot=String(state.slot||'');
+  const requestedSlots=Array.isArray(state.slots)?state.slots:(legacySlot?[legacySlot]:[]);
+  // Old views could filter a slot without a class/spec. Make that legacy scope
+  // explicit so the new dependent Slot stage can still be displayed.
+  if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length&&!matrixSelectedClasses.length){
+    matrixSelectedClasses=[...availableClasses];
+  }
+
+  const classScopedRows=rows.filter(r=>!matrixSelectedClasses.length||matrixSelectedClasses.includes(r.class));
+  const availableSpecs=[...new Set(classScopedRows.map(r=>r.spec).filter(Boolean))];
+  matrixSelectedSpecs=requestedSpecs.filter(name=>availableSpecs.includes(name));
+  if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
+    matrixSelectedSpecs=availableSpecs;
+  }
+  matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
   $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
-  $('matrixSlotFilters').dataset.activeSlot=String(state.slot||'');
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   renderMatrixPresetOptions(id);
   $('matrixPresetName').value=preset.name;
   $('matrixPresetStatus').textContent='Ansicht „'+preset.name+'“ geladen.';
   renderMatrix();
 }
+
 function deleteCurrentMatrixPreset(){
   const id=$('matrixPresetSelect').value;
   if(!id)return;
@@ -1772,34 +1818,136 @@ function renderGearPlanner(){
 }
 gearPlannerProfiles=readGearPlannerProfiles();
 
-function updateMatrixSpecOptions(){
-  const classFilter=$('matrixClass').value;
-  const previous=$('matrixSpec').value;
-  const available=[...new Set(rows.filter(r=>!classFilter||r.class===classFilter).map(r=>r.spec))].sort((a,b)=>a.localeCompare(b));
-  $('matrixSpec').innerHTML='<option value="">Alle Specs</option>'+available.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
-  $('matrixSpec').value=available.includes(previous)?previous:'';
+function matrixAvailableClasses(){
+  return [...new Set(rows.map(r=>r.class).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b));
+}
+function matrixAvailableRowsForSelectedClasses(){
+  const selected=new Set(matrixSelectedClasses);
+  return rows.filter(r=>!selected.size||selected.has(r.class));
+}
+function reconcileMatrixFilterSelections(){
+  const availableClasses=new Set(matrixAvailableClasses());
+  matrixSelectedClasses=[...new Set(matrixSelectedClasses)].filter(name=>availableClasses.has(name));
+  if(!matrixSelectedClasses.length){
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+    return;
+  }
+  const classRows=matrixAvailableRowsForSelectedClasses();
+  const availableSpecs=new Set(classRows.map(r=>r.spec).filter(Boolean));
+  matrixSelectedSpecs=[...new Set(matrixSelectedSpecs)].filter(name=>availableSpecs.has(name));
+  if(!matrixSelectedSpecs.length){
+    matrixSelectedSlots=[];
+    return;
+  }
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const availableSlots=new Set(classRows.filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean));
+  matrixSelectedSlots=[...new Set(matrixSelectedSlots)].filter(slot=>availableSlots.has(slot));
+}
+function matrixFilterChip(label,attribute,value,pressed,title=''){
+  return '<button type="button" class="matrix-filter-chip" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+Boolean(pressed)+'"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'</button>';
+}
+function renderMatrixClassFilters(){
+  const host=$('matrixClassFilters');
+  const classes=matrixAvailableClasses();
+  const selected=new Set(matrixSelectedClasses);
+  host.innerHTML=matrixFilterChip('Alle Klassen','matrix-class','',selected.size===0)+
+    classes.map(name=>matrixFilterChip(name,'matrix-class',name,selected.has(name))).join('');
+}
+function renderMatrixSpecFilters(){
+  const step=$('matrixSpecFilterStep');
+  const host=$('matrixSpecFilters');
+  if(!matrixSelectedClasses.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  const classRows=matrixAvailableRowsForSelectedClasses();
+  const selected=new Set(matrixSelectedSpecs);
+  const grouped=new Map();
+  for(const row of classRows){
+    if(!row.spec||!row.class)continue;
+    if(!grouped.has(row.class))grouped.set(row.class,new Set());
+    grouped.get(row.class).add(row.spec);
+  }
+  const classNames=[...grouped.keys()].sort((a,b)=>a.localeCompare(b));
+  let html=matrixFilterChip('Alle Specs','matrix-spec','',selected.size===0);
+  for(const className of classNames){
+    const groupSpecs=[...grouped.get(className)].sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)));
+    html+='<div class="matrix-spec-filter-group"><span class="matrix-spec-filter-class">'+esc(className)+'</span><div class="matrix-filter-chip-list">'+
+      groupSpecs.map(spec=>matrixFilterChip(matrixSpecLabel(spec,className),'matrix-spec',spec,selected.has(spec),spec)).join('')+
+      '</div></div>';
+  }
+  host.innerHTML=html;
 }
 function renderMatrixSlotFilters(){
+  const step=$('matrixSlotFilterStep');
   const host=$('matrixSlotFilters');
-  const current=host.dataset.activeSlot||'';
-  const available=[...new Set(rows.map(r=>r.slot).filter(Boolean))].sort((a,b)=>{
-    const ai=MATRIX_SLOT_ORDER.indexOf(a),bi=MATRIX_SLOT_ORDER.indexOf(b);
-    return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
-  });
-  const selected=available.includes(current)?current:'';
-  host.dataset.activeSlot=selected;
-  host.innerHTML='<button type="button" class="matrix-slot-chip" data-matrix-slot="" aria-pressed="'+(!selected)+'">Alle Slots</button>'+
-    available.map(slot=>'<button type="button" class="matrix-slot-chip" data-matrix-slot="'+esc(slot)+'" aria-pressed="'+(slot===selected)+'">'+esc(slot)+'</button>').join('');
+  if(!matrixSelectedSpecs.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const available=[...new Set(matrixAvailableRowsForSelectedClasses()
+    .filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean))]
+    .sort((a,b)=>{
+      const ai=MATRIX_SLOT_ORDER.indexOf(a),bi=MATRIX_SLOT_ORDER.indexOf(b);
+      return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
+    });
+  const selected=new Set(matrixSelectedSlots);
+  host.innerHTML=matrixFilterChip('Alle Slots','matrix-slot','',selected.size===0)+
+    available.map(slot=>matrixFilterChip(slot,'matrix-slot',slot,selected.has(slot))).join('');
+}
+function renderMatrixFilterControls(){
+  reconcileMatrixFilterSelections();
+  renderMatrixClassFilters();
+  renderMatrixSpecFilters();
+  renderMatrixSlotFilters();
+}
+function handleMatrixClassFilter(value){
+  if(!value){
+    matrixSelectedClasses=[];
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedClasses.includes(value)){
+    matrixSelectedClasses=matrixSelectedClasses.filter(name=>name!==value);
+  }else{
+    matrixSelectedClasses=[...matrixSelectedClasses,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixSpecFilter(value){
+  if(!value){
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedSpecs.includes(value)){
+    matrixSelectedSpecs=matrixSelectedSpecs.filter(name=>name!==value);
+  }else{
+    matrixSelectedSpecs=[...matrixSelectedSpecs,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixSlotFilter(value){
+  if(!value){
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedSlots.includes(value)){
+    matrixSelectedSlots=matrixSelectedSlots.filter(slot=>slot!==value);
+  }else{
+    matrixSelectedSlots=[...matrixSelectedSlots,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
 }
 function fillControls(){
   updateStats();
   $('itemSpecFilter').innerHTML='<option value="">Alle Specs</option>'+specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
-  const previousClass=$('matrixClass').value;
-  const classes=[...new Set(rows.map(r=>r.class).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  $('matrixClass').innerHTML='<option value="">Alle Klassen</option>'+classes.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
-  $('matrixClass').value=classes.includes(previousClass)?previousClass:'';
-  updateMatrixSpecOptions();
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   $('specSelect').innerHTML=specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
   buildItemPool();
 }
@@ -1990,27 +2138,29 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
 }
 function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
-  const classFilter=$('matrixClass').value;
-  const specFilter=$('matrixSpec').value;
+  const selectedClasses=new Set(matrixSelectedClasses);
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const selectedSlots=new Set(matrixSelectedSlots);
   const rankFilter=Number($('matrixRank').value||0);
-  const slotFilter=$('matrixSlotFilters').dataset.activeSlot||'';
   const sortKey=$('matrixSort').value||'name';
+  const inClassScope=row=>!selectedClasses.size||selectedClasses.has(row.class);
+  const inSpecScope=row=>!selectedSpecs.size||selectedSpecs.has(row.spec);
+  const inSlotScope=row=>!selectedSlots.size||selectedSlots.has(row.slot);
+
   const shown=items.map(item=>{
-    const matches=(itemMap.get(item)||[]).filter(r=>
-      (!classFilter||r.class===classFilter)&&
-      (!specFilter||r.spec===specFilter)&&
-      (!rankFilter||Number(r.rank)===rankFilter)&&
-      (!slotFilter||r.slot===slotFilter)
+    const matches=(itemMap.get(item)||[]).filter(row=>
+      inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
+      (!rankFilter||Number(row.rank)===rankFilter)
     );
     if((q&&!item.toLocaleLowerCase().includes(q))||!matches.length)return null;
     return {
       item,
       rows:matches,
-      specCount:new Set(matches.map(r=>r.spec)).size,
-      bestRank:Math.min(...matches.map(r=>Number(r.rank)||99)),
+      specCount:new Set(matches.map(row=>row.spec)).size,
+      bestRank:Math.min(...matches.map(row=>Number(row.rank)||99)),
       itemLevel:Number(itemMeta(item).item_level)||0,
-      slotIndex:Math.min(...matches.map(r=>{
-        const ix=MATRIX_SLOT_ORDER.indexOf(r.slot);
+      slotIndex:Math.min(...matches.map(row=>{
+        const ix=MATRIX_SLOT_ORDER.indexOf(row.slot);
         return ix<0?999:ix;
       }))
     };
@@ -2027,25 +2177,30 @@ function renderMatrix(){
     return a.item.localeCompare(b.item);
   });
 
-  // Group specialization columns by class; order classes alphabetically by their English names.
+  // Keep the column scope independent of the rank/slot/search filters so selected
+  // specialization columns remain stable while the visible item rows narrow.
   const classToSpecs=new Map();
-  for(const spec of specs){
-    if(specFilter&&spec!==specFilter)continue;
-    const specRows=rows.filter(r=>r.spec===spec&&(!classFilter||r.class===classFilter));
-    if(!specRows.length)continue;
-    const className=specRows[0].class;
-    if(!classToSpecs.has(className))classToSpecs.set(className,[]);
-    classToSpecs.get(className).push(spec);
+  for(const row of rows){
+    if(!inClassScope(row)||!inSpecScope(row)||!row.spec||!row.class)continue;
+    if(!classToSpecs.has(row.class))classToSpecs.set(row.class,new Set());
+    classToSpecs.get(row.class).add(row.spec);
   }
   const classGroups=[...classToSpecs.entries()]
     .map(([className,classSpecs])=>({
       className,
       label:matrixClassLabel(className),
-      specs:classSpecs.sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)))
+      specs:[...classSpecs].sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)))
     }))
     .sort((a,b)=>a.label.localeCompare(b.label));
   const shownSpecs=classGroups.flatMap(group=>group.specs);
-  const filterSummary=[classFilter||'Alle Klassen',specFilter||'Alle Specs',rankFilter?rankLabel(rankFilter):'Alle Ränge',slotFilter||'Alle Slots'].join(' · ');
+
+  const classSummary=matrixSelectedClasses.length===0?'Alle Klassen':
+    matrixSelectedClasses.length===1?matrixSelectedClasses[0]:matrixSelectedClasses.length+' Klassen';
+  const specSummary=matrixSelectedSpecs.length===0?'Alle Specs':
+    matrixSelectedSpecs.length===1?matrixSelectedSpecs[0]:matrixSelectedSpecs.length+' Specs';
+  const slotSummary=matrixSelectedSlots.length===0?'Alle Slots':
+    matrixSelectedSlots.length===1?matrixSelectedSlots[0]:matrixSelectedSlots.length+' Slots';
+  const filterSummary=[classSummary,specSummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
   $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
 
   let h='<thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
@@ -2061,21 +2216,21 @@ function renderMatrix(){
   h+='</tr></thead><tbody>';
   for(const entry of shown){
     const bySpec={};
-    for(const r of entry.rows)bySpec[r.spec]=r;
+    for(const row of entry.rows)bySpec[row.spec]=row;
     h+='<tr><td><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+esc(entry.item)+'</button></td>';
     const itemType=matrixItemTypeLabel(entry.item);
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
-      const r=bySpec[spec];
-      if(!r)h+='<td><span class="empty">—</span></td>';
-      else h+='<td title="'+esc(r.slot)+' · '+rankLabel(r.rank)+'"><span class="cellrank '+rankClass(r.rank)+'">'+r.rank+'</span><span class="matrix-cell-slot">'+esc(r.slot)+'</span></td>';
+      const row=bySpec[spec];
+      if(!row)h+='<td><span class="empty">—</span></td>';
+      else h+='<td title="'+esc(row.slot)+' · '+rankLabel(row.rank)+'"><span class="cellrank '+rankClass(row.rank)+'">'+row.rank+'</span><span class="matrix-cell-slot">'+esc(row.slot)+'</span></td>';
     }
     h+='</tr>';
   }
   if(!shown.length)h+='<tr><td colspan="'+(shownSpecs.length+2)+'"><div class="empty-state">Keine Items passen zu dieser Filterkombination.</div></td></tr>';
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
-  $('matrixTable').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openMatrixItem(b.dataset.item,b)));
+  $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
 }
 function renderSpec(){
   const spec=$('specSelect').value;
@@ -3522,30 +3677,37 @@ document.addEventListener('mousedown',event=>{if(itemDropdownOpen&&!$('itemPicke
 $('itemSpecFilter').addEventListener('change',renderItem);
 $('clearItem').addEventListener('click',()=>{$('itemSearch').value='';$('itemSpecFilter').value='';closeItemDropdown();renderItem();});
 $('matrixSearch').addEventListener('input',()=>{markMatrixPresetDirty();renderMatrix();});
-$('matrixClass').addEventListener('change',()=>{markMatrixPresetDirty();updateMatrixSpecOptions();renderMatrix();});
-$('matrixSpec').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
+$('matrixClassFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-class]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixClassFilter(button.dataset.matrixClass);
+});
+$('matrixSpecFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-spec]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixSpecFilter(button.dataset.matrixSpec);
+});
 $('matrixRank').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSort').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSlotFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-slot]');
   if(!button)return;
   markMatrixPresetDirty();
-  $('matrixSlotFilters').dataset.activeSlot=button.dataset.matrixSlot;
-  renderMatrixSlotFilters();
-  renderMatrix();
+  handleMatrixSlotFilter(button.dataset.matrixSlot);
 });
 $('clearMatrixFilters').addEventListener('click',()=>{
   $('matrixSearch').value='';
-  $('matrixClass').value='';
-  updateMatrixSpecOptions();
-  $('matrixSpec').value='';
+  matrixSelectedClasses=[];
+  matrixSelectedSpecs=[];
+  matrixSelectedSlots=[];
   $('matrixRank').value='';
   $('matrixSort').value='name';
-  $('matrixSlotFilters').dataset.activeSlot='';
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   renderMatrixPresetOptions();
   $('matrixPresetName').value='';
-  $('matrixPresetStatus').textContent='Filter zurückgesetzt.';
+  $('matrixPresetStatus').textContent='Alle Filter wurden zurückgesetzt.';
   renderMatrix();
 });
 renderMatrixPresetOptions();
