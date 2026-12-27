@@ -775,6 +775,9 @@ let itemCatalogLoaded = false;
 let itemCatalogError = false;
 let itemCatalogPromise = null;
 let bisItemMetadataByName = new Map();
+let armoryTooltipByName = new Map();
+let armoryProfilesCache = [];
+let armoryActiveProfileKey = '';
 let bisMetadataLoaded = false;
 let bisMetadataPromise = null;
 let itemPool = [];
@@ -1838,16 +1841,25 @@ function catalogItemRecord(itemId,rawName){
     ? modelItems.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)
     : null;
   const modelRecord=modelById||modelByName||null;
+  const armoryFallback=normalized?armoryTooltipByName.get(normalized)||null:null;
   const enriched=normalized
-    ? (bisItemMetadataByName.get(normalized)||itemCatalogByName.get(normalized)||itemCatalog.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)||null)
+    ? (bisItemMetadataByName.get(normalized)||itemCatalogByName.get(normalized)||itemCatalog.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)||armoryFallback||null)
     : null;
   if(!modelRecord&&!enriched&&!requestedName)return null;
 
   const merged={...(enriched||{}),...(modelRecord||{})};
   const source=merged;
-  const existingTooltip=(modelRecord?.tooltip&&typeof modelRecord.tooltip==='object')
+  const baseTooltip=(modelRecord?.tooltip&&typeof modelRecord.tooltip==='object')
     ? modelRecord.tooltip
-    : (enriched?.tooltip&&typeof enriched.tooltip==='object'?enriched.tooltip:null);
+    : (enriched?.tooltip&&typeof enriched.tooltip==='object'?enriched.tooltip:{});
+  const armoryTooltip=armoryFallback?.tooltip&&typeof armoryFallback.tooltip==='object'?armoryFallback.tooltip:null;
+  const existingTooltip=armoryTooltip?{
+    ...baseTooltip,
+    ...armoryTooltip,
+    stats:{...(baseTooltip.stats||{}),...(armoryTooltip.stats||{})},
+    effects:[...new Set([...(baseTooltip.effects||[]),...(armoryTooltip.effects||[])])],
+    sources:(baseTooltip.sources||[]).length?baseTooltip.sources:(armoryTooltip.sources||[])
+  }:(Object.keys(baseTooltip).length?baseTooltip:null);
   const sim=normalized?wowSimsItemByName.get(normalized)||{}:{};
   const scaling=sim.scalingOptions&&typeof sim.scalingOptions==='object'?sim.scalingOptions:{};
   const defaultScale=scaling['0']||{};
@@ -2399,6 +2411,7 @@ async function loadNormalizedModel(){
       loadCatalogControls();
       loadGearPlannerControls();
       renderGearPlanner();
+      if(armoryActiveProfileKey)armoryRenderCurrentSheet();
       return model;
     }catch(error){
       console.warn('Normalized class/spec model unavailable:',error);
@@ -2409,6 +2422,499 @@ async function loadNormalizedModel(){
   return normalizedModelPromise;
 }
 
+
+const ARMORY_API_STORAGE_KEY='wowForeverBis.armoryApiEndpoint.v1';
+const ARMORY_DB_NAME='wowForeverBisArmory';
+const ARMORY_DB_VERSION=1;
+const ARMORY_MAX_PROFILES=20;
+const ARMORY_SLOT_COLUMNS={
+ left:[
+  {id:'HEAD',label:'Kopf'},{id:'NECK',label:'Hals'},{id:'SHOULDER',label:'Schulter'},
+  {id:'BACK',label:'Rücken'},{id:'CHEST',label:'Brust'},{id:'SHIRT',label:'Hemd'},
+  {id:'TABARD',label:'Wappenrock'},{id:'WRIST',label:'Handgelenke'},{id:'HANDS',label:'Hände'}
+ ],
+ right:[
+  {id:'WAIST',label:'Taille'},{id:'LEGS',label:'Beine'},{id:'FEET',label:'Füße'},
+  {id:'FINGER_1',label:'Ring 1'},{id:'FINGER_2',label:'Ring 2'},
+  {id:'TRINKET_1',label:'Schmuckstück 1'},{id:'TRINKET_2',label:'Schmuckstück 2'},
+  {id:'MAIN_HAND',label:'Waffenhand'},{id:'OFF_HAND',label:'Nebenhand'},{id:'RANGED',label:'Distanz'}
+ ]
+};
+const ARMORY_SLOT_ALIASES={
+ HEAD:['HEAD'],NECK:['NECK'],SHOULDER:['SHOULDER'],BACK:['BACK'],CHEST:['CHEST'],
+ SHIRT:['SHIRT'],TABARD:['TABARD'],WRIST:['WRIST'],HANDS:['HANDS'],WAIST:['WAIST'],
+ LEGS:['LEGS'],FEET:['FEET'],FINGER_1:['FINGER_1','FINGER0'],FINGER_2:['FINGER_2','FINGER1'],
+ TRINKET_1:['TRINKET_1','TRINKET0'],TRINKET_2:['TRINKET_2','TRINKET1'],
+ MAIN_HAND:['MAIN_HAND'],OFF_HAND:['OFF_HAND'],RANGED:['RANGED','THROWN']
+};
+const ARMORY_STAT_LABELS={
+ STRENGTH:'Stärke',AGILITY:'Beweglichkeit',STAMINA:'Ausdauer',INTELLECT:'Intelligenz',SPIRIT:'Willenskraft',
+ HEALTH:'Leben',MANA:'Mana',ARMOR:'Rüstung',ATTACK_POWER:'Angriffskraft',RANGED_ATTACK_POWER:'Fernkampfangriffskraft',
+ SPELL_POWER:'Zaubermacht',SPELL_DAMAGE:'Zauberschaden',SPELL_HEALING:'Heilung',CRIT_RATING:'Kritische Trefferwertung',
+ HIT_RATING:'Trefferwertung',HASTE_RATING:'Tempowertung',EXPERTISE_RATING:'Waffenkunde',DEFENSE_SKILL_RATING:'Verteidigung',
+ DODGE_RATING:'Ausweichen',PARRY_RATING:'Parieren',BLOCK_RATING:'Blocken',BLOCK_VALUE:'Blockwert',
+ FIRE_RESISTANCE:'Feuerwiderstand',FROST_RESISTANCE:'Frostwiderstand',NATURE_RESISTANCE:'Naturwiderstand',
+ SHADOW_RESISTANCE:'Schattenwiderstand',ARCANE_RESISTANCE:'Arkanwiderstand'
+};
+function armorySetImportStatus(message,kind='info'){
+ const el=$('armoryImportStatus');if(!el)return;
+ el.textContent=message;
+ el.className='armory-import-status'+(kind==='error'?' is-error':kind==='success'?' is-success':'');
+}
+function armoryApiBase(){
+ const saved=localStorage.getItem(ARMORY_API_STORAGE_KEY)||'';
+ const input=$('armoryApiEndpoint');
+ return String(input?.value||saved).trim().replace(/\/+$/,'');
+}
+function armoryValidateApiBase(value){
+ try{const u=new URL(value);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')||u.protocol==='https:'&&u.hostname.includes('.');}
+ catch{return false;}
+}
+function armoryOpenDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Dieser Browser unterstützt keine lokale IndexedDB-Speicherung.'));return;}
+  const request=indexedDB.open(ARMORY_DB_NAME,ARMORY_DB_VERSION);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('characters'))db.createObjectStore('characters',{keyPath:'key'});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Lokaler Charakter-Speicher konnte nicht geöffnet werden.'));
+ });
+}
+async function armoryStoreGetAll(){
+ const db=await armoryOpenDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('characters','readonly');
+  const request=tx.objectStore('characters').getAll();
+  request.onsuccess=()=>resolve(request.result||[]);
+  request.onerror=()=>reject(request.error);
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+async function armoryStorePut(profile){
+ const db=await armoryOpenDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('characters','readwrite');
+  tx.objectStore('characters').put(profile);
+  tx.oncomplete=()=>{db.close();resolve(profile);};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('Charakter konnte nicht gespeichert werden.'));};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error('Speichern abgebrochen.'));};
+ });
+}
+async function armoryStoreDelete(key){
+ const db=await armoryOpenDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('characters','readwrite');
+  tx.objectStore('characters').delete(key);
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('Charakter konnte nicht gelöscht werden.'));};
+ });
+}
+function armoryProfileKey(region,slug){return String(region||'eu').toLowerCase()+':'+String(slug||'').toLowerCase();}
+function armoryGetActiveProfile(){
+ return armoryProfilesCache.find(profile=>profile.key===armoryActiveProfileKey)||null;
+}
+function armoryDateLabel(value){
+ if(!value)return 'unbekannt';
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?'unbekannt':date.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+}
+function armorySafeImageUrl(value){
+ try{
+  const url=new URL(value);
+  return url.protocol==='https:'&&(
+   url.hostname==='render.worldofwarcraft.com'||
+   url.hostname.endsWith('.worldofwarcraft.com')||
+   url.hostname==='wow.zamimg.com'
+  )?url.href:'';
+ }catch{return '';}
+}
+async function armoryApiRequest(path){
+ const base=armoryApiBase();
+ if(!base||!armoryValidateApiBase(base))throw new Error('Bitte zuerst die gültige HTTPS-Adresse deines Armory-Workers speichern.');
+ const response=await fetch(base+path,{headers:{Accept:'application/json'},cache:'no-store'});
+ let body={};
+ try{body=await response.json();}catch{}
+ if(!response.ok)throw new Error(body.error||('Armory-Dienst antwortet mit HTTP '+response.status+'.'));
+ return body;
+}
+function armoryParseLink(value){
+ let parsed;
+ try{parsed=new URL(value);}catch{return null;}
+ if(parsed.hostname!=='worldofwarcraft.blizzard.com')return null;
+ const segments=parsed.pathname.split('/').filter(Boolean);
+ const foreverIndex=segments.indexOf('forever');
+ if(foreverIndex<0)return null;
+ const region=String(segments[foreverIndex+1]||'').toLowerCase();
+ const armoryIndex=segments.indexOf('armory',foreverIndex+2);
+ if(!['eu','us','kr','tw'].includes(region)||armoryIndex<0||segments[armoryIndex+1]!=='character')return null;
+ const slug=decodeURIComponent(segments[armoryIndex+2]||'').toLowerCase();
+ return slug?{region,slug}:null;
+}
+function armoryRenderSearchResults(results){
+ const host=$('armorySearchResults');
+ if(!results.length){host.hidden=true;host.innerHTML='';armorySetImportStatus('Keine passenden öffentlichen Charaktere gefunden. Prüfe Schreibweise und Region.','error');return;}
+ host.hidden=false;
+ host.innerHTML=results.map(result=>{
+  const meta=[result.level?'Level '+result.level:'',result.race||'',result.className||'',result.ruleset||''].filter(Boolean).join(' · ');
+  return '<button class="armory-search-result" type="button" data-armory-import-region="'+esc(result.region)+'" data-armory-import-slug="'+esc(result.slug)+'">'+
+   '<span class="armory-search-result-main"><strong>'+esc(result.name||result.slug)+'</strong><small>'+esc(meta||result.region.toUpperCase())+'</small></span>'+
+   '<span class="armory-sheet-action">Importieren</span></button>';
+ }).join('');
+}
+async function armorySearchByName(){
+ const name=$('armoryCharacterNameSearch').value.trim();
+ const region=$('armoryRegionSelect').value;
+ if(name.length<3){armorySetImportStatus('Bitte mindestens drei Zeichen für die Charaktersuche eingeben.','error');return;}
+ try{
+  armorySetImportStatus('Öffentliches Armory wird durchsucht …');
+  $('armorySearchResults').hidden=true;
+  const data=await armoryApiRequest('/search?region='+encodeURIComponent(region)+'&q='+encodeURIComponent(name));
+  armoryRenderSearchResults(Array.isArray(data.results)?data.results:[]);
+ }catch(error){armorySetImportStatus(error.message,'error');}
+}
+async function armoryImportByLink(){
+ const link=$('armoryLinkInput').value.trim();
+ const parsed=armoryParseLink(link);
+ if(!parsed){armorySetImportStatus('Der Link sieht nicht wie ein öffentlicher WoW-Forever-Armory-Charakterlink aus.','error');return;}
+ await armoryImportCharacter(parsed.region,parsed.slug);
+}
+async function armoryImportCharacter(region,slug){
+ const key=armoryProfileKey(region,slug);
+ try{
+  const saved=await armoryStoreGetAll();
+  const existing=saved.find(profile=>profile.key===key);
+  if(!existing&&saved.length>=ARMORY_MAX_PROFILES){
+   armorySetImportStatus('Du hast das Limit von 20 gespeicherten Charakteren erreicht. Lösche zuerst einen Charakter aus der Liste.','error');
+   return;
+  }
+  armorySetImportStatus((existing?'Aktualisiere':'Importiere')+' Charakter aus dem öffentlichen Armory …');
+  const data=await armoryApiRequest('/profile?region='+encodeURIComponent(region)+'&slug='+encodeURIComponent(slug));
+  if(!data.profile)throw new Error('Das Armory hat kein Charakterprofil zurückgegeben.');
+  const profile={
+   ...data.profile,
+   key,
+   bisSpecId:existing?.bisSpecId||'',
+   bisTrackId:existing?.bisTrackId||'',
+   importedAt:new Date().toISOString(),
+   cacheVersion:1
+  };
+  await armoryStorePut(profile);
+  armoryProfilesCache=await armoryStoreGetAll();
+  armoryActiveProfileKey=key;
+  $('armorySearchResults').hidden=true;
+  $('armoryLinkInput').value='';
+  armoryRenderCharacterList();
+  await loadNormalizedModel();
+  armoryRenderCurrentSheet();
+  armorySetImportStatus('„'+profile.name+'“ wurde '+(existing?'aktualisiert':'importiert')+' und lokal gespeichert.','success');
+ }catch(error){
+  armorySetImportStatus(error.message,'error');
+ }
+}
+async function armoryRefreshCurrent(){
+ const profile=armoryGetActiveProfile();
+ if(!profile)return;
+ await armoryImportCharacter(profile.region,profile.slug);
+}
+async function armoryDeleteCharacter(key){
+ const profile=armoryProfilesCache.find(value=>value.key===key);
+ if(!profile)return;
+ await armoryStoreDelete(key);
+ armoryProfilesCache=await armoryStoreGetAll();
+ if(armoryActiveProfileKey===key)armoryActiveProfileKey=armoryProfilesCache[0]?.key||'';
+ armoryRenderCharacterList();
+ armoryRenderCurrentSheet();
+ armorySetImportStatus('„'+profile.name+'“ wurde aus diesem Browser gelöscht.','success');
+}
+function armorySelectCharacter(key){
+ if(!armoryProfilesCache.some(profile=>profile.key===key))return;
+ armoryActiveProfileKey=key;
+ armoryRenderCharacterList();
+ armoryRenderCurrentSheet();
+}
+function armoryRenderCharacterList(){
+ const host=$('armoryCharacterList');
+ if(!host)return;
+ $('armoryCharacterCount').textContent=armoryProfilesCache.length+' / '+ARMORY_MAX_PROFILES;
+ if(!armoryProfilesCache.length){
+  host.innerHTML='<div class="armory-empty">Noch keine Charaktere importiert.</div>';
+  return;
+ }
+ const list=armoryProfilesCache.slice().sort((a,b)=>
+  String(a.name||'').localeCompare(String(b.name||''))||String(a.region).localeCompare(String(b.region))
+ );
+ host.innerHTML='<div class="armory-character-list">'+list.map(profile=>{
+  const active=profile.key===armoryActiveProfileKey?' active':'';
+  const subtitle=['Level '+profile.level,profile.className,profile.region.toUpperCase(),profile.ruleset].filter(Boolean).join(' · ');
+  return '<div class="armory-character-card'+active+'">'+
+   '<button type="button" class="armory-character-select" data-armory-select="'+esc(profile.key)+'"><strong>'+esc(profile.name||profile.slug)+'</strong><small>'+esc(subtitle)+'</small></button>'+
+   '<button type="button" class="armory-character-delete" data-armory-delete="'+esc(profile.key)+'" aria-label="Charakter löschen" title="Charakter löschen">×</button>'+
+  '</div>';
+ }).join('')+'</div>';
+}
+function armoryClassForProfile(profile){
+ if(!normalizedModel)return null;
+ const name=String(profile.className||'').toLocaleLowerCase();
+ return normalizedModel.classes.find(cls=>
+  [cls.name,cls.englishName].some(value=>String(value||'').toLocaleLowerCase()===name)
+ )||null;
+}
+function armorySpecsForProfile(profile){
+ const cls=armoryClassForProfile(profile);
+ return cls?normalizedModel.specs.filter(spec=>spec.classId===cls.id).slice().sort((a,b)=>a.name.localeCompare(b.name)):[];
+}
+function armoryInferSpec(profile,specs){
+ const active=String(profile.activeTalentTree||'').toLocaleLowerCase();
+ const className=String(profile.className||'').toLocaleLowerCase();
+ return specs.find(spec=>spec.name.toLocaleLowerCase()===(active+' '+className).trim())||
+  specs.find(spec=>active&&spec.name.toLocaleLowerCase().startsWith(active+' '))||
+  specs.find(spec=>spec.name.toLocaleLowerCase().includes(active))||specs[0]||null;
+}
+function armoryRenderBisControls(profile){
+ const specs=armorySpecsForProfile(profile);
+ if(!specs.length)return '<div class="armory-empty">Für diese Klasse ist im aktuellen BiS-Datenmodell noch kein Spezialisierungskatalog vorhanden.</div>';
+ if(!specs.some(spec=>spec.id===profile.bisSpecId)){
+  const inferred=armoryInferSpec(profile,specs);
+  profile.bisSpecId=inferred?.id||specs[0].id;
+ }
+ const selected=modelSpecById(profile.bisSpecId);
+ const tracks=getCatalogTracks(selected);
+ if(!tracks.some(track=>track.id===profile.bisTrackId))profile.bisTrackId=tracks[0]?.id||'';
+ const specOptions=specs.map(spec=>'<option value="'+esc(spec.id)+'" '+(spec.id===profile.bisSpecId?'selected':'')+'>'+esc(spec.name)+'</option>').join('');
+ const trackOptions=tracks.map(track=>{
+  const label=typeof track.label==='string'?track.label:(track.label?.['de-DE']||track.id);
+  return '<option value="'+esc(track.id)+'" '+(track.id===profile.bisTrackId?'selected':'')+'>'+esc(label)+'</option>';
+ }).join('');
+ return '<div class="armory-bis-selects">'+
+  '<div class="field"><label for="armoryBisSpecSelect">BiS-Spezialisierung vergleichen</label><select id="armoryBisSpecSelect">'+specOptions+'</select></div>'+
+  '<div class="field"><label for="armoryBisTrackSelect">Gear-Variante</label><select id="armoryBisTrackSelect" '+(tracks.length<=1?'disabled':'')+'>'+trackOptions+'</select></div>'+
+ '</div>';
+}
+function armoryGetBisEntries(profile){
+ if(!normalizedModel||!profile.bisSpecId)return [];
+ return normalizedModel.bisEntries.filter(entry=>
+  entry.specId===profile.bisSpecId&&entry.gearTrackId===profile.bisTrackId&&
+  (!entry.factionId||entry.factionId===String(profile.factionId||'').toLowerCase())
+ );
+}
+function armoryFindModelItem(gearItem){
+ if(!normalizedModel)return null;
+ const id=String(gearItem.itemId??'');
+ const name=String(gearItem.name||'').trim().toLocaleLowerCase();
+ return normalizedModel.items.find(item=>
+  (id&&String(item.itemId??'')===id)||
+  (name&&String(item.name||'').trim().toLocaleLowerCase()===name)
+ )||null;
+}
+function armoryRankForItem(gearItem,entries){
+ const modelItem=armoryFindModelItem(gearItem);
+ if(!modelItem)return null;
+ const matches=entries.filter(entry=>entry.itemId===modelItem.id).sort((a,b)=>a.rank-b.rank);
+ return matches[0]?.rank||null;
+}
+function armoryUpdateTooltipCache(profile){
+ const map=new Map();
+ for(const item of profile.gear||[]){
+  const name=String(item.name||'').trim();
+  if(!name)continue;
+  map.set(name.toLocaleLowerCase(),{
+   id:'armory:'+profile.key+':'+String(item.itemId||name),
+   name,
+   itemId:item.itemId,
+   quality:item.quality??2,
+   qualityName:item.qualityName||null,
+   itemLevel:item.itemLevel,
+   icon:item.icon||'',
+   tooltip:{
+    itemId:item.itemId,
+    quality:item.quality??2,
+    qualityName:item.qualityName||null,
+    itemLevel:item.itemLevel,
+    itemClass:item.itemClass||null,
+    subclass:item.subclass||null,
+    slot:item.slotName||item.slot||null,
+    bonding:item.binding||null,
+    minDamage:item.minDamage,
+    maxDamage:item.maxDamage,
+    speed:parseFloat(String(item.weaponSpeed||'').replace(',','.'))||null,
+    dps:parseFloat(String(item.dps||'').replace(',','.'))||null,
+    armor:item.armor,
+    stats:item.stats||{},
+    otherStats:item.otherStats||[],
+    effects:item.effects||[],
+    sources:[],
+    dataSource:'armory'
+   }
+  });
+ }
+ armoryTooltipByName=map;
+}
+function armorySlotGear(profile,slotId){
+ const accepted=ARMORY_SLOT_ALIASES[slotId]||[slotId];
+ return (profile.gear||[]).find(item=>accepted.includes(item.slot))||null;
+}
+function armorySlotMarkup(def,profile,entries){
+ const item=armorySlotGear(profile,def.id);
+ if(!item){
+  return '<article class="armory-slot"><div class="armory-slot-info"><span class="armory-slot-label">'+esc(def.label)+'</span><div class="armory-slot-empty"><span class="armory-slot-empty-icon">◇</span><span>Nicht belegt</span></div></div><span class="armory-slot-rank none">Leer</span></article>';
+ }
+ const modelItem=armoryFindModelItem(item);
+ const rank=armoryRankForItem(item,entries);
+ const quality=Math.max(0,Math.min(7,Number(item.quality??2)));
+ const rankMarkup=rank
+  ?'<span class="armory-slot-rank r'+rank+'">BiS '+rank+'</span>'
+  :'<span class="armory-slot-rank none">Nicht Top 3</span>';
+ const itemButton=catalogItemNameButton(modelItem?.id||'',item.name||'Unbekanntes Item');
+ const meta=[item.itemLevel?'iLvl '+item.itemLevel:'',item.subclass||item.inventoryType||''].filter(Boolean).join(' · ');
+ const enchants=(item.enchants||[]).join(' · ');
+ return '<article class="armory-slot">'+
+  '<div class="armory-slot-info"><span class="armory-slot-label">'+esc(def.label)+'</span>'+itemButton+
+   (meta?'<small>'+esc(meta)+'</small>':'')+
+  '</div>'+rankMarkup+
+  (enchants?'<div class="armory-slot-enchant">'+esc(enchants)+'</div>':'')+
+ '</article>';
+}
+function armoryStatValue(entry){
+ if(entry&&typeof entry==='object'){
+  if(entry.min!==undefined||entry.max!==undefined)return [entry.min,entry.max].filter(v=>v!==null&&v!==undefined).join(' – ');
+  if(entry.value!==undefined)return String(entry.value)+(entry.percent?'%':'');
+ }
+ return String(entry??'–');
+}
+function armoryRenderStats(profile){
+ const stats=profile.stats||{};
+ const preferred=['STRENGTH','AGILITY','STAMINA','INTELLECT','SPIRIT'];
+ const keys=[...preferred.filter(key=>stats[key]),...Object.keys(stats).filter(key=>!preferred.includes(key))];
+ if(!keys.length)return '<div class="armory-empty">Das Armory hat für diesen Charakter keine Attributwerte veröffentlicht.</div>';
+ return '<div class="armory-stat-grid">'+keys.slice(0,18).map(key=>{
+  const entry=stats[key]||{};
+  return '<div class="armory-stat"><span>'+esc(ARMORY_STAT_LABELS[key]||entry.name||key)+'</span><strong>'+esc(armoryStatValue(entry))+'</strong></div>';
+ }).join('')+'</div>';
+}
+function armoryRenderTalents(profile){
+ const trees=profile.talentTrees||[];
+ if(!trees.length)return '<div class="armory-empty">Keine Talentdaten im öffentlichen Profil vorhanden.</div>';
+ return '<div class="armory-talents">'+trees.map(tree=>{
+  const talents=(tree.talents||[]).filter(talent=>Number(talent.rank)>0);
+  return '<div class="armory-talent-tree"><div class="armory-talent-tree-head"><span>'+esc(tree.name)+'</span><small>'+esc(tree.points)+' Punkte'+(tree.active?' · Aktiv':'')+'</small></div>'+
+   '<div class="armory-talent-list">'+(talents.length?talents.map(talent=>
+    '<span class="armory-talent-chip">'+(armorySafeImageUrl(talent.icon)?'<img src="'+esc(talent.icon)+'" alt="">':'')+
+     esc(talent.name)+' '+esc(talent.rank)+'</span>'
+   ).join(''):'<span class="armory-empty">Keine verteilten Talente.</span>')+'</div></div>';
+ }).join('')+'</div>';
+}
+function armoryRenderProfessions(profile){
+ const professions=profile.professions||[];
+ if(!professions.length)return '<div class="armory-empty">Keine Berufe im Armory-Profil hinterlegt.</div>';
+ return '<div class="armory-professions">'+professions.map(profession=>{
+  const value=Math.max(0,Number(profession.skill)||0),max=Math.max(1,Number(profession.max)||300);
+  const icon=armorySafeImageUrl(profession.icon);
+  return '<div class="armory-profession">'+(icon?'<img src="'+esc(icon)+'" alt="">':'<span class="armory-slot-empty-icon">✦</span>')+
+   '<div><div class="armory-profession-name">'+esc(profession.name)+'</div>'+
+    '<div class="armory-profession-bar"><span style="width:'+Math.min(100,value/max*100)+'%"></span></div>'+
+    '<div class="armory-profession-value">'+value+' / '+max+'</div></div></div>';
+ }).join('')+'</div>';
+}
+function armoryRenderCurrentSheet(){
+ const host=$('armoryCharacterSheet');
+ if(!host)return;
+ const profile=armoryGetActiveProfile();
+ if(!profile){
+  armoryTooltipByName=new Map();
+  host.innerHTML='<div class="armory-sheet-empty"><div class="armory-sheet-empty-icon">⚔</div><h3>Dein Charakterbogen</h3><p>Importiere einen öffentlichen WoW-Forever-Charakter oder wähle einen bereits gespeicherten Charakter aus.</p></div>';
+  return;
+ }
+ armoryUpdateTooltipCache(profile);
+ const entries=armoryGetBisEntries(profile);
+ const background=armorySafeImageUrl(profile.render?.background);
+ const foreground=armorySafeImageUrl(profile.render?.foreground);
+ const classInfo=profile.className||'Unbekannte Klasse';
+ const subtitle=['Level '+profile.level,profile.race,classInfo].filter(Boolean).join(' · ');
+ const updated=profile.updatedAt?'Armory-Stand '+armoryDateLabel(profile.updatedAt):'Armory-Zeitstempel nicht verfügbar';
+ const leftSlots=ARMORY_SLOT_COLUMNS.left.map(def=>armorySlotMarkup(def,profile,entries)).join('');
+ const rightSlots=ARMORY_SLOT_COLUMNS.right.map(def=>armorySlotMarkup(def,profile,entries)).join('');
+ const pvpLine=profile.pvp
+  ?'<div class="armory-pvp-meta">Ehrenrang '+esc(profile.pvp.rank||0)+' · '+esc(profile.pvp.honorableKills||0)+' ehrenhafte Siege</div>'
+  :'';
+ const heroStyle=background?' style="background-image:url('+esc(background)+')"':'';
+ const portrait=foreground
+  ?'<img class="armory-portrait" src="'+esc(foreground)+'" alt="'+esc(profile.name)+'">'
+  :'<div class="armory-portrait-fallback">'+esc(String(profile.name||'?').slice(0,1).toUpperCase())+'</div>';
+ const armoryLink=profile.armoryUrl&&/^https:\/\//.test(profile.armoryUrl)
+  ?'<a class="armory-sheet-action" href="'+esc(profile.armoryUrl)+'" target="_blank" rel="noopener">Armory ↗</a>'
+  :'';
+ host.innerHTML=
+  '<div class="armory-sheet">'+
+   '<header class="armory-sheet-hero"'+heroStyle+'>'+portrait+
+    '<div class="armory-sheet-identity"><div class="armory-sheet-kicker">Character Profile · WoW Forever</div>'+
+     '<h2 class="armory-sheet-name">'+esc(profile.name)+'</h2>'+
+     '<div class="armory-sheet-subtitle">'+esc(subtitle)+'</div>'+
+     '<div class="armory-sheet-meta">'+
+      '<span class="armory-sheet-pill">'+esc(profile.faction||'Fraktion unbekannt')+'</span>'+
+      '<span class="armory-sheet-pill">'+esc(profile.ruleset||'Ruleset unbekannt')+'</span>'+
+      '<span class="armory-sheet-pill">'+esc(String(profile.region||'').toUpperCase())+'</span>'+
+     '</div><div class="armory-pvp-meta">'+esc(updated)+' · Importiert '+esc(armoryDateLabel(profile.importedAt))+'</div>'+pvpLine+
+    '</div><div class="armory-sheet-hero-actions">'+armoryLink+
+     '<button class="armory-sheet-action" type="button" data-armory-refresh>Aktualisieren</button>'+
+    '</div></header>'+
+   '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+armoryRenderBisControls(profile)+'</div>'+
+    '<div class="armory-paperdoll"><div class="armory-slot-column">'+leftSlots+'</div>'+
+     '<div class="armory-character-stage">'+(foreground?'<img src="'+esc(foreground)+'" alt="">':'<div class="stage-empty">⚔</div>')+
+      '<span class="stage-caption">'+esc(profile.name)+' · '+esc(classInfo)+'</span></div>'+
+     '<div class="armory-slot-column">'+rightSlots+'</div></div>'+
+   '</section>'+
+   '<section class="armory-sheet-section"><div class="armory-sheet-grid">'+
+    '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Attribute & Kampfwerte</strong></header><div class="armory-info-card-body">'+armoryRenderStats(profile)+'</div></article>'+
+    '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Talente · '+esc(profile.activeTalentTree||'Talentbäume')+'</strong></header><div class="armory-info-card-body">'+armoryRenderTalents(profile)+'</div></article>'+
+    '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Berufe & Fertigkeiten</strong></header><div class="armory-info-card-body">'+armoryRenderProfessions(profile)+'</div></article>'+
+    '<article class="armory-info-card"><header class="armory-info-card-head"><strong>BiS-Abgleich</strong></header><div class="armory-info-card-body">'+
+     '<div class="armory-empty">'+(entries.length?entries.length+' BiS-Zuordnungen für die gewählte Spezialisierung geladen.':'Für die gewählte Spezialisierung sind im aktuellen Datenstand keine BiS-Zuordnungen hinterlegt.')+'</div>'+
+     '<div class="armory-pvp-meta">Der Rang wird direkt am jeweiligen Ausrüstungsslot angezeigt.</div></div></article>'+
+   '</div></section>'+
+  '</div>';
+}
+function armoryPersistActiveProfile(){
+ const profile=armoryGetActiveProfile();
+ if(!profile)return Promise.resolve();
+ return armoryStorePut(profile).then(async()=>{
+  armoryProfilesCache=await armoryStoreGetAll();
+  armoryRenderCharacterList();
+ });
+}
+async function armoryHandleSheetChange(event){
+ const profile=armoryGetActiveProfile();
+ if(!profile)return;
+ if(event.target.id==='armoryBisSpecSelect'){
+  profile.bisSpecId=event.target.value;
+  const spec=modelSpecById(profile.bisSpecId);
+  profile.bisTrackId=getCatalogTracks(spec)[0]?.id||'';
+  await armoryPersistActiveProfile();
+  armoryRenderCurrentSheet();
+ }else if(event.target.id==='armoryBisTrackSelect'){
+  profile.bisTrackId=event.target.value;
+  await armoryPersistActiveProfile();
+  armoryRenderCurrentSheet();
+ }
+}
+async function armoryInitializeCharacterUI(){
+ const endpoint=localStorage.getItem(ARMORY_API_STORAGE_KEY)||'';
+ $('armoryApiEndpoint').value=endpoint;
+ try{
+  armoryProfilesCache=await armoryStoreGetAll();
+  armoryProfilesCache.sort((a,b)=>String(b.importedAt||'').localeCompare(String(a.importedAt||'')));
+  armoryActiveProfileKey=armoryProfilesCache[0]?.key||'';
+  armoryRenderCharacterList();
+  if(armoryActiveProfileKey){
+   await loadNormalizedModel();
+   armoryRenderCurrentSheet();
+  }
+ }catch(error){
+  armorySetImportStatus(error.message,'error');
+ }
+}
 function setView(id){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
@@ -2416,6 +2922,7 @@ function setView(id){
   if(id==='specView')renderSpec();
   if(id==='catalogView')loadNormalizedModel();
   if(id==='gearView')loadNormalizedModel().then(()=>renderGearPlanner());
+  if(id==='characterView')loadNormalizedModel().then(()=>armoryRenderCurrentSheet());
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 $('itemSearch').addEventListener('focus',openItemDropdown);
@@ -2484,6 +2991,34 @@ $('globalFaction').addEventListener('change',()=>{
   renderItem();renderMatrix();renderSpec();renderCatalogView();
   if($('gearProfileSelect')){renderGearProfileOptions();renderGearPlanner();}
 });
+$('saveArmoryApiEndpoint').addEventListener('click',()=>{
+ const value=$('armoryApiEndpoint').value.trim().replace(/\/+$/,'');
+ if(!armoryValidateApiBase(value)){
+  armorySetImportStatus('Bitte eine gültige HTTPS-Adresse deines Cloudflare-Workers eintragen.','error');
+  return;
+ }
+ localStorage.setItem(ARMORY_API_STORAGE_KEY,value);
+ $('armoryApiEndpoint').value=value;
+ armorySetImportStatus('Armory-Dienst gespeichert. Du kannst jetzt per Link oder Charaktername importieren.','success');
+});
+$('importArmoryLink').addEventListener('click',armoryImportByLink);
+$('searchArmoryCharacter').addEventListener('click',armorySearchByName);
+$('armoryCharacterNameSearch').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();armorySearchByName();}});
+$('armorySearchResults').addEventListener('click',event=>{
+ const button=event.target.closest('[data-armory-import-slug]');
+ if(button)armoryImportCharacter(button.dataset.armoryImportRegion,button.dataset.armoryImportSlug);
+});
+$('armoryCharacterList').addEventListener('click',event=>{
+ const remove=event.target.closest('[data-armory-delete]');
+ if(remove){armoryDeleteCharacter(remove.dataset.armoryDelete);return;}
+ const select=event.target.closest('[data-armory-select]');
+ if(select)armorySelectCharacter(select.dataset.armorySelect);
+});
+$('armoryCharacterSheet').addEventListener('click',event=>{
+ if(event.target.closest('[data-armory-refresh]'))armoryRefreshCurrent();
+});
+$('armoryCharacterSheet').addEventListener('change',armoryHandleSheetChange);
+armoryInitializeCharacterUI();
 $('gearProfileSelect').addEventListener('change',loadGearPlannerProfile);
 $('gearSpecSelect').addEventListener('change',()=>{
   updateGearTrackOptions();
