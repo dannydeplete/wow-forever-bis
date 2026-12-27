@@ -2,6 +2,12 @@ name: Refresh WoW Forever BiS data and deploy
 
 "on":
   workflow_dispatch:
+    inputs:
+      refresh_data:
+        description: "Fetch all source lists before deployment"
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -41,6 +47,7 @@ jobs:
 
       - name: Refresh BiS data (keep previous JSON if source parsing fails)
         id: refresh
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
         continue-on-error: true
         run: python scripts/update_bis.py --output data/current.json --delay 1.0
 
@@ -58,7 +65,7 @@ jobs:
           fi
 
       - name: Report refresh fallback
-        if: steps.refresh.outcome != 'success'
+        if: steps.refresh.outcome == 'failure'
         run: echo "::warning::BiS refresh did not complete. The last known-good JSON will be deployed unchanged."
 
       - name: Configure GitHub Pages
