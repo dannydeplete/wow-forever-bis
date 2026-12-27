@@ -1558,6 +1558,76 @@ function matrixPresetState(){
     slots:[...matrixSelectedSlots]
   };
 }
+function matrixColumnSortIsActive(kind,key=''){
+  return Boolean(matrixColumnSort&&matrixColumnSort.kind===kind&&
+    (kind!=='spec'||matrixColumnSort.key===key));
+}
+function matrixColumnSortDescription(sort=matrixColumnSort){
+  if(!sort)return 'Spaltensortierung';
+  const direction=sort.direction==='desc'?'Z–A':'A–Z';
+  if(sort.kind==='item')return 'Itemname '+direction;
+  if(sort.kind==='type')return 'Itemtyp '+direction;
+  if(sort.kind==='spec'){
+    const className=specClass[sort.key]||'';
+    const label=matrixSpecLabel(sort.key,className);
+    return label+' · Rang '+(sort.direction==='desc'?'3 → 1':'1 → 3');
+  }
+  return 'Spaltensortierung';
+}
+function matrixUpdateColumnSortOption(){
+  const select=$('matrixSort');
+  const option=select.querySelector('option[value="column"]');
+  if(!option)return;
+  option.hidden=!matrixColumnSort;
+  option.textContent=matrixColumnSortDescription();
+  if(matrixColumnSort)select.value='column';
+  else if(select.value==='column')select.value='name';
+}
+function matrixSortHeaderButton(label,kind,key=''){
+  const active=matrixColumnSortIsActive(kind,key);
+  const indicator=active?(matrixColumnSort.direction==='desc'?'▼':'▲'):'↕';
+  const action=kind==='spec'?' nach BiS-Rang': ' alphabetisch';
+  const nextDirection=active&&matrixColumnSort.direction==='asc'?'absteigend':'aufsteigend';
+  const aria=active
+    ?label+' sortiert '+(kind==='spec'?(matrixColumnSort.direction==='asc'?'nach Rang 1 bis 3':'nach Rang 3 bis 1'):(matrixColumnSort.direction==='asc'?'A bis Z':'Z bis A'))+'. Klick zum Umschalten.'
+    :'Sortiere '+label+action+' '+nextDirection+'.';
+  const data=kind==='spec'
+    ?' data-matrix-sort-spec="'+esc(key)+'"'
+    :' data-matrix-sort-column="'+kind+'"';
+  return '<button type="button" class="matrix-sort-trigger'+(active?' is-active':'')+'"'+data+' aria-label="'+esc(aria)+'" title="'+esc(aria)+'">'+
+    '<span>'+esc(label)+'</span><span class="matrix-sort-indicator" aria-hidden="true">'+indicator+'</span></button>';
+}
+function matrixSetColumnSort(kind,key=''){
+  const same=matrixColumnSortIsActive(kind,key);
+  matrixColumnSort={
+    kind,
+    key:kind==='spec'?key:'',
+    direction:same&&matrixColumnSort.direction==='asc'?'desc':'asc'
+  };
+  matrixUpdateColumnSortOption();
+  markMatrixPresetDirty();
+  renderMatrix();
+}
+function matrixCompareColumnSort(a,b){
+  const direction=matrixColumnSort?.direction==='desc'?-1:1;
+  let comparison=0;
+  if(matrixColumnSort?.kind==='item'){
+    comparison=a.item.localeCompare(b.item,undefined,{sensitivity:'base'});
+  }else if(matrixColumnSort?.kind==='type'){
+    comparison=a.itemType.localeCompare(b.itemType,undefined,{sensitivity:'base'});
+  }else if(matrixColumnSort?.kind==='spec'){
+    const spec=matrixColumnSort.key;
+    const aRow=a.rows.find(row=>row.spec===spec);
+    const bRow=b.rows.find(row=>row.spec===spec);
+    const aRank=aRow?Number(aRow.rank):NaN;
+    const bRank=bRow?Number(bRow.rank):NaN;
+    const aEmpty=!Number.isFinite(aRank)||aRank<=0;
+    const bEmpty=!Number.isFinite(bRank)||bRank<=0;
+    if(aEmpty!==bEmpty)return aEmpty?1:-1;
+    if(!aEmpty)comparison=aRank-bRank;
+  }
+  return comparison*direction||a.item.localeCompare(b.item,undefined,{sensitivity:'base'});
+}
 function matrixReadPanelState(){
   try{
     const raw=window.localStorage.getItem(MATRIX_PANEL_STORAGE_KEY);
