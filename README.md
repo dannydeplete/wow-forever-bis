@@ -18,15 +18,17 @@ The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy
 
 ## Current coverage
 
-The catalog contains 9 classes and 31 source-listed class/build entries: 28 talent-tree specializations plus the Frostfire Mage, Melee Hunter and Shockadin Paladin build variants. The Zockify importer is now catalog-driven and targets all 31 Raid Phase 1 builds for both Horde and Alliance (62 source pages). The committed legacy seed is still the original 10 ranged-caster specs for Horde until the first complete source refresh succeeds. Missing coverage remains explicit; no gear is inferred.
+The catalogue covers 9 classes and 35 published Raid Phase 1 BiS builds. The source separates build variants such as Feral DPS/Tank, Survival Melee/Weave, Arcane Fire, Combat Daggers and the two Demonology Brand builds. The importer reads one source page per build and produces both faction profiles; Horde-specific rows override only the slots the source marks as different. The committed fallback snapshot remains the original 437 Horde rows for 10 ranged-caster specs until the first full refresh succeeds. It is retained without its old source URLs and is never represented as complete coverage.
 
-WoWSims support is recorded separately from imported presets and BiS coverage. The latest preset snapshot contains **52 active gear presets** and **254 upstream item records**. The shared model previously contained **322 items** and **437 legacy BiS entries**; the expanded class catalog now contains **31 build entries**. A simulator module may cover several talent-tree specs, while some source-listed builds are variants of a parent talent tree. Static simulator presets are not presented as simulation-optimized BiS rankings. Two upstream ring tokens remain explicitly unresolved.
+The replacement source is **WoW Forever BiS List** (https://wowforeverbislist.com/raidp1/). It builds gear recommendations from estimated stat weights and estimated proc/effect values; the site states that these are not fully validated in-game. Our data model labels the ranking method accordingly. The lists also include only items currently discovered in WoW Forever. Source pages are updated with game builds.
+
+WoWSims support is recorded separately from imported BiS. The latest preset snapshot contains **52 active gear presets** and **254 upstream item records**. Static simulator presets remain separate from measured simulation results and curated gear recommendations.
 
 ## Sources and attribution
 
-- WoW Forever Knowledge Base: https://github.com/gBlaku/wow-forever-kb
-- WoWSims Forever: https://github.com/wowsims/forever (MIT; visible attribution is retained in the site)
-- Zockify BiS lists: https://www.zockify.com/forever/bis/
+- WoW Forever BiS List: https://wowforeverbislist.com/raidp1/ (Raid P1 gear recommendations; estimated stat weights and effects)
+- WoW Forever Knowledge Base: https://github.com/gBlaku/wow-forever-kb (item metadata and tooltips)
+- WoWSims Forever: https://github.com/wowsims/forever (MIT; simulator data and presets)
 
 ## Build and deployment
 
@@ -37,7 +39,7 @@ See [DATA_MODEL.md](DATA_MODEL.md) for the schema, source provenance and current
 
 ## Healer gear tracks and language support
 
-Healer data is split into **Healing BiS** and a separate **Damage Set** track. Healing BiS requires a curated healing ranking; the damage track requires a verified damage-capable build and measured DPS results. Current upstream healer defaults and testing gear are not silently promoted to BiS.
+Healer data from WoW Forever BiS List is assigned to the **Healing BiS** track. It is based on the source's estimated stat weights, not a fully validated in-game healing simulation. The separate **Damage Set** track remains distinct and requires a damage-capable build and measured DPS results; healing gear is never relabelled as DPS gear.
 
 German is the current interface locale. The healer-track labels already carry German and English values; English is planned but is not yet enabled for the full interface. A visible language switcher will follow once all static and dynamically rendered interface strings are covered and tested. Original item and source names remain canonical.
 

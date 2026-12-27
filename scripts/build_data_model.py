@@ -18,10 +18,18 @@ from pathlib import Path
 from typing import Any
 
 SOURCE_DEFINITIONS = {
-    "zockify": {
-        "name": "Zockify WoW Forever BiS",
+    "wow-forever-bis-list": {
+        "name": "WoW Forever BiS List",
         "kind": "bis-list",
-        "url": "https://www.zockify.com/forever/bis/",
+        "url": "https://wowforeverbislist.com/raidp1/",
+        "rankingType": "estimated-stat-weights",
+        "note": "The source uses estimated stat weights and estimated effect values; the results are not fully validated in-game."
+    },
+    "legacy-bis-seed": {
+        "name": "Legacy cached BiS snapshot",
+        "kind": "legacy-cache",
+        "url": None,
+        "note": "Last-known-good cached rows retained without the retired external source link."
     },
     "wow-forever-kb": {
         "name": "WoW Forever Knowledge Base",
@@ -85,6 +93,8 @@ SLOT_IDS = {
     "Waffenhand": "main-hand",
     "Nebenhand": "off-hand",
     "Distanz": "ranged",
+    "Munition": "ammo",
+    "Köcher": "quiver",
 }
 QUALITY_NAMES = {
     0: "Poor",
@@ -139,8 +149,8 @@ def as_list(value: Any) -> list[str]:
 
 
 def source_for_url(url: str) -> str:
-    if "zockify.com" in url:
-        return "zockify"
+    if "wowforeverbislist.com" in url:
+        return "wow-forever-bis-list"
     return "unknown"
 
 
@@ -208,7 +218,16 @@ def main() -> int:
 
     meta = bis.get("meta", {}) if isinstance(bis.get("meta"), dict) else {}
     phase = clean(meta.get("phase")) or "Unspecified"
-    data_source_name = clean(meta.get("provider")) or SOURCE_DEFINITIONS["zockify"]["name"]
+    active_source_id = clean(meta.get("sourceId"))
+    if not active_source_id:
+        active_source_id = (
+            "wow-forever-bis-list"
+            if any(source_for_url(clean(row.get("source"))) == "wow-forever-bis-list" for row in rows)
+            else "legacy-bis-seed"
+        )
+    if active_source_id not in SOURCE_DEFINITIONS:
+        raise ValueError(f"Unknown active BiS source id: {active_source_id!r}")
+    data_source_name = clean(meta.get("provider")) or SOURCE_DEFINITIONS[active_source_id]["name"]
     data_source_updated = clean(meta.get("sourceUpdatedAt")) or None
 
     for row_index, row in enumerate(rows, start=1):
@@ -241,7 +260,7 @@ def main() -> int:
         source_url = clean(row.get("source"))
         source_id = source_for_url(source_url)
         if source_id == "unknown":
-            source_id = "zockify"
+            source_id = "legacy-bis-seed" if not source_url else "unknown-source"
         if source_url:
             source_urls[source_id].add(source_url)
 
@@ -321,15 +340,15 @@ def main() -> int:
                 "bisSlots": [],
                 "bisUsageCount": 0,
                 "fieldSources": {
-                    "name": "zockify",
-                    "itemId": source_provenance.get("id") or ("wow-forever-kb" if metadata.get("id") else "zockify"),
+                    "name": source_id,
+                    "itemId": source_provenance.get("id") or ("wow-forever-kb" if metadata.get("id") else source_id),
                     "quality": source_provenance.get("quality") or None,
                     "itemLevel": source_provenance.get("item_level") or None,
                     "itemClass": source_provenance.get("item_class") or None,
                     "subclass": source_provenance.get("subclass") or None,
                     "classRestrictions": source_provenance.get("classes") or None,
-                    "icon": source_provenance.get("icon") or ("zockify" if row.get("icon") else None),
-                    "wowheadUrl": source_provenance.get("wowhead") or ("wow-forever-kb" if metadata.get("wowhead") else "zockify" if row.get("itemUrl") else None),
+                    "icon": source_provenance.get("icon") or (source_id if row.get("icon") else None),
+                    "wowheadUrl": source_provenance.get("wowhead") or ("wow-forever-kb" if metadata.get("wowhead") else source_id if row.get("itemUrl") else None),
                 },
             }
 
@@ -558,7 +577,7 @@ def main() -> int:
     for row in rows:
         spec_id = clean(row.get("specId")) or slug(row.get("spec"))
         faction_id = slug(row.get("faction") or "Unknown")
-        source_id = source_for_url(clean(row.get("source"))) or "zockify"
+        source_id = source_for_url(clean(row.get("source"))) or "legacy-bis-seed"
         record = bis_coverage.setdefault(spec_id, {
             "status": "seed-data-present",
             "factions": [],
@@ -678,10 +697,11 @@ def main() -> int:
         source_id: dict(definition)
         for source_id, definition in SOURCE_DEFINITIONS.items()
     }
-    source_registry["zockify"]["name"] = data_source_name
-    source_registry["zockify"]["phase"] = phase
-    source_registry["zockify"]["updatedAt"] = clean(meta.get("updatedAt")) or None
-    source_registry["zockify"]["sourceUpdatedAt"] = data_source_updated
+    source_registry[active_source_id]["name"] = data_source_name
+    source_registry[active_source_id]["phase"] = phase
+    source_registry[active_source_id]["updatedAt"] = clean(meta.get("updatedAt")) or None
+    source_registry[active_source_id]["sourceUpdatedAt"] = data_source_updated
+    source_registry[active_source_id]["importStatus"] = "imported" if active_source_id == "wow-forever-bis-list" else "legacy-cache"
     wowsims_source = wowsims_payload.get("source", {})
     source_registry["wowsims"].update({
         "license": wowsims_source.get("license", "MIT"),
