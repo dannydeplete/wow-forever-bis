@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="WoW Forever Phase 1 Horde & Alliance Caster BiS Loot-Matrix mit Item-Suche für zehn Ranged-Caster-Spezialisierungen.">
-<title>WoW Forever · Ranged Caster BiS Matrix</title>
+<meta name="description" content="WoW Forever Raid-Phase-1-BiS für alle Klassen und Builds. Mit Item-Suche, Loot-Matrix, Spec-Übersicht und Charaktervergleich.">
+<title>WoW Forever · BiS Database</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0f14;--panel:#131a23;--panel2:#182230;--line:#283545;--muted:#9aa8b8;--text:#eaf0f6;--gold:#e5b95c;--green:#4fd19a;--blue:#8ebeff;--orange:#f0b65f;--red:#e58b83;--shadow:0 12px 32px #0005}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -15%,#1d3344 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -895,19 +895,19 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="eyebrow">WoW Forever · Phase 1 · Loot-Tool</div>
     <h1 class="title">WoW Forever · BiS Database</h1>
     <div class="subtitle">Items, Loot-Matrix und Klassen-Gearsets an einem Ort. Die Klassenansicht unterscheidet veröffentlichte BiS-Daten, statische WoWSims-Presets und noch offene Datenabdeckung.</div>
-    <div class="chiprow"><span class="chip gold">Legacy-BiS · Horde</span><span class="chip">29 Klassen-/Spec-Einträge</span><span class="chip">52 WoWSims-Gearpresets</span></div>
+    <div class="chiprow"><span class="chip gold">Raid Phase 1</span><span class="chip">9 Klassen · 31 BiS-Builds</span><span class="chip">52 WoWSims-Gearpresets</span></div>
     <div class="global-tools">
       <div class="field"><label for="globalFaction">Fraktion</label><select id="globalFaction"><option value="Horde">Horde</option></select></div>
       <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>Datenstand wird geladen …</span></div>
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><strong id="statItems">138</strong><span>Legacy-Items</span></div>
-    <div class="stat"><strong id="statSpecs">10</strong><span>BiS-Specs</span></div>
-    <div class="stat"><strong id="statRows">437</strong><span>Legacy-BiS-Zuordnungen</span></div>
+    <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
+    <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
+    <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
   </div>
 </header>
-<div class="notice"><span>ⓘ</span><div><b>V1 · Datenstand:</b> Die BiS-Zuordnungen stammen derzeit aus dem initialen Horde-Datensatz mit zehn Ranged-Caster-Specs. Der automatische Zockify-Abruf ist wegen einer HTTP-403-Sperre noch nicht aktiv; vorhandene Daten bleiben unverändert. Die Item-Auswahl lädt den WoW-Forever-Itemkatalog und ergänzt verfügbare Icons aus WoWSims. Die Suche filtert live nach Namensbestandteilen.</div></div>
+<div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Der Quellenumfang umfasst 9 Klassen und 31 Raid-BiS-Builds für Horde und Allianz. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt. Beim lokalen Offline-Öffnen greift der eingebettete Fallback-Datensatz.</div></div>
 <nav class="tabs" aria-label="Ansichten">
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
@@ -971,7 +971,7 @@ body.matrix-item-dialog-open{overflow:hidden}
   <div class="panel-head"><h2>Klassen, Spezialisierungen & Gearsets</h2><p>Vollständiger Klassenkatalog mit getrennten Datenständen für BiS-Listen und importierte WoWSims-Gearpresets.</p></div>
   <div class="panel-body">
    <div class="catalog-controls">
-    <div class="field"><label for="catalogSpecSelect">Klasse & Spezialisierung</label><select id="catalogSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
+    <div class="field"><label for="catalogSpecSelect">Klasse & Spec / Build</label><select id="catalogSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
     <div class="field"><label for="catalogTrackSelect">Gear-Variante</label><select id="catalogTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
    </div>
    <div id="catalogDetail"><div class="empty-state">Das normalisierte Datenmodell wird geladen …</div></div>
@@ -985,7 +985,7 @@ body.matrix-item-dialog-open{overflow:hidden}
    <div class="gear-setup">
     <div class="field"><label for="gearProfileSelect">Gespeicherten Charakter laden</label><select id="gearProfileSelect"><option value="">Charakter auswählen …</option></select></div>
     <div class="field"><label for="gearCharacterName">Charaktername</label><input id="gearCharacterName" type="text" maxlength="48" placeholder="z. B. Mein Mage"></div>
-    <div class="field"><label for="gearSpecSelect">Klasse & Spezialisierung</label><select id="gearSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
+    <div class="field"><label for="gearSpecSelect">Klasse & Spec / Build</label><select id="gearSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
     <div class="field"><label for="gearTrackSelect">Gear-Variante</label><select id="gearTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
     <div class="gear-profile-actions"><button class="btn" id="saveGearProfile" type="button">Charakter speichern</button><button class="btn gear-delete" id="deleteGearProfile" type="button" disabled>Löschen</button></div>
    </div>
@@ -1056,7 +1056,7 @@ body.matrix-item-dialog-open{overflow:hidden}
   </div>
  </div>
 </section>
-<footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Legacy-BiS: Horde · Raid Phase 1 · 10 Ranged-Caster-Specs · Itemkatalog: <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · Icons: <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://www.zockify.com/forever/bis/" target="_blank" rel="noopener">Zockify Raid-BiS</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -2098,6 +2098,7 @@ const MODEL_SLOT_LABELS = {
   'main-hand':'Waffenhand','off-hand':'Nebenhand',ranged:'Distanz'
 };
 function modelRoleLabel(role){return ({dps:'Damage Dealer',healer:'Heiler',tank:'Tank'})[role]||'Rolle offen';}
+function modelSpecTypeLabel(type){return ({'talent-tree':'Talentbaum-Spezialisierung','build-variant':'Build-Variante'})[type]||'Spezialisierung';}
 function modelTierLabel(tier){return ({raid:'Phase 1 · Raid', 'pre-raid':'Pre-Raid',budget:'Budget'})[tier]||tier||'Gearpreset';}
 function modelSpecById(specId){return normalizedModel?.specs?.find(s=>s.id===specId)||null;}
 function modelClassById(classId){return normalizedModel?.classes?.find(c=>c.id===classId)||null;}
@@ -2705,7 +2706,7 @@ function renderCatalogView(){
   const sourceLink=normalizedModel.sources?.wowsims?.attributionUrl||'https://github.com/wowsims/forever';
   const profileLink='https://github.com/wowsims/forever/tree/'+esc(spec.simulator?.upstreamCommit||normalizedModel.catalog?.source?.commit||'master')+'/ui/specs/'+esc(spec.simulator?.modulePath||'');
   detail.innerHTML=
-    '<div class="itemhero"><div><h3>'+esc(spec.name)+'</h3><p>'+esc(classInfo?.name||'')+' · '+esc(modelRoleLabel(spec.role))+' · '+esc(spec.specializationType||'Spezialisierung')+'</p></div><div class="hero-actions"><a class="textlink" href="'+sourceLink+'" target="_blank" rel="noopener">WoWSims ↗</a></div></div>'+
+    '<div class="itemhero"><div><h3>'+esc(spec.name)+'</h3><p>'+esc(classInfo?.name||'')+' · '+esc(modelRoleLabel(spec.role))+' · '+esc(modelSpecTypeLabel(spec.specializationType))+'</p></div><div class="hero-actions"><a class="textlink" href="'+sourceLink+'" target="_blank" rel="noopener">WoWSims ↗</a></div></div>'+
     '<div class="catalog-summary">'+rolePill+coveragePill+presetPill+'<span class="catalog-pill">'+esc(simLabel)+'</span></div>'+
     (notes.length?'<div class="catalog-note">'+notes.map(esc).join(' ')+'</div>':'')+
     (trackId==='healing'?'': '<div class="catalog-note">Gear-Presets sind statische Ausrüstungssets. Ein simulierter Bestwert benötigt zusätzlich Build, Rotation, Encounter, Buffs, Consumables, Berufe und Simulationskonfiguration.</div>')+
