@@ -137,9 +137,20 @@ PRESETS = [
 
 
 def fetch_text(path: str) -> str:
-    response = requests.get(RAW_ROOT + path, headers=HEADERS, timeout=TIMEOUT)
-    response.raise_for_status()
-    return response.text
+    last_error = None
+    for attempt in range(5):
+        try:
+            response = requests.get(RAW_ROOT + path, headers=HEADERS, timeout=TIMEOUT)
+            response.raise_for_status()
+            return response.text
+        except requests.RequestException as exc:
+            last_error = exc
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status is not None and status not in {429, 500, 502, 503, 504}:
+                break
+            if attempt < 4:
+                time.sleep(min(2 ** attempt, 12))
+    raise RuntimeError(f"Unable to fetch WoWSims file {path}: {last_error}")
 
 
 def clean(value: Any) -> str:
@@ -375,7 +386,7 @@ def main() -> int:
 
     fetched: dict[str, str] = {}
     errors = []
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         future_map = {pool.submit(fetch_text, definition["path"]): definition for definition in PRESETS}
         for future in as_completed(future_map):
             definition = future_map[future]
