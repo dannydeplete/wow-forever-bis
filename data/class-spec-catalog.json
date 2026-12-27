@@ -1,12 +1,12 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "generatedFrom": {
     "repository": "https://github.com/wowsims/forever",
     "commit": "98b4a38efcd3cfe77dc5c8004c21ad26121eb413",
     "sourceObservedAt": "2026-12-27T09:41:17Z",
     "license": "MIT",
     "attributionRequired": true,
-    "note": "The simulator catalog covers talent-tree specializations and simulator build variants. Zockify BiS source mappings are stored per entry for all 31 published class/spec builds, including Melee Hunter and Shockadin."
+    "note": "Simulator mappings are curated from WoWSims Forever. Raid Phase 1 BiS source mappings are curated from WoW Forever BiS List, which publishes 35 class/build pages with Alliance gear and Horde differences when present."
   },
   "roleDefinitions": [
     {
@@ -86,9 +86,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "druid",
-        "specSlug": "balance",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "druid/balance",
         "heading": "Balance Druid"
       }
     },
@@ -109,10 +108,9 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "druid",
-        "specSlug": "feral",
-        "heading": "Feral Druid"
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "druid/feral-dps",
+        "heading": "Feral (DPS) Druid"
       }
     },
     {
@@ -132,10 +130,9 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "druid",
-        "specSlug": "guardian",
-        "heading": "Guardian Druid"
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "druid/feral-tank",
+        "heading": "Feral (Tank) Druid"
       }
     },
     {
@@ -181,9 +178,8 @@
         }
       ],
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "druid",
-        "specSlug": "restoration",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "druid/restoration",
         "heading": "Restoration Druid"
       }
     },
@@ -203,9 +199,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "hunter",
-        "specSlug": "beast-mastery",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "hunter/beast-mastery",
         "heading": "Beast Mastery Hunter"
       }
     },
@@ -225,9 +220,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "hunter",
-        "specSlug": "marksmanship",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "hunter/marksmanship",
         "heading": "Marksmanship Hunter"
       }
     },
@@ -243,15 +237,12 @@
         "protoSpec": "SpecHunter",
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
         "buildNames": [
-          "SV",
-          "SV Weave",
-          "SV Melee"
+          "SV"
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "hunter",
-        "specSlug": "survival",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "hunter/survival",
         "heading": "Survival Hunter"
       }
     },
@@ -267,14 +258,12 @@
         "protoSpec": "SpecMage",
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
         "buildNames": [
-          "Arcane",
-          "Arcane Fire"
+          "Arcane"
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "mage",
-        "specSlug": "arcane",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "mage/arcane",
         "heading": "Arcane Mage"
       }
     },
@@ -294,9 +283,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "mage",
-        "specSlug": "fire",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "mage/fire",
         "heading": "Fire Mage"
       }
     },
@@ -317,9 +305,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "mage",
-        "specSlug": "frost",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "mage/frost",
         "heading": "Frost Mage"
       }
     },
@@ -340,9 +327,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "mage",
-        "specSlug": "frostfire",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "mage/frostfire",
         "heading": "Frostfire Mage"
       }
     },
@@ -390,9 +376,8 @@
         }
       ],
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "paladin",
-        "specSlug": "holy",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "paladin/holy",
         "heading": "Holy Paladin"
       }
     },
@@ -413,9 +398,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "paladin",
-        "specSlug": "protection",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "paladin/protection",
         "heading": "Protection Paladin"
       }
     },
@@ -436,9 +420,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "paladin",
-        "specSlug": "retribution",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "paladin/retribution",
         "heading": "Retribution Paladin"
       }
     },
@@ -486,9 +469,8 @@
         }
       ],
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "priest",
-        "specSlug": "discipline",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "priest/discipline",
         "heading": "Discipline Priest"
       }
     },
@@ -536,9 +518,8 @@
         }
       ],
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "priest",
-        "specSlug": "holy",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "priest/holy",
         "heading": "Holy Priest"
       }
     },
@@ -558,9 +539,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "priest",
-        "specSlug": "shadow",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "priest/shadow",
         "heading": "Shadow Priest"
       }
     },
@@ -580,9 +560,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "rogue",
-        "specSlug": "assassination",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "rogue/assassination",
         "heading": "Assassination Rogue"
       }
     },
@@ -599,14 +578,12 @@
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/rogue/dps",
         "buildNames": [
           "Combat Sinister Strike",
-          "Combat Backstab",
           "Combat Venom"
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "rogue",
-        "specSlug": "combat",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "rogue/combat",
         "heading": "Combat Rogue"
       }
     },
@@ -627,9 +604,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "rogue",
-        "specSlug": "subtlety",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "rogue/subtlety",
         "heading": "Subtlety Rogue"
       }
     },
@@ -649,9 +625,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "shaman",
-        "specSlug": "elemental",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "shaman/elemental",
         "heading": "Elemental Shaman"
       }
     },
@@ -671,9 +646,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "shaman",
-        "specSlug": "enhancement",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "shaman/enhancement",
         "heading": "Enhancement Shaman"
       }
     },
@@ -721,9 +695,8 @@
         }
       ],
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "shaman",
-        "specSlug": "restoration",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "shaman/restoration",
         "heading": "Restoration Shaman"
       }
     },
@@ -743,34 +716,32 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warlock",
-        "specSlug": "affliction",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warlock/affliction",
         "heading": "Affliction Warlock"
       }
     },
     {
       "id": "demonology-warlock",
       "classId": "warlock",
-      "name": "Demonology Warlock",
+      "name": "Demonology (Fire Brand) Warlock",
       "role": "dps",
-      "specializationType": "talent-tree",
+      "specializationType": "build-variant",
       "simulator": {
         "status": "simulated",
         "modulePath": "warlock/dps",
         "protoSpec": "SpecWarlock",
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
         "buildNames": [
-          "Demo (Fire Brand)",
-          "Demo (Shadow Brand)"
+          "Demo (Fire Brand)"
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warlock",
-        "specSlug": "demonology",
-        "heading": "Demonology Warlock"
-      }
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warlock/demonology-fire",
+        "heading": "Demonology (Fire Brand) Warlock"
+      },
+      "parentSpecId": "demonology-warlock"
     },
     {
       "id": "destruction-warlock",
@@ -788,9 +759,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warlock",
-        "specSlug": "destruction",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warlock/destruction",
         "heading": "Destruction Warlock"
       }
     },
@@ -810,9 +780,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warrior",
-        "specSlug": "arms",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warrior/arms",
         "heading": "Arms Warrior"
       }
     },
@@ -832,9 +801,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warrior",
-        "specSlug": "fury",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warrior/fury",
         "heading": "Fury Warrior"
       }
     },
@@ -855,9 +823,8 @@
         ]
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "warrior",
-        "specSlug": "protection",
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warrior/protection",
         "heading": "Protection Warrior"
       }
     },
@@ -879,10 +846,9 @@
         "limitation": "Separate Zockify BiS build. WoWSims exposes the matching SV Melee build, but this project has not imported a dedicated preset for it."
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "hunter",
-        "specSlug": "melee",
-        "heading": "Melee Hunter"
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "hunter/sv-melee",
+        "heading": "Survival (Melee) Hunter"
       }
     },
     {
@@ -903,10 +869,97 @@
         "limitation": "Separate Zockify Shockadin BiS build. It is represented through the Holy Shock build in the WoWSims Retribution Paladin module."
       },
       "bisSource": {
-        "provider": "zockify",
-        "classSlug": "paladin",
-        "specSlug": "shockadin",
-        "heading": "Shockadin Paladin"
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "paladin/holy-shock",
+        "heading": "Retribution (Holy Shock) Paladin"
+      }
+    },
+    {
+      "id": "survival-melee-weave-hunter",
+      "classId": "hunter",
+      "name": "Survival (Melee Weave) Hunter",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "survival-hunter",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "hunter/dps",
+        "protoSpec": "SpecHunter",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
+        "buildNames": [
+          "SV Weave"
+        ]
+      },
+      "bisSource": {
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "hunter/sv-weave",
+        "heading": "Survival (Melee Weave) Hunter"
+      }
+    },
+    {
+      "id": "arcane-fire-mage",
+      "classId": "mage",
+      "name": "Arcane Fire Mage",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "arcane-mage",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "mage/dps",
+        "protoSpec": "SpecMage",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/mage/dps",
+        "buildNames": [
+          "Arcane Fire"
+        ]
+      },
+      "bisSource": {
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "mage/arcane-fire",
+        "heading": "Arcane Fire Mage"
+      }
+    },
+    {
+      "id": "combat-daggers-rogue",
+      "classId": "rogue",
+      "name": "Combat (Daggers) Rogue",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "combat-rogue",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "rogue/dps",
+        "protoSpec": "SpecRogue",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/rogue/dps",
+        "buildNames": [
+          "Combat Backstab"
+        ]
+      },
+      "bisSource": {
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "rogue/combat-daggers",
+        "heading": "Combat (Daggers) Rogue"
+      }
+    },
+    {
+      "id": "demonology-shadow-warlock",
+      "classId": "warlock",
+      "name": "Demonology (Shadow Brand) Warlock",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "demonology-warlock",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warlock/dps",
+        "protoSpec": "SpecWarlock",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
+        "buildNames": [
+          "Demo (Shadow Brand)"
+        ]
+      },
+      "bisSource": {
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warlock/demonology-shadow",
+        "heading": "Demonology (Shadow Brand) Warlock"
       }
     }
   ]
