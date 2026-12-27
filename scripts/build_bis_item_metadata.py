@@ -87,6 +87,20 @@ def main() -> int:
         classes = kb.get("classes", fallback.get("classes", []))
         source = fallback.get("dropSource") or kb.get("source_summary", "")
         raw_icon = sims.get("icon") or kb.get("icon") or ""
+        field_sources = {
+            "id": "wow-forever-kb" if kb.get("id") else ("zockify" if fallback.get("itemId") else None),
+            "quality": "wow-forever-kb" if kb.get("quality") is not None else ("wowsims" if sims.get("quality") is not None else None),
+            "item_level": "wow-forever-kb" if kb.get("item_level") is not None else ("wowsims" if default_scale.get("ilvl") is not None else None),
+            "item_class": "wow-forever-kb" if kb.get("item_class") else None,
+            "subclass": "wow-forever-kb" if kb.get("subclass") else None,
+            "slot": "wow-forever-kb" if kb.get("slot") else None,
+            "classes": "wow-forever-kb" if kb.get("classes") else None,
+            "icon": ("wowsims" if sims.get("icon") else
+                     "wow-forever-kb" if kb.get("icon") else
+                     "zockify" if fallback.get("icon") else None),
+            "wowhead": "wow-forever-kb" if kb.get("wowhead") else ("zockify" if fallback.get("itemUrl") else None),
+            "source_summary": "zockify" if fallback.get("dropSource") else ("wow-forever-kb" if kb.get("source_summary") else None),
+        }
         output.append({
             "name": name,
             "id": kb.get("id") or fallback.get("itemId") or "",
@@ -101,6 +115,7 @@ def main() -> int:
             "wowhead": kb.get("wowhead") or fallback.get("itemUrl") or "",
             "source_summary": source,
             "estimated": kb.get("estimated", 0),
+            "fieldSources": field_sources,
         })
 
     payload = {
