@@ -3090,7 +3090,7 @@ function armoryRankForItem(gearItem,entries,armorySlotId){
  if(!modelItem)return null;
  const slotId=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[armorySlotId]||'';
  const matches=entries.filter(entry=>
-  entry.itemId===modelItem.id&&(!slotId||entry.slotId===slotId)
+  entry.itemId===modelItem.id&&(!slotId||entry.slotId===slotId)&&Number(entry.rank)<=3
  ).sort((a,b)=>a.rank-b.rank);
  return matches[0]?.rank||null;
 }
@@ -3103,7 +3103,7 @@ function armoryRenderBisComparison(profile,entries){
  const relevantSlots=defs.map(def=>{
   const slotId=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[def.id];
   if(!slotId)return null;
-  const rawEntries=entries.filter(entry=>entry.slotId===slotId);
+  const rawEntries=entries.filter(entry=>entry.slotId===slotId&&Number(entry.rank)<=3);
   if(!rawEntries.length)return null;
   const bestByItem=new Map();
   for(const entry of rawEntries){
@@ -3131,7 +3131,7 @@ function armoryRenderBisComparison(profile,entries){
    )||null;
   }
   const recommendedItem=recommendation?modelItemById.get(recommendation.itemId):null;
-  const status=!currentItem?'empty':currentRank===1?'bis':currentRank?'top3':'outside';
+  const status=!currentItem?'empty':currentRank===1?'bis':currentRank&&currentRank<=3?'top3':'outside';
   return {
    def,slotId,currentItem,currentRank,status,
    recommendation:recommendedItem?{...recommendation,item:recommendedItem}:null
@@ -3171,7 +3171,7 @@ function armoryRenderBisComparison(profile,entries){
   '<div class="armory-bis-stats">'+
    stat(counts.bis,'BiS 1','bis')+
    stat(counts.top3,'Weitere Top 3','top3')+
-   stat(upgrades.length,'Upgrade-Vorschläge','upgrade')+
+   stat(counts.outside,'Nicht Top 3','upgrade')+
    stat(counts.empty,'Leere Slots','empty')+
   '</div>'+
   '<div class="armory-bis-progress-wrap"><div class="armory-bis-progress-label"><strong>'+covered+' / '+relevantSlots.length+' Slots</strong><span>'+percent+' % innerhalb der Top 3</span></div>'+
@@ -3256,7 +3256,7 @@ function armorySlotMarkup(def,profile,entries){
   '</article>';
  }
  const modelItem=armoryFindModelItem(item);
- const rank=armoryRankForItem(item,entries);
+ const rank=armoryRankForItem(item,entries,def.id);
  const quality=Math.max(0,Math.min(7,Number(item.quality??2)));
  const rankMarkup=rank
   ?'<span class="armory-slot-rank r'+rank+'">BiS '+rank+'</span>'
