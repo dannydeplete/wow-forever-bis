@@ -804,6 +804,52 @@ body.matrix-item-dialog-open{overflow:hidden}
  .armory-profession{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:8px}
  .armory-profession-icon{width:38px;height:38px}
 }
+
+/* Character-sheet BiS comparison overview */
+.armory-bis-overview{display:grid;gap:12px}
+.armory-bis-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.armory-bis-stat{
+ display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px;
+ border:1px solid #2d4053;border-radius:7px;background:linear-gradient(145deg,#172635,#101923);
+}
+.armory-bis-stat strong{color:#e6edf5;font-size:19px;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
+.armory-bis-stat span{color:#9aabbd;font-size:9px;font-weight:750;line-height:1.2}
+.armory-bis-stat.bis strong{color:#8fe0b8}
+.armory-bis-stat.top3 strong{color:#e9c779}
+.armory-bis-stat.upgrade strong{color:#f0a69e}
+.armory-bis-stat.empty strong{color:#a7b6c6}
+.armory-bis-progress-wrap{display:grid;gap:5px}
+.armory-bis-progress-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aab8c7;font-size:9px}
+.armory-bis-progress-label strong{color:#e1eaf2;font-size:10px}
+.armory-bis-progress{height:8px;overflow:hidden;border:1px solid #33475b;border-radius:99px;background:#0a131d}
+.armory-bis-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#397d66,#72d0a1);box-shadow:0 0 8px #55bd8a55}
+.armory-bis-upgrade-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid #2b3d50;color:#e3ebf3;font-size:10px}
+.armory-bis-upgrade-heading strong{font-size:11px;font-weight:900}
+.armory-bis-upgrade-heading span{color:#9aabbd;font-size:9px}
+.armory-bis-upgrade-list{display:grid;gap:6px}
+.armory-bis-upgrade-row{
+ display:grid;grid-template-columns:78px minmax(0,1fr) 16px minmax(0,1fr) auto;
+ align-items:center;gap:7px;min-width:0;padding:7px 8px;
+ border:1px solid #2b3e50;border-radius:7px;background:#111d29;
+}
+.armory-bis-upgrade-slot{color:#c3d0de;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.armory-bis-upgrade-current,.armory-bis-upgrade-target{display:flex;flex-direction:column;gap:2px;min-width:0}
+.armory-bis-upgrade-current small,.armory-bis-upgrade-target small{color:#8294a8;font-size:8px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.armory-bis-upgrade-current span,.armory-bis-upgrade-target strong{
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;line-height:1.25;
+}
+.armory-bis-upgrade-current span{color:#9eafbf}
+.armory-bis-upgrade-target strong{color:#8fc9fa;font-weight:850}
+.armory-bis-upgrade-arrow{color:#d5b879;font-size:15px;text-align:center}
+.armory-bis-upgrade-row .armory-slot-rank{padding:4px 7px;font-size:10px}
+.armory-bis-no-upgrades{padding:10px;border:1px solid #2d4053;border-radius:7px;background:#111d29;color:#a9bacb;font-size:10px;line-height:1.5}
+@media(max-width:620px){
+ .armory-bis-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .armory-bis-upgrade-row{grid-template-columns:64px minmax(0,1fr) 12px minmax(0,1fr);gap:5px;padding:6px}
+ .armory-bis-upgrade-row>.armory-slot-rank{grid-column:4;justify-self:start}
+ .armory-bis-upgrade-current span,.armory-bis-upgrade-target strong{font-size:8px}
+ .armory-bis-upgrade-slot{font-size:8px}
+}
 </style>
 </head>
 <body>
@@ -3033,11 +3079,107 @@ function armoryFindModelItem(gearItem){
   (name&&String(item.name||'').trim().toLocaleLowerCase()===name)
  )||null;
 }
-function armoryRankForItem(gearItem,entries){
+const ARMORY_BIS_SLOT_BY_ARMORY_SLOT={
+ HEAD:'head',NECK:'neck',SHOULDER:'shoulder',BACK:'back',CHEST:'chest',
+ WRIST:'wrist',HANDS:'hands',WAIST:'waist',LEGS:'legs',FEET:'feet',
+ FINGER_1:'finger',FINGER_2:'finger',TRINKET_1:'trinket',TRINKET_2:'trinket',
+ MAIN_HAND:'main-hand',OFF_HAND:'off-hand',RANGED:'ranged'
+};
+function armoryRankForItem(gearItem,entries,armorySlotId){
  const modelItem=armoryFindModelItem(gearItem);
  if(!modelItem)return null;
- const matches=entries.filter(entry=>entry.itemId===modelItem.id).sort((a,b)=>a.rank-b.rank);
+ const slotId=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[armorySlotId]||'';
+ const matches=entries.filter(entry=>
+  entry.itemId===modelItem.id&&(!slotId||entry.slotId===slotId)
+ ).sort((a,b)=>a.rank-b.rank);
  return matches[0]?.rank||null;
+}
+function armoryRenderBisComparison(profile,entries){
+ if(!normalizedModel||!profile.bisSpecId){
+  return '<div class="armory-empty">Der BiS-Abgleich ist noch nicht verfügbar.</div>';
+ }
+ const defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
+ const modelItemById=new Map(normalizedModel.items.map(item=>[item.id,item]));
+ const relevantSlots=defs.map(def=>{
+  const slotId=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[def.id];
+  if(!slotId)return null;
+  const rawEntries=entries.filter(entry=>entry.slotId===slotId);
+  if(!rawEntries.length)return null;
+  const bestByItem=new Map();
+  for(const entry of rawEntries){
+   const previous=bestByItem.get(entry.itemId);
+   if(!previous||entry.rank<previous.rank)bestByItem.set(entry.itemId,entry);
+  }
+  const slotEntries=[...bestByItem.values()].sort((a,b)=>a.rank-b.rank);
+  const currentItem=armorySlotGear(profile,def.id);
+  const currentModelItem=currentItem?armoryFindModelItem(currentItem):null;
+  const currentEntry=currentModelItem
+   ?slotEntries.find(entry=>entry.itemId===currentModelItem.id)||null
+   :null;
+  const currentRank=currentEntry?.rank||null;
+  const equippedIds=new Set();
+  for(const pairedDef of defs){
+   if(ARMORY_BIS_SLOT_BY_ARMORY_SLOT[pairedDef.id]!==slotId)continue;
+   const pairedGear=armorySlotGear(profile,pairedDef.id);
+   const pairedModelItem=pairedGear?armoryFindModelItem(pairedGear):null;
+   if(pairedModelItem)equippedIds.add(pairedModelItem.id);
+  }
+  let recommendation=null;
+  if(currentRank!==1){
+   recommendation=slotEntries.find(entry=>
+    !equippedIds.has(entry.itemId)&&(!currentRank||entry.rank<currentRank)
+   )||null;
+  }
+  const recommendedItem=recommendation?modelItemById.get(recommendation.itemId):null;
+  const status=!currentItem?'empty':currentRank===1?'bis':currentRank?'top3':'outside';
+  return {
+   def,slotId,currentItem,currentRank,status,
+   recommendation:recommendedItem?{...recommendation,item:recommendedItem}:null
+  };
+ }).filter(Boolean);
+ if(!relevantSlots.length){
+  return '<div class="armory-empty">Für diese Spezialisierung und Gear-Variante sind keine vergleichbaren Ausrüstungsslots hinterlegt.</div>';
+ }
+ const counts={
+  bis:relevantSlots.filter(slot=>slot.status==='bis').length,
+  top3:relevantSlots.filter(slot=>slot.status==='top3').length,
+  outside:relevantSlots.filter(slot=>slot.status==='outside').length,
+  empty:relevantSlots.filter(slot=>slot.status==='empty').length
+ };
+ const covered=counts.bis+counts.top3;
+ const percent=Math.round(covered/relevantSlots.length*100);
+ const upgrades=relevantSlots.filter(slot=>slot.status!=='bis'&&slot.recommendation);
+ const stat=(value,label,kind)=>'<div class="armory-bis-stat '+kind+'"><strong>'+value+'</strong><span>'+label+'</span></div>';
+ const upgradeMarkup=upgrades.length
+  ?'<div class="armory-bis-upgrade-list">'+upgrades.map(slot=>{
+    const currentName=slot.currentItem?.name||'Nicht belegt';
+    const target=slot.recommendation;
+    return '<div class="armory-bis-upgrade-row">'+
+     '<div class="armory-bis-upgrade-slot">'+esc(slot.def.label)+'</div>'+
+     '<div class="armory-bis-upgrade-current"><small>Aktuell</small><span>'+esc(currentName)+'</span></div>'+
+     '<div class="armory-bis-upgrade-arrow" aria-hidden="true">→</div>'+
+     '<div class="armory-bis-upgrade-target"><small>Empfehlung</small><strong>'+esc(target.item.name)+'</strong></div>'+
+     '<span class="armory-slot-rank r'+target.rank+'">BiS '+target.rank+'</span>'+
+    '</div>';
+   }).join('')+'</div>'
+  :'<div class="armory-bis-no-upgrades">'+
+    (counts.outside||counts.empty
+     ?'Für die übrigen Slots konnte aus den aktuell geladenen Top-3-Listen kein zusätzlicher Upgrade-Vorschlag ermittelt werden.'
+     :'Alle erfassten Slots sind bereits mit den besten verfügbaren BiS-Optionen belegt.')+
+   '</div>';
+ return '<div class="armory-bis-overview">'+
+  '<div class="armory-bis-stats">'+
+   stat(counts.bis,'BiS 1','bis')+
+   stat(counts.top3,'Weitere Top 3','top3')+
+   stat(upgrades.length,'Upgrade-Vorschläge','upgrade')+
+   stat(counts.empty,'Leere Slots','empty')+
+  '</div>'+
+  '<div class="armory-bis-progress-wrap"><div class="armory-bis-progress-label"><strong>'+covered+' / '+relevantSlots.length+' Slots</strong><span>'+percent+' % innerhalb der Top 3</span></div>'+
+   '<div class="armory-bis-progress"><span style="width:'+percent+'%"></span></div>'+
+  '</div>'+
+  '<div class="armory-bis-upgrade-heading"><strong>Empfohlene Verbesserungen</strong><span>'+upgrades.length+' offen</span></div>'+
+  upgradeMarkup+
+ '</div>';
 }
 function armoryUpdateTooltipCache(profile){
  const map=new Map();
@@ -3213,6 +3355,7 @@ function armoryRenderCurrentSheet(){
  armoryUpdateTooltipCache(profile);
  const bisControls=armoryRenderBisControls(profile);
  const entries=armoryGetBisEntries(profile);
+ const bisComparison=armoryRenderBisComparison(profile,entries);
  const background=armorySafeImageUrl(profile.render?.background);
  const foreground=armorySafeImageUrl(profile.render?.foreground);
  const classInfo=profile.className||'Unbekannte Klasse';
@@ -3257,9 +3400,8 @@ function armoryRenderCurrentSheet(){
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Talente · '+esc(profile.activeTalentTree||'Talentbäume')+'</strong></header><div class="armory-info-card-body">'+armoryRenderTalents(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Berufe & Fertigkeiten</strong></header><div class="armory-info-card-body">'+armoryRenderProfessions(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>BiS-Abgleich</strong></header><div class="armory-info-card-body">'+
-     '<div class="armory-empty">'+(entries.length?entries.length+' BiS-Zuordnungen für die gewählte Spezialisierung und Fraktionsansicht geladen.':'Für die gewählte Spezialisierung und Fraktionsansicht liegen aktuell keine BiS-Zuordnungen vor.')+'</div>'+
      '<div class="armory-bis-coverage-note">'+esc(armoryBisFactionCoverageMessage(profile,modelSpecById(profile.bisSpecId)))+'</div>'+
-     '<div class="armory-pvp-meta">Der Rang wird direkt am jeweiligen Ausrüstungsslot angezeigt.</div></div></article>'+
+     bisComparison+'</div></article>'+
    '</div></section>'+
   '</div>';
 }
