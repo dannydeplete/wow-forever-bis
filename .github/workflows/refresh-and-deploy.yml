@@ -42,8 +42,8 @@ jobs:
       - name: Install scraper dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Validate scraper syntax
-        run: python -m py_compile scripts/update_bis.py
+      - name: Validate Python scripts
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_data_model.py
 
       - name: Refresh BiS data (keep previous JSON if source parsing fails)
         id: refresh
@@ -71,6 +71,9 @@ jobs:
       - name: Build lightweight BiS item metadata
         run: python scripts/build_bis_item_metadata.py --bis data/current.json --output data/bis-items.json
 
+      - name: Build normalized data model
+        run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --output data/model.json
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -80,6 +83,7 @@ jobs:
           cp index.html public/index.html
           cp data/current.json public/data/current.json
           cp data/bis-items.json public/data/bis-items.json
+          cp data/model.json public/data/model.json
           touch public/.nojekyll
 
       - name: Upload site artifact
