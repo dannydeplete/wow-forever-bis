@@ -27,7 +27,7 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 
 ## Class and specialization catalog
 
-The catalog contains 9 classes and 36 records: 35 published BiS build pages plus the Demonology parent talent-tree record used to group its Fire Brand and Shadow Brand variants. Simulator mappings are curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21eb3f`; BiS source mappings are curated from the 35 Raid P1 build pages published by WoW Forever BiS List.
+The catalog contains 9 classes and 36 records: 35 published BiS build pages plus the Demonology parent talent-tree record used to group its Fire Brand and Shadow Brand variants. Simulator mappings are curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`; BiS source mappings are curated from the 35 Raid P1 build pages published by WoW Forever BiS List.
 
 A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module includes separate Survival, Survival Melee and Survival Melee Weave builds; the Mage module includes Arcane, Arcane Fire, Fire, Frost and Frostfire; Rogue includes Combat Daggers; Warlock includes separate Fire Brand and Shadow Brand builds. The catalog stores stable IDs, parent talent-tree references, upstream simulator module/proto spec and the replacement source's page path and expected page heading.
 
