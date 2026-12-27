@@ -27,9 +27,9 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 
 ## Class and specialization catalog
 
-The catalog contains 9 classes and 31 source-listed class/build entries: 28 talent-tree specializations plus the Frostfire Mage, Melee Hunter and Shockadin Paladin build variants. The simulator mapping is curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`; the BiS page mapping is curated from Zockify's published build selectors.
+The catalog contains 9 classes and 36 records: 35 published BiS build pages plus the Demonology parent talent-tree record used to group its Fire Brand and Shadow Brand variants. Simulator mappings are curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21eb3f`; BiS source mappings are curated from the 35 Raid P1 build pages published by WoW Forever BiS List.
 
-A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module contains Beast Mastery, Marksmanship and Survival builds plus the SV Melee build; the Mage module contains Arcane, Fire, Frost and Frostfire builds; the Rogue module contains Assassination, Combat and Subtlety builds. The catalog therefore stores the stable specialization/build ID, parent talent-tree where applicable, upstream simulator module/proto spec and the source-specific Zockify class/spec slug and exact page heading. Melee Hunter is mapped to the SV Melee simulator build; Shockadin is mapped to the Holy Shock build in the Retribution Paladin module.
+A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module includes separate Survival, Survival Melee and Survival Melee Weave builds; the Mage module includes Arcane, Arcane Fire, Fire, Frost and Frostfire; Rogue includes Combat Daggers; Warlock includes separate Fire Brand and Shadow Brand builds. The catalog stores stable IDs, parent talent-tree references, upstream simulator module/proto spec and the replacement source's page path and expected page heading.
 
 Each spec has independent status fields:
 
@@ -52,7 +52,7 @@ Each BiS entry records its source ID, source URL and source update date when exp
 
 Each item stores a `fieldSources` map so later source-priority rules can tell where individual values came from (for example, item quality, item level, icon and Wowhead link). The nested `tooltip` record contains the Knowledge Base item stats and loot-source rows used by the WoW-style hover and comparison tooltips. A missing or unverified value is kept empty rather than being presented as authoritative.
 
-The initial source registry includes Zockify, WoW Forever KB and WoWSims. Registry presence does not imply that every source currently supplies BiS rankings. Actual field provenance is recorded per item.
+The source registry includes WoW Forever BiS List, the WoW Forever Knowledge Base and WoWSims. The last-known-good historical snapshot is recorded as `legacy-bis-seed` without a retired external source URL. Registry presence does not imply that every source supplies BiS rankings. Actual field provenance is recorded per item.
 
 ## WoWSims integration
 
@@ -78,7 +78,9 @@ Runs are comparable only when their configurations are aligned. A ranking or upg
 
 ## Current coverage
 
-The class catalog contains 9 classes and 31 build entries. The committed `data/current.json` seed still contains 437 legacy BiS rows for the original 10 ranged-caster builds on Horde, so the first expanded snapshot is not complete until the full source refresh succeeds. The catalog-driven importer now validates and fetches 31 Raid Phase 1 build pages for each faction (62 pages total), retaining the source's top three choices per slot and the role of each build. It writes the output atomically and aborts the refresh if any page fails, so a partial dataset is never published. The model contains 254 upstream WoWSims item records merged into the shared item pool and the latest preset snapshot contains 52 active presets. Two imported ring tokens remain explicitly unresolved: Balance Druid / Phase 1 BiS / finger1 and Shadow Priest / Phase 1 BiS / finger2 (`brilliant_watchers_signet_ilvl65`).
+The catalogue contains 9 classes and 35 published Raid P1 build pages (36 records including the Demonology parent). The committed `data/current.json` fallback still contains 437 historical BiS rows for the original 10 ranged-caster builds on Horde. The new importer fetches each of the 35 source pages once, reads the Alliance list plus any explicitly marked Horde slot overrides, and emits both faction profiles (70 profiles total). It keeps the output atomic and aborts the refresh if any page is missing, malformed or unexpectedly small; partial data is never published.
+
+WoW Forever BiS List assigns recommendations using estimated stat weights and estimated proc/effect values. The source notes that these values are not fully validated in-game and that its lists include only items currently discovered in WoW Forever. The model records `rankingType: estimated-stat-weights` so this provenance is visible to downstream views. The model continues to merge WoWSims item data and the latest preset snapshot (52 active gear presets, 254 upstream item records).
 
 ## Versioning
 
@@ -101,7 +103,7 @@ The upstream healer modules were checked individually at the catalog's pinned Wo
 - Restoration Shaman's source comments that its rotation measures raw healing; this is not classified as a damage build. No `gear_sets` folder exists for this module at the inspected commit.
 - Restoration Druid remains gear-planner-only because healing spells are not implemented upstream.
 
-The expanded Zockify importer supplies a curated Healing BiS list for healer builds and writes those entries to the `healing` track. No healer damage set or damage ranking is inferred from healing gear; the `damage` track remains empty until a damage-capable build and measured simulation results are verified.
+The WoW Forever BiS List source publishes healer gear lists based on estimated healing stat weights; those rows are written to the `healing` track and carry the same `estimated-stat-weights` provenance. No healer damage set or damage ranking is inferred from healing gear; the `damage` track remains empty until a damage-capable build and measured simulation results are verified.
 
 ## Localization foundation
 
