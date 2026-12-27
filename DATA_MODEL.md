@@ -27,9 +27,9 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 
 ## Class and specialization catalog
 
-The catalog currently contains 9 classes and 29 entries: 28 talent-tree specializations plus the Frostfire Mage build variant already used by the current BiS dataset. It is curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`.
+The catalog contains 9 classes and 31 source-listed class/build entries: 28 talent-tree specializations plus the Frostfire Mage, Melee Hunter and Shockadin Paladin build variants. The simulator mapping is curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`; the BiS page mapping is curated from Zockify's published build selectors.
 
-A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module contains Beast Mastery, Marksmanship and Survival builds; the Mage module contains Arcane, Fire, Frost and Frostfire builds; the Rogue module contains Assassination, Combat and Subtlety builds. The catalog therefore stores both the canonical specialization and its upstream simulator module/proto spec, plus the upstream build names used for that specialization.
+A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module contains Beast Mastery, Marksmanship and Survival builds plus the SV Melee build; the Mage module contains Arcane, Fire, Frost and Frostfire builds; the Rogue module contains Assassination, Combat and Subtlety builds. The catalog therefore stores the stable specialization/build ID, parent talent-tree where applicable, upstream simulator module/proto spec and the source-specific Zockify class/spec slug and exact page heading. Melee Hunter is mapped to the SV Melee simulator build; Shockadin is mapped to the Holy Shock build in the Retribution Paladin module.
 
 Each spec has independent status fields:
 
@@ -78,7 +78,7 @@ Runs are comparable only when their configurations are aligned. A ranking or upg
 
 ## Current coverage
 
-The latest validated model contains 9 classes, 29 specialization/build entries, 322 canonical items, 437 legacy BiS entries and 52 active WoWSims gear presets imported from upstream commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`. The 437 BiS entries still represent only the original 10 ranged-caster specs for Horde; they are not complete coverage for all 29 entries. The model contains 254 upstream WoWSims item records merged into the shared item pool. Two ring tokens remain explicitly unresolved: Balance Druid / Phase 1 BiS / finger1 and Shadow Priest / Phase 1 BiS / finger2 (`brilliant_watchers_signet_ilvl65`). The class page distinguishes these separate coverage states. The current Zockify refresh has previously returned HTTP 403 from GitHub Actions; the workflow therefore keeps the last known-good source data rather than deploying a partial scrape.
+The class catalog contains 9 classes and 31 build entries. The committed `data/current.json` seed still contains 437 legacy BiS rows for the original 10 ranged-caster builds on Horde, so the first expanded snapshot is not complete until the full source refresh succeeds. The catalog-driven importer now validates and fetches 31 Raid Phase 1 build pages for each faction (62 pages total), retaining the source's top three choices per slot and the role of each build. It writes the output atomically and aborts the refresh if any page fails, so a partial dataset is never published. The model contains 254 upstream WoWSims item records merged into the shared item pool and the latest preset snapshot contains 52 active presets. Two imported ring tokens remain explicitly unresolved: Balance Druid / Phase 1 BiS / finger1 and Shadow Priest / Phase 1 BiS / finger2 (`brilliant_watchers_signet_ilvl65`).
 
 ## Versioning
 
@@ -101,7 +101,7 @@ The upstream healer modules were checked individually at the catalog's pinned Wo
 - Restoration Shaman's source comments that its rotation measures raw healing; this is not classified as a damage build. No `gear_sets` folder exists for this module at the inspected commit.
 - Restoration Druid remains gear-planner-only because healing spells are not implemented upstream.
 
-Accordingly, no healer damage preset or healer BiS list is fabricated. The two track definitions are present with `not-yet-imported` / capability statuses until a verified source is available.
+The expanded Zockify importer supplies a curated Healing BiS list for healer builds and writes those entries to the `healing` track. No healer damage set or damage ranking is inferred from healing gear; the `damage` track remains empty until a damage-capable build and measured simulation results are verified.
 
 ## Localization foundation
 
