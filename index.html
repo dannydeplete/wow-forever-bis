@@ -992,37 +992,65 @@ body.matrix-item-dialog-open{overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
-   <div class="filters matrix-filters">
+   <section class="matrix-collapsible-panel matrix-preset-panel" id="matrixPresetPanel">
+    <button class="matrix-collapse-toggle" id="matrixPresetToggle" type="button" aria-expanded="true" aria-controls="matrixPresetContent">
+     <span class="matrix-collapse-title">Meine Ansichten</span>
+     <small>Filterkombinationen speichern und später wieder laden</small>
+     <span class="matrix-collapse-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="matrix-collapse-content" id="matrixPresetContent">
+     <div class="matrix-preset-toolbar">
+      <div class="matrix-preset-intro"><span>Gespeicherte Ansichten bleiben in diesem Browser auf diesem Gerät erhalten.</span></div>
+      <div class="field"><label for="matrixPresetSelect">Gespeicherte Ansicht</label><select id="matrixPresetSelect"><option value="">Ansicht auswählen …</option></select></div>
+      <div class="field"><label for="matrixPresetName">Name der Ansicht</label><input id="matrixPresetName" type="text" maxlength="48" placeholder="z. B. Balance · BiS · Finger"></div>
+      <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
+      <div class="matrix-preset-status" id="matrixPresetStatus" role="status" aria-live="polite"></div>
+     </div>
+    </div>
+   </section>
+   <div class="matrix-search-tools">
     <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
-    <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
     <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
    </div>
-   <div class="matrix-filter-stage">
-    <section class="matrix-filter-step" id="matrixClassFilterStep">
-     <div class="matrix-filter-step-head"><span>1 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
-     <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
-    </section>
-    <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>2 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
-     <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
-    </section>
-    <section class="matrix-filter-step" id="matrixRarityFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>3 · Seltenheit</span><small>Qualität der Items in den ausgewählten Specs</small></div>
-     <div class="matrix-filter-chip-list" id="matrixRarityFilters" aria-label="Nach Item-Seltenheit filtern"></div>
-    </section>
-    <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>4 · Ausrüstungsslots</span><small>Slots passend zu Specs und Seltenheit</small></div>
-     <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
-    </section>
-   </div>
-   <div class="matrix-preset-toolbar">
-    <div class="matrix-preset-intro"><strong>Meine Ansichten</strong><span>Filterkombination speichern und später wieder laden</span></div>
-    <div class="field"><label for="matrixPresetSelect">Gespeicherte Ansicht</label><select id="matrixPresetSelect"><option value="">Ansicht auswählen …</option></select></div>
-    <div class="field"><label for="matrixPresetName">Name der Ansicht</label><input id="matrixPresetName" type="text" maxlength="48" placeholder="z. B. Balance · BiS · Finger"></div>
-    <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
-    <div class="matrix-preset-status" id="matrixPresetStatus" role="status" aria-live="polite">Gespeicherte Ansichten bleiben in diesem Browser auf diesem Gerät erhalten.</div>
-   </div>
+   <section class="matrix-collapsible-panel matrix-filter-panel" id="matrixFilterPanel">
+    <button class="matrix-collapse-toggle" id="matrixFilterToggle" type="button" aria-expanded="true" aria-controls="matrixFilterContent">
+     <span class="matrix-collapse-title">Filter</span>
+     <small>Rolle, Klassen, Specs, Raids, Seltenheit und Ausrüstungsslots</small>
+     <span class="matrix-collapse-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="matrix-collapse-content" id="matrixFilterContent">
+     <div class="filters matrix-filters">
+      <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
+      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
+     </div>
+     <div class="matrix-filter-stage">
+      <section class="matrix-filter-step" id="matrixRoleFilterStep">
+       <div class="matrix-filter-step-head"><span>1 · Spielstil / Rolle</span><small>Wählt automatisch passende Spezialisierungen aus</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRoleFilters" aria-label="Spielstil oder Rolle auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixClassFilterStep">
+       <div class="matrix-filter-step-head"><span>2 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
+       <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>3 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
+       <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixRaidFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>4 · Raids</span><small>Items mit einer bekannten Quelle in den ausgewählten Raids</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRaidFilters" aria-label="Nach Raidquelle filtern"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixRarityFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>5 · Seltenheit</span><small>Qualität der Items in den ausgewählten Specs und Raids</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRarityFilters" aria-label="Nach Item-Seltenheit filtern"></div>
+      </section>
+      <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>6 · Ausrüstungsslots</span><small>Slots passend zu Specs, Raids und Seltenheit</small></div>
+       <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
+      </section>
+     </div>
+    </div>
+   </section>
    <div class="countnote" id="matrixCount"></div>
    <div class="tablewrap"><table class="matrix" id="matrixTable"></table></div>
   </div>
