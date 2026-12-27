@@ -113,6 +113,52 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 .itemhero .item-quality-mark{width:56px;height:56px;flex:0 0 56px;font-size:24px}
 @media(max-width:680px){.item-dropdown{left:-2px;right:-2px}.item-option-list{max-height:58vh}}
 
+
+/* Classic WoW item presentation: framed icons, rarity text and in-game tooltip. */
+.catalog-item-button{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0;color:inherit;text-decoration:none}
+.catalog-item-button .catalog-item-label{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.catalog-row-icon{width:34px;height:34px;flex:0 0 34px;object-fit:contain;border:2px solid #6c7480;border-radius:4px;background:#080d16;padding:1px;box-shadow:0 0 0 1px #0008}
+.catalog-row-icon.q0{border-color:#777}.catalog-row-icon.q1{border-color:#c4cbd4}.catalog-row-icon.q2{border-color:#1eff00}.catalog-row-icon.q3{border-color:#0070dd}.catalog-row-icon.q4{border-color:#a335ee}.catalog-row-icon.q5{border-color:#ff8000}.catalog-row-icon.q6{border-color:#e6cc80}.catalog-row-icon.q7{border-color:#00ccff}
+.catalog-row-icon-fallback{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:2px solid #596575;border-radius:4px;background:#080d16;color:#9da9b7}
+.catalog-item-button.q0{color:#9d9d9d}.catalog-item-button.q1{color:#fff}.catalog-item-button.q2{color:#1eff00}.catalog-item-button.q3{color:#3d9bff}.catalog-item-button.q4{color:#b65cf5}.catalog-item-button.q5{color:#ff8000}.catalog-item-button.q6{color:#e6cc80}.catalog-item-button.q7{color:#00ccff}
+.catalog-item-button:hover .catalog-item-label{text-decoration:underline}
+.catalog-gear-row{min-height:44px;grid-template-columns:28px minmax(0,1fr) auto;gap:7px;padding:5px 8px}
+.catalog-gear-name{min-width:0}.catalog-gear-name .catalog-item-button{font-size:11px}
+.catalog-preset-item{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.catalog-preset-item-main{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.catalog-preset-item .catalog-item-button{font-size:10px}
+.catalog-preset-item .catalog-row-icon,.catalog-preset-item .catalog-row-icon-fallback{width:30px;height:30px;flex-basis:30px}
+.catalog-preset-modifiers{width:100%;padding-left:34px;color:#8ca0b3;font-size:9px;line-height:1.25}
+.catalog-preset-item .catalog-item-slot{color:#93a1b1;font-size:9px}
+.catalog-wowhead-link{font-size:9px;margin-left:auto}
+.catalog-item-tooltip{width:min(360px,calc(100vw - 20px));padding:0;border:1px solid #3a4258;border-radius:4px;background:#0b1020f8;color:#f2f2f2;box-shadow:0 8px 30px #000c;backdrop-filter:blur(4px)}
+.catalog-game-tip{padding:9px 10px 10px;background:#0b1020;color:#f2f2f2;font:12px/1.28 Inter,Arial,sans-serif;overflow-wrap:anywhere}
+.catalog-game-title-row{display:flex;align-items:flex-start;gap:9px;margin:0 0 5px}
+.catalog-game-icon{width:38px;height:38px;flex:0 0 38px;object-fit:contain;padding:1px;border:2px solid #596575;border-radius:3px;background:#050914}
+.catalog-game-icon.q0{border-color:#777}.catalog-game-icon.q1{border-color:#c4cbd4}.catalog-game-icon.q2{border-color:#1eff00}.catalog-game-icon.q3{border-color:#0070dd}.catalog-game-icon.q4{border-color:#a335ee}.catalog-game-icon.q5{border-color:#ff8000}.catalog-game-icon.q6{border-color:#e6cc80}.catalog-game-icon.q7{border-color:#00ccff}
+.catalog-game-name{font-size:14px;font-weight:700;line-height:1.2;margin-bottom:2px}
+.catalog-game-name.q0{color:#9d9d9d}.catalog-game-name.q1{color:#fff}.catalog-game-name.q2{color:#1eff00}.catalog-game-name.q3{color:#3d9bff}.catalog-game-name.q4{color:#b65cf5}.catalog-game-name.q5{color:#ff8000}.catalog-game-name.q6{color:#e6cc80}.catalog-game-name.q7{color:#00ccff}
+.catalog-game-ilvl{color:#ffd100;font-weight:700;font-size:12px}
+.catalog-game-line{margin:1px 0;line-height:1.3}
+.catalog-game-line.t-gold{color:#ffd100}.catalog-game-line.t-green{color:#1eff00}.catalog-game-line.t-set{color:#ffd27a}.catalog-game-line.t-muted{color:#9aa3b5}
+.catalog-game-divider{height:5px}
+.catalog-game-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid #30394c;color:#9aa3b5;font-size:10px}
+.catalog-game-footer a{color:#8ebeff;font-weight:700}
+.catalog-game-coin{font-variant-numeric:tabular-nums;color:#f2f2f2}
+.catalog-game-coin .g{color:#ffd75a}.catalog-game-coin .s{color:#d7dce5}.catalog-game-coin .c{color:#c88757}
+.catalog-compare-panel{width:min(360px,calc(50vw - 28px));max-height:min(76vh,780px);border:1px solid #3a4258;border-radius:5px;background:#0b1020;box-shadow:0 18px 56px #000d}
+.catalog-compare-panel.left{left:10px}.catalog-compare-panel.right{right:10px}
+.catalog-compare-head{padding:7px 9px;background:#12192b;border-bottom:1px solid #3a4258}
+.catalog-compare-side-label{font-size:8px;letter-spacing:.09em;color:#9aa3b5}
+.catalog-compare-title{font-size:11px;font-weight:700;max-width:180px;color:#f1f3f8}
+.catalog-compare-action{padding:4px 6px;border-radius:4px;font-size:9px;background:#0b1020;border-color:#3a4258}
+.catalog-compare-action[aria-pressed="true"]{background:#302817;border-color:#9c7d3e;color:#ffd27a}
+.catalog-compare-body{padding:0;overflow:auto;overscroll-behavior:contain}
+.catalog-compare-panel .catalog-game-tip{padding:10px 11px 11px}
+.catalog-compare-panel .catalog-game-footer{margin-top:9px}
+@media(max-width:760px){.catalog-compare-panel{width:calc(50vw - 18px);max-height:64vh}.catalog-compare-panel.left{left:8px}.catalog-compare-panel.right{right:8px}}
+@media(max-width:520px){.catalog-compare-panel{width:calc(100vw - 16px);max-height:42vh}.catalog-compare-panel.left{left:8px;top:auto;bottom:8px;transform:translateX(-120%)}.catalog-compare-panel.right{right:8px;top:auto;bottom:calc(42vh + 16px);transform:translateX(120%)}.catalog-compare-panel.left.is-open,.catalog-compare-panel.right.is-open{transform:translateX(0)}}
+
 </style>
 </head>
 <body>
@@ -592,8 +638,10 @@ function catalogItemName(itemId,rawToken){
 }
 function catalogItemHref(piece){
   const item=normalizedModel?.items?.find(i=>i.id===piece.itemId);
+  const detail=item?.tooltip||{};
+  if(detail.wowhead&&/^https?:\/\//i.test(detail.wowhead))return detail.wowhead;
   if(item?.wowheadUrl&&/^https?:\/\//i.test(item.wowheadUrl))return item.wowheadUrl;
-  const numericId=piece.sourceItemId||item?.itemId;
+  const numericId=piece.sourceItemId||detail.itemId||item?.itemId;
   if(numericId&&/^\d+$/.test(String(numericId)))return 'https://www.wowhead.com/forever/item='+numericId;
   const name=item?.name||piece.rawItemToken||'';
   return name?'https://www.wowhead.com/forever/search?q='+encodeURIComponent(name):'https://www.wowhead.com/forever';
@@ -605,8 +653,10 @@ function catalogItemRecord(itemId,rawName){
 }
 function catalogItemNameButton(itemId,rawName){
   const item=catalogItemRecord(itemId,rawName),name=item?.name||rawName||'Unbekanntes Item';
-  const quality=Math.max(0,Math.min(5,Number(item?.quality??2)));
-  return '<button type="button" class="catalog-item-button q'+quality+'" data-item-id="'+esc(itemId||item?.id||'')+'" data-item-token="'+esc(name)+'" aria-label="Itemdetails öffnen: '+esc(name)+'">'+esc(name)+'</button>';
+  const quality=Math.max(0,Math.min(7,Number(item?.tooltip?.quality??item?.quality??2)));
+  const icon=catalogItemIcon(item);
+  const iconMarkup=icon?'<img class="catalog-row-icon q'+quality+'" src="'+esc(icon)+'" alt="" loading="lazy">':'<span class="catalog-row-icon-fallback" aria-hidden="true">◆</span>';
+  return '<button type="button" class="catalog-item-button q'+quality+'" data-item-id="'+esc(itemId||item?.id||'')+'" data-item-token="'+esc(name)+'" aria-label="Itemdetails öffnen: '+esc(name)+'">'+iconMarkup+'<span class="catalog-item-label">'+esc(name)+'</span></button>';
 }
 function catalogItemExternalLink(itemId,rawName,piece={}){
   const href=catalogItemHref({itemId,sourceItemId:piece.sourceItemId,rawItemToken:rawName});
@@ -636,9 +686,11 @@ function catalogRenderPresets(presets){
       const slot=MODEL_SLOT_LABELS[piece.slotId]||piece.slotKey||piece.slotId||'Slot';
       const resolved=Boolean(piece.itemId)&&piece.resolved!==false;
       const href=resolved?catalogItemHref(piece):'';
-      const label='<span class="catalog-item-slot">'+esc(slot)+': </span>'+catalogItemNameButton(piece.itemId,name)+(resolved?'':' <span>· nicht aufgelöst</span>');
+      const modifiers=Array.isArray(piece.modifiers)?piece.modifiers.filter(Boolean).join(' · '):'';
+      const label='<div class="catalog-preset-item-main"><span class="catalog-item-slot">'+esc(slot)+': </span>'+catalogItemNameButton(piece.itemId,name)+(resolved?'':' <span>· nicht aufgelöst</span>')+'</div>';
       const itemLink=catalogItemExternalLink(piece.itemId,name,piece);
-      return '<div class="catalog-preset-item'+(resolved?'':' unresolved')+'">'+label+itemLink+'</div>';
+      const modifierLine=modifiers?'<div class="catalog-preset-modifiers">'+esc(modifiers)+'</div>':'';
+      return '<div class="catalog-preset-item'+(resolved?'':' unresolved')+'">'+label+itemLink+modifierLine+'</div>';
     }).join('');
     return '<article class="catalog-preset"><div class="catalog-preset-head"><strong>'+esc(preset.name)+'</strong><span>'+esc(preset.group||'')+' · '+esc(modelTierLabel(preset.tier))+' · '+pieces.filter(x=>x.itemId).length+'/'+pieces.length+' Items aufgelöst</span></div><div class="catalog-preset-body"><div class="catalog-preset-items">'+gear+'</div><p class="source-mini">Statisches WoWSims-Gearpreset. Kein gemessenes Max-DPS-Ergebnis.</p></div></article>';
   }).join('')+'</div>';
@@ -650,17 +702,86 @@ let catalogActivePanelSide='left',catalogHoverItemButton=null;
 const catalogTooltip=$('catalogItemTooltip');
 function catalogItemIcon(item){return item?.icon?iconUrlFromName(item.icon):'';}
 function catalogItemQualityLabel(item){return item?.qualityName||({0:'Schlecht',1:'Gewöhnlich',2:'Ungewöhnlich',3:'Selten',4:'Episch',5:'Legendär',6:'Artefakt',7:'Erbstück'})[Number(item?.quality)]||'Seltenheit unbekannt';}
-function catalogItemHoverMarkup(item,rawName){
-  const name=item?.name||rawName||'Unbekanntes Item',quality=Math.max(0,Math.min(5,Number(item?.quality??2))),icon=catalogItemIcon(item),meta=[];
-  if(item?.itemLevel)meta.push('Item-Level '+item.itemLevel);
-  if(item?.itemClass||item?.subclass)meta.push([item.itemClass,item.subclass].filter(Boolean).join(' · '));
-  if(item?.catalogSlot)meta.push(item.catalogSlot);
-  if(Array.isArray(item?.classRestrictions)&&item.classRestrictions.length)meta.push('Klassen: '+item.classRestrictions.join(', '));
-  if(item?.wowsimsData?.armorType)meta.push('Rüstung: '+item.wowsimsData.armorType);
-  const iconMarkup=icon?'<img class="catalog-tooltip-icon" src="'+esc(icon)+'" alt="">':'<span class="catalog-tooltip-icon" aria-hidden="true">◆</span>';
-  const source=item?.sourceSummary?'<div class="catalog-tooltip-source">Fundort / Quelle: '+esc(item.sourceSummary)+'</div>':'';
-  return '<div class="catalog-tooltip-top">'+iconMarkup+'<div><div class="catalog-tooltip-name q'+quality+'">'+esc(name)+'</div><div class="catalog-tooltip-quality">'+esc(catalogItemQualityLabel(item))+(item?.estimated?' · Werte geschätzt':'')+'</div></div></div><div class="catalog-tooltip-meta">'+(meta.length?meta.map(esc).join('<br>'):'Keine zusätzlichen Itemdaten verfügbar.')+'</div>'+source;
+function catalogRenderGameTooltip(item,rawName,includeWowhead=false){
+  const detail=item?.tooltip||{},name=item?.name||rawName||'Unbekanntes Item';
+  const quality=Math.max(0,Math.min(7,Number(detail.quality??item?.quality??2)));
+  const icon=catalogItemIcon(item);
+  const iconMarkup=icon?'<img class="catalog-game-icon q'+quality+'" src="'+esc(icon)+'" alt="">':'<span class="catalog-game-icon q'+quality+'" aria-hidden="true">◆</span>';
+  const itemLevel=detail.itemLevel??item?.itemLevel;
+  const lines=[];
+  if(itemLevel!==undefined&&itemLevel!==null&&itemLevel!=='')lines.push('<div class="catalog-game-ilvl">Item Level '+esc(itemLevel)+'</div>');
+  if(detail.bonding)lines.push('<div class="catalog-game-line">'+esc(detail.bonding)+'</div>');
+  if(detail.isUnique)lines.push('<div class="catalog-game-line">Unique</div>');
+  const slot=detail.slot||item?.catalogSlot||'';
+  const subclass=detail.subclass||item?.wowsimsData?.armorType||item?.subclass||'';
+  if(slot)lines.push('<div class="catalog-game-line catalog-game-lr"><span>'+esc(slot)+'</span><span>'+esc(subclass&&subclass!==slot?subclass:'')+'</span></div>');
+  if(detail.minDamage!==undefined||detail.maxDamage!==undefined){
+    const min=detail.minDamage??'–',max=detail.maxDamage??'–';
+    lines.push('<div class="catalog-game-line">'+esc(min)+' - '+esc(max)+' Damage'+(detail.speed?' · Speed '+esc(Number(detail.speed).toFixed(2)):'')+'</div>');
+    if(detail.dps!==undefined)lines.push('<div class="catalog-game-line">('+((detail.dpsApprox)?'≈':'')+esc(Number(detail.dps).toFixed(2))+' damage per second)</div>');
+  }
+  if(detail.armor||item?.tooltip?.armor)lines.push('<div class="catalog-game-line">'+esc(detail.armor)+' Armor</div>');
+  const statLabels={
+    agility:'Agility',strength:'Strength',stamina:'Stamina',intellect:'Intellect',spirit:'Spirit',
+    attack_power:'Attack Power',ranged_attack_power:'Ranged Attack Power',hit:'Hit',crit:'Critical Strike',
+    haste:'Haste',spell_power:'Spell Power',healing:'Healing',spell_damage:'Spell Damage',mp5:'Mana per 5 sec.',
+    defense:'Defense',dodge:'Dodge',parry:'Parry',block:'Block',block_value:'Block Value',bonus_armor:'Armor',
+    fire_res:'Fire Resistance',frost_res:'Frost Resistance',nature_res:'Nature Resistance',shadow_res:'Shadow Resistance',
+    arcane_res:'Arcane Resistance',expertise:'Expertise'
+  };
+  const whiteStats=new Set(['agility','strength','stamina','intellect','spirit','bonus_armor','fire_res','frost_res','nature_res','shadow_res','arcane_res']);
+  for(const [key,value] of Object.entries(detail.stats||{})){
+    const numeric=Number(value);
+    if(!Number.isFinite(numeric)||numeric===0)continue;
+    let textValue;
+    if(key==='expertise')textValue='Reduces chance to be Dodged or Parried by '+(numeric/10).toFixed(1)+'%.';
+    else textValue=(numeric>0?'+':'')+numeric+' '+(statLabels[key]||key.replaceAll('_',' '));
+    lines.push('<div class="catalog-game-line '+(whiteStats.has(key)?'':'t-green')+'">'+esc(textValue)+'</div>');
+  }
+  for(const other of detail.otherStats||[])lines.push('<div class="catalog-game-line t-green">'+esc(other)+'</div>');
+  const classRestrictions=detail.classes?.length?detail.classes:item?.classRestrictions||[];
+  if(classRestrictions.length)lines.push('<div class="catalog-game-line">Classes: '+esc(classRestrictions.join(', '))+'</div>');
+  if(detail.requiredLevel)lines.push('<div class="catalog-game-line">Requires Level '+esc(detail.requiredLevel)+'</div>');
+  if(detail.requiredReputation)lines.push('<div class="catalog-game-line">Requires '+esc(detail.requiredReputation)+'</div>');
+  else if(detail.repRank)lines.push('<div class="catalog-game-line">Requires reputation rank: '+esc(detail.repRank)+'</div>');
+  if(detail.startsQuestId)lines.push('<div class="catalog-game-line t-gold">This Item Begins a Quest</div>');
+  for(const effect of detail.effects||[])lines.push('<div class="catalog-game-line t-green">'+esc(effect)+'</div>');
+  if(detail.itemSet)lines.push('<div class="catalog-game-divider"></div><div class="catalog-game-line t-set">Part of set: '+esc(detail.itemSet)+'</div>');
+  if(detail.description)lines.push('<div class="catalog-game-divider"></div><div class="catalog-game-line t-gold">“'+esc(detail.description)+'”</div>');
+  if(detail.sellPriceCopper){
+    const copper=Number(detail.sellPriceCopper),gold=Math.floor(copper/10000),silver=Math.floor(copper/100)%100,copperValue=copper%100;
+    const coins=(gold?'<span class="g">'+gold+'g</span> ':'')+((gold||silver)?'<span class="s">'+silver+'s</span> ':'')+'<span class="c">'+copperValue+'c</span>';
+    lines.push('<div class="catalog-game-divider"></div><div class="catalog-game-line t-muted">Sell Price: <span class="catalog-game-coin">'+coins+'</span></div>');
+  }
+  const sources=detail.sources||[];
+  const sourceLines=[];
+  for(const source of sources.slice(0,4)){
+    const sourceName=source.name||'Unknown source';
+    const zone=source.zone?' · '+source.zone:'';
+    if(source.kind==='drop'){
+      sourceLines.push('<div class="catalog-game-line">Dropped By: '+esc(sourceName)+esc(zone)+'</div>');
+      if(source.chance!==undefined)sourceLines.push('<div class="catalog-game-line">Drop Chance: '+esc(Number(source.chance).toFixed(2))+'%</div>');
+    }else if(source.kind==='vendor')sourceLines.push('<div class="catalog-game-line">Sold By: '+esc(sourceName)+esc(zone)+'</div>');
+    else if(source.kind==='quest')sourceLines.push('<div class="catalog-game-line">Quest: '+esc(sourceName)+esc(zone)+'</div>');
+    else if(source.kind==='object'||source.kind==='container')sourceLines.push('<div class="catalog-game-line">Found In: '+esc(sourceName)+esc(zone)+'</div>');
+    else if(source.kind==='crafted')sourceLines.push('<div class="catalog-game-line">Crafted: '+esc(sourceName)+esc(zone)+'</div>');
+    if(source.extra)sourceLines.push('<div class="catalog-game-line t-muted">'+esc(source.extra)+'</div>');
+  }
+  lines.push(...sourceLines);
+  if(!sourceLines.length&&detail.sourceSummary)lines.push('<div class="catalog-game-line">Source: '+esc(detail.sourceSummary)+'</div>');
+  if(detail.estimated)lines.push('<div class="catalog-game-line t-muted">Classic data: values are estimated and may differ from the live Forever tooltip.</div>');
+  if(!detail.itemLevel&&!Object.keys(detail.stats||{}).length&&!detail.effects?.length&&!detail.sources?.length&&!detail.armor){
+    lines.push('<div class="catalog-game-line t-muted">No full tooltip data is currently available for this item.</div>');
+  }
+  const numericId=detail.itemId||item?.itemId;
+  const href=catalogItemHref({itemId:item?.id,sourceItemId:numericId,rawItemToken:name});
+  const footer=includeWowhead
+    ?'<div class="catalog-game-footer"><span>Item ID '+esc(numericId||'unknown')+'</span><a href="'+esc(href)+'" target="_blank" rel="noopener">Open on Wowhead ↗</a></div>'
+    :'<div class="catalog-game-footer"><span>WoW Forever item data</span><span>'+(detail.estimated?'Classic data':'')+'</span></div>';
+  return '<div class="catalog-game-tip"><div class="catalog-game-title-row">'+iconMarkup+'<div><div class="catalog-game-name q'+quality+'">'+esc(name)+'</div>'+(itemLevel!==undefined&&itemLevel!==null?'<div class="catalog-game-ilvl">Item Level '+esc(itemLevel)+'</div>':'')+'</div></div>'+
+    lines.filter(line=>!line.includes('catalog-game-ilvl')).join('')+footer+'</div>';
 }
+function catalogItemHoverMarkup(item,rawName){return catalogRenderGameTooltip(item,rawName,false);}
 function positionCatalogTooltip(event){
   if(!catalogHoverItemButton||!catalogTooltip.classList.contains('visible'))return;
   const pad=10,offset=18,width=catalogTooltip.offsetWidth||330,height=catalogTooltip.offsetHeight||120;
@@ -677,17 +798,7 @@ function showCatalogTooltip(button,event){
 }
 function hideCatalogTooltip(){catalogHoverItemButton=null;catalogTooltip.classList.remove('visible');catalogTooltip.setAttribute('aria-hidden','true');}
 function catalogComparePanelMarkup(item,rawName){
-  const name=item?.name||rawName||'Unbekanntes Item',quality=Math.max(0,Math.min(5,Number(item?.quality??2))),icon=catalogItemIcon(item);
-  const numericId=item?.itemId&&/^\d+$/.test(String(item.itemId))?String(item.itemId):'';
-  const facts=[['Item-Level',item?.itemLevel||'Nicht bekannt'],['Seltenheit',catalogItemQualityLabel(item)],
-    ['Ausrüstung',item?.catalogSlot||((item?.bisSlots||[]).map(x=>MODEL_SLOT_LABELS[x]||x).join(', '))||'Nicht bekannt'],
-    ['Rüstung / Typ',[item?.wowsimsData?.armorType,item?.itemClass,item?.subclass].filter(Boolean).join(' · ')||'Nicht bekannt'],
-    ['Klassen',item?.classRestrictions?.length?item.classRestrictions.join(', '):'Keine Angabe']];
-  const stats=facts.map(([label,value])=>'<div class="catalog-compare-stat"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join('');
-  const sources=item?.sourceSummary?'<div class="catalog-compare-source">Fundort / Quelle: '+esc(item.sourceSummary)+'</div>':'';
-  const desc=item?.wowsimsData?.type?'<div class="catalog-compare-description">WoWSims-Typ: '+esc(item.wowsimsData.type)+(item.wowsimsData.weaponType?' · '+esc(item.wowsimsData.weaponType):'')+'</div>':'';
-  const href=catalogItemHref({itemId:item?.id,sourceItemId:numericId,rawItemToken:name});
-  return '<div class="catalog-compare-item-title">'+(icon?'<img class="catalog-compare-icon" src="'+esc(icon)+'" alt="">':'<span class="catalog-compare-icon">◆</span>')+'<div><div class="catalog-compare-name q'+quality+'">'+esc(name)+'</div><div class="catalog-compare-rarity">'+esc(catalogItemQualityLabel(item))+(item?.estimated?' · geschätzte Werte':'')+'</div></div></div><div class="catalog-compare-stats">'+stats+'</div>'+desc+sources+'<div class="catalog-compare-footer"><a class="catalog-compare-wowhead" href="'+esc(href)+'" target="_blank" rel="noopener">Auf WoWhead ansehen ↗</a></div>';
+  return catalogRenderGameTooltip(item,rawName,true);
 }
 function renderCatalogComparePanels(){
   for(const side of ['left','right']){
