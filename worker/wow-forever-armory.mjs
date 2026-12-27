@@ -266,11 +266,11 @@ async function fetchArmoryPage(url) {
   return response.text();
 }
 
-async function cachedJson(cacheKey, ttlSeconds, ctx, loader) {
+async function cachedJson(request, ttlSeconds, ctx, loader) {
   const cache = globalThis.caches?.default;
-  const request = new Request("https://wow-forever-bis-armory-cache.invalid/" + encodeURIComponent(cacheKey));
+  const cacheRequest = new Request(request.url, { method: "GET" });
   if (cache) {
-    const cached = await cache.match(request);
+    const cached = await cache.match(cacheRequest);
     if (cached) {
       const body = await cached.json();
       return json(body, 200, { "Cache-Control": "public, max-age=" + ttlSeconds });
@@ -278,7 +278,7 @@ async function cachedJson(cacheKey, ttlSeconds, ctx, loader) {
   }
   const body = await loader();
   const response = json(body, 200, { "Cache-Control": "public, max-age=" + ttlSeconds });
-  if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(request, response.clone()));
+  if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheRequest, response.clone()));
   return response;
 }
 
@@ -336,7 +336,7 @@ export default {
         const region = regionValue(url.searchParams.get("region"));
         const query = clean(url.searchParams.get("q"));
         const key = "search:" + region + ":" + query.toLowerCase();
-        return await cachedJson(key, 300, ctx, async () => ({
+        return await cachedJson(request, 300, ctx, async () => ({
           region, query, results: await searchArmory(region, query),
         }));
       }
@@ -344,13 +344,13 @@ export default {
         const region = regionValue(url.searchParams.get("region"));
         const slug = clean(url.searchParams.get("slug"));
         const key = "profile:" + region + ":" + slug.toLowerCase();
-        return await cachedJson(key, 900, ctx, async () => ({
+        return await cachedJson(request, 900, ctx, async () => ({
           profile: await loadArmoryCharacter(region, slug),
         }));
       }
       return json({ error: "Unbekannte Route. Nutze /health, /search?region=eu&q=Name oder /profile?region=eu&slug=forename-surname." }, 404);
     } catch (error) {
-      const status = error?.status === 404 ? 404 : error?.status === 403 ? 502 : 400;
+      const status = error?.status === 404 || error?.status === 500 ? 404 : error?.status >= 400 ? 502 : 400;
       return json({ error: error?.message || "Armory-Import fehlgeschlagen." }, status);
     }
   },
