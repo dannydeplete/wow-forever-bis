@@ -839,7 +839,7 @@
         "buildNames": [
           "SV Melee"
         ],
-        "limitation": "Separate Zockify BiS build. WoWSims exposes the matching SV Melee build, but this project has not imported a dedicated preset for it."
+        "limitation": "Separate WoW Forever BiS List build. WoWSims exposes the matching SV Melee build, but this project has not imported a dedicated static preset."
       },
       "bisSource": {
         "provider": "wow-forever-bis-list",
@@ -862,7 +862,7 @@
         "buildNames": [
           "Holy Shock"
         ],
-        "limitation": "Separate Zockify Shockadin BiS build. It is represented through the Holy Shock build in the WoWSims Retribution Paladin module."
+        "limitation": "Separate WoW Forever BiS List build. It is represented through the Holy Shock build in the WoWSims Retribution Paladin module."
       },
       "bisSource": {
         "provider": "wow-forever-bis-list",
