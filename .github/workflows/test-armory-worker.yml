@@ -7,6 +7,7 @@ on:
     paths:
       - "worker/**"
       - "tests/armory-worker.test.mjs"
+      - "tests/test_bis_importer.py"
       - "index.html"
       - "scripts/update_bis.py"
       - "scripts/build_data_model.py"
@@ -18,6 +19,7 @@ on:
     paths:
       - "worker/**"
       - "tests/armory-worker.test.mjs"
+      - "tests/test_bis_importer.py"
       - "index.html"
       - "scripts/update_bis.py"
       - "scripts/build_data_model.py"
@@ -43,8 +45,12 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Check data import and model builder syntax
         run: python -m py_compile scripts/update_bis.py scripts/build_data_model.py scripts/validate_data_model.py
-      - name: Validate full class/spec BiS source catalog
+      - name: Validate 35 class/build BiS source catalog
         run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
+      - name: Test BiS importer parsing and faction overrides
+        run: python -m unittest discover -s tests -p "test_bis_importer.py" -v
+      - name: Check replacement source accessibility (DPS, healer, tank)
+        run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --check-source-access
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
