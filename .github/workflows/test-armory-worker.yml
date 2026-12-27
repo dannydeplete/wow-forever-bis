@@ -51,6 +51,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_bis_importer.py" -v
       - name: Check replacement source accessibility (DPS, healer, tank)
         run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --check-source-access
+      - name: Validate all 35 source pages without replacing the cache
+        run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --dry-run --delay 0.5
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
