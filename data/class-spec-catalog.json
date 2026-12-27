@@ -724,24 +724,20 @@
     {
       "id": "demonology-warlock",
       "classId": "warlock",
-      "name": "Demonology (Fire Brand) Warlock",
+      "name": "Demonology Warlock",
       "role": "dps",
-      "specializationType": "build-variant",
+      "specializationType": "talent-tree",
       "simulator": {
         "status": "simulated",
         "modulePath": "warlock/dps",
         "protoSpec": "SpecWarlock",
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
         "buildNames": [
-          "Demo (Fire Brand)"
+          "Demo (Fire Brand)",
+          "Demo (Shadow Brand)"
         ]
       },
-      "bisSource": {
-        "provider": "wow-forever-bis-list",
-        "sourcePath": "warlock/demonology-fire",
-        "heading": "Demonology (Fire Brand) Warlock"
-      },
-      "parentSpecId": "demonology-warlock"
+      "bisSource": null
     },
     {
       "id": "destruction-warlock",
@@ -960,6 +956,28 @@
         "provider": "wow-forever-bis-list",
         "sourcePath": "warlock/demonology-shadow",
         "heading": "Demonology (Shadow Brand) Warlock"
+      }
+    },
+    {
+      "id": "demonology-fire-warlock",
+      "classId": "warlock",
+      "name": "Demonology (Fire Brand) Warlock",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "demonology-warlock",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "warlock/dps",
+        "protoSpec": "SpecWarlock",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/warlock/dps",
+        "buildNames": [
+          "Demo (Fire Brand)"
+        ]
+      },
+      "bisSource": {
+        "provider": "wow-forever-bis-list",
+        "sourcePath": "warlock/demonology-fire",
+        "heading": "Demonology (Fire Brand) Warlock"
       }
     }
   ]
