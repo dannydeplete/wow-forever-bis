@@ -19,6 +19,7 @@ import requests
 KB_ITEMS_URL = "https://gblaku.github.io/wow-forever-kb/api/items.json"
 KB_SOURCES_URL = "https://gblaku.github.io/wow-forever-kb/api/item_sources.json"
 SIMS_URL = "https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json"
+SIMS_TOOLTIPS_PATH = "assets/database/tooltips.json"
 HEADERS = {"User-Agent": "WoWForeverBiS/1.0 (build-time item tooltip metadata)"}
 
 STAT_FIELDS = (
@@ -31,7 +32,7 @@ STAT_FIELDS = (
 
 
 def normalize(value: Any) -> str:
-    return re.sub(r"\\s+", " ", str(value or "").strip()).casefold().replace("’", "'")
+    return re.sub(r"\s+", " ", str(value or "").strip()).casefold().replace("’", "'")
 
 
 def fetch_json(url: str):
@@ -92,6 +93,193 @@ def source_record(source: dict[str, Any]) -> dict[str, Any]:
         "wowhead": str(source.get("wowhead") or "").strip(),
     }
     return {key: value for key, value in record.items() if value not in (None, "", [])}
+
+
+
+SIMS_STAT_FIELDS = {
+    0: "strength", 1: "agility", 2: "stamina", 3: "intellect",
+    4: "healing", 5: "spell_damage", 6: "arcane_damage", 7: "fire_damage",
+    8: "frost_damage", 9: "holy_damage", 10: "nature_damage", 11: "shadow_damage",
+    12: "spell_piercing", 13: "spirit", 14: "attack_power", 15: "ranged_attack_power",
+    16: "feral_attack_power", 17: "hit", 18: "crit", 19: "haste",
+    20: "armor_penetration", 21: "expertise", 22: "defense", 23: "block",
+    24: "block_value", 25: "dodge", 26: "parry", 28: "bonus_armor",
+    29: "health", 30: "mana", 31: "mp5", 32: "arcane_res", 33: "fire_res",
+    34: "frost_res", 35: "nature_res", 36: "shadow_res", 37: "physical_damage",
+    38: "armor_no_mods", 39: "hp5",
+}
+ITEM_SLOT_NAMES = {
+    1:"Head", 2:"Neck", 3:"Shoulder", 4:"Shirt", 5:"Chest", 6:"Waist",
+    7:"Legs", 8:"Feet", 9:"Wrist", 10:"Hands", 11:"Finger", 12:"Trinket",
+    13:"Weapon", 14:"Ranged", 15:"Back", 16:"Back", 17:"Two-Hand",
+    19:"Tabard", 20:"Chest", 21:"Main Hand", 22:"Off Hand", 23:"Held In Off-hand",
+    24:"Ammo", 25:"Thrown", 26:"Ranged", 28:"Relic",
+}
+ARMOR_TYPE_NAMES = {1:"Cloth",2:"Leather",3:"Mail",4:"Plate"}
+WEAPON_TYPE_NAMES = {1:"Axe",2:"Dagger",3:"Fist Weapon",4:"Mace",5:"Off-Hand",6:"Polearm",7:"Shield",8:"Staff",9:"Sword"}
+RANGED_TYPE_NAMES = {1:"Bow",2:"Crossbow",3:"Gun",4:"Thrown",5:"Wand",6:"Idol",7:"Libram",8:"Totem",9:"Sigil"}
+HAND_TYPE_NAMES = {1:"Main Hand",2:"One-Hand",3:"Off-Hand",4:"Two-Hand"}
+BINDING_NAMES = {1:"Binds when picked up",2:"Binds when equipped",3:"Binds when used"}
+EFFECT_TRIGGER_NAMES = {0:"Use",1:"Equip",2:"Chance on hit",6:"Teaches"}
+
+
+def flatten_static_spell_description(spell: dict[str, Any]) -> str:
+    """Return only fully static spell text; do not invent values for dynamic segments."""
+    segments = spell.get("d")
+    if isinstance(segments, str):
+        return segments.strip()
+    if isinstance(segments, list) and all(isinstance(part, str) for part in segments):
+        return "".join(segments).strip()
+    return ""
+
+
+def wowsims_source_records(
+    item: dict[str, Any],
+    zones: dict[int, str],
+    npcs: dict[int, str],
+) -> list[dict[str, Any]]:
+    result = []
+    for source in item.get("sources", []) or []:
+        if not isinstance(source, dict):
+            continue
+        for kind, details in source.items():
+            if not isinstance(details, dict):
+                continue
+            npc_id = as_int(details.get("npcId"))
+            zone_id = as_int(details.get("zoneId"))
+            quest_id = as_int(details.get("id")) if kind == "quest" else None
+            spell_id = as_int(details.get("spellId")) if kind == "crafted" else None
+            source_id = npc_id or quest_id or spell_id
+            zone = zones.get(zone_id, "") if zone_id is not None else ""
+            name = (
+                details.get("npcName")
+                or details.get("otherName")
+                or details.get("name")
+                or (npcs.get(npc_id) if npc_id is not None else "")
+                or ("World Drop" if kind == "drop" else "")
+            )
+            link = ""
+            if kind in {"drop", "soldBy"} and npc_id is not None:
+                link = f"https://www.wowhead.com/forever/npc={npc_id}"
+            elif kind == "quest" and quest_id is not None:
+                link = f"https://www.wowhead.com/forever/quest={quest_id}"
+            elif kind == "crafted" and spell_id is not None:
+                link = f"https://www.wowhead.com/forever/spell={spell_id}"
+            record = {
+                "kind": {"soldBy":"vendor"}.get(kind, kind),
+                "sourceId": source_id,
+                "name": str(name or "").strip(),
+                "zone": zone,
+                "wowhead": link,
+            }
+            result.append({key: value for key, value in record.items() if value not in (None, "", [])})
+    return result
+
+
+def wowsims_tooltip_record(
+    item: dict[str, Any],
+    item_tip: dict[str, Any],
+    tooltip_spells: dict[str, Any],
+    zones: dict[int, str],
+    npcs: dict[int, str],
+) -> dict[str, Any]:
+    scaling = item.get("scalingOptions") or {}
+    scale = scaling.get("0") or next(iter(scaling.values()), {}) or {}
+    raw_stats = scale.get("stats") or {}
+    stats = {}
+    armor = None
+    for stat_id, raw_value in raw_stats.items():
+        value = as_float(raw_value)
+        if value is None or value == 0:
+            continue
+        try:
+            numeric_stat_id = int(stat_id)
+        except (TypeError, ValueError):
+            continue
+        if numeric_stat_id == 27:
+            armor = round(value)
+        elif numeric_stat_id in SIMS_STAT_FIELDS:
+            stats[SIMS_STAT_FIELDS[numeric_stat_id]] = round(value, 3)
+
+    item_type = as_int(item.get("type")) or 0
+    armor_type = as_int(item.get("armorType")) or 0
+    weapon_type = as_int(item.get("weaponType")) or 0
+    ranged_type = as_int(item.get("rangedWeaponType")) or 0
+    hand_type = as_int(item.get("handType")) or 0
+    if item_type == 14 and ranged_type in {6, 7, 8, 9}:
+        slot = "Relic"
+        item_class = "Relic"
+        subclass = RANGED_TYPE_NAMES.get(ranged_type, "")
+    elif item_type == 14:
+        slot = "Ranged"
+        item_class = "Ranged Weapon"
+        subclass = RANGED_TYPE_NAMES.get(ranged_type, "")
+    elif item_type == 13:
+        slot = HAND_TYPE_NAMES.get(hand_type, "Weapon")
+        item_class = "Weapon"
+        subclass = WEAPON_TYPE_NAMES.get(weapon_type, "")
+    else:
+        slot = ITEM_SLOT_NAMES.get(item_type, "")
+        item_class = "Armor" if armor_type else ""
+        subclass = ARMOR_TYPE_NAMES.get(armor_type, "")
+
+    effects = []
+    for effect in item_tip.get("e", []) or []:
+        if not isinstance(effect, list) or len(effect) < 2:
+            continue
+        trigger = as_int(effect[0])
+        spell_id = as_int(effect[1])
+        if spell_id is None:
+            continue
+        spell = tooltip_spells.get(str(spell_id), {})
+        description = flatten_static_spell_description(spell if isinstance(spell, dict) else {})
+        if not description:
+            # Preserve the source-backed spell name, but never invent a tooltip sentence.
+            description = str(spell.get("n") or "").strip() if isinstance(spell, dict) else ""
+        if description:
+            label = EFFECT_TRIGGER_NAMES.get(trigger, "Effect")
+            effects.append(f"{label}: {description}")
+
+    source_records = wowsims_source_records(item, zones, npcs)
+    source_summary = " | ".join(
+        f"{source.get('kind','').capitalize()}: {source.get('name','')}"
+        + (f" ({source['zone']})" if source.get("zone") else "")
+        for source in source_records
+        if source.get("name")
+    )
+    item_id = as_int(item.get("id"))
+    wowhead = f"https://www.wowhead.com/forever/item={item_id}" if item_id is not None else ""
+    quality = as_int(item.get("quality"))
+    result = {
+        "itemId": item_id,
+        "quality": quality,
+        "qualityName": {0:"Poor",1:"Common",2:"Uncommon",3:"Rare",4:"Epic",5:"Legendary",6:"Artifact",7:"Heirloom"}.get(quality),
+        "itemLevel": as_int(scale.get("ilvl")),
+        "requiredLevel": as_int(item.get("reqLvl")),
+        "itemClass": item_class,
+        "subclass": subclass,
+        "slot": slot,
+        "bonding": BINDING_NAMES.get(as_int(item_tip.get("b"))),
+        "isUnique": bool(item.get("unique")),
+        "speed": as_float(item.get("weaponSpeed")),
+        "minDamage": as_int(scale.get("weaponDamageMin")),
+        "maxDamage": as_int(scale.get("weaponDamageMax")),
+        "dps": as_float(scale.get("unroundedDps")),
+        "dpsApprox": False,
+        "armor": armor,
+        "stats": stats,
+        "otherStats": [],
+        "effects": effects,
+        "itemSet": str(item.get("setName") or "").strip(),
+        "sellPriceCopper": as_int(item_tip.get("s")),
+        "description": str(item_tip.get("f") or "").strip(),
+        "sourceSummary": source_summary,
+        "estimated": False,
+        "sources": source_records,
+        "wowhead": wowhead,
+        "dataSource": "wowsims",
+    }
+    return {key: value for key, value in result.items() if value not in (None, "", [], {})}
 
 
 def tooltip_record(item: dict[str, Any], sources: list[dict[str, Any]]) -> dict[str, Any]:
@@ -203,30 +391,58 @@ def main() -> int:
             if item_id is not None:
                 sources_by_item[str(item_id)].append(source)
 
-    sims_data = fetch_json(SIMS_URL)
-    sims_by_name: dict[str, dict[str, Any]] = {}
+    source_ref = str(wowsims_payload.get("source", {}).get("sourceRef") or "").strip()
+    if not re.fullmatch(r"[a-f0-9]{40}", source_ref):
+        source_ref = "master"
+    sims_base = f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/assets/database/"
+    sims_data = fetch_json(sims_base + "db.json") or fetch_json(SIMS_URL)
+    sims_tooltips = fetch_json(sims_base + SIMS_TOOLTIPS_PATH)
+    if not isinstance(sims_tooltips, dict):
+        print("Warning: WoWSims item tooltip index could not be loaded; KB tooltips remain available.")
+
+    sims_by_name: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    sims_by_id: dict[str, dict[str, Any]] = {}
+    zones: dict[int, str] = {}
+    npcs: dict[int, str] = {}
+    tooltip_spells = sims_tooltips.get("spells", {}) if isinstance(sims_tooltips, dict) else {}
+    tooltip_items = sims_tooltips.get("items", {}) if isinstance(sims_tooltips, dict) else {}
     if isinstance(sims_data, dict):
+        zones = {
+            int(record["id"]): str(record.get("name") or "")
+            for record in sims_data.get("zones", [])
+            if record.get("id") is not None
+        }
+        npcs = {
+            int(record["id"]): str(record.get("name") or "")
+            for record in sims_data.get("npcs", [])
+            if record.get("id") is not None
+        }
         for item in sims_data.get("items", []):
             name = str(item.get("name") or "").strip()
-            if name:
-                sims_by_name.setdefault(normalize(name), item)
-    # Pinned WoWSims records take precedence over the live icon lookup.
+            item_id = as_int(item.get("id"))
+            if not name or item_id is None:
+                continue
+            sims_by_name[normalize(name)].append(item)
+            sims_by_id[str(item_id)] = item
+
+    # Imported gear presets supply authoritative numeric IDs, including for
+    # names that are duplicated in the upstream database.
     for record in wanted.values():
         sim = record.get("sim") or {}
-        name = record["name"]
-        if sim:
-            sims_by_name[normalize(name)] = sim
+        item_id = as_int(sim.get("id"))
+        if item_id is not None and str(item_id) in sims_by_id:
+            record["sim"] = sims_by_id[str(item_id)]
 
     output = []
-    tooltip_count = 0
-    source_count = 0
+    kb_tooltip_count = 0
+    wowsims_tooltip_count = 0
+    tooltip_source_count = 0
     ambiguous_count = 0
     for key, wanted_record in sorted(wanted.items(), key=lambda pair: pair[1]["name"].casefold()):
         name = wanted_record["name"]
         fallback = wanted_record.get("fallback") or {}
-        sims = sims_by_name.get(key, {})
         candidates = kb_by_name.get(key, [])
-
+        sim_candidates = sims_by_name.get(key, [])
         preferred_ids = {
             str(value)
             for value in (
@@ -235,50 +451,87 @@ def main() -> int:
             )
             if value is not None
         }
+
+        sim = next((candidate for candidate in sim_candidates if str(candidate.get("id")) in preferred_ids), None)
+        if sim is None and len(sim_candidates) == 1:
+            sim = sim_candidates[0]
+        elif sim is None and len(sim_candidates) > 1:
+            ambiguous_count += 1
+
+        if sim is not None:
+            preferred_ids.add(str(sim.get("id")))
         kb = next((candidate for candidate in candidates if str(candidate.get("id")) in preferred_ids), None)
         if kb is None and len(candidates) == 1:
             kb = candidates[0]
         elif kb is None and len(candidates) > 1:
             ambiguous_count += 1
 
-        scaling = sims.get("scalingOptions", {})
+        scaling = (sim or {}).get("scalingOptions", {})
         default_scale = scaling.get("0", {}) if isinstance(scaling, dict) else {}
-        quality = (kb or {}).get("quality", sims.get("quality", fallback.get("quality", 2)))
+        sim_item_tip = tooltip_items.get(str((sim or {}).get("id")), {}) if isinstance(tooltip_items, dict) else {}
+        sim_tooltip = (
+            wowsims_tooltip_record(sim, sim_item_tip, tooltip_spells, zones, npcs)
+            if sim is not None else None
+        )
+        kb_item_id = as_int((kb or {}).get("id"))
+        sims_item_id = as_int((sim or {}).get("id"))
+        source_rows = sources_by_item.get(str(kb_item_id), []) if kb_item_id is not None else []
+        kb_tooltip = tooltip_record(kb, source_rows) if kb else None
+        if kb_tooltip:
+            tooltip = dict(kb_tooltip)
+            # Knowledge Base stays authoritative, while WoWSims fills genuine
+            # omissions for newer/extended item properties.
+            for field in (
+                "itemId","quality","qualityName","itemLevel","requiredLevel","itemClass","subclass",
+                "slot","bonding","isUnique","speed","minDamage","maxDamage","dps","armor","stats",
+                "otherStats","effects","itemSet","requiredReputation","repRank","sellPriceCopper",
+                "description","sourceSummary","sources","wowhead",
+            ):
+                if tooltip.get(field) in (None, "", [], {}) and sim_tooltip and sim_tooltip.get(field) not in (None, "", [], {}):
+                    tooltip[field] = sim_tooltip[field]
+            tooltip["dataSource"] = "wow-forever-kb"
+        else:
+            tooltip = sim_tooltip
+
+        quality = (kb or {}).get("quality", (sim or {}).get("quality", fallback.get("quality", 2)))
         level = (kb or {}).get("item_level", default_scale.get("ilvl", fallback.get("item_level", 0)))
         classes = class_list((kb or {}).get("classes")) or class_list(fallback.get("classes"))
-        source_summary = fallback.get("dropSource") or (kb or {}).get("source_summary", "")
-        raw_icon = sims.get("icon") or fallback.get("icon") or ""
-        kb_item_id = as_int((kb or {}).get("id"))
-        source_rows = sources_by_item.get(str(kb_item_id), []) if kb_item_id is not None else []
-        tooltip = tooltip_record(kb, source_rows) if kb else None
+        sim_source_summary = (sim_tooltip or {}).get("sourceSummary", "")
+        source_summary = fallback.get("dropSource") or (kb or {}).get("source_summary", "") or sim_source_summary
+        raw_icon = (sim or {}).get("icon") or (kb or {}).get("icon") or fallback.get("icon") or ""
         if tooltip:
-            tooltip_count += 1
-            source_count += len(tooltip.get("sources", []))
+            if kb_tooltip:
+                kb_tooltip_count += 1
+            elif sim_tooltip:
+                wowsims_tooltip_count += 1
+            tooltip_source_count += len(tooltip.get("sources", []))
 
         field_sources = {
-            "id": "wow-forever-kb" if kb_item_id is not None else ("zockify" if fallback.get("itemId") else "wowsims" if sims.get("id") else None),
-            "quality": "wow-forever-kb" if (kb or {}).get("quality") is not None else ("wowsims" if sims.get("quality") is not None else None),
+            "id": "wow-forever-kb" if kb_item_id is not None else ("zockify" if fallback.get("itemId") else "wowsims" if sims_item_id is not None else None),
+            "quality": "wow-forever-kb" if (kb or {}).get("quality") is not None else ("wowsims" if (sim or {}).get("quality") is not None else None),
             "item_level": "wow-forever-kb" if (kb or {}).get("item_level") is not None else ("wowsims" if default_scale.get("ilvl") is not None else None),
-            "item_class": "wow-forever-kb" if (kb or {}).get("item_class") else None,
-            "subclass": "wow-forever-kb" if (kb or {}).get("subclass") else None,
-            "slot": "wow-forever-kb" if (kb or {}).get("slot") else None,
+            "item_class": "wow-forever-kb" if (kb or {}).get("item_class") else ("wowsims" if (sim or {}).get("type") is not None else None),
+            "subclass": "wow-forever-kb" if (kb or {}).get("subclass") else ("wowsims" if (sim or {}).get("armorType") is not None else None),
+            "slot": "wow-forever-kb" if (kb or {}).get("slot") else ("wowsims" if (sim or {}).get("type") is not None else None),
             "classes": "wow-forever-kb" if (kb or {}).get("classes") else None,
-            "icon": "wowsims" if sims.get("icon") else ("zockify" if fallback.get("icon") else None),
-            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else ("zockify" if fallback.get("itemUrl") else None),
-            "tooltip": "wow-forever-kb" if tooltip else None,
+            "icon": "wowsims" if (sim or {}).get("icon") else ("wow-forever-kb" if (kb or {}).get("icon") else "zockify" if fallback.get("icon") else None),
+            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else ("wowsims" if sim_item_id is not None else "zockify" if fallback.get("itemUrl") else None),
+            "tooltip": (tooltip or {}).get("dataSource") if tooltip else None,
+            "tooltipMatch": "numeric-id" if kb_item_id is not None or sims_item_id is not None else "exact-name",
         }
+        item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
         output.append({
             "name": name,
-            "id": kb_item_id or as_int(fallback.get("itemId")) or as_int(sims.get("id")) or "",
+            "id": item_id or "",
             "quality": quality,
-            "quality_name": (kb or {}).get("quality_name", ""),
+            "quality_name": (kb or {}).get("quality_name", (sim or {}).get("qualityName", "")),
             "item_level": level,
-            "item_class": (kb or {}).get("item_class", ""),
+            "item_class": (kb or {}).get("item_class", (sim or {}).get("typeName", "")),
             "subclass": (kb or {}).get("subclass", ""),
-            "slot": (kb or {}).get("slot", ""),
+            "slot": (kb or {}).get("slot", (tooltip or {}).get("slot", "")),
             "classes": classes,
             "icon": icon_url(raw_icon),
-            "wowhead": (kb or {}).get("wowhead") or fallback.get("itemUrl") or "",
+            "wowhead": (kb or {}).get("wowhead") or fallback.get("itemUrl") or ((tooltip or {}).get("wowhead", "")),
             "source_summary": source_summary,
             "estimated": (kb or {}).get("estimated", 0),
             "tooltip": tooltip,
@@ -288,14 +541,17 @@ def main() -> int:
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "itemCount": len(output),
-        "tooltipItemCount": tooltip_count,
-        "sourceRowCount": source_count,
+        "tooltipItemCount": kb_tooltip_count + wowsims_tooltip_count,
+        "knowledgeBaseTooltipCount": kb_tooltip_count,
+        "wowsimsTooltipCount": wowsims_tooltip_count,
+        "sourceRowCount": tooltip_source_count,
         "ambiguousItemNames": ambiguous_count,
         "sources": {
             "items": KB_ITEMS_URL,
             "itemSources": KB_SOURCES_URL,
-            "icons": SIMS_URL,
-            "wowsimsPresetCommit": wowsims_payload.get("source", {}).get("sourceRef"),
+            "icons": sims_base + "db.json",
+            "wowsimsTooltips": sims_base + SIMS_TOOLTIPS_PATH,
+            "wowsimsPresetCommit": source_ref,
         },
         "items": output,
     }
@@ -303,8 +559,8 @@ def main() -> int:
     with_icons = sum(bool(item["icon"]) for item in output)
     print(
         f"Built {output_path}: {len(output)} shared items, {with_icons} with icons, "
-        f"{tooltip_count} with Knowledge Base tooltips, {source_count} source rows, "
-        f"{ambiguous_count} ambiguous KB names left unmatched"
+        f"{kb_tooltip_count} Knowledge Base tooltips + {wowsims_tooltip_count} WoWSims fallback tooltips, "
+        f"{tooltip_source_count} source rows, {ambiguous_count} ambiguous source/name matches left unmatched"
     )
     return 0
 
