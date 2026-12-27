@@ -843,7 +843,7 @@
       },
       "bisSource": {
         "provider": "wow-forever-bis-list",
-        "sourcePath": "hunter/sv-melee",
+        "sourcePath": "hunter/survival-melee",
         "heading": "Survival (Melee) Hunter"
       }
     },
@@ -976,7 +976,7 @@
       },
       "bisSource": {
         "provider": "wow-forever-bis-list",
-        "sourcePath": "warlock/demonology-fire",
+        "sourcePath": "warlock/demonology",
         "heading": "Demonology (Fire Brand) Warlock"
       }
     }
