@@ -553,7 +553,7 @@ function catalogItemName(itemId,rawToken){
 }
 function catalogItemHref(piece){
   const item=normalizedModel?.items?.find(i=>i.id===piece.itemId);
-  if(item?.wowheadUrl)return item.wowheadUrl;
+  if(item?.wowheadUrl&&/^https?:\/\//i.test(item.wowheadUrl))return item.wowheadUrl;
   if(piece.sourceItemId&&/^\d+$/.test(String(piece.sourceItemId)))return 'https://www.wowhead.com/forever/item='+piece.sourceItemId;
   return '';
 }
@@ -595,7 +595,12 @@ function renderCatalogView(){
   const trackId=$('catalogTrackSelect').value;
   const track=getCatalogTracks(spec).find(t=>t.id===trackId);
   const factionId=String(activeFaction||'horde').toLowerCase();
-  const entries=normalizedModel.bisEntries.filter(e=>e.specId===spec.id&&e.gearTrackId===trackId&&(!e.factionId||e.factionId===factionId));
+  const profileById=new Map(normalizedModel.profiles.map(p=>[p.id,p]));
+  const entries=normalizedModel.bisEntries.filter(e=>{
+    if(e.specId!==spec.id||e.gearTrackId!==trackId)return false;
+    const profile=profileById.get(e.profileId);
+    return !profile?.factionId||profile.factionId===factionId;
+  });
   const presets=normalizedModel.simPresets.filter(p=>p.specId===spec.id&&p.gearTrackId===trackId);
   const coverage=track?.bisCoverage||spec.bisCoverage||{};
   const rolePill='<span class="catalog-pill">'+esc(modelRoleLabel(spec.role))+'</span>';

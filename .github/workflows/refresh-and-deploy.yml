@@ -45,6 +45,17 @@ jobs:
       - name: Validate Python scripts
         run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py
 
+      - name: Validate frontend JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          start = html.index("<script>") + len("<script>")
+          end = html.index("</script>", start)
+          Path("/tmp/wow-forever-inline.js").write_text(html[start:end], encoding="utf-8")
+          PY
+          node --check /tmp/wow-forever-inline.js
+
       - name: Refresh BiS data (keep previous JSON if source parsing fails)
         id: refresh
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
