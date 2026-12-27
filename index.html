@@ -265,6 +265,27 @@ body.compare-dock-open .shell{padding-bottom:clamp(190px,22vh,260px)!important}
   .catalog-stat-compare-row strong{font-size:clamp(10px,.36vw,13px)}
 }
 
+
+/* Final typography and item-slot compatibility treatment for the compare dock. */
+.catalog-stat-compare-dock .catalog-stat-compare-items{gap:8px;margin-bottom:7px;padding:8px 10px;border:1px solid transparent;border-radius:6px;transition:background .15s ease,border-color .15s ease}
+.catalog-stat-compare-dock .catalog-stat-compare-items strong{font-size:14px;font-weight:800;line-height:1.2}
+.catalog-stat-compare-dock .catalog-stat-compare-items>span{font-size:10px;font-weight:700}
+.catalog-stat-compare-dock .catalog-stat-compare-type-indicator{display:inline-flex;align-items:center;gap:6px;margin:0 0 5px;padding:4px 8px;border:1px solid #405064;border-radius:5px;font-size:10px;font-weight:750;line-height:1.25}
+.catalog-stat-compare-dock .catalog-stat-compare-type-indicator.type-match{background:#123a2a;border-color:#286b4b;color:#9be2b8}
+.catalog-stat-compare-dock .catalog-stat-compare-type-indicator.type-mismatch{background:#421f26;border-color:#88424a;color:#ffb1b1}
+.catalog-stat-compare-dock .catalog-stat-compare-type-indicator.type-unknown{background:#1b2634;border-color:#3a4b60;color:#aab8c7}
+.catalog-stat-compare-dock .catalog-stat-compare-items.type-match{background:#123a2a66;border-color:#286b4b99}
+.catalog-stat-compare-dock .catalog-stat-compare-items.type-mismatch{background:#421f2666;border-color:#88424a99}
+.catalog-stat-compare-dock .catalog-stat-compare-items.type-unknown{background:#1b263433;border-color:#3a4b6066}
+.catalog-stat-compare-dock .catalog-stat-compare-columns{gap:12px}
+.catalog-stat-compare-dock .catalog-stat-compare-column .catalog-stat-compare-row{gap:2px;padding:4px 1px}
+.catalog-stat-compare-dock .catalog-stat-compare-column .catalog-stat-compare-row .catalog-stat-compare-label{font-weight:750;color:#d4deea}
+.catalog-stat-compare-dock .catalog-stat-compare-column .catalog-stat-compare-row.header{font-weight:800}
+@media(max-width:680px){
+  .catalog-stat-compare-dock .catalog-stat-compare-items strong{font-size:12px}
+  .catalog-stat-compare-dock .catalog-stat-compare-type-indicator{font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -1002,6 +1023,59 @@ function catalogCompareNumber(value,kind){
   if(value===null||value===undefined)return '—';
   return kind==='percent'?Number(value).toFixed(1)+'%':(Number.isInteger(value)?String(value):Number(value).toFixed(1));
 }
+function catalogItemSlotType(item){
+  const detail=item?.tooltip||{};
+  const candidates=[
+    detail.slot,item?.catalogSlot,item?.itemSlot,item?.slot,
+    item?.wowsimsData?.slot,
+    ...(Array.isArray(item?.bisSlots)?item.bisSlots:[])
+  ];
+  const aliases={
+    head:"head",helm:"head",helmet:"head",
+    neck:"neck",necklace:"neck",
+    shoulder:"shoulder",shoulders:"shoulder",
+    back:"back",cloak:"back",
+    chest:"chest",robe:"chest",torso:"chest",
+    wrist:"wrist",wrists:"wrist",
+    hand:"hands",hands:"hands,",
+    waist:"waist",belt:"waist",
+    leg:"legs",legs:"legs",
+    feet:"feet",foot:"feet",
+    finger:"finger",fingers:"finger",ring:"finger",
+    trinket:"trinket",trinkets:"trinket",
+    "main hand":"main-hand","main-hand":"main-hand",
+    "off hand":"off-hand","off-hand":"off-hand",
+    "held in off-hand":"off-hand",
+    weapon:"weapon","one-hand":"weapon","two-hand":"weapon",
+    ranged:"ranged","ranged weapon":"ranged",
+    relic:"relic","idol":"relic","libram":"relic","totem":"relic","sigil":"relic"
+  };
+  const labels={
+    head:"Kopf",neck:"Hals",shoulder:"Schultern",back:"Rücken",chest:"Brust",
+    wrist:"Handgelenke",hands:"Hände",waist:"Taille",legs:"Beine",feet:"Füße",
+    finger:"Ring",trinket:"Schmuckstück", "main-hand":"Waffenhand",
+    "off-hand":"Nebenhand",weapon:"Waffe",ranged:"Distanzwaffe",relic:"Relikt"
+  };
+  for(const candidate of candidates){
+    if(!candidate)continue;
+    const raw=String(candidate).trim().toLocaleLowerCase().replaceAll("_"," ").replace(/\s+/g," ");
+    let key=aliases[raw];
+    if(!key){
+      const compact=raw.replace(/[0-9]/g,"").trim();
+      key=aliases[compact];
+    }
+    if(!key){
+      if(/^(finger|ring)/.test(raw))key="finger";
+      else if(/^trinket/.test(raw))key="trinket";
+      else if(/^(head|helm)/.test(raw))key="head";
+      else if(/^(shoulder)/.test(raw))key="shoulder";
+      else if(/^(back|cloak)/.test(raw))key="back";
+      else if(/^(chest|robe)/.test(raw))key="chest";
+    }
+    if(key)return {key,label:labels[key]||String(candidate)};
+  }
+  return null;
+}
 function catalogRenderStatComparison(leftItem,rightItem){
   const left=catalogCompareStatValues(leftItem),right=catalogCompareStatValues(rightItem);
   const order=['armor','strength','agility','stamina','intellect','spirit','bonus_armor','mp5','hp5',
@@ -1033,11 +1107,23 @@ function catalogRenderStatComparison(leftItem,rightItem){
   const leftName=leftItem?.name||'Linkes Item',rightName=rightItem?.name||'Rechtes Item';
   const leftQuality=Math.max(0,Math.min(7,Number(leftItem?.tooltip?.quality??leftItem?.quality??2)));
   const rightQuality=Math.max(0,Math.min(7,Number(rightItem?.tooltip?.quality??rightItem?.quality??2)));
+  const leftType=catalogItemSlotType(leftItem),rightType=catalogItemSlotType(rightItem);
+  let typeClass="type-unknown",typeText="Itemtyp nicht vollständig bekannt";
+  if(leftType&&rightType){
+    if(leftType.key===rightType.key){
+      typeClass="type-match";typeText="✓ Gleicher Itemtyp · "+leftType.label;
+    }else{
+      typeClass="type-mismatch";typeText="! Unterschiedlicher Itemtyp · "+leftType.label+" vs. "+rightType.label;
+    }
+  }else if(leftType||rightType){
+    typeText="Itemtyp teilweise bekannt · "+(leftType?.label||"unbekannt")+" vs. "+(rightType?.label||"unbekannt");
+  }
   const columns=changedKeys.length
     ?renderColumn(leftKeys)+renderColumn(rightKeys)
     :'<div class="catalog-stat-compare-empty all">Die Items haben bei den erfassten Zahlenwerten keine Unterschiede.</div>';
   return '<section class="catalog-stat-compare"><div class="catalog-stat-compare-title"><strong>Statvergleich</strong><span>Δ = rechts − links · '+changedKeys.length+' Unterschiede</span></div>'+
-    '<div class="catalog-stat-compare-items"><strong class="q'+leftQuality+'">'+esc(leftName)+'</strong><span>vs.</span><strong class="q'+rightQuality+'">'+esc(rightName)+'</strong></div>'+
+    '<div class="catalog-stat-compare-type-indicator '+typeClass+'">'+esc(typeText)+'</div>'+
+    '<div class="catalog-stat-compare-items '+typeClass+'"><strong class="q'+leftQuality+'">'+esc(leftName)+'</strong><span>vs.</span><strong class="q'+rightQuality+'">'+esc(rightName)+'</strong></div>'+
     '<div class="catalog-stat-compare-columns">'+columns+'</div>'+
     '<div class="catalog-stat-compare-note">Nur abweichende numerische Werte. Proc-, Set- und situative Effekte bleiben in den Item-Tooltips.</div></section>';
 }
