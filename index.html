@@ -3666,28 +3666,40 @@ document.addEventListener('mousedown',event=>{if(itemDropdownOpen&&!$('itemPicke
 $('itemSpecFilter').addEventListener('change',renderItem);
 $('clearItem').addEventListener('click',()=>{$('itemSearch').value='';$('itemSpecFilter').value='';closeItemDropdown();renderItem();});
 $('matrixSearch').addEventListener('input',()=>{markMatrixPresetDirty();renderMatrix();});
-$('matrixClass').addEventListener('change',()=>{markMatrixPresetDirty();updateMatrixSpecOptions();renderMatrix();});
-$('matrixSpec').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
+$('matrixClassFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-class]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixClassFilter(button.dataset.matrixClass);
+});
+$('matrixSpecFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-spec]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixSpecFilter(button.dataset.matrixSpec);
+});
 $('matrixRank').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSort').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSlotFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-slot]');
   if(!button)return;
   markMatrixPresetDirty();
-  $('matrixSlotFilters').dataset.activeSlot=button.dataset.matrixSlot;
-  renderMatrixSlotFilters();
-  renderMatrix();
+  handleMatrixSlotFilter(button.dataset.matrixSlot);
 });
 $('clearMatrixFilters').addEventListener('click',()=>{
   $('matrixSearch').value='';
-  $('matrixClass').value='';
-  updateMatrixSpecOptions();
-  $('matrixSpec').value='';
+  matrixSelectedClasses=[];
+  matrixSelectedSpecs=[];
+  matrixSelectedSlots=[];
   $('matrixRank').value='';
   $('matrixSort').value='name';
-  $('matrixSlotFilters').dataset.activeSlot='';
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   renderMatrixPresetOptions();
+  $('matrixPresetName').value='';
+  $('matrixPresetStatus').textContent='Alle Filter wurden zurückgesetzt.';
+  renderMatrix();
+});
+renderMatrixPresetOptions();
   $('matrixPresetName').value='';
   $('matrixPresetStatus').textContent='Filter zurückgesetzt.';
   renderMatrix();
