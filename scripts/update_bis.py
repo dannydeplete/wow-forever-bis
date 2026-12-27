@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Refresh the WoW Forever Phase 1 ranged-caster Raid BiS lists from Zockify.
+
+The script is fail-closed: it replaces data/current.json only after all 20
+(faction x spec) pages have been fetched and validated.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup, NavigableString, Tag
+
+BASE_URL = "https://www.zockify.com/forever/bis/"
+USER_AGENT = "WoWForeverCasterBiS/1.1 (daily read-only guide refresh)"
+
+SPECS = [
+    {"class_slug": "druid", "spec_slug": "balance", "spec": "Balance Druid", "class": "Druide"},
+    {"class_slug": "shaman", "spec_slug": "elemental", "spec": "Elemental Shaman", "class": "Schamane"},
+    {"class_slug": "priest", "spec_slug": "shadow", "spec": "Shadow Priest", "class": "Priester"},
+    {"class_slug": "mage", "spec_slug": "arcane", "spec": "Arcane Mage", "class": "Magier"},
+    {"class_slug": "mage", "spec_slug": "fire", "spec": "Fire Mage", "class": "Magier"},
+    {"class_slug": "mage", "spec_slug": "frost", "spec": "Frost Mage", "class": "Magier"},
+    {"class_slug": "mage", "spec_slug": "frostfire", "spec": "Frostfire Mage", "class": "Magier"},
+    {"class_slug": "warlock", "spec_slug": "affliction", "spec": "Affliction Warlock", "class": "Hexenmeister"},
+    {"class_slug": "warlock", "spec_slug": "demonology", "spec": "Demonology Warlock", "class": "Hexenmeister"},
+    {"class_slug": "warlock", "spec_slug": "destruction", "spec": "Destruction Warlock", "class": "Hexenmeister"},
+]
+FACTIONS = {"Horde": "horde", "Alliance": "alliance"}
+SLOT_LABELS = {
+    "head": "Kopf", "neck": "Hals", "shoulder": "Schulter", "shoulders": "Schulter",
+    "back": "Rücken", "chest": "Brust", "wrist": "Handgelenke", "wrists": "Handgelenke",
+    "hands": "Hände", "waist": "Taille", "legs": "Beine", "feet": "Füße",
+    "finger": "Finger", "trinket": "Schmuckstück", "main hand": "Waffenhand",
+    "main-hand": "Waffenhand", "off hand": "Nebenhand", "off-hand": "Nebenhand",
+    "ranged": "Distanz", "ranged slot": "Distanz",
+}
+GENERIC_IMAGE_ALTS = {"image", "icon", "item", "equipment"}
+
+
+def clean(value: str) -> str:
+    return re.sub(r"\s+", " ", (value or "").replace("\xa0", " ")).strip()
+
+
+def key(value: str) -> str:
+    return clean(value).casefold().replace("’", "'")
+
+
+def full_asset_url(value: str | None) -> str:
+    value = clean(value or "")
+    if not value:
+        return ""
+    if value.startswith("//"):
+        return "https:" + value
+    return urljoin("https://www.zockify.com", value)
+
+
+def item_id_from_elements(elements: list[Tag | None]) -> str:
+    attrs = []
+    for element in elements:
+        if element is not None:
+            attrs.extend(str(value) for value in element.attrs.values())
+    match = re.search(r"(?:item[=/:-]|item-id[=:])([0-9]{2,})", " ".join(attrs), re.I)
+    return match.group(1) if match else ""
+
+
+def get_image_url(img: Tag) -> str:
+    src = img.get("src") or img.get("data-src") or img.get("data-lazy-src") or ""
+    if not src and img.get("srcset"):
+        src = clean(img.get("srcset").split(",")[0].split(" ")[0])
+    return full_asset_url(src)
+
+
+def parse_source_table(soup: BeautifulSoup) -> dict[str, dict[str, str]]:
+    heading = next(
+        (tag for tag in soup.find_all(["h1", "h2", "h3", "h4", "h5", "strong", "b"])
+         if "where to get this gear" in key(tag.get_text(" ", strip=True))),
+        None,
+    )
+    if heading is None:
+        raise ValueError("'Where to Get This Gear' section not found")
+    table = heading.find_next("table")
+    if table is None:
+        raise ValueError("Loot source table not found after 'Where to Get This Gear'")
+
+    sources: dict[str, dict[str, str]] = {}
+    for tr in table.find_all("tr"):
+        cells = tr.find_all(["td", "th"], recursive=False)
+        if len(cells) < 2:
+            continue
+
+        images = cells[0].find_all("img")
+        image_alt = clean(images[0].get("alt", "")) if images else ""
+        cell_text = clean(cells[0].get_text(" ", strip=True))
+        if cell_text.casefold().startswith(("image ", "icon ")):
+            cell_text = clean(cell_text.split(" ", 1)[1])
+        item = image_alt if image_alt and key(image_alt) not in GENERIC_IMAGE_ALTS else cell_text
+        if not item or key(item) in {"item", "items"}:
+            continue
+
+        source = clean(cells[1].get_text(" ", strip=True))
+        details = clean(cells[2].get_text(" ", strip=True)) if len(cells) > 2 else ""
+        icon = get_image_url(images[0]) if images else ""
+        item_id = item_id_from_elements([images[0] if images else None,
+                                         images[0].find_parent("a") if images else None])
+        sources[key(item)] = {
+            "item": item, "dropSource": source, "dropDetails": details,
+            "icon": icon, "itemId": item_id,
+        }
+
+    if len(sources) < 20:
+        raise ValueError(f"Loot source table yielded only {len(sources)} items")
+    return sources
+
+
+def find_section_headings(soup: BeautifulSoup, spec_name: str):
+    title = None
+    target = key(spec_name + " Raid BiS")
+    for tag in soup.find_all(["h1", "h2", "h3", "h4"]):
+        text = key(tag.get_text(" ", strip=True))
+        if target in text or (key(spec_name) in text and "raid bis" in text):
+            title = tag
+            break
+    if title is None:
+        raise ValueError(f"Spec heading not found: {spec_name} Raid BiS")
+
+    where = next(
+        (tag for tag in soup.find_all(["h1", "h2", "h3", "h4", "h5", "strong", "b"])
+         if "where to get this gear" in key(tag.get_text(" ", strip=True))),
+        None,
+    )
+    if where is None:
+        raise ValueError("Gear source section heading missing")
+    return title, where
+
+
+def slot_for_text(text: str) -> str | None:
+    normalized = key(text).rstrip(" :(")
+    for candidate, label in SLOT_LABELS.items():
+        if normalized == candidate:
+            return label
+    # Slot headings can contain an enchant description in parentheses.
+    for candidate, label in SLOT_LABELS.items():
+        if normalized.startswith(candidate + " "):
+            return label
+    return None
+
+
+def parse_ranked_items(
+    soup: BeautifulSoup, spec_name: str, source_map: dict[str, dict[str, str]]
+) -> dict[str, list[str]]:
+    title, where = find_section_headings(soup, spec_name)
+    nodes = list(soup.descendants)
+    start, end = nodes.index(title), nodes.index(where)
+    current_slot: str | None = None
+    ranked: dict[str, list[str]] = {}
+    item_keys = set(source_map)
+
+    def add_item(name: str) -> None:
+        if current_slot is None:
+            return
+        item_key = key(name)
+        if item_key not in item_keys:
+            return
+        values = ranked.setdefault(current_slot, [])
+        canonical = source_map[item_key]["item"]
+        if canonical not in values:
+            values.append(canonical)
+
+    for node in nodes[start + 1:end]:
+        if isinstance(node, NavigableString):
+            value = clean(str(node))
+            # Prefer exact item-name matches before checking for slot headings.
+            if key(value) in item_keys:
+                add_item(value)
+                continue
+            possible_slot = slot_for_text(value)
+            if possible_slot:
+                current_slot = possible_slot
+                ranked.setdefault(current_slot, [])
+        elif isinstance(node, Tag) and node.name == "img":
+            alt = clean(node.get("alt", ""))
+            if alt and key(alt) in item_keys:
+                add_item(alt)
+
+    if len(ranked) < 10:
+        raise ValueError(f"Only {len(ranked)} gear slots parsed for {spec_name}")
+    if any(not names for names in ranked.values()):
+        empty = [slot for slot, names in ranked.items() if not names]
+        raise ValueError(f"Empty gear slots parsed for {spec_name}: {', '.join(empty)}")
+    return ranked
+
+
+def fetch_page(session: requests.Session, url: str) -> str:
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = session.get(url, timeout=40)
+            response.raise_for_status()
+            if "text/html" not in response.headers.get("Content-Type", "text/html"):
+                raise ValueError(f"Unexpected content type at {url}")
+            return response.text
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Failed to fetch {url}: {last_error}")
+
+
+def parse_page(html: str, faction: str, spec_def: dict) -> tuple[list[dict], list[str], str]:
+    soup = BeautifulSoup(html, "html.parser")
+    source_map = parse_source_table(soup)
+    ranked = parse_ranked_items(soup, spec_def["spec"], source_map)
+    source_url = (
+        f"{BASE_URL}?class={spec_def['class_slug']}&faction={FACTIONS[faction]}"
+        f"&phase=raid&spec={spec_def['spec_slug']}"
+    )
+    output: list[dict] = []
+    for slot, names in ranked.items():
+        for rank, item in enumerate(names[:3], start=1):
+            meta = source_map.get(key(item), {})
+            if slot in {"Finger", "Schmuckstück"} and rank <= 2:
+                note = "Empfohlenes Paar: Position 1+2"
+            elif slot in {"Finger", "Schmuckstück"} and rank == 3:
+                note = "Nächste Alternative nach dem empfohlenen Paar"
+            else:
+                note = ""
+            item_id = meta.get("itemId", "")
+            item_url = f"https://www.wowhead.com/forever/item={item_id}" if item_id else ""
+            output.append({
+                "faction": faction, "class": spec_def["class"], "classSlug": spec_def["class_slug"],
+                "spec": spec_def["spec"], "slot": slot, "rank": rank, "item": item,
+                "note": note, "source": source_url, "dropSource": meta.get("dropSource", ""),
+                "dropDetails": meta.get("dropDetails", ""), "icon": meta.get("icon", ""),
+                "itemId": item_id, "itemUrl": item_url,
+            })
+
+    unique_items = len({row["item"] for row in output})
+    if len(output) < 25 or unique_items < 20:
+        raise ValueError(
+            f"Implausibly small BiS data for {faction} {spec_def['spec']}: "
+            f"{len(output)} rows / {unique_items} items"
+        )
+    return output, list(ranked), source_url
+
+
+def extract_source_update_date(html: str) -> str:
+    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+    match = re.search(r"Updated on\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})", text)
+    return match.group(1) if match else "not exposed by source page"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default="data/current.json")
+    parser.add_argument("--delay", type=float, default=1.0)
+    args = parser.parse_args()
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    session = requests.Session()
+    session.headers.update({
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml",
+    })
+
+    all_rows: list[dict] = []
+    slot_order: dict[str, list[str]] = {}
+    source_pages: list[dict] = []
+    update_dates: list[str] = []
+    failures: list[str] = []
+
+    jobs = [(faction, spec) for faction in FACTIONS for spec in SPECS]
+    for index, (faction, spec_def) in enumerate(jobs, start=1):
+        url = (
+            f"{BASE_URL}?class={spec_def['class_slug']}&faction={FACTIONS[faction]}"
+            f"&phase=raid&spec={spec_def['spec_slug']}"
+        )
+        print(f"[{index}/{len(jobs)}] {faction}: {spec_def['spec']}", flush=True)
+        try:
+            html = fetch_page(session, url)
+            rows, order, canonical_url = parse_page(html, faction, spec_def)
+            all_rows.extend(rows)
+            slot_order[f"{faction}|{spec_def['spec']}"] = order
+            source_pages.append({"faction": faction, "spec": spec_def["spec"], "url": canonical_url})
+            update_dates.append(extract_source_update_date(html))
+        except Exception as exc:
+            failures.append(f"{faction} / {spec_def['spec']}: {exc}")
+        if index < len(jobs):
+            time.sleep(max(0.0, args.delay))
+
+    if failures:
+        print("Refresh aborted; existing data file was not changed:", file=sys.stderr)
+        for failure in failures:
+            print(" - " + failure, file=sys.stderr)
+        return 2
+    if len(all_rows) < 500:
+        print(f"Refresh aborted: only {len(all_rows)} rows were parsed.", file=sys.stderr)
+        return 3
+
+    parsed_dates = []
+    for value in update_dates:
+        try:
+            parsed_dates.append(datetime.strptime(value, "%B %d, %Y").date())
+        except ValueError:
+            pass
+    source_updated = max(parsed_dates).strftime("%B %d, %Y") if parsed_dates else "not exposed by source pages"
+
+    now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    specs = [spec["spec"] for spec in SPECS]
+    items = sorted({row["item"] for row in all_rows}, key=str.casefold)
+    payload = {
+        "data": all_rows,
+        "specs": specs,
+        "items": items,
+        "slotOrder": slot_order,
+        "generated": datetime.now().astimezone().strftime("%d.%m.%Y"),
+        "meta": {
+            "provider": "Zockify WoW Forever BiS lists",
+            "phase": "Raid Phase 1",
+            "scope": "Ranged Caster DPS",
+            "updatedAt": now,
+            "sourceUpdatedAt": source_updated,
+            "factionsAvailable": list(FACTIONS),
+            "specCount": len(specs),
+            "rowCount": len(all_rows),
+            "itemCount": len(items),
+            "sourcePages": source_pages,
+            "notes": "Top three listed choices per slot. For rings and trinkets the first two entries form the recommended pair.",
+        },
+    }
+
+    # Atomic replacement: a failed run can never leave a partially written JSON file.
+    temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary_path.replace(output_path)
+    print(
+        f"Updated {output_path}: {len(all_rows)} rows, {len(items)} items, "
+        f"{len(specs)} specs, {len(FACTIONS)} factions"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
