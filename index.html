@@ -183,8 +183,8 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 /* Stat comparison inside the right-hand item panel. */
 .catalog-stat-compare-dock{
   position:fixed;left:50%;bottom:clamp(10px,1.5vh,20px);z-index:10005;
-  width:min(940px,calc(100vw - 32px));max-height:min(30dvh,300px);
-  overflow:auto;overscroll-behavior:contain;
+  width:min(1120px,calc(100vw - 32px));
+  overflow:visible;
   transform:translate(-50%,16px);opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
   border:1px solid #52647a;border-radius:8px;
@@ -195,12 +195,24 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 .catalog-stat-compare-dock .catalog-stat-compare{margin:0;padding:9px 13px 10px;border:0;border-radius:8px;background:transparent}
 .catalog-stat-compare-dock .catalog-stat-compare-title{font-size:11px;margin-bottom:5px}
 .catalog-stat-compare-dock .catalog-stat-compare-title span{font-size:9px}
-.catalog-stat-compare-dock .catalog-stat-compare-items{font-size:9px;margin-bottom:5px;max-width:100%}
-.catalog-stat-compare-dock .catalog-stat-compare-table{max-height:150px;overflow:auto;overscroll-behavior:contain}
-.catalog-stat-compare-dock .catalog-stat-compare-row{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(58px,.55fr));font-size:9px;padding:3px 2px}
-.catalog-stat-compare-dock .catalog-stat-compare-row strong{font-size:9px}
-.catalog-stat-compare-dock .catalog-stat-compare-row.header{position:sticky;top:0;z-index:1;background:#111a29}
-.catalog-stat-compare-dock .catalog-stat-compare-note{font-size:8px;margin-top:5px}
+.catalog-stat-compare-dock .catalog-stat-compare-items{font-size:9px;margin-bottom:6px;max-width:100%}
+.catalog-stat-compare-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.catalog-stat-compare-column{min-width:0}
+.catalog-stat-compare-column .catalog-stat-compare-row{grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(48px,.55fr));font-size:9px;padding:3px 2px}
+.catalog-stat-compare-column .catalog-stat-compare-row strong{font-size:9px}
+.catalog-stat-compare-column .catalog-stat-compare-row.header{font-size:8px;color:#91a2b7;font-weight:700;border-top:0;border-bottom:1px solid #263449;padding:2px 2px 5px}
+.catalog-stat-compare-dock .catalog-stat-compare-note{font-size:8px;margin-top:6px}
+.catalog-stat-compare-empty.all{grid-column:1/-1}
+body.compare-dock-open .shell{padding-bottom:clamp(190px,22vh,260px)!important}
+@media(max-width:680px){
+  .catalog-stat-compare-dock{width:calc(100vw - 16px);bottom:8px}
+  .catalog-stat-compare-dock .catalog-stat-compare{padding:8px}
+  .catalog-stat-compare-columns{gap:7px}
+  .catalog-stat-compare-column .catalog-stat-compare-row{grid-template-columns:minmax(0,1fr) repeat(3,minmax(30px,.55fr));gap:2px;font-size:8px}
+  .catalog-stat-compare-column .catalog-stat-compare-row strong{font-size:8px}
+  .catalog-stat-compare-column .catalog-stat-compare-row.header{font-size:7px}
+  body.compare-dock-open .shell{padding-bottom:clamp(190px,28vh,240px)!important}
+}
 @media(min-width:1800px){.catalog-stat-compare-dock{width:min(940px,calc(var(--workspace-width) - 48px))}}
 @media(max-width:700px){
   .catalog-stat-compare-dock{width:calc(100vw - 20px);bottom:8px;max-height:34dvh}
@@ -1001,27 +1013,32 @@ function catalogRenderStatComparison(leftItem,rightItem){
     const ai=order.indexOf(a),bi=order.indexOf(b);
     return (ai<0?999:ai)-(bi<0?999:bi);
   });
-  // Keep the dock compact: show only stats that actually differ between items.
   const changedKeys=keys.filter(key=>{
     const av=left[key]?.value??null,bv=right[key]?.value??null;
     return av===null||bv===null||Math.abs(bv-av)>0.0001;
   });
-  const rows=changedKeys.map(key=>{
+  const renderRows=keyList=>keyList.map(key=>{
     const a=left[key],b=right[key],kind=a?.kind||b?.kind||'number';
-    const av=a?.value??null,bv=b?.value??null;
-    const delta=(bv??0)-(av??0);
+    const av=a?.value??null,bv=b?.value??null,delta=(bv??0)-(av??0);
     const label=a?.label||b?.label||key;
     const deltaClass=Math.abs(delta)<0.0001?'delta-neutral':delta>0?'delta-positive':'delta-negative';
     const deltaText=(delta>0?'+':'')+catalogCompareNumber(delta,kind);
     return '<div class="catalog-stat-compare-row"><span class="catalog-stat-compare-label">'+esc(label)+'</span><span>'+esc(catalogCompareNumber(av,kind))+'</span><span>'+esc(catalogCompareNumber(bv,kind))+'</span><strong class="'+deltaClass+'">'+esc(deltaText)+'</strong></div>';
   }).join('');
+  const renderColumn=keyList=>'<div class="catalog-stat-compare-column">'+
+    '<div class="catalog-stat-compare-row header"><span>Attribut</span><span>Links</span><span>Rechts</span><span>Δ</span></div>'+
+    (renderRows(keyList)||'<div class="catalog-stat-compare-empty">Keine weiteren Unterschiede.</div>')+'</div>';
+  const splitAt=Math.ceil(changedKeys.length/2);
+  const leftKeys=changedKeys.slice(0,splitAt),rightKeys=changedKeys.slice(splitAt);
   const leftName=leftItem?.name||'Linkes Item',rightName=rightItem?.name||'Rechtes Item';
   const leftQuality=Math.max(0,Math.min(7,Number(leftItem?.tooltip?.quality??leftItem?.quality??2)));
   const rightQuality=Math.max(0,Math.min(7,Number(rightItem?.tooltip?.quality??rightItem?.quality??2)));
+  const columns=changedKeys.length
+    ?renderColumn(leftKeys)+renderColumn(rightKeys)
+    :'<div class="catalog-stat-compare-empty all">Die Items haben bei den erfassten Zahlenwerten keine Unterschiede.</div>';
   return '<section class="catalog-stat-compare"><div class="catalog-stat-compare-title"><strong>Statvergleich</strong><span>Δ = rechts − links · '+changedKeys.length+' Unterschiede</span></div>'+
     '<div class="catalog-stat-compare-items"><strong class="q'+leftQuality+'">'+esc(leftName)+'</strong><span>vs.</span><strong class="q'+rightQuality+'">'+esc(rightName)+'</strong></div>'+
-    '<div class="catalog-stat-compare-table"><div class="catalog-stat-compare-row header"><span>Attribut</span><span>Links</span><span>Rechts</span><span>Δ</span></div>'+
-    (rows||'<div class="catalog-stat-compare-empty">Die Items haben bei den erfassten Zahlenwerten keine Unterschiede.</div>')+'</div>'+
+    '<div class="catalog-stat-compare-columns">'+columns+'</div>'+
     '<div class="catalog-stat-compare-note">Nur abweichende numerische Werte. Proc-, Set- und situative Effekte bleiben in den Item-Tooltips.</div></section>';
 }
 function catalogItemHoverMarkup(item,rawName){return catalogRenderGameTooltip(item,rawName,false);}
@@ -1051,6 +1068,7 @@ function renderCatalogComparePanels(){
   const comparisonDock=$('catalogStatCompareDock');
   comparisonDock.innerHTML=comparisonMarkup;
   comparisonDock.classList.toggle('is-visible',Boolean(comparisonMarkup));
+  document.body.classList.toggle('compare-dock-open',Boolean(comparisonMarkup));
   comparisonDock.setAttribute('aria-hidden',comparisonMarkup?'false':'true');
 
   for(const side of ['left','right']){
