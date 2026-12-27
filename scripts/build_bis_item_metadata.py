@@ -79,7 +79,7 @@ def load_stat_display_rules(source_ref: str) -> dict[str, Any]:
     if text:
         extracted = {}
         for stat, constant in MECHANICS_CONSTANTS.items():
-            match = re.search(rf"export const {re.escape(constant)} = ([0-9]+(?:\\.[0-9]+)?);", text)
+            match = re.search(rf"export const {re.escape(constant)} = ([0-9]+(?:\.[0-9]+)?);", text)
             if match:
                 extracted[stat] = float(match.group(1))
         if len(extracted) == len(MECHANICS_CONSTANTS):

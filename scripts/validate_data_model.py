@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -36,7 +37,7 @@ def main() -> int:
         raise ValueError("Item stat rating conversions must all be positive")
     if stat_rules.get("source") != "wowsims-forever" or not stat_rules.get("sourcePath"):
         raise ValueError("Item stat display rules must retain their WoWSims source provenance")
-    if stat_rules.get("sourceRef") and not __import__("re").fullmatch(r"[a-f0-9]{40}", str(stat_rules["sourceRef"])):
+    if stat_rules.get("sourceRef") and not re.fullmatch(r"[a-f0-9]{40}", str(stat_rules["sourceRef"])):
         raise ValueError("Item stat display rules have an invalid WoWSims source ref")
 
     classes = unique_index(model.get("classes", []), "class")
@@ -165,6 +166,11 @@ def main() -> int:
     source_counts = Counter(
         item.get("tooltip", {}).get("dataSource")
         for item in items.values() if item.get("tooltip")
+    )
+    rating_label = ", ".join(f"{key}={value}" for key, value in sorted(rating_rules.items()))
+    print(
+        f"Item rating conversions (%): {rating_label} "
+        f"[{stat_rules.get('sourceMode', 'unknown')} @ {stat_rules.get('sourceRef', 'unversioned')}]"
     )
     print(
         f"Validated model: {len(classes)} classes, {len(specs)} specs, "

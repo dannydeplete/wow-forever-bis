@@ -787,26 +787,27 @@ function catalogTooltipStatLines(item){
   const dodge=raw('dodge'),parry=raw('parry'),block=raw('block');
   if(hit>0)green('Equip: Improves your chance to hit by '+pct('hit',hit)+'.');
   if(crit>0)green('Equip: Improves your chance to get a critical strike by '+pct('crit',crit)+'.');
-  if(haste>0)green('Equip: Increases your melee and ranged attack speed by '+pct('haste',haste)+'.');
+  if(haste>0)green('Equip: Improves your haste by '+pct('haste',haste)+'.');
   if(expertise>0)green('Equip: Reduces chance to be Dodged or Parried by '+pct('expertise',expertise)+'.');
   if(dodge>0)green('Equip: Increases your chance to dodge an attack by '+pct('dodge',dodge)+'.');
   if(parry>0)green('Equip: Increases your chance to parry an attack by '+pct('parry',parry)+'.');
-  if(block>0)green('Equip: Increases your chance to block an attack by '+pct('block',block)+'.');
+  if(parry<0)green('Equip: Decreases your chance to Parry an attack by '+pct('parry',Math.abs(parry))+'.');
+  if(block>0)green('Equip: Increases your chance to block attacks with a shield by '+pct('block',block)+'.');
 
   const defense=raw('defense');
-  if(defense>0)green('Equip: Increases your Defense by '+number(defense)+'.');
+  if(defense>0)green('Equip: Increased Defense +'+number(defense)+'.');
   const attackPower=raw('attack_power'),rangedAttackPower=raw('ranged_attack_power');
-  if(attackPower>0)green('Equip: Increases attack power by '+rounded(attackPower)+'.');
-  if(rangedAttackPower>attackPower)green('Equip: Increases ranged attack power by '+rounded(rangedAttackPower-attackPower)+'.');
+  if(attackPower>0)green('Equip: +'+rounded(attackPower)+' Attack Power.');
+  if(rangedAttackPower>attackPower)green('Equip: +'+rounded(rangedAttackPower-attackPower)+' ranged Attack Power.');
   const feral=raw('feral_attack_power');
-  if(feral>0)green('Equip: Increases attack power in feral forms by '+rounded(feral)+'.');
+  if(feral>0)green('Equip: +'+rounded(feral)+' Attack Power in Cat, Bear, and Dire Bear forms only.');
 
   const spellDamage=raw('spell_damage','spell_power'),healing=raw('healing');
   if(spellDamage>0&&healing>0){
     if(rounded(spellDamage)===rounded(healing)){
       green('Equip: Increases damage and healing done by magical spells and effects by up to '+rounded(spellDamage)+'.');
     }else{
-      green('Equip: Increases healing done by spells and effects by up to '+rounded(healing)+', and damage done by magical spells and effects by up to '+rounded(spellDamage)+'.');
+      green('Equip: Increases healing done by up to '+rounded(healing)+' and damage done by up to '+rounded(spellDamage)+' for all magical spells and effects.');
     }
   }else if(spellDamage>0){
     green('Equip: Increases damage done by magical spells and effects by up to '+rounded(spellDamage)+'.');
@@ -817,11 +818,11 @@ function catalogTooltipStatLines(item){
     ['arcane_damage','Arcane'],['fire_damage','Fire'],['frost_damage','Frost'],
     ['holy_damage','Holy'],['nature_damage','Nature'],['shadow_damage','Shadow']
   ]){
-    const value=raw(key);if(value>0)green('Equip: Increases '+label+' spell damage by up to '+rounded(value)+'.');
+    const value=raw(key);if(value>0)green('Equip: Increases damage done by '+label+' spells and effects by up to '+rounded(value)+'.');
   }
   if(!isShield&&blockValue>0)green('Equip: Increases the block value of your shield by '+rounded(blockValue)+'.');
   const spellPiercing=raw('spell_piercing');
-  if(spellPiercing>0)green('Equip: Increases Spell Piercing by '+rounded(spellPiercing)+'.');
+  if(spellPiercing>0)green('Equip: Your spells pierce '+rounded(spellPiercing)+' Magical Resistance.');
   for(const [key,label] of [
     ['armor_penetration','Armor Penetration'],['health','Health'],['mana','Mana'],
     ['physical_damage','Weapon Damage']
@@ -955,7 +956,7 @@ function catalogRenderStatComparison(leftItem,rightItem){
   const rows=keys.map(key=>{
     const a=left[key],b=right[key],kind=a?.kind||b?.kind||'number';
     const av=a?.value??null,bv=b?.value??null;
-    const delta=av===null?null:bv===null?-av:bv-av;
+    const delta=(bv??0)-(av??0);
     const label=a?.label||b?.label||key;
     const deltaClass=delta===null||Math.abs(delta)<0.0001?'delta-neutral':delta>0?'delta-positive':'delta-negative';
     const deltaText=delta===null?'—':(delta>0?'+':'')+catalogCompareNumber(delta,kind);
