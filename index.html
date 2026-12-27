@@ -1542,6 +1542,7 @@ let matrixSelectedSpecs=[];
 let matrixSelectedRaids=[];
 let matrixSelectedRarities=[];
 let matrixSelectedSlots=[];
+let matrixColumnSort=null;
 
 function matrixPresetState(){
   return {
@@ -1553,6 +1554,7 @@ function matrixPresetState(){
     rarities:[...matrixSelectedRarities],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
+    columnSort:matrixColumnSort?{...matrixColumnSort}:null,
     slots:[...matrixSelectedSlots]
   };
 }
