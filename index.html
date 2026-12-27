@@ -1406,6 +1406,7 @@ function renderMatrixPresetOptions(selectedId=''){
 }
 let matrixSelectedClasses=[];
 let matrixSelectedSpecs=[];
+let matrixSelectedRarities=[];
 let matrixSelectedSlots=[];
 
 function matrixPresetState(){
@@ -1414,6 +1415,7 @@ function matrixPresetState(){
     search:$('matrixSearch').value,
     classes:[...matrixSelectedClasses],
     specs:[...matrixSelectedSpecs],
+    rarities:[...matrixSelectedRarities],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
     slots:[...matrixSelectedSlots]
@@ -1464,6 +1466,10 @@ function applyMatrixPreset(id){
     matrixSelectedClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
   }
 
+  const requestedRarities=Array.isArray(state.rarities)
+    ?state.rarities.map(Number).filter(value=>Number.isInteger(value)&&value>=0&&value<=7)
+    :[];
+
   const legacySlot=String(state.slot||'');
   const requestedSlots=Array.isArray(state.slots)?state.slots:(legacySlot?[legacySlot]:[]);
   // Old views could filter a slot without a class/spec. Make that legacy scope
@@ -1478,6 +1484,7 @@ function applyMatrixPreset(id){
   if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
     matrixSelectedSpecs=availableSpecs;
   }
+  matrixSelectedRarities=requestedRarities;
   matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
   $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
