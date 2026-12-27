@@ -1005,7 +1005,7 @@ function renderGearPlanner(){
   summary.innerHTML='<div class="gear-summary-grid">'+
     '<div class="gear-summary-card"><strong>'+filledCount+' / '+totalSlots+'</strong><span>Slots mit vorhandenem BiS-Item</span></div>'+
     '<div class="gear-summary-card"><strong>'+bis1Count+' / '+totalSlots+'</strong><span>Slots mit Rang-1-BiS</span></div>'+
-    '<div class="gear-summary-card"><strong>'+percent+'%</strong><span>Top-3-Slotabdeckung</span></div>'+
+    '<div class="gear-summary-card"><strong>'+(totalSlots-filledCount)+'</strong><span>Fehlende Slots</span></div>'+
     '</div><div class="gear-progress-track" aria-label="Top-3-Slotabdeckung '+percent+' Prozent"><span style="width:'+percent+'%"></span></div>';
   $('gearProfileStatus').textContent='Profil „'+profile.name+'“ · '+spec.name+' · '+(groups.length-filledCount)+' Slot(s) ohne markierte BiS-Option.';
   const cards=groups.map(group=>{
