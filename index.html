@@ -2548,6 +2548,7 @@ function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
   const selectedClasses=new Set(matrixSelectedClasses);
   const selectedSpecs=new Set(matrixSelectedSpecs);
+  const selectedRaids=new Set(matrixSelectedRaids);
   const selectedRarities=new Set(matrixSelectedRarities);
   const selectedSlots=new Set(matrixSelectedSlots);
   const rankFilter=Number($('matrixRank').value||0);
@@ -2562,9 +2563,10 @@ function renderMatrix(){
       inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
       (!rankFilter||Number(row.rank)===rankFilter)
     );
+    const raidMismatch=selectedRaids.size&&!matrixItemPassesSelectedRaids(item);
     const rarityMismatch=selectedRarities.size&&
       !(rarity===null&&!bisMetadataLoaded)&&!selectedRarities.has(rarity);
-    if((q&&!item.toLocaleLowerCase().includes(q))||rarityMismatch||!matches.length)return null;
+    if((q&&!item.toLocaleLowerCase().includes(q))||raidMismatch||rarityMismatch||!matches.length)return null;
     return {
       item,
       rows:matches,
@@ -2606,16 +2608,21 @@ function renderMatrix(){
     .sort((a,b)=>a.label.localeCompare(b.label));
   const shownSpecs=classGroups.flatMap(group=>group.specs);
 
+  const roleNames=MATRIX_ARCHETYPES.filter(role=>matrixArchetypeIsSelected(role.id)).map(role=>role.label);
+  const roleSummary=roleNames.length?roleNames.join(' / '):'Alle Rollen';
   const classSummary=matrixSelectedClasses.length===0?'Alle Klassen':
     matrixSelectedClasses.length===1?matrixSelectedClasses[0]:matrixSelectedClasses.length+' Klassen';
   const specSummary=matrixSelectedSpecs.length===0?'Alle Specs':
     matrixSelectedSpecs.length===1?matrixSelectedSpecs[0]:matrixSelectedSpecs.length+' Specs';
+  const raidNames=matrixSelectedRaids.map(id=>MATRIX_RAIDS.find(raid=>raid.id===id)?.label).filter(Boolean);
+  const raidSummary=raidNames.length===0?'Alle Raids':
+    raidNames.length===1?raidNames[0]:raidNames.length+' Raids';
   const rarityNames=matrixSelectedRarities.map(id=>MATRIX_RARITIES.find(rarity=>rarity.id===id)?.name).filter(Boolean);
   const raritySummary=rarityNames.length===0?'Alle Seltenheiten':
     rarityNames.length===1?rarityNames[0]:rarityNames.length+' Seltenheiten';
   const slotSummary=matrixSelectedSlots.length===0?'Alle Slots':
     matrixSelectedSlots.length===1?matrixSelectedSlots[0]:matrixSelectedSlots.length+' Slots';
-  const filterSummary=[classSummary,specSummary,raritySummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
+  const filterSummary=[roleSummary,classSummary,specSummary,raidSummary,raritySummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
   $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
 
   const itemColumnWidth=280;
