@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Build a normalized, versioned data model for the WoW Forever BiS site.
+
+The legacy data/current.json remains untouched and continues to drive the
+existing UI. This file creates data/model.json as the canonical foundation for
+future source merging, class/spec expansion, loot-matrix filters and profiles.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SOURCE_DEFINITIONS = {
+    "zockify": {
+        "name": "Zockify WoW Forever BiS",
+        "kind": "bis-list",
+        "url": "https://www.zockify.com/forever/bis/",
+    },
+    "wow-forever-kb": {
+        "name": "WoW Forever Knowledge Base",
+        "kind": "item-database",
+        "url": "https://gblaku.github.io/wow-forever-kb/api/items.json",
+    },
+    "wowsims": {
+        "name": "WoWSims Forever",
+        "kind": "simulation-data",
+        "url": "https://github.com/wowsims/forever",
+    },
+}
+
+CLASS_IDS = {
+    "Druide": "druid",
+    "Schamane": "shaman",
+    "Priester": "priest",
+    "Magier": "mage",
+    "Hexenmeister": "warlock",
+    "Krieger": "warrior",
+    "Jäger": "hunter",
+    "Schurke": "rogue",
+    "Paladin": "paladin",
+}
+CLASS_ENGLISH = {
+    "Druide": "Druid",
+    "Schamane": "Shaman",
+    "Priester": "Priest",
+    "Magier": "Mage",
+    "Hexenmeister": "Warlock",
+    "Krieger": "Warrior",
+    "Jäger": "Hunter",
+    "Schurke": "Rogue",
+    "Paladin": "Paladin",
+}
+ROLE_BY_SPEC = {
+    "balance druid": "dps",
+    "elemental shaman": "dps",
+    "shadow priest": "dps",
+    "arcane mage": "dps",
+    "fire mage": "dps",
+    "frost mage": "dps",
+    "frostfire mage": "dps",
+    "affliction warlock": "dps",
+    "demonology warlock": "dps",
+    "destruction warlock": "dps",
+}
+SLOT_IDS = {
+    "Kopf": "head",
+    "Hals": "neck",
+    "Schulter": "shoulder",
+    "Rücken": "back",
+    "Brust": "chest",
+    "Handgelenke": "wrist",
+    "Hände": "hands",
+    "Taille": "waist",
+    "Beine": "legs",
+    "Füße": "feet",
+    "Finger": "finger",
+    "Schmuckstück": "trinket",
+    "Waffenhand": "main-hand",
+    "Nebenhand": "off-hand",
+    "Distanz": "ranged",
+}
+QUALITY_NAMES = {
+    0: "Poor",
+    1: "Common",
+    2: "Uncommon",
+    3: "Rare",
+    4: "Epic",
+    5: "Legendary",
+    6: "Artifact",
+    7: "Heirloom",
+}
+
+
+def clean(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "").replace("\xa0", " ")).strip()
+
+
+def normalize(value: Any) -> str:
+    return clean(value).casefold().replace("’", "'")
+
+
+def slug(value: Any) -> str:
+    value = unicodedata.normalize("NFKD", clean(value))
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    value = re.sub(r"[^a-zA-Z0-9]+", "-", value).strip("-").lower()
+    return value or "unknown"
+
+
+def item_key(name: str, item_id: Any) -> str:
+    numeric_id = clean(item_id)
+    if numeric_id.isdigit():
+        return f"item:{numeric_id}"
+    digest = hashlib.sha256(normalize(name).encode("utf-8")).hexdigest()[:16]
+    return f"item-name:{digest}"
+
+
+def as_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        values = re.split(r"[,;/|]", value)
+    elif isinstance(value, (list, tuple, set)):
+        values = list(value)
+    else:
+        values = [value]
+    output = []
+    for item in values:
+        text = clean(item)
+        if text and text not in output:
+            output.append(text)
+    return output
+
+
+def source_for_url(url: str) -> str:
+    if "zockify.com" in url:
+        return "zockify"
+    return "unknown"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bis", default="data/current.json")
+    parser.add_argument("--items", default="data/bis-items.json")
+    parser.add_argument("--output", default="data/model.json")
+    args = parser.parse_args()
+
+    bis_path = Path(args.bis)
+    if not bis_path.exists():
+        raise FileNotFoundError(f"BiS data file not found: {bis_path}")
+    bis = json.loads(bis_path.read_text(encoding="utf-8"))
+    rows = bis.get("data", [])
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("BiS data must contain a non-empty 'data' array")
+
+    item_metadata: dict[str, dict[str, Any]] = {}
+    item_file = Path(args.items)
+    if item_file.exists():
+        payload = json.loads(item_file.read_text(encoding="utf-8"))
+        for item in payload.get("items", []):
+            name = clean(item.get("name"))
+            if name:
+                item_metadata.setdefault(normalize(name), item)
+
+    profiles: dict[str, dict[str, Any]] = {}
+    classes: dict[str, dict[str, str]] = {}
+    specs: dict[str, dict[str, str]] = {}
+    factions: dict[str, dict[str, str]] = {}
+    slot_names: dict[str, str] = {}
+    item_map: dict[str, dict[str, Any]] = {}
+    entries: list[dict[str, Any]] = []
+    source_urls: dict[str, set[str]] = defaultdict(set)
+    item_usage: Counter[str] = Counter()
+    entry_ids: Counter[str] = Counter()
+
+    meta = bis.get("meta", {}) if isinstance(bis.get("meta"), dict) else {}
+    phase = clean(meta.get("phase")) or "Unspecified"
+    data_source_name = clean(meta.get("provider")) or SOURCE_DEFINITIONS["zockify"]["name"]
+    data_source_updated = clean(meta.get("sourceUpdatedAt")) or None
+
+    for row_index, row in enumerate(rows, start=1):
+        name = clean(row.get("item"))
+        slot_name = clean(row.get("slot"))
+        class_name = clean(row.get("class"))
+        spec_name = clean(row.get("spec"))
+        faction_name = clean(row.get("faction")) or "Unknown"
+        rank = row.get("rank")
+
+        if not name or not slot_name or not class_name or not spec_name:
+            raise ValueError(f"BiS row {row_index} is missing item, slot, class or spec")
+        try:
+            rank = int(rank)
+        except (TypeError, ValueError):
+            raise ValueError(f"BiS row {row_index} has an invalid rank: {rank!r}") from None
+        if rank < 1:
+            raise ValueError(f"BiS row {row_index} rank must be >= 1")
+
+        faction_id = slug(faction_name)
+        class_id = CLASS_IDS.get(class_name, slug(class_name))
+        spec_id = slug(spec_name)
+        profile_id = f"{faction_id}:{class_id}:{spec_id}"
+        slot_id = SLOT_IDS.get(slot_name, slug(slot_name))
+        source_url = clean(row.get("source"))
+        source_id = source_for_url(source_url)
+        if source_id == "unknown":
+            source_id = "zockify"
+        if source_url:
+            source_urls[source_id].add(source_url)
+
+        factions.setdefault(faction_id, {"id": faction_id, "name": faction_name})
+        classes.setdefault(class_id, {
+            "id": class_id,
+            "name": class_name,
+            "englishName": CLASS_ENGLISH.get(class_name, class_name),
+        })
+        role = ROLE_BY_SPEC.get(normalize(spec_name), "unknown")
+        specs.setdefault(spec_id, {
+            "id": spec_id,
+            "name": spec_name,
+            "classId": class_id,
+            "role": role,
+        })
+        slot_names.setdefault(slot_id, slot_name)
+        profiles.setdefault(profile_id, {
+            "id": profile_id,
+            "factionId": faction_id,
+            "classId": class_id,
+            "specId": spec_id,
+            "className": class_name,
+            "specName": spec_name,
+            "role": role,
+            "phase": phase,
+            "sourceIds": [],
+            "sourceUrls": [],
+            "entryCount": 0,
+        })
+        if source_id not in profiles[profile_id]["sourceIds"]:
+            profiles[profile_id]["sourceIds"].append(source_id)
+        if source_url and source_url not in profiles[profile_id]["sourceUrls"]:
+            profiles[profile_id]["sourceUrls"].append(source_url)
+
+        metadata = item_metadata.get(normalize(name), {})
+        source_provenance = metadata.get("fieldSources", {})
+        stable_item_id = item_key(name, metadata.get("id") or row.get("itemId"))
+        if stable_item_id not in item_map:
+            quality = metadata.get("quality")
+            if quality is None:
+                quality = row.get("quality")
+            try:
+                quality_number = int(quality) if quality is not None else None
+            except (TypeError, ValueError):
+                quality_number = None
+
+            icon = clean(metadata.get("icon") or row.get("icon"))
+            item_id_value = clean(metadata.get("id") or row.get("itemId"))
+            wowhead = clean(metadata.get("wowhead") or row.get("itemUrl"))
+            item_class = clean(metadata.get("item_class"))
+            subclass = clean(metadata.get("subclass"))
+            item_slot = clean(metadata.get("slot"))
+            item_classes = as_list(metadata.get("classes"))
+
+            item_map[stable_item_id] = {
+                "id": stable_item_id,
+                "name": name,
+                "normalizedName": normalize(name),
+                "itemId": item_id_value or None,
+                "quality": quality_number,
+                "qualityName": clean(metadata.get("quality_name")) or (
+                    QUALITY_NAMES.get(quality_number, "") if quality_number is not None else None
+                ),
+                "itemLevel": metadata.get("item_level"),
+                "itemClass": item_class or None,
+                "subclass": subclass or None,
+                "catalogSlot": item_slot or None,
+                "classRestrictions": item_classes,
+                "icon": icon or None,
+                "wowheadUrl": wowhead or None,
+                "sourceSummary": clean(metadata.get("source_summary") or row.get("dropSource")) or None,
+                "estimated": bool(metadata.get("estimated", False)),
+                "bisSlots": [],
+                "bisUsageCount": 0,
+                "fieldSources": {
+                    "name": "zockify",
+                    "itemId": source_provenance.get("id") or ("wow-forever-kb" if metadata.get("id") else "zockify"),
+                    "quality": source_provenance.get("quality") or None,
+                    "itemLevel": source_provenance.get("item_level") or None,
+                    "itemClass": source_provenance.get("item_class") or None,
+                    "subclass": source_provenance.get("subclass") or None,
+                    "classRestrictions": source_provenance.get("classes") or None,
+                    "icon": source_provenance.get("icon") or ("zockify" if row.get("icon") else None),
+                    "wowheadUrl": source_provenance.get("wowhead") or ("wow-forever-kb" if metadata.get("wowhead") else "zockify" if row.get("itemUrl") else None),
+                },
+            }
+
+        item_record = item_map[stable_item_id]
+        if slot_id not in item_record["bisSlots"]:
+            item_record["bisSlots"].append(slot_id)
+        item_usage[stable_item_id] += 1
+        profiles[profile_id]["entryCount"] += 1
+
+        entry_id_base = f"{profile_id}:{slot_id}:{rank}:{stable_item_id}"
+        entry_ids[entry_id_base] += 1
+        entry_id = entry_id_base if entry_ids[entry_id_base] == 1 else f"{entry_id_base}:{entry_ids[entry_id_base]}"
+
+        entries.append({
+            "id": entry_id,
+            "profileId": profile_id,
+            "factionId": faction_id,
+            "classId": class_id,
+            "specId": spec_id,
+            "slotId": slot_id,
+            "slotName": slot_name,
+            "rank": rank,
+            "itemId": stable_item_id,
+            "note": clean(row.get("note")) or None,
+            "source": {
+                "id": source_id,
+                "url": source_url or None,
+                "updatedAt": data_source_updated,
+            },
+        })
+
+    for stable_id, count in item_usage.items():
+        item_map[stable_id]["bisUsageCount"] = count
+
+    ordered_slots = []
+    for index, (slot_id, slot_name) in enumerate(slot_names.items()):
+        ordered_slots.append({"id": slot_id, "name": slot_name, "order": index})
+
+    source_registry = {
+        source_id: dict(definition)
+        for source_id, definition in SOURCE_DEFINITIONS.items()
+    }
+    source_registry["zockify"]["name"] = data_source_name
+    source_registry["zockify"]["phase"] = phase
+    source_registry["zockify"]["updatedAt"] = clean(meta.get("updatedAt")) or None
+    source_registry["zockify"]["sourceUpdatedAt"] = data_source_updated
+    for source_id, urls in source_urls.items():
+        source_registry.setdefault(source_id, {"name": source_id, "kind": "unknown"})
+        source_registry[source_id]["profileUrls"] = sorted(urls)
+
+    model = {
+        "schemaVersion": "1.0.0",
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "game": {"id": "wow-forever", "name": "WoW Forever"},
+        "coverage": {
+            "phase": phase,
+            "scope": clean(meta.get("scope")) or "Current BiS source coverage",
+            "factions": sorted(factions),
+            "classCount": len(classes),
+            "specCount": len(specs),
+            "profileCount": len(profiles),
+            "slotCount": len(ordered_slots),
+            "bisEntryCount": len(entries),
+            "itemCount": len(item_map),
+        },
+        "sources": source_registry,
+        "factions": sorted(factions.values(), key=lambda value: value["name"]),
+        "classes": sorted(classes.values(), key=lambda value: value["name"]),
+        "specs": sorted(specs.values(), key=lambda value: (value["classId"], value["name"])),
+        "slots": ordered_slots,
+        "profiles": sorted(profiles.values(), key=lambda value: (value["className"], value["specName"], value["factionId"])),
+        "items": sorted(item_map.values(), key=lambda value: value["name"].casefold()),
+        "bisEntries": entries,
+        "legacy": {
+            "currentDataPath": "data/current.json",
+            "note": "The legacy file remains available while the frontend migrates to this normalized model.",
+        },
+    }
+
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    temporary_path.write_text(
+        json.dumps(model, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    temporary_path.replace(output_path)
+
+    print(
+        f"Built {output_path}: {len(entries)} BiS entries, {len(item_map)} items, "
+        f"{len(profiles)} profiles, {len(classes)} classes, {len(specs)} specs, "
+        f"{len(factions)} factions"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
