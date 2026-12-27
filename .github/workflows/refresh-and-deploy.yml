@@ -68,6 +68,9 @@ jobs:
         if: steps.refresh.outcome == 'failure'
         run: echo "::warning::BiS refresh did not complete. The last known-good JSON will be deployed unchanged."
 
+      - name: Build lightweight BiS item metadata
+        run: python scripts/build_bis_item_metadata.py --bis data/current.json --output data/bis-items.json
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -76,6 +79,7 @@ jobs:
           mkdir -p public/data
           cp index.html public/index.html
           cp data/current.json public/data/current.json
+          cp data/bis-items.json public/data/bis-items.json
           touch public/.nojekyll
 
       - name: Upload site artifact
