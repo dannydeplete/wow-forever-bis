@@ -2101,12 +2101,14 @@ async function loadBisItemMetadata(){
       bisItemMetadataByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLocaleLowerCase(),x]));
       bisMetadataLoaded=true;
       buildItemPool();
+      renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
     }catch(error){
       console.warn('BiS item metadata unavailable:',error);
       bisMetadataLoaded=true;
       buildItemPool();
+      renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
     }finally{bisMetadataPromise=null;}
@@ -3840,6 +3842,12 @@ $('matrixSpecFilters').addEventListener('click',event=>{
   markMatrixPresetDirty();
   handleMatrixSpecFilter(button.dataset.matrixSpec);
 });
+$('matrixRarityFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-rarity]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixRarityFilter(button.dataset.matrixRarity);
+});
 $('matrixRank').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSort').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixSlotFilters').addEventListener('click',event=>{
@@ -3852,6 +3860,7 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   $('matrixSearch').value='';
   matrixSelectedClasses=[];
   matrixSelectedSpecs=[];
+  matrixSelectedRarities=[];
   matrixSelectedSlots=[];
   $('matrixRank').value='';
   $('matrixSort').value='name';
