@@ -14,13 +14,13 @@ GitHub Pages: https://dannydeplete.github.io/wow-forever-bis/
 - `data/wowsims-presets.json`: imported WoWSims Forever gear presets.
 - `data/model.json`: normalized model combining shared items, BiS entries, profiles, simulator presets, class/spec metadata and source provenance.
 
-The existing web UI continues to use the legacy BiS file while the next data-driven pages are developed.
+The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy BiS snapshot. The new **Klassen & Gear** view reads `data/model.json` and exposes the full class/spec catalog, track-specific BiS coverage and imported WoWSims presets.
 
 ## Current coverage
 
 The class/spec catalog contains 9 classes and 29 specialization/build entries (28 talent-tree specializations plus the Frostfire Mage build variant). Current BiS seed coverage is still limited to 10 ranged-caster specs and Horde. The data model marks this coverage explicitly; unpopulated specs are not filled with inferred gear.
 
-WoWSims support is recorded separately from imported presets and BiS coverage. A simulator module may cover several talent-tree specs, while a few upstream modules are testing-only or gear-planner-only. Static simulator presets are not presented as simulation-optimized BiS rankings.
+WoWSims support is recorded separately from imported presets and BiS coverage. The latest validated build imported **52 active gear presets** and **254 upstream item records**, producing a shared model with **322 items**, **437 legacy BiS entries**, **9 classes** and **29 specialization/build entries**. A simulator module may cover several talent-tree specs, while a few upstream modules are testing-only or gear-planner-only. Static simulator presets are not presented as simulation-optimized BiS rankings. Two upstream ring tokens remain explicitly unresolved.
 
 ## Sources and attribution
 
@@ -39,4 +39,4 @@ See [DATA_MODEL.md](DATA_MODEL.md) for the schema, source provenance and current
 
 Healer data is split into **Healing BiS** and a separate **Damage Set** track. Healing BiS requires a curated healing ranking; the damage track requires a verified damage-capable build and measured DPS results. Current upstream healer defaults and testing gear are not silently promoted to BiS.
 
-German is the current interface locale. English locale keys are being prepared in the data model; the visible language switcher will be added with the next frontend expansion. Original item and source names remain canonical.
+German is the current interface locale. The healer-track labels already carry German and English values; English is planned but is not yet enabled for the full interface. A visible language switcher will follow once all static and dynamically rendered interface strings are covered and tested. Original item and source names remain canonical.

@@ -78,7 +78,7 @@ Runs are comparable only when their configurations are aligned. A ranking or upg
 
 ## Current coverage
 
-The first generated model reflects the coverage in the currently validated source file. It does not imply that all classes, specializations or factions have already been populated. The current Zockify refresh has previously returned HTTP 403 from GitHub Actions; the workflow therefore keeps the last known-good source data rather than deploying a partial scrape.
+The latest validated model contains 9 classes, 29 specialization/build entries, 322 canonical items, 437 legacy BiS entries and 52 active WoWSims gear presets imported from upstream commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`. The 437 BiS entries still represent only the original 10 ranged-caster specs for Horde; they are not complete coverage for all 29 entries. The model contains 254 upstream WoWSims item records merged into the shared item pool. Two ring tokens remain explicitly unresolved: Balance Druid / Phase 1 BiS / finger1 and Shadow Priest / Phase 1 BiS / finger2 (`brilliant_watchers_signet_ilvl65`). The class page distinguishes these separate coverage states. The current Zockify refresh has previously returned HTTP 403 from GitHub Actions; the workflow therefore keeps the last known-good source data rather than deploying a partial scrape.
 
 ## Versioning
 
@@ -105,7 +105,7 @@ Accordingly, no healer damage preset or healer BiS list is fabricated. The two t
 
 ## Localization foundation
 
-The model declares German (`de-DE`) as the enabled default locale and English (`en-US`) as a planned locale. Curated labels such as the two healer gear tracks already have locale-keyed values. The visible language switcher is a later frontend milestone; until then the page remains German. Canonical item, boss, encounter and source names are preserved rather than machine-translated. The frontend will use a locale dictionary with German fallback when the switcher is implemented.
+The model declares German (`de-DE`) as the enabled default locale and English (`en-US`) as a planned locale. Curated labels such as the two healer gear tracks already have locale-keyed values. The visible language switcher is not yet enabled. The current page remains German while the locale dictionary is expanded to cover static and dynamically rendered labels. When the switcher is added, translations will use a German fallback. Canonical item, boss, encounter and source names will be preserved rather than machine-translated.
 
 ## Validation
 
