@@ -18,7 +18,7 @@ The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy
 
 ## Current coverage
 
-The catalogue covers 9 classes and 35 published Raid Phase 1 BiS builds. The source separates build variants such as Feral DPS/Tank, Survival Melee/Weave, Arcane Fire, Combat Daggers and the two Demonology Brand builds. The importer reads one source page per build and produces both faction profiles; Horde-specific rows override only the slots the source marks as different. The committed fallback snapshot remains the original 437 Horde rows for 10 ranged-caster specs until the first full refresh succeeds. It is retained without the retired Zockify links and is never represented as complete coverage.
+The catalogue covers 9 classes and 35 published Raid Phase 1 BiS builds. The source separates build variants such as Feral DPS/Tank, Survival Melee/Weave, Arcane Fire, Combat Daggers and the two Demonology Brand builds. The importer reads one source page per build and produces both faction profiles; Horde-specific rows override only the slots the source marks as different. The committed fallback snapshot remains the original 437 Horde rows for 10 ranged-caster specs until the first full refresh succeeds. It is retained without its old source URLs and is never represented as complete coverage.
 
 The replacement source is **WoW Forever BiS List** (https://wowforeverbislist.com/raidp1/). It builds gear recommendations from estimated stat weights and estimated proc/effect values; the site states that these are not fully validated in-game. Our data model labels the ranking method accordingly. The lists also include only items currently discovered in WoW Forever. Source pages are updated with game builds.
 
