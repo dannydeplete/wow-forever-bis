@@ -341,7 +341,7 @@ def main() -> int:
                 "bisUsageCount": 0,
                 "fieldSources": {
                     "name": source_id,
-                    "itemId": source_provenance.get("id") or ("wow-forever-kb" if metadata.get("id") else "zockify"),
+                    "itemId": source_provenance.get("id") or ("wow-forever-kb" if metadata.get("id") else source_id),
                     "quality": source_provenance.get("quality") or None,
                     "itemLevel": source_provenance.get("item_level") or None,
                     "itemClass": source_provenance.get("item_class") or None,
