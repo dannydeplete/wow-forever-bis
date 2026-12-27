@@ -7,6 +7,7 @@ simulation-optimized BiS results. Upstream files are referenced for provenance.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import time
@@ -18,7 +19,8 @@ from typing import Any
 
 import requests
 
-RAW_ROOT = "https://raw.githubusercontent.com/wowsims/forever/master/"
+RAW_ROOT = ""
+SOURCE_REF = ""
 DB_PATH = "assets/database/db.json"
 SOURCE_URL = "https://github.com/wowsims/forever"
 HEADERS = {"User-Agent": "WoWForeverBiS/1.0 (read-only WoWSims preset import)"}
@@ -283,6 +285,12 @@ def parse_preset(definition: dict[str, Any], text: str, by_id: dict[int, dict[st
     duration_match = re.search(r"^\s*duration\s+(\d+)", config_text, re.M)
     iterations_match = re.search(r"^\s*sim:\s*iterations\s+(\d+)", config_text, re.M)
     zone_match = re.search(r"^\s*zone_id\s+(\d+)", config_text, re.M)
+    target_level_match = re.search(r"^\s*targets\([^\n]*?level\s*=\s*(\d+)", config_text, re.M)
+    spec_match = re.search(r"^\s*spec\s+([a-zA-Z0-9_]+)", config_text, re.M)
+    talents_match = re.search(r'^\s*talents\s+"([^"]+)"', config_text, re.M)
+    race_match = re.search(r"^\s*race\s+([a-zA-Z0-9_]+)", config_text, re.M)
+    professions = re.findall(r"^\s*profession[12]\s+([a-zA-Z0-9_]+)", config_text, re.M)
+    config_fingerprint = hashlib.sha256(config_text.encode("utf-8")).hexdigest() if config_text else None
 
     return {
         "id": "wowsims:" + definition["classId"] + ":" + definition["specId"] + ":" + slug(definition["name"]) + ":" + slug(definition["group"]),
@@ -297,10 +305,11 @@ def parse_preset(definition: dict[str, Any], text: str, by_id: dict[int, dict[st
         "rankingClaim": False,
         "sourceId": "wowsims",
         "sourcePath": definition["path"],
-        "sourceUrl": "https://github.com/wowsims/forever/blob/master/" + definition["path"],
+        "sourceRef": SOURCE_REF,
+        "sourceUrl": "https://github.com/wowsims/forever/blob/" + SOURCE_REF + "/" + definition["path"],
         "configurationPath": definition.get("configurationPath"),
         "configurationUrl": (
-            "https://github.com/wowsims/forever/blob/master/" + definition["configurationPath"]
+            "https://github.com/wowsims/forever/blob/" + SOURCE_REF + "/" + definition["configurationPath"]
             if definition.get("configurationPath") else None
         ),
         "format": definition["format"],
@@ -308,6 +317,17 @@ def parse_preset(definition: dict[str, Any], text: str, by_id: dict[int, dict[st
         "encounterDurationSeconds": int(duration_match.group(1)) if duration_match else None,
         "simulationIterations": int(iterations_match.group(1)) if iterations_match else None,
         "zoneId": int(zone_match.group(1)) if zone_match else None,
+        "simulationConfiguration": ({
+            "fingerprintSha256": config_fingerprint,
+            "spec": spec_match.group(1) if spec_match else None,
+            "talents": talents_match.group(1) if talents_match else None,
+            "race": race_match.group(1) if race_match else None,
+            "professions": professions,
+            "targetLevel": int(target_level_match.group(1)) if target_level_match else None,
+            "encounterDurationSeconds": int(duration_match.group(1)) if duration_match else None,
+            "iterations": int(iterations_match.group(1)) if iterations_match else None,
+            "zoneId": int(zone_match.group(1)) if zone_match else None,
+        } if config_text else None),
         "gear": gear,
         "resolution": {
             "slotCount": len(gear),
@@ -323,6 +343,18 @@ def main() -> int:
     parser.add_argument("--output", default="data/wowsims-presets.json")
     parser.add_argument("--timeout-retries", type=int, default=2)
     args = parser.parse_args()
+
+    global RAW_ROOT, SOURCE_REF
+    commit_response = requests.get(
+        "https://api.github.com/repos/wowsims/forever/commits/master",
+        headers={**HEADERS, "Accept": "application/vnd.github+json"},
+        timeout=TIMEOUT,
+    )
+    commit_response.raise_for_status()
+    SOURCE_REF = clean(commit_response.json().get("sha"))
+    if not re.fullmatch(r"[a-f0-9]{40}", SOURCE_REF):
+        raise ValueError("Could not resolve a stable WoWSims commit SHA")
+    RAW_ROOT = f"https://raw.githubusercontent.com/wowsims/forever/{SOURCE_REF}/"
 
     db_text = None
     last_error = None
@@ -380,7 +412,7 @@ def main() -> int:
             "url": SOURCE_URL,
             "license": "MIT",
             "attributionRequired": True,
-            "sourceRef": "master",
+            "sourceRef": SOURCE_REF,
             "databasePath": DB_PATH,
         },
         "presetCount": len(presets),
@@ -395,11 +427,19 @@ def main() -> int:
     temporary_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     temporary_path.replace(output_path)
 
-    unresolved = sum(preset["resolution"]["unresolvedItemCount"] for preset in presets)
+    unresolved_entries = [
+        f"{preset['specName']} / {preset['name']} / {gear.get('slotKey')}: {gear.get('rawItemToken') or gear.get('itemId')}"
+        for preset in presets
+        for gear in preset["gear"]
+        if not gear.get("resolved")
+    ]
+    unresolved = len(unresolved_entries)
     print(
-        f"Imported {len(presets)} WoWSims presets with {len(imported_items)} unique items; "
-        f"{unresolved} gear slots need manual item resolution."
+        f"Imported {len(presets)} WoWSims presets with {len(imported_items)} unique items "
+        f"from commit {SOURCE_REF}; {unresolved} gear slots need manual item resolution."
     )
+    for entry in unresolved_entries:
+        print("Unresolved WoWSims gear slot: " + entry)
     return 0
 
 
