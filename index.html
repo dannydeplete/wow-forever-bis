@@ -141,7 +141,11 @@ let itemDropdownOpen = false;
 let itemDropdownResults = [];
 let itemDropdownRendered = 0;
 const ITEM_CATALOG_URL = 'https://gblaku.github.io/wow-forever-kb/api/items.json';
+const WOWSIMS_ITEM_DB_URL = 'https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json';
 const ITEM_CHUNK_SIZE = 80;
+let wowSimsItemByName = new Map();
+let wowSimsItemDbLoaded = false;
+let wowSimsItemDbPromise = null;
 const itemMap = new Map();
 const specClass = {};
 function rebuildFactionData(){
@@ -160,7 +164,8 @@ function itemMeta(item){ const rr=itemMap.get(item)||[]; const first=rr[0]||{}; 
 function itemQuality(item){const q=Number(itemMeta(item).quality??2);return Number.isFinite(q)?Math.max(0,Math.min(5,q)):2;}
 function itemIcon(item){const meta=itemMeta(item);const src=meta.icon;return src ? `<img class="mini-icon" src="${esc(src)}" alt="" loading="lazy">` : `<span class="item-quality-mark q${itemQuality(item)}" aria-hidden="true">◆</span>`;}
 function itemMetaLine(meta){const parts=[];if(meta.item_class||meta.subclass)parts.push([meta.item_class,meta.subclass].filter(Boolean).join(' · '));if(meta.item_level)parts.push('Item-Level '+meta.item_level);if(meta.slot)parts.push(meta.slot);if(Array.isArray(meta.classes)&&meta.classes.length)parts.push(meta.classes.join(', '));return parts.join(' · ')||'WoW-Forever-Gegenstand';}
-function buildItemPool(){const map=new Map();for(const raw of itemCatalog){const name=String(raw.name||'').trim();if(!name)continue;const key=name.toLowerCase();const hits=itemMap.get(name)||[];const popular=new Set(hits.map(r=>r.spec)).size;map.set(key,{...raw,name,popularity:popular,bisCount:hits.length});}for(const name of items){const key=name.toLowerCase();if(!map.has(key)){const hits=itemMap.get(name)||[];map.set(key,{name,popularity:new Set(hits.map(r=>r.spec)).size,bisCount:hits.length});}}itemPool=[...map.values()];itemCatalogByName=new Map(itemPool.map(x=>[x.name.toLowerCase(),x]));if(itemDropdownOpen)renderItemDropdown(true);}
+function iconUrlFromName(value){if(!value)return '';if(String(value).startsWith('http'))return value;return 'https://wow.zamimg.com/images/wow/icons/large/'+encodeURIComponent(value)+'.jpg';}
+function buildItemPool(){const map=new Map();for(const raw of itemCatalog){const name=String(raw.name||'').trim();if(!name)continue;const key=name.toLowerCase();const sim=wowSimsItemByName.get(key)||{};const hits=itemMap.get(name)||[];const popular=new Set(hits.map(r=>r.spec)).size;const ilvl=raw.item_level??sim.scalingOptions?.['0']?.ilvl??0;map.set(key,{...sim,...raw,name,icon:iconUrlFromName(sim.icon||raw.icon||''),quality:raw.quality??sim.quality,item_level:ilvl,popularity:popular,bisCount:hits.length});}for(const name of items){const key=name.toLowerCase();if(!map.has(key)){const sim=wowSimsItemByName.get(key)||{};const hits=itemMap.get(name)||[];map.set(key,{...sim,name,icon:iconUrlFromName(sim.icon||''),quality:sim.quality,item_level:sim.scalingOptions?.['0']?.ilvl??0,popularity:new Set(hits.map(r=>r.spec)).size,bisCount:hits.length});}}itemPool=[...map.values()];itemCatalogByName=new Map(itemPool.map(x=>[x.name.toLowerCase(),x]));if(itemDropdownOpen)renderItemDropdown(true);}
 function itemUrl(item){ const r=itemMeta(item); return r.itemUrl || wowheadSearch(item); }
 function syncStatus(text,kind='ok'){const el=$('syncStatus');if(!el)return;el.className='sync-status '+kind;el.innerHTML=`<span class="status-dot"></span><span>${esc(text)}</span>`;}
 function updateStats(){
@@ -226,6 +231,26 @@ async function loadItemCatalog(){
   })();
   return itemCatalogPromise;
 }
+async function loadWoWSimsItemDb(){
+  if(wowSimsItemDbLoaded)return wowSimsItemByName;
+  if(wowSimsItemDbPromise)return wowSimsItemDbPromise;
+  wowSimsItemDbPromise=(async()=>{
+    try{
+      const response=await fetch(WOWSIMS_ITEM_DB_URL,{cache:'no-store'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const db=await response.json();
+      const list=Array.isArray(db.items)?db.items:[];
+      wowSimsItemByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLowerCase(),x]));
+      wowSimsItemDbLoaded=true;
+      buildItemPool();
+      return wowSimsItemByName;
+    }catch(error){
+      console.warn('WoWSims item icon database unavailable:',error);
+      return wowSimsItemByName;
+    }finally{wowSimsItemDbPromise=null;}
+  })();
+  return wowSimsItemDbPromise;
+}
 function closeItemDropdown(){
   itemDropdownOpen=false;
   $('itemDropdown').hidden=true;
@@ -240,7 +265,7 @@ function openItemDropdown(){
   renderItemDropdown(true);
   if(!itemCatalogLoaded){
     $('itemResultCount').textContent='Itemkatalog wird geladen …';
-    loadItemCatalog().then(()=>{if(itemDropdownOpen)renderItemDropdown(true);});
+    Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{if(itemDropdownOpen)renderItemDropdown(true);});
   }
 }
 function selectItem(name){
