@@ -701,7 +701,7 @@ let catalogComparePanels={left:null,right:null};
 let catalogActivePanelSide='left',catalogHoverItemButton=null;
 const catalogTooltip=$('catalogItemTooltip');
 function catalogItemIcon(item){return item?.icon?iconUrlFromName(item.icon):'';}
-function catalogItemQualityLabel(item){return item?.qualityName||({0:'Schlecht',1:'Gewöhnlich',2:'Ungewöhnlich',3:'Selten',4:'Episch',5:'Legendär',6:'Artefakt',7:'Erbstück'})[Number(item?.quality)]||'Seltenheit unbekannt';}
+function catalogItemQualityLabel(item){const detail=item?.tooltip||{};return detail.qualityName||item?.qualityName||({0:'Schlecht',1:'Gewöhnlich',2:'Ungewöhnlich',3:'Selten',4:'Episch',5:'Legendär',6:'Artefakt',7:'Erbstück'})[Number(detail.quality??item?.quality)]||'Seltenheit unbekannt';}
 function catalogRenderGameTooltip(item,rawName,includeWowhead=false){
   const detail=item?.tooltip||{},name=item?.name||rawName||'Unbekanntes Item';
   const quality=Math.max(0,Math.min(7,Number(detail.quality??item?.quality??2)));

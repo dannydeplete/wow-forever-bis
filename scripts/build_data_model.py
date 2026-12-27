@@ -735,6 +735,8 @@ def main() -> int:
             "bisEntryCount": len(entries),
             "bisItemCount": len(item_usage),
             "simPresetCount": len(sim_presets),
+            "itemTooltipCount": sum(1 for item in item_map.values() if item.get("tooltip")),
+            "itemTooltipSourceCount": sum(len(item.get("tooltip", {}).get("sources", [])) for item in item_map.values()),
             "itemCount": len(item_map),
         },
         "sources": source_registry,
