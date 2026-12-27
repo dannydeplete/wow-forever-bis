@@ -304,7 +304,7 @@ def parse_preset(definition: dict[str, Any], text: str, by_id: dict[int, dict[st
             if definition.get("configurationPath") else None
         ),
         "format": definition["format"],
-        "hasSimulationConfiguration": bool(config_text or definition.get("configurationPath")),
+        "hasSimulationConfiguration": bool(config_text),
         "encounterDurationSeconds": int(duration_match.group(1)) if duration_match else None,
         "simulationIterations": int(iterations_match.group(1)) if iterations_match else None,
         "zoneId": int(zone_match.group(1)) if zone_match else None,
