@@ -20,7 +20,7 @@ HEADERS = {"User-Agent": "WoWForeverBiS/1.0 (build-time item metadata)"}
 
 
 def normalize(value: str) -> str:
-    return re.sub(r"\\s+", " ", (value or "").strip()).casefold().replace("’", "'")
+    return re.sub(r"\s+", " ", (value or "").strip()).casefold().replace("’", "'")
 
 
 def fetch_json(url: str):
