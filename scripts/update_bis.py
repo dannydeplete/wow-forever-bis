@@ -362,13 +362,6 @@ def main() -> int:
         return 0
 
     all_rows: list[dict] = []
-    session.headers.update({
-        "User-Agent": USER_AGENT,
-        "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9",
-    })
-
-    all_rows: list[dict] = []
     slot_order: dict[str, list[str]] = {}
     source_pages: list[dict] = []
     update_dates: list[str] = []
