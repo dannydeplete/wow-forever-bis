@@ -1471,8 +1471,30 @@ function renderMatrixPresetOptions(selectedId=''){
   select.value=matrixPresets.some(p=>p.id===selectedId)?selectedId:'';
   $('deleteMatrixPreset').disabled=!select.value;
 }
+const MATRIX_CASTER_SPEC_IDS=new Set([
+  'balance-druid',
+  'arcane-mage','fire-mage','frost-mage','frostfire-mage','arcane-fire-mage',
+  'elemental-shaman','shadow-priest',
+  'affliction-warlock','demonology-warlock','demonology-fire-warlock','demonology-shadow-warlock','destruction-warlock',
+  'shockadin-paladin'
+]);
+const MATRIX_ARCHETYPES=[
+  {id:'caster',label:'Caster',hint:'Zauberbasierte DPS-Builds'},
+  {id:'melee',label:'Melee',hint:'Physische DPS-Builds, inklusive Jäger'},
+  {id:'tank',label:'Tank',hint:'Tank-Spezialisierungen'},
+  {id:'healer',label:'Heiler',hint:'Heilungs-Spezialisierungen'}
+];
+const MATRIX_RAIDS=[
+  {id:'barrow-deeps',label:'Barrow Deeps',aliases:['barrow deeps']},
+  {id:'hyjal-summit',label:'Hyjal Summit',aliases:['hyjal summit']},
+  {id:'onyxias-lair',label:"Onyxia's Lair",aliases:["onyxia's lair",'onyxias lair']},
+  {id:'raid-unknown',label:'Raid P1 · Quelle unbekannt',aliases:[]}
+];
+const MATRIX_PANEL_STORAGE_KEY='wowForeverBis.matrixPanels.v1';
+const matrixRaidCache=new Map();
 let matrixSelectedClasses=[];
 let matrixSelectedSpecs=[];
+let matrixSelectedRaids=[];
 let matrixSelectedRarities=[];
 let matrixSelectedSlots=[];
 
@@ -1482,11 +1504,48 @@ function matrixPresetState(){
     search:$('matrixSearch').value,
     classes:[...matrixSelectedClasses],
     specs:[...matrixSelectedSpecs],
+    raids:[...matrixSelectedRaids],
     rarities:[...matrixSelectedRarities],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
     slots:[...matrixSelectedSlots]
   };
+}
+function matrixReadPanelState(){
+  try{
+    const raw=window.localStorage.getItem(MATRIX_PANEL_STORAGE_KEY);
+    const parsed=raw?JSON.parse(raw):{};
+    return parsed&&typeof parsed==='object'?parsed:{};
+  }catch(error){return {};}
+}
+function matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,save=true){
+  const panel=$(panelId),content=$(contentId),toggle=$(toggleId);
+  if(!panel||!content||!toggle)return;
+  panel.classList.toggle('is-collapsed',!isOpen);
+  content.hidden=!isOpen;
+  toggle.setAttribute('aria-expanded',String(isOpen));
+  if(save){
+    try{
+      const state=matrixReadPanelState();
+      state[panelId]=isOpen;
+      window.localStorage.setItem(MATRIX_PANEL_STORAGE_KEY,JSON.stringify(state));
+    }catch(error){console.warn('Matrix panel state could not be saved:',error);}
+  }
+}
+function initMatrixCollapsiblePanels(){
+  const state=matrixReadPanelState();
+  const panels=[
+    ['matrixPresetPanel','matrixPresetContent','matrixPresetToggle'],
+    ['matrixFilterPanel','matrixFilterContent','matrixFilterToggle']
+  ];
+  for(const [panelId,contentId,toggleId] of panels){
+    const isOpen=state[panelId]===undefined?true:state[panelId]!==false;
+    matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,false);
+    $(toggleId).addEventListener('click',()=>{
+      const nextOpen=$(toggleId).getAttribute('aria-expanded')!=='true';
+      matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
+    });
+  }
 }
 function markMatrixPresetDirty(){
   if($('matrixPresetSelect').value){
