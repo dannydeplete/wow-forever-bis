@@ -148,6 +148,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bis", default="data/current.json")
     parser.add_argument("--items", default="data/bis-items.json")
+    parser.add_argument("--wowsims-presets", default="data/wowsims-presets.json")
     parser.add_argument("--output", default="data/model.json")
     args = parser.parse_args()
 
@@ -326,6 +327,121 @@ def main() -> int:
             },
         })
 
+    # Merge WoWSims gear items into the same shared item pool. Existing BiS
+    # metadata wins; WoWSims fills missing fields and contributes source data.
+    wowsims_payload: dict[str, Any] = {}
+    wowsims_path = Path(args.wowsims_presets)
+    if wowsims_path.exists():
+        loaded_wowsims = json.loads(wowsims_path.read_text(encoding="utf-8"))
+        if isinstance(loaded_wowsims, dict):
+            wowsims_payload = loaded_wowsims
+
+    item_by_normalized_name = {
+        record["normalizedName"]: record
+        for record in item_map.values()
+        if record.get("normalizedName")
+    }
+    source_item_id_to_model_id: dict[str, str] = {}
+
+    for upstream_item in wowsims_payload.get("items", []):
+        try:
+            upstream_id = str(int(upstream_item.get("id")))
+        except (TypeError, ValueError):
+            continue
+        upstream_name = clean(upstream_item.get("name"))
+        if not upstream_name:
+            continue
+
+        stable_id = f"item:{upstream_id}"
+        target = item_map.get(stable_id)
+        if target is None:
+            possible_match = item_by_normalized_name.get(normalize(upstream_name))
+            if possible_match and not clean(possible_match.get("itemId")):
+                target = possible_match
+            else:
+                quality = upstream_item.get("quality")
+                try:
+                    quality_number = int(quality) if quality is not None else None
+                except (TypeError, ValueError):
+                    quality_number = None
+                target = {
+                    "id": stable_id,
+                    "name": upstream_name,
+                    "normalizedName": normalize(upstream_name),
+                    "itemId": upstream_id,
+                    "quality": quality_number,
+                    "qualityName": QUALITY_NAMES.get(quality_number) if quality_number is not None else None,
+                    "itemLevel": upstream_item.get("itemLevel"),
+                    "itemClass": None,
+                    "subclass": None,
+                    "catalogSlot": None,
+                    "classRestrictions": [],
+                    "icon": upstream_item.get("icon"),
+                    "wowheadUrl": f"https://www.wowhead.com/forever/item={upstream_id}",
+                    "sourceSummary": None,
+                    "estimated": False,
+                    "bisSlots": [],
+                    "bisUsageCount": 0,
+                    "fieldSources": {
+                        "name": "wowsims",
+                        "itemId": "wowsims",
+                        "quality": "wowsims" if quality_number is not None else None,
+                        "itemLevel": "wowsims" if upstream_item.get("itemLevel") is not None else None,
+                        "itemClass": None,
+                        "subclass": None,
+                        "classRestrictions": None,
+                        "icon": "wowsims" if upstream_item.get("icon") else None,
+                        "wowheadUrl": "wowsims",
+                    },
+                }
+                item_map[stable_id] = target
+                item_by_normalized_name.setdefault(normalize(upstream_name), target)
+
+        if not clean(target.get("itemId")):
+            target["itemId"] = upstream_id
+        for model_field, upstream_field in (
+            ("quality", "quality"),
+            ("itemLevel", "itemLevel"),
+            ("icon", "icon"),
+        ):
+            value = upstream_item.get(upstream_field)
+            current_value = target.get(model_field)
+            if value is not None and current_value in (None, "", []):
+                target[model_field] = value
+                target.setdefault("fieldSources", {})[model_field] = "wowsims"
+
+        target.setdefault("fieldSources", {})
+        target["wowsimsData"] = {
+            "type": upstream_item.get("type"),
+            "armorType": upstream_item.get("armorType"),
+            "weaponType": upstream_item.get("weaponType"),
+            "sources": upstream_item.get("sources", []),
+            "setName": upstream_item.get("setName"),
+            "setId": upstream_item.get("setId"),
+        }
+        source_item_id_to_model_id[upstream_id] = target["id"]
+
+    # Replace upstream numeric item IDs in gear presets with references to the
+    # canonical item pool. Preserve the upstream numeric ID for traceability.
+    sim_presets = wowsims_payload.get("presets", [])
+    for preset in sim_presets:
+        preset["sourceRef"] = wowsims_payload.get("source", {}).get("sourceRef", "master")
+        for gear_entry in preset.get("gear", []):
+            upstream_id = clean(gear_entry.get("itemId"))
+            if upstream_id:
+                gear_entry["sourceItemId"] = upstream_id
+                gear_entry["itemId"] = source_item_id_to_model_id.get(upstream_id)
+            else:
+                gear_entry["itemId"] = None
+            if gear_entry.get("itemId"):
+                gear_entry["resolved"] = True
+            else:
+                gear_entry["resolved"] = False
+
+        for profile in profiles.values():
+            if profile["classId"] == preset.get("classId") and profile["specId"] == preset.get("specId"):
+                profile.setdefault("simPresetIds", []).append(preset.get("id"))
+
     for stable_id, count in item_usage.items():
         item_map[stable_id]["bisUsageCount"] = count
 
@@ -341,6 +457,16 @@ def main() -> int:
     source_registry["zockify"]["phase"] = phase
     source_registry["zockify"]["updatedAt"] = clean(meta.get("updatedAt")) or None
     source_registry["zockify"]["sourceUpdatedAt"] = data_source_updated
+    wowsims_source = wowsims_payload.get("source", {})
+    source_registry["wowsims"].update({
+        "license": wowsims_source.get("license", "MIT"),
+        "attributionRequired": wowsims_source.get("attributionRequired", True),
+        "attributionUrl": wowsims_source.get("url", SOURCE_DEFINITIONS["wowsims"]["url"]),
+        "sourceRef": wowsims_source.get("sourceRef"),
+        "importedAt": wowsims_payload.get("generatedAt"),
+        "presetCount": len(sim_presets),
+        "importStatus": "imported" if sim_presets else "registered-only",
+    })
     for source_id, urls in source_urls.items():
         source_registry.setdefault(source_id, {"name": source_id, "kind": "unknown"})
         source_registry[source_id]["profileUrls"] = sorted(urls)
@@ -358,6 +484,8 @@ def main() -> int:
             "profileCount": len(profiles),
             "slotCount": len(ordered_slots),
             "bisEntryCount": len(entries),
+            "bisItemCount": len(item_usage),
+            "simPresetCount": len(sim_presets),
             "itemCount": len(item_map),
         },
         "sources": source_registry,
@@ -368,6 +496,7 @@ def main() -> int:
         "profiles": sorted(profiles.values(), key=lambda value: (value["className"], value["specName"], value["factionId"])),
         "items": sorted(item_map.values(), key=lambda value: value["name"].casefold()),
         "bisEntries": entries,
+        "simPresets": sim_presets,
         "legacy": {
             "currentDataPath": "data/current.json",
             "note": "The legacy file remains available while the frontend migrates to this normalized model.",
