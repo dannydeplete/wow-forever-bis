@@ -1,12 +1,12 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "generatedFrom": {
     "repository": "https://github.com/wowsims/forever",
     "commit": "98b4a38efcd3cfe77dc5c8004c21ad26121eb413",
     "sourceObservedAt": "2026-12-27T09:41:17Z",
     "license": "MIT",
     "attributionRequired": true,
-    "note": "Catalog is curated from the upstream ui/specs module tree and preset names at the pinned commit. A shared simulator module can serve multiple talent-tree specializations."
+    "note": "The simulator catalog covers talent-tree specializations and simulator build variants. Zockify BiS source mappings are stored per entry for all 31 published class/spec builds, including Melee Hunter and Shockadin."
   },
   "roleDefinitions": [
     {
@@ -84,6 +84,12 @@
         "buildNames": [
           "Balance"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "druid",
+        "specSlug": "balance",
+        "heading": "Balance Druid"
       }
     },
     {
@@ -101,6 +107,12 @@
           "Cat",
           "Hybrid"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "druid",
+        "specSlug": "feral",
+        "heading": "Feral Druid"
       }
     },
     {
@@ -118,6 +130,12 @@
           "Bear",
           "Hybrid"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "druid",
+        "specSlug": "guardian",
+        "heading": "Guardian Druid"
       }
     },
     {
@@ -161,7 +179,13 @@
           "simulatorCapability": "not-yet-verified",
           "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
         }
-      ]
+      ],
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "druid",
+        "specSlug": "restoration",
+        "heading": "Restoration Druid"
+      }
     },
     {
       "id": "beast-mastery-hunter",
@@ -177,6 +201,12 @@
         "buildNames": [
           "BM"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "hunter",
+        "specSlug": "beast-mastery",
+        "heading": "Beast Mastery Hunter"
       }
     },
     {
@@ -193,6 +223,12 @@
         "buildNames": [
           "MM"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "hunter",
+        "specSlug": "marksmanship",
+        "heading": "Marksmanship Hunter"
       }
     },
     {
@@ -211,6 +247,12 @@
           "SV Weave",
           "SV Melee"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "hunter",
+        "specSlug": "survival",
+        "heading": "Survival Hunter"
       }
     },
     {
@@ -228,6 +270,12 @@
           "Arcane",
           "Arcane Fire"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "mage",
+        "specSlug": "arcane",
+        "heading": "Arcane Mage"
       }
     },
     {
@@ -244,6 +292,12 @@
         "buildNames": [
           "Fire"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "mage",
+        "specSlug": "fire",
+        "heading": "Fire Mage"
       }
     },
     {
@@ -261,6 +315,12 @@
           "Frost Incin",
           "Frost Med"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "mage",
+        "specSlug": "frost",
+        "heading": "Frost Mage"
       }
     },
     {
@@ -278,6 +338,12 @@
         "buildNames": [
           "FFB"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "mage",
+        "specSlug": "frostfire",
+        "heading": "Frostfire Mage"
       }
     },
     {
@@ -322,7 +388,13 @@
           "simulatorCapability": "not-yet-verified",
           "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
         }
-      ]
+      ],
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "paladin",
+        "specSlug": "holy",
+        "heading": "Holy Paladin"
+      }
     },
     {
       "id": "protection-paladin",
@@ -339,6 +411,12 @@
           "Balanced",
           "Offensive"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "paladin",
+        "specSlug": "protection",
+        "heading": "Protection Paladin"
       }
     },
     {
@@ -356,6 +434,12 @@
           "Unsealed Wrath",
           "Holy Shock"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "paladin",
+        "specSlug": "retribution",
+        "heading": "Retribution Paladin"
       }
     },
     {
@@ -400,7 +484,13 @@
           "simulatorCapability": "not-yet-verified",
           "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
         }
-      ]
+      ],
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "priest",
+        "specSlug": "discipline",
+        "heading": "Discipline Priest"
+      }
     },
     {
       "id": "holy-priest",
@@ -444,7 +534,13 @@
           "simulatorCapability": "not-yet-verified",
           "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
         }
-      ]
+      ],
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "priest",
+        "specSlug": "holy",
+        "heading": "Holy Priest"
+      }
     },
     {
       "id": "shadow-priest",
@@ -460,6 +556,12 @@
         "buildNames": [
           "Shadow"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "priest",
+        "specSlug": "shadow",
+        "heading": "Shadow Priest"
       }
     },
     {
@@ -476,6 +578,12 @@
         "buildNames": [
           "Mutilate"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "rogue",
+        "specSlug": "assassination",
+        "heading": "Assassination Rogue"
       }
     },
     {
@@ -494,6 +602,12 @@
           "Combat Backstab",
           "Combat Venom"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "rogue",
+        "specSlug": "combat",
+        "heading": "Combat Rogue"
       }
     },
     {
@@ -511,6 +625,12 @@
           "Subtlety Death Mark",
           "Hemo Seal Fate"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "rogue",
+        "specSlug": "subtlety",
+        "heading": "Subtlety Rogue"
       }
     },
     {
@@ -527,6 +647,12 @@
         "buildNames": [
           "Elemental"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "shaman",
+        "specSlug": "elemental",
+        "heading": "Elemental Shaman"
       }
     },
     {
@@ -543,6 +669,12 @@
         "buildNames": [
           "Enhancement"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "shaman",
+        "specSlug": "enhancement",
+        "heading": "Enhancement Shaman"
       }
     },
     {
@@ -587,7 +719,13 @@
           "simulatorCapability": "not-yet-verified",
           "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
         }
-      ]
+      ],
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "shaman",
+        "specSlug": "restoration",
+        "heading": "Restoration Shaman"
+      }
     },
     {
       "id": "affliction-warlock",
@@ -603,6 +741,12 @@
         "buildNames": [
           "Aff (Wrack)"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warlock",
+        "specSlug": "affliction",
+        "heading": "Affliction Warlock"
       }
     },
     {
@@ -620,6 +764,12 @@
           "Demo (Fire Brand)",
           "Demo (Shadow Brand)"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warlock",
+        "specSlug": "demonology",
+        "heading": "Demonology Warlock"
       }
     },
     {
@@ -636,6 +786,12 @@
         "buildNames": [
           "Destro"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warlock",
+        "specSlug": "destruction",
+        "heading": "Destruction Warlock"
       }
     },
     {
@@ -652,6 +808,12 @@
         "buildNames": [
           "Arms"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warrior",
+        "specSlug": "arms",
+        "heading": "Arms Warrior"
       }
     },
     {
@@ -668,6 +830,12 @@
         "buildNames": [
           "Fury"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warrior",
+        "specSlug": "fury",
+        "heading": "Fury Warrior"
       }
     },
     {
@@ -685,6 +853,60 @@
           "Balanced",
           "Offensive"
         ]
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "warrior",
+        "specSlug": "protection",
+        "heading": "Protection Warrior"
+      }
+    },
+    {
+      "id": "melee-hunter",
+      "classId": "hunter",
+      "name": "Melee Hunter",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "survival-hunter",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "hunter/dps",
+        "protoSpec": "SpecHunter",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/hunter/dps",
+        "buildNames": [
+          "SV Melee"
+        ],
+        "limitation": "Separate Zockify BiS build. WoWSims exposes the matching SV Melee build, but this project has not imported a dedicated preset for it."
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "hunter",
+        "specSlug": "melee",
+        "heading": "Melee Hunter"
+      }
+    },
+    {
+      "id": "shockadin-paladin",
+      "classId": "paladin",
+      "name": "Shockadin Paladin",
+      "role": "dps",
+      "specializationType": "build-variant",
+      "parentSpecId": "retribution-paladin",
+      "simulator": {
+        "status": "simulated",
+        "modulePath": "paladin/retribution",
+        "protoSpec": "SpecRetributionPaladin",
+        "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/paladin/retribution",
+        "buildNames": [
+          "Holy Shock"
+        ],
+        "limitation": "Separate Zockify Shockadin BiS build. It is represented through the Holy Shock build in the WoWSims Retribution Paladin module."
+      },
+      "bisSource": {
+        "provider": "zockify",
+        "classSlug": "paladin",
+        "specSlug": "shockadin",
+        "heading": "Shockadin Paladin"
       }
     }
   ]

@@ -18,9 +18,9 @@ The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy
 
 ## Current coverage
 
-The class/spec catalog contains 9 classes and 29 specialization/build entries (28 talent-tree specializations plus the Frostfire Mage build variant). Current BiS seed coverage is still limited to 10 ranged-caster specs and Horde. The data model marks this coverage explicitly; unpopulated specs are not filled with inferred gear.
+The catalog contains 9 classes and 31 source-listed class/build entries: 28 talent-tree specializations plus the Frostfire Mage, Melee Hunter and Shockadin Paladin build variants. The Zockify importer is now catalog-driven and targets all 31 Raid Phase 1 builds for both Horde and Alliance (62 source pages). The committed legacy seed is still the original 10 ranged-caster specs for Horde until the first complete source refresh succeeds. Missing coverage remains explicit; no gear is inferred.
 
-WoWSims support is recorded separately from imported presets and BiS coverage. The latest validated build imported **52 active gear presets** and **254 upstream item records**, producing a shared model with **322 items**, **437 legacy BiS entries**, **9 classes** and **29 specialization/build entries**. A simulator module may cover several talent-tree specs, while a few upstream modules are testing-only or gear-planner-only. Static simulator presets are not presented as simulation-optimized BiS rankings. Two upstream ring tokens remain explicitly unresolved.
+WoWSims support is recorded separately from imported presets and BiS coverage. The latest preset snapshot contains **52 active gear presets** and **254 upstream item records**. The shared model previously contained **322 items** and **437 legacy BiS entries**; the expanded class catalog now contains **31 build entries**. A simulator module may cover several talent-tree specs, while some source-listed builds are variants of a parent talent tree. Static simulator presets are not presented as simulation-optimized BiS rankings. Two upstream ring tokens remain explicitly unresolved.
 
 ## Sources and attribution
 

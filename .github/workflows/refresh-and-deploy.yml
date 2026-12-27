@@ -27,7 +27,7 @@ concurrency:
 jobs:
   refresh-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,6 +45,9 @@ jobs:
       - name: Validate Python scripts
         run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py
 
+      - name: Validate full class/spec BiS source catalog
+        run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
+
       - name: Validate frontend JavaScript syntax
         run: |
           python - <<'PY'
@@ -56,11 +59,11 @@ jobs:
           PY
           node --check /tmp/wow-forever-inline.js
 
-      - name: Refresh BiS data (keep previous JSON if source parsing fails)
+      - name: Refresh all class/spec BiS data (keep previous JSON if source parsing fails)
         id: refresh
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[refresh-bis]'))
         continue-on-error: true
-        run: python scripts/update_bis.py --output data/current.json --delay 1.0
+        run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --output data/current.json --delay 1.5
 
       - name: Commit refreshed JSON when changed
         if: steps.refresh.outcome == 'success'
