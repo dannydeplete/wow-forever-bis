@@ -895,7 +895,7 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="eyebrow">WoW Forever · Phase 1 · Loot-Tool</div>
     <h1 class="title">WoW Forever · BiS Database</h1>
     <div class="subtitle">Items, Loot-Matrix und Klassen-Gearsets an einem Ort. Die Klassenansicht unterscheidet veröffentlichte BiS-Daten, statische WoWSims-Presets und noch offene Datenabdeckung.</div>
-    <div class="chiprow"><span class="chip gold">Raid Phase 1</span><span class="chip">9 Klassen · 31 BiS-Builds</span><span class="chip">52 WoWSims-Gearpresets</span></div>
+    <div class="chiprow"><span class="chip gold">Raid Phase 1</span><span class="chip">9 Klassen · 35 Raid-BiS-Builds</span><span class="chip">52 WoWSims-Gearpresets</span></div>
     <div class="global-tools">
       <div class="field"><label for="globalFaction">Fraktion</label><select id="globalFaction"><option value="Horde">Horde</option></select></div>
       <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>Datenstand wird geladen …</span></div>
@@ -907,7 +907,7 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
   </div>
 </header>
-<div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Der Quellenumfang umfasst 9 Klassen und 31 Raid-BiS-Builds für Horde und Allianz. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt. Beim lokalen Offline-Öffnen greift der eingebettete Fallback-Datensatz.</div></div>
+<div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Die Raid-P1-BiS-Listen kommen aus dem Klassen-/Build-Katalog von <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> (35 Builds). Die Ranglisten nutzen geschätzte Stat-Gewichte und Effektwerte, die noch nicht vollständig im Spiel validiert sind. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt.</div></div>
 <nav class="tabs" aria-label="Ansichten">
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
@@ -1056,7 +1056,7 @@ body.matrix-item-dialog-open{overflow:hidden}
   </div>
  </div>
 </section>
-<footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://www.zockify.com/forever/bis/" target="_blank" rel="noopener">Zockify Raid-BiS</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -1180,7 +1180,7 @@ function setDatabase(next, sourceLabel='Live-Daten'){
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wowheadSearch = item => 'https://www.wowhead.com/forever/search?q=' + encodeURIComponent(item);
-const specSource = spec => (rows.find(r => r.spec === spec) || {}).source || 'https://www.zockify.com/forever/bis/';
+const specSource = spec => (rows.find(r => r.spec === spec) || {}).source || '';
 const rankLabel = n => n===1?'BiS':n===2?'2. Wahl':n===3?'3. Wahl':'–';
 const rankClass = n => n===1?'r1':n===2?'r2':n===3?'r3':'none';
 const slotLabel = s => s || 'Unbekannt';
@@ -1283,7 +1283,7 @@ window.addEventListener('popstate',event=>{
   else hideMatrixItemDrawer();
 });
 
-const MATRIX_SLOT_ORDER=['Kopf','Hals','Schulter','Rücken','Brust','Handgelenke','Hände','Taille','Beine','Füße','Finger','Schmuckstück','Waffenhand','Nebenhand','Distanz'];
+const MATRIX_SLOT_ORDER=['Kopf','Hals','Schulter','Rücken','Brust','Handgelenke','Hände','Taille','Beine','Füße','Finger','Schmuckstück','Waffenhand','Nebenhand','Distanz','Munition','Köcher'];
 const MATRIX_CLASS_ENGLISH={
   'Druide':'Druid','Jäger':'Hunter','Magier':'Mage','Paladin':'Paladin',
   'Priester':'Priest','Schamane':'Shaman','Schurke':'Rogue',
@@ -1985,7 +1985,7 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
   const detailMeta=itemMetaLine(meta);
   const hero=`<div class="itemhero"><div class="itemhero-inner">${icon}<div><h3 data-item-tooltip-name="${esc(match)}">${esc(match)}</h3><p>${esc(detailMeta)}</p><p>${specsWithHit.size} von ${specFilter?'1':specs.length} Specs in den Top 3 · ${hits.length} Zuordnung(en)</p>${drop}</div></div><div class="hero-actions"><a class="textlink" href="${esc(itemUrl(match))}" target="_blank" rel="noopener">WoWHead ↗</a></div></div>`;
   if(!hits.length){wrap.innerHTML=hero+'<div class="empty-state">Dieses Item ist im aktuellen BiS-Datenbestand für keinen ausgewählten Spec in den Top 3 gelistet.</div>';return;}
-  const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span><a href="${esc(r.source)}" target="_blank" rel="noopener">BiS-Quelle ↗</a></div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
+  const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span>${r.source?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">BiS-Quelle ↗</a>':''}</div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
   wrap.innerHTML=hero+`<div class="results-top"><h3>BiS-Position nach Spezialisierung</h3><span class="smallmuted">Nicht aufgeführte Specs: kein Eintrag in den Top 3</span></div><div class="results-grid">${cards}</div>`;
 }
 function renderMatrix(){
@@ -2087,11 +2087,11 @@ function renderSpec(){
   const groups={};
   for(const r of specRows){(groups[r.slot]??=[]).push(r);}
   const groupHtml=Object.entries(groups).map(([slot,rr])=>`<section class="slotgroup"><h4>${esc(slot)}</h4>${rr.map(r=>`<div class="gearrow"><div class="gearrank ${rankClass(r.rank)}">${r.rank}.</div><div class="gearname"><button class="itembutton" data-item="${esc(r.item)}">${itemIcon(r.item)}${esc(r.item)}</button></div><a class="gearlink" href="${esc(itemUrl(r.item))}" target="_blank" rel="noopener">WoWHead ↗</a>${r.dropSource?`<span class="source-mini">${esc(r.dropSource)}</span>`:''}</div>`).join('')}</section>`).join('');
-  $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div><div class="hero-actions"><a class="textlink" href="${esc(specSource(spec))}" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div></div><div class="specgroups">${groupHtml}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
+  $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
   $('specDetail').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openItem(b.dataset.item)));
 }
 
-const MODEL_SLOT_ORDER = ['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','main-hand','off-hand','ranged'];
+const MODEL_SLOT_ORDER = ['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','main-hand','off-hand','ranged','ammo','quiver'];
 const MODEL_SLOT_LABELS = {
   head:'Kopf',neck:'Hals',shoulder:'Schultern',back:'Rücken',chest:'Brust',wrist:'Handgelenke',
   hands:'Hände',waist:'Taille',legs:'Beine',feet:'Füße',finger:'Finger',trinket:'Schmuckstücke',
