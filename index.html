@@ -1592,6 +1592,9 @@ function applyMatrixPreset(id){
     matrixSelectedClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
   }
 
+  const requestedRaids=Array.isArray(state.raids)
+    ?state.raids.map(String).filter(value=>MATRIX_RAIDS.some(raid=>raid.id===value))
+    :[];
   const requestedRarities=Array.isArray(state.rarities)
     ?state.rarities.map(Number).filter(value=>Number.isInteger(value)&&value>=0&&value<=7)
     :[];
@@ -1610,6 +1613,7 @@ function applyMatrixPreset(id){
   if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
     matrixSelectedSpecs=availableSpecs;
   }
+  matrixSelectedRaids=requestedRaids;
   matrixSelectedRarities=requestedRarities;
   matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
