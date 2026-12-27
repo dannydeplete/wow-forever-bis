@@ -8,12 +8,22 @@ on:
       - "worker/**"
       - "tests/armory-worker.test.mjs"
       - "index.html"
+      - "scripts/update_bis.py"
+      - "scripts/build_data_model.py"
+      - "scripts/validate_data_model.py"
+      - "data/class-spec-catalog.json"
+      - ".github/workflows/refresh-and-deploy.yml"
       - ".github/workflows/test-armory-worker.yml"
   pull_request:
     paths:
       - "worker/**"
       - "tests/armory-worker.test.mjs"
       - "index.html"
+      - "scripts/update_bis.py"
+      - "scripts/build_data_model.py"
+      - "scripts/validate_data_model.py"
+      - "data/class-spec-catalog.json"
+      - ".github/workflows/refresh-and-deploy.yml"
       - ".github/workflows/test-armory-worker.yml"
 
 permissions:
@@ -29,8 +39,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check data-model builder syntax
-        run: python -m py_compile scripts/build_data_model.py scripts/validate_data_model.py
+      - name: Check data import and model builder syntax
+        run: python -m py_compile scripts/update_bis.py scripts/build_data_model.py scripts/validate_data_model.py
+      - name: Validate full class/spec BiS source catalog
+        run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
