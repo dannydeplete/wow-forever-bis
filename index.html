@@ -212,7 +212,7 @@ async function loadItemCatalog(){
   if(itemCatalogPromise)return itemCatalogPromise;
   itemCatalogPromise=(async()=>{
     try{
-      const response=await fetch(ITEM_CATALOG_URL,{cache:'no-store'});
+      const response=await fetch(ITEM_CATALOG_URL,{cache:'default'});
       if(!response.ok)throw new Error('HTTP '+response.status);
       const data=await response.json();
       if(!Array.isArray(data))throw new Error('Unerwartetes Katalogformat');
@@ -236,7 +236,7 @@ async function loadWoWSimsItemDb(){
   if(wowSimsItemDbPromise)return wowSimsItemDbPromise;
   wowSimsItemDbPromise=(async()=>{
     try{
-      const response=await fetch(WOWSIMS_ITEM_DB_URL,{cache:'no-store'});
+      const response=await fetch(WOWSIMS_ITEM_DB_URL,{cache:'default'});
       if(!response.ok)throw new Error('HTTP '+response.status);
       const db=await response.json();
       const list=Array.isArray(db.items)?db.items:[];
