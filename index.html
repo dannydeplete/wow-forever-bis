@@ -3711,11 +3711,6 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   renderMatrix();
 });
 renderMatrixPresetOptions();
-  $('matrixPresetName').value='';
-  $('matrixPresetStatus').textContent='Filter zurückgesetzt.';
-  renderMatrix();
-});
-renderMatrixPresetOptions();
 $('matrixPresetSelect').addEventListener('change',()=>applyMatrixPreset($('matrixPresetSelect').value));
 $('saveMatrixPreset').addEventListener('click',saveCurrentMatrixPreset);
 $('deleteMatrixPreset').addEventListener('click',deleteCurrentMatrixPreset);
