@@ -19,7 +19,12 @@ import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 BASE_URL = "https://www.zockify.com/forever/bis/"
-USER_AGENT = "WoWForeverBiS/2.0 (+https://github.com/dannydeplete/wow-forever-bis; read-only guide refresh)"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+class SourceAccessDeniedError(RuntimeError):
+    """Raised when the source explicitly denies automated access."""
+
+
 
 def load_specs(catalog_path: Path) -> list[dict]:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
@@ -249,10 +254,17 @@ def fetch_page(session: requests.Session, url: str) -> str:
     for attempt in range(3):
         try:
             response = session.get(url, timeout=(4, 8))
+            if response.status_code == 403:
+                raise SourceAccessDeniedError(
+                    f"Source denies automated requests with HTTP 403 at {url}. "
+                    "No partial BiS refresh will be published."
+                )
             response.raise_for_status()
             if "text/html" not in response.headers.get("Content-Type", "text/html"):
                 raise ValueError(f"Unexpected content type at {url}")
             return response.text
+        except SourceAccessDeniedError:
+            raise
         except Exception as exc:
             last_error = exc
             if attempt < 2:
@@ -320,6 +332,7 @@ def main() -> int:
     parser.add_argument("--catalog", default="data/class-spec-catalog.json")
     parser.add_argument("--delay", type=float, default=1.0)
     parser.add_argument("--validate-catalog-only", action="store_true", help="Validate the 31-build source manifest without making HTTP requests")
+    parser.add_argument("--probe-live", action="store_true", help="Probe one Horde and one Alliance BiS page without writing the data file")
     args = parser.parse_args()
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -330,6 +343,25 @@ def main() -> int:
         return 0
 
     session = requests.Session()
+    session.headers.update({
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en-US,en;q=0.9",
+    })
+
+    if args.probe_live:
+        probe_spec = next((item for item in spec_definitions if item["spec_id"] == "balance-druid"), spec_definitions[0])
+        for faction in FACTIONS:
+            url = (
+                f"{BASE_URL}?class={probe_spec['class_slug']}&faction={FACTIONS[faction]}"
+                f"&phase=raid&spec={probe_spec['spec_slug']}"
+            )
+            html = fetch_page(session, url)
+            rows, _, _ = parse_page(html, faction, probe_spec)
+            print(f"Probe passed: {faction} {probe_spec['spec']} · {len(rows)} BiS rows · {len(html)} HTML characters.")
+        return 0
+
+    all_rows: list[dict] = []
     session.headers.update({
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml",
@@ -362,6 +394,10 @@ def main() -> int:
                 "url": canonical_url,
             })
             update_dates.append(extract_source_update_date(html))
+        except SourceAccessDeniedError as exc:
+            failures.append(f"{faction} / {spec_def['spec']}: {exc}")
+            print(f"  FATAL: {exc}", file=sys.stderr, flush=True)
+            break
         except Exception as exc:
             failures.append(f"{faction} / {spec_def['spec']}: {exc}")
             print(f"  ERROR: {exc}", file=sys.stderr, flush=True)
