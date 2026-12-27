@@ -1166,13 +1166,11 @@ function catalogItemRecord(itemId,rawName){
   const requestedName=String(rawName||'').trim();
   const normalized=requestedName.toLocaleLowerCase();
   const modelItems=normalizedModel?.items||[];
-  if(itemId){
-    const byId=modelItems.find(item=>String(item.id)===String(itemId));
-    if(byId)return byId;
-  }
-  const modelRecord=normalized
+  const modelById=itemId?modelItems.find(item=>String(item.id)===String(itemId)):null;
+  const modelByName=normalized
     ? modelItems.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)
     : null;
+  const modelRecord=modelById||modelByName||null;
   const enriched=normalized
     ? (bisItemMetadataByName.get(normalized)||itemCatalogByName.get(normalized)||itemCatalog.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)||null)
     : null;
