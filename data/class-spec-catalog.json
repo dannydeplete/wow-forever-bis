@@ -1,12 +1,12 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "generatedFrom": {
     "repository": "https://github.com/wowsims/forever",
     "commit": "98b4a38efcd3cfe77dc5c8004c21ad26121eb413",
     "sourceObservedAt": "2026-12-27T09:41:17Z",
     "license": "MIT",
     "attributionRequired": true,
-    "note": "Catalog is curated from the upstream ui/specs module tree and preset names at the pinned commit. A shared simulator module can serve multiple talent-tree specializations."
+    "note": "The simulator catalog covers talent-tree specializations and simulator build variants. Zockify BiS source mappings are stored per entry for all 31 published class/spec builds, including Melee Hunter and Shockadin."
   },
   "roleDefinitions": [
     {
