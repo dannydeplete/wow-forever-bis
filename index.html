@@ -287,19 +287,28 @@ body.compare-dock-open .shell{padding-bottom:clamp(190px,22vh,260px)!important}
 }
 
 
-/* Loot-Matrix: kombinierbare Filter und kompakte Slot-Schnellwahl. */
-.matrix-filters{grid-template-columns:minmax(210px,1.45fr) repeat(4,minmax(125px,.78fr)) auto;align-items:end}
-.matrix-clear{white-space:nowrap;min-width:104px}
-.matrix-slot-filter-wrap{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 12px}
-.matrix-slot-filter-label{padding:7px 0 0;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
-.matrix-slot-filter-list{display:flex;flex:1;flex-wrap:wrap;gap:6px}
-.matrix-slot-chip{min-height:29px;padding:5px 9px;border:1px solid #344558;border-radius:7px;background:#101a25;color:#b9c7d5;font:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.matrix-slot-chip:hover{border-color:#8a713d;color:#f1d18d}
-.matrix-slot-chip[aria-pressed="true"]{border-color:#8a713d;background:#382d1c;color:#f3d48f;box-shadow:inset 0 0 0 1px #8a713d55}
-@media(max-width:1180px){.matrix-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.matrix-clear{width:100%}}
-@media(max-width:650px){.matrix-filters{grid-template-columns:1fr}.matrix-slot-filter-wrap{display:block}.matrix-slot-filter-label{display:block;padding:0 0 7px}.matrix-slot-filter-list{gap:5px}.matrix-slot-chip{min-height:31px}}
-
-
+/* Loot-Matrix: cascading multi-select filters. */
+.matrix-filters{grid-template-columns:minmax(230px,1.5fr) minmax(140px,.72fr) minmax(180px,1fr) auto;align-items:end;margin-bottom:8px}
+.matrix-search-field{min-width:220px}
+.matrix-clear{white-space:nowrap;min-width:136px}
+.matrix-filter-stage{margin:2px 0 13px}
+.matrix-filter-step{padding:9px 0 10px;border-bottom:1px solid #253445}
+.matrix-filter-step:last-child{border-bottom:0}
+.matrix-filter-step[hidden]{display:none!important}
+.matrix-filter-step-head{display:flex;align-items:baseline;gap:12px;margin:0 0 7px}
+.matrix-filter-step-head span{color:#dbe5ef;font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.matrix-filter-step-head small{color:#8294a8;font-size:10px}
+.matrix-filter-chip-list{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.matrix-filter-chip{min-height:30px;padding:5px 10px;border:1px solid #344558;border-radius:7px;background:#101a25;color:#b9c7d5;font:inherit;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+.matrix-filter-chip:hover{border-color:#8a713d;color:#f1d18d}
+.matrix-filter-chip[aria-pressed="true"]{border-color:#8a713d;background:#382d1c;color:#f3d48f;box-shadow:inset 0 0 0 1px #8a713d55}
+.matrix-spec-filter-groups{display:flex;flex-direction:column;gap:8px}
+.matrix-spec-filter-group{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.matrix-spec-filter-class{flex:0 0 94px;padding:8px 0 0;color:#8294a8;font-size:10px;font-weight:800;letter-spacing:.04em}
+.matrix-spec-filter-group .matrix-filter-chip-list{flex:1}
+@media(max-width:1180px){.matrix-filters{grid-template-columns:minmax(200px,1.5fr) minmax(125px,.75fr) minmax(150px,1fr) auto}.matrix-clear{min-width:125px}}
+@media(max-width:850px){.matrix-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.matrix-search-field{grid-column:1/-1}.matrix-clear{width:100%;min-width:0}}
+@media(max-width:620px){.matrix-filters{grid-template-columns:1fr}.matrix-search-field{grid-column:auto}.matrix-filter-step-head{flex-direction:column;align-items:flex-start;gap:3px}.matrix-spec-filter-group{display:block}.matrix-spec-filter-class{display:block;padding:0 0 5px}.matrix-filter-chip-list{gap:5px}.matrix-filter-chip{min-height:32px;padding:6px 9px}}
 /* Personal matrix views are stored locally in this browser. */
 .matrix-preset-toolbar{display:grid;grid-template-columns:minmax(170px,.8fr) minmax(190px,1fr) minmax(190px,1fr) auto;gap:10px;align-items:end;margin:5px 0 15px;padding:12px;border:1px solid #2d3e50;border-radius:11px;background:linear-gradient(120deg,#172331,#111923)}
 .matrix-preset-intro{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:42px;padding:0 3px 4px}
