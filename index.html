@@ -352,6 +352,24 @@ body.matrix-item-dialog-open{overflow:hidden}
   background:#101923;color:#9eacbd;font-size:11px
 }
 
+
+/* Loot Matrix: fixed item/type columns followed by class-grouped specialization headers. */
+.matrix .matrix-fixed-head{vertical-align:middle;min-width:170px}
+.matrix .matrix-type-head{min-width:145px}
+.matrix .matrix-class-head{background:#1b2a3a;color:#f0d18e;text-align:center;font-size:12px;font-weight:850;letter-spacing:.04em;border-bottom:1px solid #80673b;padding:9px 10px}
+.matrix .matrix-spec-head{background:#131e2a;color:#d4deea;text-align:center;font-size:11px;font-weight:750;padding:8px 9px;border-bottom:1px solid #344558}
+.matrix .matrix-item-type{min-width:145px;color:#91a5b8;font-size:10px;line-height:1.35;white-space:normal}
+.matrix .matrix-cell-slot{color:#aab8c7;margin-left:5px;font-size:10px}
+.matrix .matrix-class-head+th{border-left:2px solid #405269}
+.matrix .matrix-item-type{border-right:1px solid #2c3949}
+.matrix-item-dialog-content .matrix-item-full-tooltip .catalog-game-tip{overflow-wrap:anywhere}
+.catalog-item-tooltip{max-height:min(76vh,760px);overflow:auto;overscroll-behavior:contain;pointer-events:none}
+@media(max-width:680px){
+  .matrix .matrix-class-head{font-size:10px;padding:7px 5px}
+  .matrix .matrix-spec-head{font-size:9px;padding:6px 5px}
+  .matrix .matrix-item-type{font-size:9px;min-width:110px}
+}
+
 </style>
 </head>
 <body>
@@ -576,12 +594,19 @@ function renderMatrixItemDrawerContent(item){
   const content=$('matrixItemDrawerContent');
   renderItem(content,item,'');
   const installFullTooltip=()=>{
-    if(!$('matrixItemOverlay').classList.contains('is-open')||$('matrixItemDrawerTitle').textContent!==item)return;
+    if(!$('matrixItemOverlay').classList.contains('is-open')||$('matrixItemDrawerTitle').textContent!==item)return false;
     const record=catalogItemRecord('',item);
-    if(!record){
-      const loading=content.querySelector('.matrix-item-tooltip-loading');
-      if(loading)loading.textContent='Für dieses Item sind aktuell keine vollständigen Tooltip-Daten im Datenmodell hinterlegt.';
-      return;
+    const tooltip=record?.tooltip;
+    const hasTooltip=Boolean(tooltip&&(
+      tooltip.itemLevel!==undefined||tooltip.armor!==undefined||
+      Object.keys(tooltip.stats||{}).length||tooltip.minDamage!==undefined||
+      (tooltip.effects||[]).length||(tooltip.sources||[]).length||
+      tooltip.itemSet||tooltip.description
+    ));
+    const loading=content.querySelector('.matrix-item-tooltip-loading');
+    if(!hasTooltip){
+      if(loading)loading.textContent='Für dieses Item sind keine vollständigen Tooltip-Daten verfügbar. Die vorhandenen Item- und BiS-Informationen bleiben darunter sichtbar.';
+      return false;
     }
     const wrapper=document.createElement('div');
     wrapper.className='matrix-item-full-tooltip';
@@ -591,19 +616,24 @@ function renderMatrixItemDrawerContent(item){
     if(existing)existing.replaceWith(wrapper);
     else if(summary)summary.replaceWith(wrapper);
     else content.prepend(wrapper);
+    if(loading)loading.remove();
+    return true;
   };
-  if(normalizedModel){
-    installFullTooltip();
-  }else{
+
+  if(!installFullTooltip()){
     if(!content.querySelector('.matrix-item-tooltip-loading')){
       const loading=document.createElement('div');
       loading.className='matrix-item-tooltip-loading';
       loading.textContent='Vollständiger Item-Tooltip wird geladen …';
-      content.prepend(loading);
+      const summary=content.querySelector('.itemhero');
+      if(summary)summary.insertAdjacentElement('afterend',loading);
+      else content.prepend(loading);
     }
-    loadNormalizedModel().then(model=>{
-      if(!model)return;
-      installFullTooltip();
+    Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(()=>{
+      if(!installFullTooltip()){
+        const loading=content.querySelector('.matrix-item-tooltip-loading');
+        if(loading)loading.textContent='Für dieses Item sind keine vollständigen Tooltip-Daten verfügbar. Die vorhandenen Item- und BiS-Informationen bleiben darunter sichtbar.';
+      }
     });
   }
 }
@@ -650,6 +680,25 @@ window.addEventListener('popstate',event=>{
 });
 
 const MATRIX_SLOT_ORDER=['Kopf','Hals','Schulter','Rücken','Brust','Handgelenke','Hände','Taille','Beine','Füße','Finger','Schmuckstück','Waffenhand','Nebenhand','Distanz'];
+const MATRIX_CLASS_ENGLISH={
+  'Druide':'Druid','Jäger':'Hunter','Magier':'Mage','Paladin':'Paladin',
+  'Priester':'Priest','Schamane':'Shaman','Schurke':'Rogue',
+  'Hexenmeister':'Warlock','Krieger':'Warrior'
+};
+function matrixClassLabel(className){return MATRIX_CLASS_ENGLISH[className]||className||'Other';}
+function matrixSpecLabel(spec,className){
+  const suffix=' '+matrixClassLabel(className);
+  return spec.endsWith(suffix)?spec.slice(0,-suffix.length):spec;
+}
+function matrixItemTypeLabel(item){
+  const meta=itemMeta(item);
+  const itemClass=meta.item_class||meta.itemClass||meta.item_type||meta.typeName||'';
+  const subclass=meta.subclass||meta.armorType||'';
+  const parts=[itemClass,subclass].map(value=>String(value||'').trim()).filter(Boolean);
+  if(parts.length)return [...new Set(parts)].join(' · ');
+  const fallback=(itemMap.get(item)||[]).find(row=>row.slot)?.slot||meta.slot||meta.catalogSlot||'';
+  return fallback||'—';
+}
 const MATRIX_PRESET_STORAGE_KEY='wowForeverBis.matrixViews.v1';
 let matrixPresets=[];
 function readMatrixPresets(){
@@ -947,7 +996,7 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
   const drop=meta.dropSource ? `<div class="drop-source">Fundort: <b>${esc(meta.dropSource)}</b>${meta.dropDetails?` · ${esc(meta.dropDetails)}`:''}</div>` : (meta.source_summary?`<div class="drop-source">${esc(meta.source_summary)}</div>`:'');
   const icon=meta.icon?`<img class="hero-icon" src="${esc(meta.icon)}" alt="" loading="lazy">`:`<span class="item-quality-mark q${itemQuality(match)}">◆</span>`;
   const detailMeta=itemMetaLine(meta);
-  const hero=`<div class="itemhero"><div class="itemhero-inner">${icon}<div><h3>${esc(match)}</h3><p>${esc(detailMeta)}</p><p>${specsWithHit.size} von ${specFilter?'1':specs.length} Specs in den Top 3 · ${hits.length} Zuordnung(en)</p>${drop}</div></div><div class="hero-actions"><a class="textlink" href="${esc(itemUrl(match))}" target="_blank" rel="noopener">WoWHead ↗</a></div></div>`;
+  const hero=`<div class="itemhero"><div class="itemhero-inner">${icon}<div><h3 data-item-tooltip-name="${esc(match)}">${esc(match)}</h3><p>${esc(detailMeta)}</p><p>${specsWithHit.size} von ${specFilter?'1':specs.length} Specs in den Top 3 · ${hits.length} Zuordnung(en)</p>${drop}</div></div><div class="hero-actions"><a class="textlink" href="${esc(itemUrl(match))}" target="_blank" rel="noopener">WoWHead ↗</a></div></div>`;
   if(!hits.length){wrap.innerHTML=hero+'<div class="empty-state">Dieses Item ist im aktuellen BiS-Datenbestand für keinen ausgewählten Spec in den Top 3 gelistet.</div>';return;}
   const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span><a href="${esc(r.source)}" target="_blank" rel="noopener">BiS-Quelle ↗</a></div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
   wrap.innerHTML=hero+`<div class="results-top"><h3>BiS-Position nach Spezialisierung</h3><span class="smallmuted">Nicht aufgeführte Specs: kein Eintrag in den Top 3</span></div><div class="results-grid">${cards}</div>`;
@@ -990,25 +1039,53 @@ function renderMatrix(){
     if(sortKey==='slot')return a.slotIndex-b.slotIndex||a.bestRank-b.bestRank||a.item.localeCompare(b.item);
     return a.item.localeCompare(b.item);
   });
-  const shownSpecs=specs.filter(s=>
-    (!classFilter||rows.some(r=>r.spec===s&&r.class===classFilter))&&
-    (!specFilter||s===specFilter)
-  );
+
+  // Group specialization columns by class; order classes alphabetically by their English names.
+  const classToSpecs=new Map();
+  for(const spec of specs){
+    if(specFilter&&spec!==specFilter)continue;
+    const specRows=rows.filter(r=>r.spec===spec&&(!classFilter||r.class===classFilter));
+    if(!specRows.length)continue;
+    const className=specRows[0].class;
+    if(!classToSpecs.has(className))classToSpecs.set(className,[]);
+    classToSpecs.get(className).push(spec);
+  }
+  const classGroups=[...classToSpecs.entries()]
+    .map(([className,classSpecs])=>({
+      className,
+      label:matrixClassLabel(className),
+      specs:classSpecs.sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)))
+    }))
+    .sort((a,b)=>a.label.localeCompare(b.label));
+  const shownSpecs=classGroups.flatMap(group=>group.specs);
   const filterSummary=[classFilter||'Alle Klassen',specFilter||'Alle Specs',rankFilter?rankLabel(rankFilter):'Alle Ränge',slotFilter||'Alle Slots'].join(' · ');
-  $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klick auf einen Itemnamen öffnet die Item-Details. Zurück führt direkt in diese Matrix-Ansicht.';
-  let h='<thead><tr><th>Item</th>'+shownSpecs.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>';
+  $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
+
+  let h='<thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
+  for(const group of classGroups){
+    h+='<th class="matrix-class-head" colspan="'+group.specs.length+'">'+esc(group.label)+'</th>';
+  }
+  h+='</tr><tr>';
+  for(const group of classGroups){
+    for(const spec of group.specs){
+      h+='<th class="matrix-spec-head" title="'+esc(group.label)+'">'+esc(matrixSpecLabel(spec,group.className))+'</th>';
+    }
+  }
+  h+='</tr></thead><tbody>';
   for(const entry of shown){
     const bySpec={};
     for(const r of entry.rows)bySpec[r.spec]=r;
     h+='<tr><td><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+esc(entry.item)+'</button></td>';
-    for(const s of shownSpecs){
-      const r=bySpec[s];
+    const itemType=matrixItemTypeLabel(entry.item);
+    h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
+    for(const spec of shownSpecs){
+      const r=bySpec[spec];
       if(!r)h+='<td><span class="empty">—</span></td>';
-      else h+='<td title="'+esc(r.slot)+' · '+rankLabel(r.rank)+'"><span class="cellrank '+rankClass(r.rank)+'">'+r.rank+'</span><span style="color:#aab8c7;margin-left:5px">'+esc(r.slot)+'</span></td>';
+      else h+='<td title="'+esc(r.slot)+' · '+rankLabel(r.rank)+'"><span class="cellrank '+rankClass(r.rank)+'">'+r.rank+'</span><span class="matrix-cell-slot">'+esc(r.slot)+'</span></td>';
     }
     h+='</tr>';
   }
-  if(!shown.length)h+='<tr><td colspan="'+(shownSpecs.length+1)+'"><div class="empty-state">Keine Items passen zu dieser Filterkombination.</div></td></tr>';
+  if(!shown.length)h+='<tr><td colspan="'+(shownSpecs.length+2)+'"><div class="empty-state">Keine Items passen zu dieser Filterkombination.</div></td></tr>';
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
   $('matrixTable').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openMatrixItem(b.dataset.item,b)));
@@ -1086,9 +1163,79 @@ function catalogItemHref(piece){
   return name?'https://www.wowhead.com/forever/search?q='+encodeURIComponent(name):'https://www.wowhead.com/forever';
 }
 function catalogItemRecord(itemId,rawName){
-  if(itemId){const found=normalizedModel?.items?.find(item=>item.id===itemId);if(found)return found;}
-  const normalized=String(rawName||'').trim().toLocaleLowerCase();
-  return normalizedModel?.items?.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)||null;
+  const requestedName=String(rawName||'').trim();
+  const normalized=requestedName.toLocaleLowerCase();
+  const modelItems=normalizedModel?.items||[];
+  const modelById=itemId?modelItems.find(item=>String(item.id)===String(itemId)):null;
+  const modelByName=normalized
+    ? modelItems.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)
+    : null;
+  const modelRecord=modelById||modelByName||null;
+  const enriched=normalized
+    ? (bisItemMetadataByName.get(normalized)||itemCatalogByName.get(normalized)||itemCatalog.find(item=>String(item.name||'').trim().toLocaleLowerCase()===normalized)||null)
+    : null;
+  if(!modelRecord&&!enriched&&!requestedName)return null;
+
+  const merged={...(enriched||{}),...(modelRecord||{})};
+  const source=merged;
+  const existingTooltip=(modelRecord?.tooltip&&typeof modelRecord.tooltip==='object')
+    ? modelRecord.tooltip
+    : (enriched?.tooltip&&typeof enriched.tooltip==='object'?enriched.tooltip:null);
+  const sim=normalized?wowSimsItemByName.get(normalized)||{}:{};
+  const scaling=sim.scalingOptions&&typeof sim.scalingOptions==='object'?sim.scalingOptions:{};
+  const defaultScale=scaling['0']||{};
+  const fallbackStats={...(source.stats&&typeof source.stats==='object'?source.stats:{})};
+  for(const key of [
+    'agility','strength','stamina','intellect','spirit','attack_power','ranged_attack_power',
+    'hit','crit','haste','spell_power','healing','spell_damage','mp5','defense','dodge',
+    'parry','block','block_value','bonus_armor','fire_res','frost_res','nature_res',
+    'shadow_res','arcane_res','expertise'
+  ]){
+    if(source[key]!==undefined&&source[key]!==null&&Number(source[key])!==0)fallbackStats[key]=Number(source[key]);
+  }
+  const tooltip=existingTooltip||{
+    itemId:source.itemId||source.id||sim.id||null,
+    quality:source.quality??sim.quality??null,
+    qualityName:source.quality_name||source.qualityName||null,
+    itemLevel:source.item_level??source.itemLevel??defaultScale.ilvl??null,
+    itemClass:source.item_class||source.itemClass||source.typeName||null,
+    subclass:source.subclass||sim.armorType||null,
+    slot:source.slot||source.catalogSlot||null,
+    bonding:source.bonding||null,
+    isUnique:source.isUnique??false,
+    minDamage:source.minDamage??defaultScale.weaponDamageMin??null,
+    maxDamage:source.maxDamage??defaultScale.weaponDamageMax??null,
+    speed:source.speed??sim.weaponSpeed??null,
+    dps:source.dps??defaultScale.unroundedDps??null,
+    armor:source.armor??null,
+    stats:fallbackStats,
+    otherStats:Array.isArray(source.otherStats)?source.otherStats:[],
+    effects:Array.isArray(source.effects)?source.effects:[],
+    itemSet:source.itemSet||null,
+    requiredLevel:source.requiredLevel||null,
+    requiredReputation:source.requiredReputation||null,
+    repRank:source.repRank||null,
+    classes:Array.isArray(source.classes)?source.classes:(Array.isArray(source.classRestrictions)?source.classRestrictions:[]),
+    startsQuestId:source.startsQuestId||null,
+    description:source.description||null,
+    sourceSummary:source.source_summary||source.sourceSummary||null,
+    sources:Array.isArray(source.sources)?source.sources:[],
+    wowhead:source.wowhead||source.wowheadUrl||null,
+    estimated:!!source.estimated,
+    dataSource:source.dataSource||'catalog-fallback'
+  };
+  return {
+    ...merged,
+    id:merged.id||itemId||('name:'+normalized),
+    name:merged.name||requestedName||'Unbekanntes Item',
+    itemId:merged.itemId||tooltip.itemId||itemId||null,
+    itemLevel:merged.itemLevel??merged.item_level??tooltip.itemLevel??null,
+    quality:merged.quality??tooltip.quality??2,
+    icon:merged.icon||'',
+    catalogSlot:merged.catalogSlot||merged.slot||tooltip.slot||'',
+    classRestrictions:merged.classRestrictions||tooltip.classes||[],
+    tooltip
+  };
 }
 function catalogItemNameButton(itemId,rawName){
   const item=catalogItemRecord(itemId,rawName),name=item?.name||rawName||'Unbekanntes Item';
@@ -1448,10 +1595,22 @@ function positionCatalogTooltip(event){
   catalogTooltip.style.left=Math.max(pad,Math.min(left,window.innerWidth-width-pad))+'px';
   catalogTooltip.style.top=Math.max(pad,Math.min(top,window.innerHeight-height-pad))+'px';
 }
+function catalogItemTokenFromElement(element){
+  if(!element)return '';
+  return element.dataset.itemToken||element.dataset.itemName||element.dataset.item||element.dataset.itemTooltipName||'';
+}
+function catalogItemIdFromElement(element){return element?.dataset?.itemId||'';}
+function catalogItemHoverTarget(target){
+  return target?.closest?.('.catalog-item-button,.itembutton,.item-option,[data-item-tooltip-name]')||null;
+}
 function showCatalogTooltip(button,event){
-  const item=catalogItemRecord(button.dataset.itemId,button.dataset.itemToken);
-  catalogHoverItemButton=button;catalogTooltip.innerHTML=catalogItemHoverMarkup(item,button.dataset.itemToken);
-  catalogTooltip.classList.add('visible');catalogTooltip.setAttribute('aria-hidden','false');positionCatalogTooltip(event);
+  const token=catalogItemTokenFromElement(button);
+  const item=catalogItemRecord(catalogItemIdFromElement(button),token);
+  catalogHoverItemButton=button;
+  catalogTooltip.innerHTML=catalogItemHoverMarkup(item,token);
+  catalogTooltip.classList.add('visible');
+  catalogTooltip.setAttribute('aria-hidden','false');
+  positionCatalogTooltip(event);
 }
 function hideCatalogTooltip(){catalogHoverItemButton=null;catalogTooltip.classList.remove('visible');catalogTooltip.setAttribute('aria-hidden','true');}
 function catalogComparePanelMarkup(item,rawName){
@@ -1494,9 +1653,22 @@ function handleCatalogPanelAction(event){
   if(action==='pin'){state.pinned=!state.pinned;catalogActivePanelSide=side;renderCatalogComparePanels();return;}
   if(action==='move'){const other=side==='left'?'right':'left',current=catalogComparePanels[side];catalogComparePanels[side]=catalogComparePanels[other];catalogComparePanels[other]=current;catalogActivePanelSide=other;renderCatalogComparePanels();}
 }
-document.addEventListener('pointerover',event=>{if(event.pointerType==='touch')return;const button=event.target.closest?.('.catalog-item-button');if(!button||catalogHoverItemButton===button)return;showCatalogTooltip(button,event);});
-document.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'&&catalogHoverItemButton)positionCatalogTooltip(event);});
-document.addEventListener('pointerout',event=>{if(!catalogHoverItemButton)return;const leaving=event.target.closest?.('.catalog-item-button');if(leaving!==catalogHoverItemButton)return;if(event.relatedTarget&&leaving.contains(event.relatedTarget))return;hideCatalogTooltip();});
+document.addEventListener('pointerover',event=>{
+  if(event.pointerType==='touch')return;
+  const button=catalogItemHoverTarget(event.target);
+  if(!button||catalogHoverItemButton===button)return;
+  showCatalogTooltip(button,event);
+});
+document.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='touch'&&catalogHoverItemButton)positionCatalogTooltip(event);
+});
+document.addEventListener('pointerout',event=>{
+  if(!catalogHoverItemButton)return;
+  const leaving=catalogItemHoverTarget(event.target);
+  if(leaving!==catalogHoverItemButton)return;
+  if(event.relatedTarget&&leaving.contains(event.relatedTarget))return;
+  hideCatalogTooltip();
+});
 document.addEventListener('click',event=>{const itemButton=event.target.closest?.('.catalog-item-button');if(itemButton){event.preventDefault();openCatalogCompareItem(itemButton.dataset.itemId,itemButton.dataset.itemToken);return;}handleCatalogPanelAction(event);});
 window.addEventListener('scroll',hideCatalogTooltip,true);window.addEventListener('resize',hideCatalogTooltip);
 renderCatalogComparePanels();
