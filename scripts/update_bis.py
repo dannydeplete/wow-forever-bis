@@ -435,7 +435,12 @@ def parse_page(html: str, spec_def: dict) -> tuple[list[dict], dict[str, list[st
             # Unchanged slots remain identical; a Horde row replaces its whole slot.
             grouped = {slot: list(lines) for slot, lines in alliance.items()}
             for slot, lines in horde.items():
-                grouped[slot] = list(lines)
+                if slot in {"Finger", "Schmuckstück"} and len(lines) == 1 and len(grouped.get(slot, [])) >= 2:
+                    # The source lists only the faction-specific replacement for one
+                    # of the paired positions; retain the other Alliance first choice.
+                    grouped[slot] = [list(lines)[0], grouped[slot][1]]
+                else:
+                    grouped[slot] = list(lines)
         rows, slot_order = rows_for_faction(spec_def, faction, grouped, source_page)
         output.extend(rows)
         slot_order_by_faction[f"{faction}|{spec_def['spec']}"] = slot_order
