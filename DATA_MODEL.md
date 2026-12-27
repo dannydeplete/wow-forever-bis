@@ -20,6 +20,8 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 | `profiles` | A faction + class + specialization + phase combination. |
 | `items` | Deduplicated shared item records. |
 | `bisEntries` | Ranked item references for a profile and equipment slot. |
+| `simPresets` | Imported community simulator gear presets; never treated as measured results. |
+| `simulationResults` | Reserved collection for measured, fully configured simulator runs. Empty until real runs are stored. |
 | `sources` | Registry of BiS, item metadata and simulation data sources. |
 
 ## Stable identifiers
@@ -36,6 +38,28 @@ Each BiS entry records its source ID, source URL and source update date when exp
 Each item stores a `fieldSources` map so later source-priority rules can tell where individual values came from (for example, item quality, item level, icon and Wowhead link). A missing or unverified value is kept empty rather than being presented as authoritative.
 
 The initial source registry includes Zockify, WoW Forever KB and WoWSims. Registry presence does not imply that every source currently supplies BiS rankings. Actual field provenance is recorded per item.
+
+## WoWSims integration
+
+The deployment imports the upstream WoWSims Forever gear presets into `simPresets` and merges their referenced item records into the shared `items` collection. Every preset stores its source path, source URL, spec, grouping, phase/tier, gear slots, item references and resolution counts. Upstream data is pinned to the exact WoWSims commit SHA used during that build.
+
+A preset is classified as `community-simulator-gear-preset` and has `rankingClaim: false`. It is not automatically a BiS ranking and is not evidence that the gear set maximizes DPS. The source files include several different formats (JSON gear arrays and SIML gear/default files), so the importer preserves original tokens/modifiers and unresolved counts.
+
+Where a WoWSims default SIML file embeds a simulation configuration, the import captures its fingerprint and selected context (spec, talents, race, professions, target level, encounter duration, iterations and zone). The upstream configuration remains linked at the pinned source commit.
+
+### Measured simulation results
+
+`simulationResults` is separate and currently empty. A record must represent a completed measured run, not a static preset. Before comparing gear or prioritizing upgrades, each record must preserve at least:
+
+- profile/spec, complete gear item IDs and relevant enchantments;
+- talents, rotation/APL and simulator version;
+- encounter model, target(s), fight duration and duration variance;
+- raid/party/individual buffs and target debuffs;
+- consumables, professions, race and other player settings;
+- iterations, mean DPS and statistical spread (for example standard deviation or confidence interval);
+- generation timestamp and a link/reference to the original report.
+
+Runs are comparable only when their configurations are aligned. A ranking or upgrade delta must therefore be calculated from controlled comparisons or clearly disclose the configuration difference. No static preset is labelled `max-sim-damage` by assumption.
 
 ## Current coverage
 
