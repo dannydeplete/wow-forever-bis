@@ -472,6 +472,29 @@ def main() -> int:
         source_registry.setdefault(source_id, {"name": source_id, "kind": "unknown"})
         source_registry[source_id]["profileUrls"] = sorted(urls)
 
+    # Fail the build rather than publish broken references between collections.
+    item_ids = set(item_map)
+    profile_ids = set(profiles)
+    invalid_bis_refs = [entry["id"] for entry in entries if entry["itemId"] not in item_ids]
+    invalid_sim_refs = [
+        f"{preset.get('id')}:{gear.get('slotKey')}"
+        for preset in sim_presets
+        for gear in preset.get("gear", [])
+        if gear.get("itemId") is not None and gear["itemId"] not in item_ids
+    ]
+    invalid_profile_refs = [
+        f"{profile_id}:{preset_id}"
+        for profile_id, profile in profiles.items()
+        for preset_id in profile.get("simPresetIds", [])
+        if preset_id not in {preset.get("id") for preset in sim_presets}
+    ]
+    if invalid_bis_refs or invalid_sim_refs or invalid_profile_refs:
+        raise ValueError(
+            "Normalized model contains broken references: "
+            f"BiS={invalid_bis_refs[:5]}, SimGear={invalid_sim_refs[:5]}, "
+            f"ProfilePresets={invalid_profile_refs[:5]}"
+        )
+
     model = {
         "schemaVersion": "1.0.0",
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
