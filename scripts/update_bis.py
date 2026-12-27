@@ -41,8 +41,12 @@ def load_specs(catalog_path: Path) -> list[dict]:
         class_slug = clean(source.get("classSlug"))
         spec_slug = clean(source.get("specSlug"))
         heading = clean(source.get("heading"))
-        if not spec_id or not class_record or not class_slug or not spec_slug or not heading:
+        spec_name = clean(spec.get("name"))
+        role = clean(spec.get("role"))
+        if not spec_id or not spec_name or not class_record or not class_slug or not spec_slug or not heading:
             raise ValueError(f"Incomplete Zockify BiS source mapping for {spec.get('name')!r}")
+        if role not in {"dps", "tank", "healer"}:
+            raise ValueError(f"Unknown role {role!r} for BiS build {spec_name!r}")
         if spec_id in seen_ids:
             raise ValueError(f"Duplicate BiS spec id in catalog: {spec_id}")
         source_key = (class_slug, spec_slug)
@@ -58,14 +62,20 @@ def load_specs(catalog_path: Path) -> list[dict]:
             "class": clean(class_record.get("name")),
             "spec_id": spec_id,
             "spec_slug": spec_slug,
-            "spec": clean(spec.get("name")),
+            "spec": spec_name,
             "heading": heading,
-            "role": clean(spec.get("role")),
+            "role": role,
         })
+    if len(classes) != 9:
+        raise ValueError(f"Expected 9 WoW Forever classes in the catalog, found {len(classes)}")
     if len(output) != 31:
         raise ValueError(f"Expected 31 curated Zockify BiS builds, found {len(output)}")
     if len({record["class_id"] for record in output}) != len(classes):
         raise ValueError("The Zockify BiS catalog does not cover every class")
+    counts_by_class = {class_id: sum(item["class_id"] == class_id for item in output) for class_id in classes}
+    if any(count == 0 for count in counts_by_class.values()):
+        missing = [class_id for class_id, count in counts_by_class.items() if count == 0]
+        raise ValueError(f"Classes missing BiS source mappings: {', '.join(sorted(missing))}")
     return output
 
 
