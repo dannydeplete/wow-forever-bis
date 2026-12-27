@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0f14;--panel:#131a23;--panel2:#182230;--line:#283545;--muted:#9aa8b8;--text:#eaf0f6;--gold:#e5b95c;--green:#4fd19a;--blue:#8ebeff;--orange:#f0b65f;--red:#e58b83;--shadow:0 12px 32px #0005}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -15%,#1d3344 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color:#c5ddff}.shell{width:min(96vw,3000px);max-width:3000px;margin:0 auto;padding:clamp(20px,1.4vw,36px) clamp(18px,1.7vw,48px) 56px;transition:width .28s ease,margin .28s ease}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color:#c5ddff}.shell{width:min(96vw,2400px);max-width:2400px;margin:0 auto;padding:clamp(20px,1.4vw,36px) clamp(18px,1.7vw,48px) 56px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:750}.title{font-size:clamp(25px,3vw,38px);line-height:1.13;margin:6px 0 8px;letter-spacing:-.03em}.subtitle{color:var(--muted);max-width:780px}.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#c4cfdb;background:#111923;font-size:12px}.chip.gold{border-color:#80652d;color:#f2d18a;background:#342817}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#121a23;border:1px solid var(--line);padding:11px 15px;border-radius:12px;min-width:94px}.stat strong{display:block;font-size:22px;line-height:1.1}.stat span{font-size:11px;color:var(--muted)}
 .notice{display:flex;gap:10px;align-items:flex-start;border:1px solid #66522f;background:#251f15;color:#d9c8a7;padding:11px 14px;border-radius:11px;margin:18px 0 20px;font-size:12px}.notice b{color:#f2d18a}
 .tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow:auto}.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:650;padding:11px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}.tab.active{color:var(--text);border-color:var(--gold)}
@@ -206,35 +206,24 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 
 
 /* Fluid desktop layout: the central workspace shares the viewport with open comparison drawers. */
-@media(min-width:1500px){
-  :root{--compare-panel-width:clamp(300px,17vw,560px);--compare-panel-gap:clamp(16px,1vw,30px)}
+@media(min-width:1800px){
+  :root{
+    --workspace-width:min(72vw,2400px);
+    --compare-panel-gap:clamp(12px,.9vw,28px);
+    --compare-panel-width:clamp(220px,min(900px,calc((100vw - var(--workspace-width))/2 - 2*var(--compare-panel-gap))),900px);
+  }
+  /* The center workspace has a fixed viewport-derived width. Opening/closing
+     either comparison window never changes its width or horizontal position. */
+  .shell{width:var(--workspace-width);max-width:2400px;margin-left:auto;margin-right:auto}
   .catalog-compare-panel{width:var(--compare-panel-width);max-height:min(86dvh,1100px)}
   .catalog-compare-panel.left{left:var(--compare-panel-gap)}
   .catalog-compare-panel.right{right:var(--compare-panel-gap)}
-  body.compare-left-open .shell{
-    width:calc(100vw - var(--compare-panel-width) - var(--compare-panel-gap) - var(--compare-panel-gap));
-    margin-left:calc(var(--compare-panel-width) + var(--compare-panel-gap));
-    margin-right:var(--compare-panel-gap)
-  }
-  body.compare-right-open .shell{
-    width:calc(100vw - var(--compare-panel-width) - var(--compare-panel-gap) - var(--compare-panel-gap));
-    margin-left:var(--compare-panel-gap);
-    margin-right:calc(var(--compare-panel-width) + var(--compare-panel-gap))
-  }
-  body.compare-left-open.compare-right-open .shell{
-    width:calc(100vw - var(--compare-panel-width) - var(--compare-panel-width) - var(--compare-panel-gap) - var(--compare-panel-gap));
-    margin-left:calc(var(--compare-panel-width) + var(--compare-panel-gap));
-    margin-right:calc(var(--compare-panel-width) + var(--compare-panel-gap))
-  }
   .catalog-compare-panel .catalog-game-tip{font-size:clamp(12px,.42vw,15px);line-height:1.32;padding:clamp(11px,.55vw,16px)}
   .catalog-compare-panel .catalog-game-name{font-size:clamp(14px,.5vw,18px)}
   .catalog-compare-panel .catalog-game-icon{width:clamp(42px,2.1vw,64px);height:clamp(42px,2.1vw,64px);flex-basis:clamp(42px,2.1vw,64px)}
   .catalog-stat-compare{padding:clamp(10px,.55vw,16px);margin:clamp(9px,.5vw,14px)}
   .catalog-stat-compare-row{font-size:clamp(10px,.36vw,13px);padding:clamp(5px,.25vw,8px) 2px}
   .catalog-stat-compare-row strong{font-size:clamp(10px,.36vw,13px)}
-}
-@media(min-width:1500px) and (max-width:1900px){
-  :root{--compare-panel-width:clamp(280px,18vw,340px)}
 }
 
 </style>
@@ -1023,8 +1012,6 @@ function catalogComparePanelMarkup(item,rawName,comparisonMarkup=''){
 }
 function renderCatalogComparePanels(){
   const leftState=catalogComparePanels.left,rightState=catalogComparePanels.right;
-  document.body.classList.toggle('compare-left-open',Boolean(leftState));
-  document.body.classList.toggle('compare-right-open',Boolean(rightState));
   const leftItem=leftState?catalogItemRecord(leftState.itemId,leftState.rawName):null;
   const rightItem=rightState?catalogItemRecord(rightState.itemId,rightState.rawName):null;
   const comparisonMarkup=leftItem&&rightItem?catalogRenderStatComparison(leftItem,rightItem):'';
