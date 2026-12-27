@@ -81,7 +81,7 @@ jobs:
         run: echo "::warning::WoWSims presets could not be refreshed. The normalized model will be built without the new preset snapshot."
 
       - name: Build normalized data model
-        run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --wowsims-presets data/wowsims-presets.json --output data/model.json
+        run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --wowsims-presets data/wowsims-presets.json --catalog data/class-spec-catalog.json --output data/model.json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -93,6 +93,7 @@ jobs:
           cp data/current.json public/data/current.json
           cp data/bis-items.json public/data/bis-items.json
           cp data/model.json public/data/model.json
+          cp data/class-spec-catalog.json public/data/class-spec-catalog.json
           touch public/.nojekyll
 
       - name: Upload site artifact
