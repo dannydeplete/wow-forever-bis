@@ -14,7 +14,7 @@ GitHub Pages: https://dannydeplete.github.io/wow-forever-bis/
 - `data/wowsims-presets.json`: imported WoWSims Forever gear presets.
 - `data/model.json`: normalized model combining shared items, BiS entries, profiles, simulator presets, class/spec metadata and source provenance.
 
-The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy BiS snapshot. The **Klassen & Gear** view reads `data/model.json` and exposes the full class/spec catalog, track-specific BiS coverage and imported WoWSims presets. Item names open an in-game-style tooltip and a pinned left/right comparison panel; tooltips include Knowledge Base stats, effects and loot sources where available.
+The Item-Suche, Loot-Matrix and klassische Spec-Ansicht use the validated legacy BiS snapshot. The **Klassen & Gear** view reads `data/model.json` and exposes the full class/spec catalog, track-specific BiS coverage and imported WoWSims presets. Item names open an in-game-style tooltip and a pinned left/right comparison panel; tooltips use Knowledge Base data first and WoWSims fallback data for newer items. Gear preset cards use a cleaner WoWhead-inspired aligned item list.
 
 ## Current coverage
 

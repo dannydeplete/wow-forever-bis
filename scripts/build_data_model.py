@@ -507,22 +507,26 @@ def main() -> int:
         if not metadata:
             continue
         tooltip = metadata.get("tooltip")
+        source_name = clean((tooltip or {}).get("dataSource")) or clean(metadata.get("fieldSources", {}).get("tooltip")) or "wow-forever-kb"
+        metadata_item_id = clean(metadata.get("id"))
+        canonical_item_id = clean(item_record.get("itemId"))
+        if not canonical_item_id and metadata_item_id:
+            item_record["itemId"] = metadata_item_id
+            item_record.setdefault("fieldSources", {})["itemId"] = clean(metadata.get("fieldSources", {}).get("id")) or source_name
+            canonical_item_id = metadata_item_id
         if isinstance(tooltip, dict) and tooltip:
-            metadata_item_id = clean(metadata.get("id"))
-            canonical_item_id = clean(item_record.get("itemId"))
             if metadata_item_id and canonical_item_id and metadata_item_id != canonical_item_id:
-                # The builder resolved ambiguous names only by a matching numeric
-                # ID or a unique exact name, so preserve the source record but
-                # make the cross-source ID difference explicit in provenance.
-                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "wow-forever-kb-exact-name"
+                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "exact-name-id-mismatch"
+            elif metadata_item_id:
+                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "numeric-id"
             else:
-                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "wow-forever-kb-id"
+                item_record.setdefault("fieldSources", {})["tooltipMatch"] = "exact-name"
             item_record["tooltip"] = tooltip
-            item_record.setdefault("fieldSources", {})["tooltip"] = "wow-forever-kb"
+            item_record.setdefault("fieldSources", {})["tooltip"] = source_name
             tooltip_count += 1
         if not item_record.get("wowheadUrl") and metadata.get("wowhead"):
             item_record["wowheadUrl"] = metadata["wowhead"]
-            item_record.setdefault("fieldSources", {})["wowheadUrl"] = "wow-forever-kb"
+            item_record.setdefault("fieldSources", {})["wowheadUrl"] = clean(metadata.get("fieldSources", {}).get("wowhead")) or source_name
         if not item_record.get("icon") and metadata.get("icon"):
             item_record["icon"] = metadata["icon"]
             item_record.setdefault("fieldSources", {})["icon"] = "wowsims-or-kb"
@@ -736,6 +740,8 @@ def main() -> int:
             "bisItemCount": len(item_usage),
             "simPresetCount": len(sim_presets),
             "itemTooltipCount": sum(1 for item in item_map.values() if item.get("tooltip")),
+            "knowledgeBaseTooltipCount": sum(1 for item in item_map.values() if item.get("tooltip", {}).get("dataSource") == "wow-forever-kb"),
+            "wowsimsTooltipCount": sum(1 for item in item_map.values() if item.get("tooltip", {}).get("dataSource") == "wowsims"),
             "itemTooltipSourceCount": sum(len(item.get("tooltip", {}).get("sources", [])) for item in item_map.values()),
             "itemCount": len(item_map),
         },
@@ -761,12 +767,14 @@ def main() -> int:
             "note": "Damage and healing results use separate gear tracks and metric types. Static gear presets are not measured simulation results."
         },
         "itemTooltipSchema": {
-            "source": "wow-forever-kb",
+            "preferredSource": "wow-forever-kb",
+            "fallbackSource": "wowsims",
+            "source": "wow-forever-kb-with-wowsims-fallback",
             "sourceItemsUrl": "https://gblaku.github.io/wow-forever-kb/api/items.json",
             "sourceDetailsUrl": "https://gblaku.github.io/wow-forever-kb/api/item_sources.json",
             "coverage": "only canonical items in the shared BiS/WoWSims item pool",
             "fields": ["binding", "slot", "armor", "stats", "otherStats", "effects", "itemSet", "requiredLevel", "requiredReputation", "sellPriceCopper", "sources", "estimated"],
-            "note": "Tooltip values are source-backed. Missing values are omitted rather than inferred."
+            "note": "Knowledge Base is preferred; WoWSims tooltip data fills gaps for newer or extended items. Ambiguous names are never guessed. Missing values are omitted rather than inferred."
         },
         "legacy": {
             "currentDataPath": "data/current.json",

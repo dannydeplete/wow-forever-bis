@@ -159,6 +159,26 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;color
 @media(max-width:760px){.catalog-compare-panel{width:calc(50vw - 18px);max-height:64vh}.catalog-compare-panel.left{left:8px}.catalog-compare-panel.right{right:8px}}
 @media(max-width:520px){.catalog-compare-panel{width:calc(100vw - 16px);max-height:42vh}.catalog-compare-panel.left{left:8px;top:auto;bottom:8px;transform:translateX(-120%)}.catalog-compare-panel.right{right:8px;top:auto;bottom:calc(42vh + 16px);transform:translateX(120%)}.catalog-compare-panel.left.is-open,.catalog-compare-panel.right.is-open{transform:translateX(0)}}
 
+
+/* Calm WoWhead-style preset layout: one aligned slot row per item, no raw enchant tokens. */
+.catalog-presets{gap:10px}
+.catalog-preset{border:1px solid #2e3b4b;border-radius:6px;background:#0e151e}
+.catalog-preset-head{padding:9px 11px;background:#1a2532;border-bottom:1px solid #2d3b4b}
+.catalog-preset-head strong{font-size:12px;color:#e5edf6}
+.catalog-preset-head span{font-size:10px;color:#99a8b8}
+.catalog-preset-body{padding:5px 9px 8px}
+.catalog-preset-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:0}
+.catalog-preset-item{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:6px;min-height:43px;padding:4px 2px;border-bottom:1px solid #202c38;font-size:11px}
+.catalog-item-slot{color:#8e9dad;font-size:10px;line-height:1.15}
+.catalog-preset-item .catalog-item-button{width:100%;min-width:0;gap:7px;font-size:11px;line-height:1.2}
+.catalog-preset-item .catalog-row-icon,.catalog-preset-item .catalog-row-icon-fallback{width:34px;height:34px;flex-basis:34px}
+.catalog-preset-item .catalog-wowhead-link,.catalog-preset-item .catalog-preset-modifiers,.catalog-preset-item .catalog-item-slot:after{display:none!important}
+.catalog-item-unresolved{grid-column:2;color:#d99a91;font-size:9px;line-height:1.1;margin-top:-3px}
+.catalog-preset-item.unresolved .catalog-item-button{opacity:.9}
+.catalog-preset-body .source-mini{padding-top:7px;margin:4px 2px 0;font-size:9px;color:#8495a7}
+.catalog-row-icon.q0{border-color:#777}.catalog-row-icon.q1{border-color:#c4cbd4}.catalog-row-icon.q2{border-color:#1eff00}.catalog-row-icon.q3{border-color:#0070dd}.catalog-row-icon.q4{border-color:#a335ee}.catalog-row-icon.q5{border-color:#ff8000}.catalog-row-icon.q6{border-color:#e6cc80}.catalog-row-icon.q7{border-color:#00ccff}
+@media(max-width:680px){.catalog-preset-items{grid-template-columns:1fr}.catalog-preset-item{grid-template-columns:70px minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -685,12 +705,7 @@ function catalogRenderPresets(presets){
       const name=catalogItemName(piece.itemId,piece.rawItemToken);
       const slot=MODEL_SLOT_LABELS[piece.slotId]||piece.slotKey||piece.slotId||'Slot';
       const resolved=Boolean(piece.itemId)&&piece.resolved!==false;
-      const href=resolved?catalogItemHref(piece):'';
-      const modifiers=Array.isArray(piece.modifiers)?piece.modifiers.filter(Boolean).join(' · '):'';
-      const label='<div class="catalog-preset-item-main"><span class="catalog-item-slot">'+esc(slot)+': </span>'+catalogItemNameButton(piece.itemId,name)+(resolved?'':' <span>· nicht aufgelöst</span>')+'</div>';
-      const itemLink=catalogItemExternalLink(piece.itemId,name,piece);
-      const modifierLine=modifiers?'<div class="catalog-preset-modifiers">'+esc(modifiers)+'</div>':'';
-      return '<div class="catalog-preset-item'+(resolved?'':' unresolved')+'">'+label+itemLink+modifierLine+'</div>';
+      return '<div class="catalog-preset-item'+(resolved?'':' unresolved')+'"><span class="catalog-item-slot">'+esc(slot)+'</span>'+catalogItemNameButton(piece.itemId,name)+(resolved?'':'<span class="catalog-item-unresolved">Nicht aufgelöst</span>')+'</div>';
     }).join('');
     return '<article class="catalog-preset"><div class="catalog-preset-head"><strong>'+esc(preset.name)+'</strong><span>'+esc(preset.group||'')+' · '+esc(modelTierLabel(preset.tier))+' · '+pieces.filter(x=>x.itemId).length+'/'+pieces.length+' Items aufgelöst</span></div><div class="catalog-preset-body"><div class="catalog-preset-items">'+gear+'</div><p class="source-mini">Statisches WoWSims-Gearpreset. Kein gemessenes Max-DPS-Ergebnis.</p></div></article>';
   }).join('')+'</div>';
@@ -723,13 +738,17 @@ function catalogRenderGameTooltip(item,rawName,includeWowhead=false){
   if(detail.armor||item?.tooltip?.armor)lines.push('<div class="catalog-game-line">'+esc(detail.armor)+' Armor</div>');
   const statLabels={
     agility:'Agility',strength:'Strength',stamina:'Stamina',intellect:'Intellect',spirit:'Spirit',
-    attack_power:'Attack Power',ranged_attack_power:'Ranged Attack Power',hit:'Hit',crit:'Critical Strike',
-    haste:'Haste',spell_power:'Spell Power',healing:'Healing',spell_damage:'Spell Damage',mp5:'Mana per 5 sec.',
+    attack_power:'Attack Power',ranged_attack_power:'Ranged Attack Power',feral_attack_power:'Feral Attack Power',
+    hit:'Hit',crit:'Critical Strike',haste:'Haste',spell_power:'Spell Power',healing:'Healing',
+    spell_damage:'Spell Damage',arcane_damage:'Arcane Damage',fire_damage:'Fire Damage',frost_damage:'Frost Damage',
+    holy_damage:'Holy Damage',nature_damage:'Nature Damage',shadow_damage:'Shadow Damage',
+    spell_piercing:'Spell Piercing',armor_penetration:'Armor Penetration',health:'Health',mana:'Mana',
+    physical_damage:'Physical Damage',armor_no_mods:'Bonus Armor',mp5:'Mana per 5 sec.',hp5:'Health per 5 sec.',
     defense:'Defense',dodge:'Dodge',parry:'Parry',block:'Block',block_value:'Block Value',bonus_armor:'Armor',
     fire_res:'Fire Resistance',frost_res:'Frost Resistance',nature_res:'Nature Resistance',shadow_res:'Shadow Resistance',
     arcane_res:'Arcane Resistance',expertise:'Expertise'
   };
-  const whiteStats=new Set(['agility','strength','stamina','intellect','spirit','bonus_armor','fire_res','frost_res','nature_res','shadow_res','arcane_res']);
+  const whiteStats=new Set(['agility','strength','stamina','intellect','spirit','health','mana','bonus_armor','armor_no_mods','fire_res','frost_res','nature_res','shadow_res','arcane_res']);
   for(const [key,value] of Object.entries(detail.stats||{})){
     const numeric=Number(value);
     if(!Number.isFinite(numeric)||numeric===0)continue;

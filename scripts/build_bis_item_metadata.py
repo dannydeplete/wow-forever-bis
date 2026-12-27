@@ -19,7 +19,7 @@ import requests
 KB_ITEMS_URL = "https://gblaku.github.io/wow-forever-kb/api/items.json"
 KB_SOURCES_URL = "https://gblaku.github.io/wow-forever-kb/api/item_sources.json"
 SIMS_URL = "https://raw.githubusercontent.com/wowsims/forever/master/assets/database/db.json"
-SIMS_TOOLTIPS_PATH = "assets/database/tooltips.json"
+SIMS_TOOLTIPS_PATH = "tooltips.json"
 HEADERS = {"User-Agent": "WoWForeverBiS/1.0 (build-time item tooltip metadata)"}
 
 STAT_FIELDS = (
@@ -515,7 +515,7 @@ def main() -> int:
             "slot": "wow-forever-kb" if (kb or {}).get("slot") else ("wowsims" if (sim or {}).get("type") is not None else None),
             "classes": "wow-forever-kb" if (kb or {}).get("classes") else None,
             "icon": "wowsims" if (sim or {}).get("icon") else ("wow-forever-kb" if (kb or {}).get("icon") else "zockify" if fallback.get("icon") else None),
-            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else ("wowsims" if sim_item_id is not None else "zockify" if fallback.get("itemUrl") else None),
+            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else ("wowsims" if sims_item_id is not None else "zockify" if fallback.get("itemUrl") else None),
             "tooltip": (tooltip or {}).get("dataSource") if tooltip else None,
             "tooltipMatch": "numeric-id" if kb_item_id is not None or sims_item_id is not None else "exact-name",
         }
@@ -537,6 +537,14 @@ def main() -> int:
             "tooltip": tooltip,
             "fieldSources": {key: value for key, value in field_sources.items() if value},
         })
+        if name.casefold() == "idol of the wild court":
+            details = tooltip or {}
+            print(
+                "Tooltip spot-check Idol of the Wild Court: "
+                f"itemId={item_id}, source={details.get('dataSource')}, "
+                f"itemLevel={details.get('itemLevel')}, effects={len(details.get('effects', []))}, "
+                f"sources={len(details.get('sources', []))}"
+            )
 
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),

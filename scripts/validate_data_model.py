@@ -48,6 +48,15 @@ def main() -> int:
             raise ValueError(f"Item {item['id']} tooltip effects must be an array")
         if not isinstance(tooltip.get("sources", []), list):
             raise ValueError(f"Item {item['id']} tooltip sources must be an array")
+        source_name = tooltip.get("dataSource")
+        if source_name not in {"wow-forever-kb", "wowsims"}:
+            raise ValueError(f"Item {item['id']} tooltip has unknown dataSource {source_name!r}")
+        tooltip_item_id = tooltip.get("itemId")
+        if tooltip_item_id is not None and int(tooltip_item_id) <= 0:
+            raise ValueError(f"Item {item['id']} has invalid tooltip itemId {tooltip_item_id!r}")
+        for effect in tooltip.get("effects", []):
+            if not isinstance(effect, str) or not effect.strip():
+                raise ValueError(f"Item {item['id']} has an empty or malformed tooltip effect")
         quality = tooltip.get("quality")
         if quality is not None and not 0 <= int(quality) <= 7:
             raise ValueError(f"Item {item['id']} has invalid tooltip quality {quality!r}")
@@ -141,10 +150,15 @@ def main() -> int:
             if track.get("importedPresetCount") != preset_counts[key]:
                 raise ValueError(f"{spec['id']} / {track['id']} preset count is inconsistent")
 
+    source_counts = Counter(
+        item.get("tooltip", {}).get("dataSource")
+        for item in items.values() if item.get("tooltip")
+    )
     print(
         f"Validated model: {len(classes)} classes, {len(specs)} specs, "
         f"{len(items)} items, {len(model.get('bisEntries', []))} BiS entries, "
-        f"{len(presets)} gear presets, {tooltip_count} item tooltips and "
+        f"{len(presets)} gear presets, {tooltip_count} item tooltips "
+        f"({source_counts['wow-forever-kb']} KB + {source_counts['wowsims']} WoWSims) and "
         f"{tooltip_source_count} loot sources; healer tracks and cross-references are consistent."
     )
     return 0
