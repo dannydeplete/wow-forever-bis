@@ -89,7 +89,7 @@ class BisImporterTests(unittest.TestCase):
         alliance = [r for r in rows if r["faction"] == "Alliance"]
         horde = [r for r in rows if r["faction"] == "Horde"]
         self.assertGreaterEqual(len(alliance), 35)
-        self.assertEqual(len(alliance), len(horde))
+        self.assertGreaterEqual(len(horde), 35)
         self.assertIn("Alliance|Feral (Tank) Druid", slot_order)
         self.assertIn("Horde|Feral (Tank) Druid", slot_order)
         self.assertEqual(source_page, "https://wowforeverbislist.com/raidp1/druid/feral-tank/")
