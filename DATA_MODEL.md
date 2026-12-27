@@ -124,3 +124,8 @@ Loot sources are kept as separate records with kind, source/NPC/quest/object ID,
 Hit, critical strike, haste, expertise, dodge, parry and block ratings are displayed as percentages using the exact rating-per-percent constants from the imported WoWSims Forever revision (`ui/sim/constants/mechanics.ts`). The build reads these constants at the same pinned upstream commit as the item database and stores them in `itemStatDisplayRules.ratingPerPercent`. If the preset import fails because GitHub raw-content is temporarily unavailable, the build uses the last verified immutable WoWSims revision (`98b4a38efcd3cfe77dc5c8004c21ad26121eb413`). Network requests retry transient failures. If the mechanics source itself remains unavailable, the build uses the last verified Forever values (Hit 10, Crit 14, Haste 10, Expertise 10, Dodge 12, Parry 15, Block 5) and marks the source mode as a fallback. Tooltip and comparison views share these same rules.
 
 Spell damage and healing power are displayed like the game tooltip: equal amounts are combined into one line; differing amounts remain separate. The side-by-side comparison keeps Spell Damage and Healing Power as separate rows so the difference remains clear.
+
+
+## BiS faction restrictions
+
+A specialization may optionally define `factionRestriction` as `horde` or `alliance` in `data/class-spec-catalog.json`, but only when the upstream BiS guide explicitly marks that specialization as exclusive to that faction. When omitted, the character-sheet comparison defaults to the combined `Horde & Allianz` view. The generated `bisCoverage.factions` field reports which factions currently have imported rows; it is coverage metadata, not a faction restriction.

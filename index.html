@@ -523,9 +523,10 @@ body.matrix-item-dialog-open{overflow:hidden}
 .armory-section-head h3{margin:0;color:#e5edf6;font-size:13px}
 .armory-section-head p{margin:3px 0 0;color:#879caf;font-size:9px}
 .armory-bis-selects{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
-.armory-bis-selects .field{min-width:165px}
+.armory-bis-selects .field{min-width:145px}
 .armory-bis-selects label{font-size:9px}
 .armory-bis-selects select{min-width:0;max-width:215px}
+.armory-bis-coverage-note{margin-top:8px;padding:7px 8px;border:1px solid #55462d;border-radius:6px;background:#211d17;color:#d8bf8d;font-size:9px;line-height:1.45}
 .armory-paperdoll{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.72fr) minmax(0,1fr);gap:11px;align-items:stretch}
 .armory-slot-column{display:grid;align-content:start;gap:6px}
 .armory-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;align-items:center;min-height:54px;padding:7px 8px;border:1px solid #29394a;border-radius:8px;background:linear-gradient(110deg,#172433,#101922)}
@@ -2673,6 +2674,44 @@ function armoryInferSpec(profile,specs){
   specs.find(spec=>active&&spec.name.toLocaleLowerCase().startsWith(active+' '))||
   specs.find(spec=>spec.name.toLocaleLowerCase().includes(active))||specs[0]||null;
 }
+function armoryBisFactionRestriction(spec){
+ const value=String(spec?.factionRestriction||spec?.bisCoverage?.factionRestriction||'').trim().toLowerCase();
+ if(['horde','horde-only','horde_only','horde-exclusive','horde_exclusive'].includes(value))return 'horde';
+ if(['alliance','alliance-only','alliance_only','alliance-exclusive','alliance_exclusive'].includes(value))return 'alliance';
+ return null;
+}
+function armoryPrepareBisFactionMode(profile,spec){
+ const specId=String(profile.bisSpecId||'');
+ const restriction=armoryBisFactionRestriction(spec);
+ const validModes=['both','horde','alliance'];
+ if(restriction){
+  profile.bisFactionMode=restriction;
+ }else if(profile.bisFactionSpecId!==specId||!validModes.includes(profile.bisFactionMode)){
+  profile.bisFactionMode='both';
+ }
+ profile.bisFactionSpecId=specId;
+ return {mode:profile.bisFactionMode,restriction};
+}
+function armoryBisFactionCoverageMessage(profile,spec){
+ const {mode,restriction}=armoryPrepareBisFactionMode(profile,spec);
+ const available=(spec?.bisCoverage?.factions||[]).map(value=>String(value).toLowerCase());
+ if(restriction){
+  return 'Der BiS-Guide kennzeichnet diese Spezialisierung ausdrücklich als '+(restriction==='horde'?'Horde':'Allianz')+'-exklusiv. Die Fraktion ist deshalb fest vorgegeben.';
+ }
+ if(mode==='both'){
+  const missing=['horde','alliance'].filter(faction=>!available.includes(faction));
+  if(available.length&&missing.length){
+   const names=available.map(faction=>faction==='horde'?'Horde':faction==='alliance'?'Allianz':faction).join(' und ');
+   const missingNames=missing.map(faction=>faction==='horde'?'Horde':'Allianz').join(' und ');
+   return 'Gemeinsame Ansicht Horde & Allianz. Aktuell sind nur '+names+'-BiS-Daten importiert; '+missingNames+'-Daten fehlen noch und werden ergänzt, sobald der Guide sie liefert.';
+  }
+  if(!available.length)return 'Für diese Spezialisierung sind noch keine BiS-Fraktionsdaten importiert.';
+ }
+ if((mode==='horde'||mode==='alliance')&&!available.includes(mode)){
+  return 'Für '+(mode==='horde'?'Horde':'Allianz')+' liegen für diese Spezialisierung aktuell noch keine importierten BiS-Daten vor.';
+ }
+ return mode==='both'?'Die gemeinsame Ansicht berücksichtigt BiS-Einträge beider Fraktionen.':'Fraktionsfilter: '+(mode==='horde'?'Horde':'Allianz')+'.';
+}
 function armoryRenderBisControls(profile){
  const specs=armorySpecsForProfile(profile);
  if(!specs.length)return '<div class="armory-empty">Für diese Klasse ist im aktuellen BiS-Datenmodell noch kein Spezialisierungskatalog vorhanden.</div>';
@@ -2681,6 +2720,7 @@ function armoryRenderBisControls(profile){
   profile.bisSpecId=inferred?.id||specs[0].id;
  }
  const selected=modelSpecById(profile.bisSpecId);
+ const factionState=armoryPrepareBisFactionMode(profile,selected);
  const tracks=getCatalogTracks(selected);
  if(!tracks.some(track=>track.id===profile.bisTrackId))profile.bisTrackId=tracks[0]?.id||'';
  const specOptions=specs.map(spec=>'<option value="'+esc(spec.id)+'" '+(spec.id===profile.bisSpecId?'selected':'')+'>'+esc(spec.name)+'</option>').join('');
@@ -2688,17 +2728,27 @@ function armoryRenderBisControls(profile){
   const label=typeof track.label==='string'?track.label:(track.label?.['de-DE']||track.id);
   return '<option value="'+esc(track.id)+'" '+(track.id===profile.bisTrackId?'selected':'')+'>'+esc(label)+'</option>';
  }).join('');
+ const factionOptions=[
+  {id:'both',label:'Horde & Allianz'},
+  {id:'horde',label:'Horde'},
+  {id:'alliance',label:'Allianz'}
+ ].map(option=>'<option value="'+option.id+'" '+(option.id===factionState.mode?'selected':'')+'>'+option.label+'</option>').join('');
  return '<div class="armory-bis-selects">'+
   '<div class="field"><label for="armoryBisSpecSelect">BiS-Spezialisierung vergleichen</label><select id="armoryBisSpecSelect">'+specOptions+'</select></div>'+
   '<div class="field"><label for="armoryBisTrackSelect">Gear-Variante</label><select id="armoryBisTrackSelect" '+(tracks.length<=1?'disabled':'')+'>'+trackOptions+'</select></div>'+
+  '<div class="field"><label for="armoryBisFactionSelect">BiS-Fraktion</label><select id="armoryBisFactionSelect" '+(factionState.restriction?'disabled':'')+'>'+factionOptions+'</select></div>'+
  '</div>';
 }
 function armoryGetBisEntries(profile){
  if(!normalizedModel||!profile.bisSpecId)return [];
- return normalizedModel.bisEntries.filter(entry=>
-  entry.specId===profile.bisSpecId&&entry.gearTrackId===profile.bisTrackId&&
-  (!entry.factionId||entry.factionId===String(profile.factionId||'').toLowerCase())
- );
+ const spec=modelSpecById(profile.bisSpecId);
+ const {mode}=armoryPrepareBisFactionMode(profile,spec);
+ return normalizedModel.bisEntries.filter(entry=>{
+  if(entry.specId!==profile.bisSpecId||entry.gearTrackId!==profile.bisTrackId)return false;
+  const faction=String(entry.factionId||'').toLowerCase();
+  if(!faction)return true;
+  return mode==='both'||faction===mode;
+ });
 }
 function armoryFindModelItem(gearItem){
  if(!normalizedModel)return null;
@@ -2828,6 +2878,7 @@ function armoryRenderCurrentSheet(){
   return;
  }
  armoryUpdateTooltipCache(profile);
+ const bisControls=armoryRenderBisControls(profile);
  const entries=armoryGetBisEntries(profile);
  const background=armorySafeImageUrl(profile.render?.background);
  const foreground=armorySafeImageUrl(profile.render?.foreground);
@@ -2860,7 +2911,7 @@ function armoryRenderCurrentSheet(){
     '</div><div class="armory-sheet-hero-actions">'+armoryLink+
      '<button class="armory-sheet-action" type="button" data-armory-refresh>Aktualisieren</button>'+
     '</div></header>'+
-   '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+armoryRenderBisControls(profile)+'</div>'+
+   '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+bisControls+'</div>'+
     '<div class="armory-paperdoll"><div class="armory-slot-column">'+leftSlots+'</div>'+
      '<div class="armory-character-stage">'+(foreground?'<img src="'+esc(foreground)+'" alt="">':'<div class="stage-empty">⚔</div>')+
       '<span class="stage-caption">'+esc(profile.name)+' · '+esc(classInfo)+'</span></div>'+
@@ -2871,7 +2922,8 @@ function armoryRenderCurrentSheet(){
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Talente · '+esc(profile.activeTalentTree||'Talentbäume')+'</strong></header><div class="armory-info-card-body">'+armoryRenderTalents(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Berufe & Fertigkeiten</strong></header><div class="armory-info-card-body">'+armoryRenderProfessions(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>BiS-Abgleich</strong></header><div class="armory-info-card-body">'+
-     '<div class="armory-empty">'+(entries.length?entries.length+' BiS-Zuordnungen für die gewählte Spezialisierung geladen.':'Für die gewählte Spezialisierung sind im aktuellen Datenstand keine BiS-Zuordnungen hinterlegt.')+'</div>'+
+     '<div class="armory-empty">'+(entries.length?entries.length+' BiS-Zuordnungen für die gewählte Spezialisierung und Fraktionsansicht geladen.':'Für die gewählte Spezialisierung und Fraktionsansicht liegen aktuell keine BiS-Zuordnungen vor.')+'</div>'+
+     '<div class="armory-bis-coverage-note">'+esc(armoryBisFactionCoverageMessage(profile,modelSpecById(profile.bisSpecId)))+'</div>'+
      '<div class="armory-pvp-meta">Der Rang wird direkt am jeweiligen Ausrüstungsslot angezeigt.</div></div></article>'+
    '</div></section>'+
   '</div>';
@@ -2891,10 +2943,17 @@ async function armoryHandleSheetChange(event){
   profile.bisSpecId=event.target.value;
   const spec=modelSpecById(profile.bisSpecId);
   profile.bisTrackId=getCatalogTracks(spec)[0]?.id||'';
+  profile.bisFactionSpecId=profile.bisSpecId;
+  profile.bisFactionMode=armoryBisFactionRestriction(spec)||'both';
   await armoryPersistActiveProfile();
   armoryRenderCurrentSheet();
  }else if(event.target.id==='armoryBisTrackSelect'){
   profile.bisTrackId=event.target.value;
+  await armoryPersistActiveProfile();
+  armoryRenderCurrentSheet();
+ }else if(event.target.id==='armoryBisFactionSelect'){
+  profile.bisFactionMode=event.target.value;
+  profile.bisFactionSpecId=profile.bisSpecId;
   await armoryPersistActiveProfile();
   armoryRenderCurrentSheet();
  }
