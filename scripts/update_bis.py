@@ -491,6 +491,8 @@ def main() -> int:
     parser.add_argument("--validate-catalog-only", action="store_true")
     parser.add_argument("--check-source-access", action="store_true",
                         help="Fetch and parse representative DPS, healer and tank pages without changing the output")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Fetch and validate every catalog page but do not replace the output file")
     args = parser.parse_args()
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -629,6 +631,13 @@ def main() -> int:
             ),
         },
     }
+
+    if args.dry_run:
+        print(
+            f"Dry run validated {len(source_pages)} source pages, {profile_count} faction/spec profiles, "
+            f"{len(all_rows)} rows and {len(items)} distinct items. No output file was changed."
+        )
+        return 0
 
     temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
     temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
