@@ -2369,6 +2369,7 @@ async function loadBisItemMetadata(){
       bisItemMetadataByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLocaleLowerCase(),x]));
       bisMetadataLoaded=true;
       buildItemPool();
+      matrixRaidCache.clear();
       renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
@@ -2376,6 +2377,7 @@ async function loadBisItemMetadata(){
       console.warn('BiS item metadata unavailable:',error);
       bisMetadataLoaded=true;
       buildItemPool();
+      matrixRaidCache.clear();
       renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
@@ -4111,11 +4113,23 @@ $('matrixClassFilters').addEventListener('click',event=>{
   markMatrixPresetDirty();
   handleMatrixClassFilter(button.dataset.matrixClass);
 });
+$('matrixRoleFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-role]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixArchetypeFilter(button.dataset.matrixRole);
+});
 $('matrixSpecFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-spec]');
   if(!button)return;
   markMatrixPresetDirty();
   handleMatrixSpecFilter(button.dataset.matrixSpec);
+});
+$('matrixRaidFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-raid]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixRaidFilter(button.dataset.matrixRaid);
 });
 $('matrixRarityFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-rarity]');
@@ -4135,6 +4149,7 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   $('matrixSearch').value='';
   matrixSelectedClasses=[];
   matrixSelectedSpecs=[];
+  matrixSelectedRaids=[];
   matrixSelectedRarities=[];
   matrixSelectedSlots=[];
   $('matrixRank').value='';
@@ -4146,6 +4161,7 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   renderMatrix();
 });
 renderMatrixPresetOptions();
+initMatrixCollapsiblePanels();
 $('matrixPresetSelect').addEventListener('change',()=>applyMatrixPreset($('matrixPresetSelect').value));
 $('saveMatrixPreset').addEventListener('click',saveCurrentMatrixPreset);
 $('deleteMatrixPreset').addEventListener('click',deleteCurrentMatrixPreset);
