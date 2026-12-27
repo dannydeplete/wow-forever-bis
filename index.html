@@ -2278,6 +2278,7 @@ function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
   const selectedClasses=new Set(matrixSelectedClasses);
   const selectedSpecs=new Set(matrixSelectedSpecs);
+  const selectedRarities=new Set(matrixSelectedRarities);
   const selectedSlots=new Set(matrixSelectedSlots);
   const rankFilter=Number($('matrixRank').value||0);
   const sortKey=$('matrixSort').value||'name';
@@ -2286,11 +2287,14 @@ function renderMatrix(){
   const inSlotScope=row=>!selectedSlots.size||selectedSlots.has(row.slot);
 
   const shown=items.map(item=>{
+    const rarity=matrixItemRarity(item);
     const matches=(itemMap.get(item)||[]).filter(row=>
       inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
       (!rankFilter||Number(row.rank)===rankFilter)
     );
-    if((q&&!item.toLocaleLowerCase().includes(q))||!matches.length)return null;
+    if((q&&!item.toLocaleLowerCase().includes(q))||
+       (selectedRarities.size&&(!selectedRarities.has(rarity)))||
+       !matches.length)return null;
     return {
       item,
       rows:matches,
@@ -2336,12 +2340,20 @@ function renderMatrix(){
     matrixSelectedClasses.length===1?matrixSelectedClasses[0]:matrixSelectedClasses.length+' Klassen';
   const specSummary=matrixSelectedSpecs.length===0?'Alle Specs':
     matrixSelectedSpecs.length===1?matrixSelectedSpecs[0]:matrixSelectedSpecs.length+' Specs';
+  const rarityNames=matrixSelectedRarities.map(id=>MATRIX_RARITIES.find(rarity=>rarity.id===id)?.name).filter(Boolean);
+  const raritySummary=rarityNames.length===0?'Alle Seltenheiten':
+    rarityNames.length===1?rarityNames[0]:rarityNames.length+' Seltenheiten';
   const slotSummary=matrixSelectedSlots.length===0?'Alle Slots':
     matrixSelectedSlots.length===1?matrixSelectedSlots[0]:matrixSelectedSlots.length+' Slots';
-  const filterSummary=[classSummary,specSummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
+  const filterSummary=[classSummary,specSummary,raritySummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
   $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
 
-  let h='<thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
+  const itemColumnWidth=280;
+  const typeColumnWidth=116;
+  const specColumnWidth=54;
+  let h='<colgroup><col class="matrix-col-item" style="width:'+itemColumnWidth+'px"><col class="matrix-col-type" style="width:'+typeColumnWidth+'px">'+
+    shownSpecs.map(()=>'<col class="matrix-col-spec" style="width:'+specColumnWidth+'px">').join('')+
+    '</colgroup><thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
   for(const group of classGroups){
     h+='<th class="matrix-class-head" colspan="'+group.specs.length+'">'+esc(group.label)+'</th>';
   }
@@ -2355,7 +2367,7 @@ function renderMatrix(){
   for(const entry of shown){
     const bySpec={};
     for(const row of entry.rows)bySpec[row.spec]=row;
-    h+='<tr><td><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+esc(entry.item)+'</button></td>';
+    h+='<tr><td class="matrix-item-name-cell"><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+'<span class="matrix-item-name">'+esc(entry.item)+'</span></button></td>';
     const itemType=matrixItemTypeLabel(entry.item);
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
@@ -2368,6 +2380,7 @@ function renderMatrix(){
   if(!shown.length)h+='<tr><td colspan="'+(shownSpecs.length+2)+'"><div class="empty-state">Keine Items passen zu dieser Filterkombination.</div></td></tr>';
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
+  $('matrixTable').style.width=(itemColumnWidth+typeColumnWidth+shownSpecs.length*specColumnWidth)+'px';
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
 }
 function renderSpec(){
