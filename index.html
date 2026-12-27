@@ -766,8 +766,7 @@ function catalogTooltipStatLines(item){
 
   for(const [key,label] of [
     ['strength','Strength'],['agility','Agility'],['stamina','Stamina'],
-    ['intellect','Intellect'],['spirit','Spirit'],['bonus_armor','Bonus Armor'],
-    ['armor_no_mods','Bonus Armor']
+    ['intellect','Intellect'],['spirit','Spirit'],['bonus_armor','Bonus Armor']
   ]){
     const value=raw(key);
     if(value>0)white('+'+rounded(value)+' '+label);
@@ -903,8 +902,7 @@ function catalogCompareStatValues(item){
   put('armor','Armor',detail.armor);
   for(const [key,label] of [
     ['strength','Strength'],['agility','Agility'],['stamina','Stamina'],
-    ['intellect','Intellect'],['spirit','Spirit'],['bonus_armor','Bonus Armor'],
-    ['armor_no_mods','Bonus Armor']
+    ['intellect','Intellect'],['spirit','Spirit'],['bonus_armor','Bonus Armor']
   ])put(key,label,raw(key));
   put('mp5','Mana per 5 sec.',raw('mp5'));
   put('hp5','Health per 5 sec.',raw('hp5'));
@@ -944,7 +942,7 @@ function catalogCompareNumber(value,kind){
 }
 function catalogRenderStatComparison(leftItem,rightItem){
   const left=catalogCompareStatValues(leftItem),right=catalogCompareStatValues(rightItem);
-  const order=['armor','strength','agility','stamina','intellect','spirit','bonus_armor','armor_no_mods','mp5','hp5',
+  const order=['armor','strength','agility','stamina','intellect','spirit','bonus_armor','mp5','hp5',
     'arcane_res','fire_res','frost_res','nature_res','shadow_res','hit','crit','haste','expertise','dodge','parry','block',
     'defense','attack_power','ranged_attack_power','feral_attack_power','spell_damage','healing','arcane_damage','fire_damage',
     'frost_damage','holy_damage','nature_damage','shadow_damage','block_value','spell_piercing','armor_penetration','health','mana',
