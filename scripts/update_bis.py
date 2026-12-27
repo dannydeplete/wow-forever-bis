@@ -21,18 +21,54 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 BASE_URL = "https://www.zockify.com/forever/bis/"
 USER_AGENT = "WoWForeverCasterBiS/1.1 (daily read-only guide refresh)"
 
-SPECS = [
-    {"class_slug": "druid", "spec_slug": "balance", "spec": "Balance Druid", "class": "Druide"},
-    {"class_slug": "shaman", "spec_slug": "elemental", "spec": "Elemental Shaman", "class": "Schamane"},
-    {"class_slug": "priest", "spec_slug": "shadow", "spec": "Shadow Priest", "class": "Priester"},
-    {"class_slug": "mage", "spec_slug": "arcane", "spec": "Arcane Mage", "class": "Magier"},
-    {"class_slug": "mage", "spec_slug": "fire", "spec": "Fire Mage", "class": "Magier"},
-    {"class_slug": "mage", "spec_slug": "frost", "spec": "Frost Mage", "class": "Magier"},
-    {"class_slug": "mage", "spec_slug": "frostfire", "spec": "Frostfire Mage", "class": "Magier"},
-    {"class_slug": "warlock", "spec_slug": "affliction", "spec": "Affliction Warlock", "class": "Hexenmeister"},
-    {"class_slug": "warlock", "spec_slug": "demonology", "spec": "Demonology Warlock", "class": "Hexenmeister"},
-    {"class_slug": "warlock", "spec_slug": "destruction", "spec": "Destruction Warlock", "class": "Hexenmeister"},
-]
+def load_specs(catalog_path: Path) -> list[dict]:
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    classes = {
+        clean(record.get("id")): record
+        for record in catalog.get("classes", [])
+        if clean(record.get("id"))
+    }
+    output: list[dict] = []
+    seen_ids: set[str] = set()
+    seen_sources: set[tuple[str, str]] = set()
+    for spec in catalog.get("specs", []):
+        source = spec.get("bisSource") or {}
+        if source.get("provider") != "zockify":
+            continue
+        spec_id = clean(spec.get("id"))
+        class_id = clean(spec.get("classId"))
+        class_record = classes.get(class_id)
+        class_slug = clean(source.get("classSlug"))
+        spec_slug = clean(source.get("specSlug"))
+        heading = clean(source.get("heading"))
+        if not spec_id or not class_record or not class_slug or not spec_slug or not heading:
+            raise ValueError(f"Incomplete Zockify BiS source mapping for {spec.get('name')!r}")
+        if spec_id in seen_ids:
+            raise ValueError(f"Duplicate BiS spec id in catalog: {spec_id}")
+        source_key = (class_slug, spec_slug)
+        if source_key in seen_sources:
+            raise ValueError(f"Duplicate Zockify BiS URL mapping: {class_slug}/{spec_slug}")
+        if class_slug != class_id:
+            raise ValueError(f"Class slug {class_slug!r} must match catalog class id {class_id!r}")
+        seen_ids.add(spec_id)
+        seen_sources.add(source_key)
+        output.append({
+            "class_id": class_id,
+            "class_slug": class_slug,
+            "class": clean(class_record.get("name")),
+            "spec_id": spec_id,
+            "spec_slug": spec_slug,
+            "spec": clean(spec.get("name")),
+            "heading": heading,
+            "role": clean(spec.get("role")),
+        })
+    if len(output) != 31:
+        raise ValueError(f"Expected 31 curated Zockify BiS builds, found {len(output)}")
+    if len({record["class_id"] for record in output}) != len(classes):
+        raise ValueError("The Zockify BiS catalog does not cover every class")
+    return output
+
+
 FACTIONS = {"Horde": "horde", "Alliance": "alliance"}
 SLOT_LABELS = {
     "head": "Kopf", "neck": "Hals", "shoulder": "Schulter", "shoulders": "Schulter",
@@ -120,16 +156,16 @@ def parse_source_table(soup: BeautifulSoup) -> dict[str, dict[str, str]]:
     return sources
 
 
-def find_section_headings(soup: BeautifulSoup, spec_name: str):
+def find_section_headings(soup: BeautifulSoup, source_heading: str):
     title = None
-    target = key(spec_name + " Raid BiS")
+    target = key(source_heading + " Raid BiS")
     for tag in soup.find_all(["h1", "h2", "h3", "h4"]):
         text = key(tag.get_text(" ", strip=True))
-        if target in text or (key(spec_name) in text and "raid bis" in text):
+        if target in text or (key(source_heading) in text and "raid bis" in text):
             title = tag
             break
     if title is None:
-        raise ValueError(f"Spec heading not found: {spec_name} Raid BiS")
+        raise ValueError(f"Spec heading not found: {source_heading} Raid BiS")
 
     where = next(
         (tag for tag in soup.find_all(["h1", "h2", "h3", "h4", "h5", "strong", "b"])
@@ -217,7 +253,7 @@ def fetch_page(session: requests.Session, url: str) -> str:
 def parse_page(html: str, faction: str, spec_def: dict) -> tuple[list[dict], list[str], str]:
     soup = BeautifulSoup(html, "html.parser")
     source_map = parse_source_table(soup)
-    ranked = parse_ranked_items(soup, spec_def["spec"], source_map)
+    ranked = parse_ranked_items(soup, spec_def["heading"], source_map)
     source_url = (
         f"{BASE_URL}?class={spec_def['class_slug']}&faction={FACTIONS[faction]}"
         f"&phase=raid&spec={spec_def['spec_slug']}"
@@ -235,11 +271,22 @@ def parse_page(html: str, faction: str, spec_def: dict) -> tuple[list[dict], lis
             item_id = meta.get("itemId", "")
             item_url = f"https://www.wowhead.com/forever/item={item_id}" if item_id else ""
             output.append({
-                "faction": faction, "class": spec_def["class"], "classSlug": spec_def["class_slug"],
-                "spec": spec_def["spec"], "slot": slot, "rank": rank, "item": item,
-                "note": note, "source": source_url, "dropSource": meta.get("dropSource", ""),
-                "dropDetails": meta.get("dropDetails", ""), "icon": meta.get("icon", ""),
-                "itemId": item_id, "itemUrl": item_url,
+                "faction": faction,
+                "class": spec_def["class"],
+                "classSlug": spec_def["class_slug"],
+                "spec": spec_def["spec"],
+                "specId": spec_def["spec_id"],
+                "role": spec_def["role"],
+                "slot": slot,
+                "rank": rank,
+                "item": item,
+                "note": note,
+                "source": source_url,
+                "dropSource": meta.get("dropSource", ""),
+                "dropDetails": meta.get("dropDetails", ""),
+                "icon": meta.get("icon", ""),
+                "itemId": item_id,
+                "itemUrl": item_url,
             })
 
     unique_items = len({row["item"] for row in output})
@@ -260,15 +307,18 @@ def extract_source_update_date(html: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="data/current.json")
+    parser.add_argument("--catalog", default="data/class-spec-catalog.json")
     parser.add_argument("--delay", type=float, default=1.0)
     args = parser.parse_args()
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    spec_definitions = load_specs(Path(args.catalog))
 
     session = requests.Session()
     session.headers.update({
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en-US,en;q=0.9",
     })
 
     all_rows: list[dict] = []
@@ -277,7 +327,7 @@ def main() -> int:
     update_dates: list[str] = []
     failures: list[str] = []
 
-    jobs = [(faction, spec) for faction in FACTIONS for spec in SPECS]
+    jobs = [(faction, spec) for faction in FACTIONS for spec in spec_definitions]
     for index, (faction, spec_def) in enumerate(jobs, start=1):
         url = (
             f"{BASE_URL}?class={spec_def['class_slug']}&faction={FACTIONS[faction]}"
@@ -289,21 +339,42 @@ def main() -> int:
             rows, order, canonical_url = parse_page(html, faction, spec_def)
             all_rows.extend(rows)
             slot_order[f"{faction}|{spec_def['spec']}"] = order
-            source_pages.append({"faction": faction, "spec": spec_def["spec"], "url": canonical_url})
+            source_pages.append({
+                "faction": faction,
+                "class": spec_def["class"],
+                "spec": spec_def["spec"],
+                "specId": spec_def["spec_id"],
+                "url": canonical_url,
+            })
             update_dates.append(extract_source_update_date(html))
         except Exception as exc:
             failures.append(f"{faction} / {spec_def['spec']}: {exc}")
+            print(f"  ERROR: {exc}", file=sys.stderr, flush=True)
         if index < len(jobs):
             time.sleep(max(0.0, args.delay))
 
+    expected_pages = len(jobs)
     if failures:
-        print("Refresh aborted; existing data file was not changed:", file=sys.stderr)
+        print(
+            f"Refresh aborted; {len(failures)} of {expected_pages} source pages failed. "
+            "Existing data file was not changed:",
+            file=sys.stderr,
+        )
         for failure in failures:
             print(" - " + failure, file=sys.stderr)
         return 2
-    if len(all_rows) < 500:
-        print(f"Refresh aborted: only {len(all_rows)} rows were parsed.", file=sys.stderr)
+    if len(source_pages) != expected_pages:
+        print(
+            f"Refresh aborted: expected {expected_pages} validated pages, got {len(source_pages)}.",
+            file=sys.stderr,
+        )
         return 3
+    if len(all_rows) < expected_pages * 25:
+        print(
+            f"Refresh aborted: only {len(all_rows)} rows were parsed from {expected_pages} pages.",
+            file=sys.stderr,
+        )
+        return 4
 
     parsed_dates = []
     for value in update_dates:
@@ -314,8 +385,9 @@ def main() -> int:
     source_updated = max(parsed_dates).strftime("%B %d, %Y") if parsed_dates else "not exposed by source pages"
 
     now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-    specs = [spec["spec"] for spec in SPECS]
+    specs = [spec["spec"] for spec in spec_definitions]
     items = sorted({row["item"] for row in all_rows}, key=str.casefold)
+    classes = sorted({spec["class"] for spec in spec_definitions}, key=str.casefold)
     payload = {
         "data": all_rows,
         "specs": specs,
@@ -325,15 +397,21 @@ def main() -> int:
         "meta": {
             "provider": "Zockify WoW Forever BiS lists",
             "phase": "Raid Phase 1",
-            "scope": "Ranged Caster DPS",
+            "scope": "All class/spec Raid BiS builds",
             "updatedAt": now,
             "sourceUpdatedAt": source_updated,
             "factionsAvailable": list(FACTIONS),
+            "classCount": len(classes),
+            "classNames": classes,
             "specCount": len(specs),
             "rowCount": len(all_rows),
             "itemCount": len(items),
             "sourcePages": source_pages,
-            "notes": "Top three listed choices per slot. For rings and trinkets the first two entries form the recommended pair.",
+            "notes": (
+                "Top three listed choices per slot for all class/spec builds and both factions. "
+                "For rings and trinkets the first two entries form the recommended pair. "
+                "Healer and tank lists preserve their source-specific roles."
+            ),
         },
     }
 
@@ -343,7 +421,7 @@ def main() -> int:
     temporary_path.replace(output_path)
     print(
         f"Updated {output_path}: {len(all_rows)} rows, {len(items)} items, "
-        f"{len(specs)} specs, {len(FACTIONS)} factions"
+        f"{len(specs)} BiS builds, {len(classes)} classes, {len(FACTIONS)} factions"
     )
     return 0
 
