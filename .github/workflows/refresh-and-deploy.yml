@@ -43,7 +43,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_data_model.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py
 
       - name: Refresh BiS data (keep previous JSON if source parsing fails)
         id: refresh
@@ -71,8 +71,17 @@ jobs:
       - name: Build lightweight BiS item metadata
         run: python scripts/build_bis_item_metadata.py --bis data/current.json --output data/bis-items.json
 
+      - name: Import WoWSims gear presets
+        id: wowsims
+        continue-on-error: true
+        run: python scripts/build_wowsims_presets.py --output data/wowsims-presets.json
+
+      - name: Report WoWSims preset fallback
+        if: steps.wowsims.outcome == 'failure'
+        run: echo "::warning::WoWSims presets could not be refreshed. The normalized model will be built without the new preset snapshot."
+
       - name: Build normalized data model
-        run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --output data/model.json
+        run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --wowsims-presets data/wowsims-presets.json --output data/model.json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
