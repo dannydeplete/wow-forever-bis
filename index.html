@@ -594,6 +594,76 @@ body.matrix-item-dialog-open{overflow:hidden}
 @media(max-width:820px){.armory-workspace{grid-template-columns:1fr}.armory-character-list{grid-template-columns:repeat(2,minmax(0,1fr))}.armory-saved-panel{order:0}.armory-sheet-area{order:1}.armory-paperdoll{grid-template-columns:1fr 1fr}.armory-character-stage{grid-column:1/-1;grid-row:1;height:clamp(260px,42vw,390px);min-height:260px}.armory-character-stage img{object-position:center 54%}.armory-slot-column{grid-row:2}.armory-slot{min-height:96px}}
 @media(max-width:620px){.armory-import-grid{grid-template-columns:1fr}.armory-import-toggle{gap:7px}.armory-import-toggle-copy small{max-width:34ch}.armory-cache-badge{font-size:8px;padding:4px 6px}.armory-api-row{grid-template-columns:1fr}.armory-api-row .btn{width:100%}.armory-name-search-row{grid-template-columns:1fr}.armory-search-results{grid-template-columns:1fr}.armory-sheet-hero{padding:13px;gap:10px;min-height:145px}.armory-portrait{width:82px;height:110px}.armory-sheet-hero-actions{display:grid}.armory-sheet-action{font-size:8px;padding:6px}.armory-sheet-section{padding:10px}.armory-paperdoll{grid-template-columns:1fr 1fr;gap:5px}.armory-slot{min-height:94px;padding:6px 7px}.armory-slot-content{grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:clamp(60px,19cqi,72px)}.armory-slot .catalog-item-button{grid-template-columns:clamp(52px,18cqi,68px) minmax(0,1fr);min-height:clamp(60px,19cqi,72px)}.armory-slot .catalog-row-icon,.armory-slot .catalog-row-icon-fallback{width:clamp(52px,18cqi,68px);height:clamp(52px,18cqi,68px);flex-basis:clamp(52px,18cqi,68px)}.armory-slot .catalog-item-button .catalog-item-label{font-size:clamp(15px,4.4cqi,18px)}.armory-slot-text{gap:3px}.armory-slot-enchant{font-size:clamp(11px,3.3cqi,13px)}.armory-slot-rank{font-size:clamp(15px,4cqi,18px);padding:5px 8px}.armory-slot-footer{align-items:center}.armory-character-stage{height:clamp(220px,62vw,300px);min-height:220px}.armory-character-stage img{object-position:center 54%}.armory-sheet-grid{grid-template-columns:1fr}.armory-professions{grid-template-columns:1fr}.armory-character-list{grid-template-columns:1fr}.armory-bis-selects{display:grid;grid-template-columns:1fr;width:100%}.armory-bis-selects .field,.armory-bis-selects select{width:100%;max-width:none}}
 
+
+/* Shorter paper doll stage with slot elements scaled to the available column height. */
+@media(min-width:821px){
+ .armory-paperdoll{
+  --armory-paperdoll-height:clamp(660px,80vh,800px);
+  align-items:stretch;
+ }
+ .armory-slot-column{
+  display:flex;
+  flex-direction:column;
+  align-content:stretch;
+  gap:6px;
+  height:var(--armory-paperdoll-height);
+  min-height:0;
+ }
+ .armory-slot{
+  flex:1 1 0;
+  min-height:0;
+  container-type:size;
+  overflow:hidden;
+  padding:5px 7px;
+ }
+ .armory-slot-head{
+  flex:0 0 auto;
+  padding-bottom:clamp(2px,.55cqh,4px);
+ }
+ .armory-slot-label{font-size:clamp(9px,1.9cqh,12px)}
+ .armory-slot-armor-class{font-size:clamp(10px,2.1cqh,14px)}
+ .armory-slot-body{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  justify-content:center;
+  min-height:0;
+  padding-top:clamp(2px,.7cqh,5px);
+ }
+ .armory-slot-content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(5px,1.2cqi,10px);
+  min-height:0;
+  height:100%;
+ }
+ .armory-slot .catalog-item-button{
+  grid-template-columns:clamp(40px,72cqh,58px) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(6px,1.6cqi,10px);
+  min-height:0;
+  height:100%;
+ }
+ .armory-slot .catalog-row-icon,
+ .armory-slot .catalog-row-icon-fallback{
+  width:clamp(40px,72cqh,58px);
+  height:clamp(40px,72cqh,58px);
+  flex-basis:clamp(40px,72cqh,58px);
+ }
+ .armory-slot .catalog-item-button .catalog-item-label{
+  font-size:clamp(13px,2.5cqh,18px);
+  line-height:1.12;
+ }
+ .armory-slot-text{gap:clamp(2px,.55cqh,4px)}
+ .armory-slot-enchant{font-size:clamp(10px,1.7cqh,13px);line-height:1.15}
+ .armory-slot-rank{
+  padding:clamp(3px,.7cqh,6px) clamp(6px,1.2cqi,11px);
+  font-size:clamp(13px,2.7cqh,20px);
+ }
+ .armory-slot-empty-row{flex:1;min-height:0;padding-top:3px}
+ .armory-character-stage{height:var(--armory-paperdoll-height);min-height:0}
+}
 </style>
 </head>
 <body>
