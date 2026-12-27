@@ -266,21 +266,6 @@ async function fetchArmoryPage(url) {
   return response.text();
 }
 
-async function cachedJson(request, ttlSeconds, ctx, loader) {
-  const cache = globalThis.caches?.default;
-  const cacheRequest = new Request(request.url, { method: "GET" });
-  if (cache) {
-    const cached = await cache.match(cacheRequest);
-    if (cached) {
-      const body = await cached.json();
-      return json(body, 200, { "Cache-Control": "public, max-age=" + ttlSeconds });
-    }
-  }
-  const body = await loader();
-  const response = json(body, 200, { "Cache-Control": "public, max-age=" + ttlSeconds });
-  if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheRequest, response.clone()));
-  return response;
-}
 
 export async function searchArmory(regionInput, query) {
   const region = regionValue(regionInput);
@@ -335,18 +320,14 @@ export default {
       if (url.pathname === "/search") {
         const region = regionValue(url.searchParams.get("region"));
         const query = clean(url.searchParams.get("q"));
-        const key = "search:" + region + ":" + query.toLowerCase();
-        return await cachedJson(request, 300, ctx, async () => ({
-          region, query, results: await searchArmory(region, query),
-        }));
+        const results = await searchArmory(region, query);
+        return json({ region, query, results });
       }
       if (url.pathname === "/profile") {
         const region = regionValue(url.searchParams.get("region"));
         const slug = clean(url.searchParams.get("slug"));
-        const key = "profile:" + region + ":" + slug.toLowerCase();
-        return await cachedJson(request, 900, ctx, async () => ({
-          profile: await loadArmoryCharacter(region, slug),
-        }));
+        const profile = await loadArmoryCharacter(region, slug);
+        return json({ profile });
       }
       return json({ error: "Unbekannte Route. Nutze /health, /search?region=eu&q=Name oder /profile?region=eu&slug=forename-surname." }, 404);
     } catch (error) {
