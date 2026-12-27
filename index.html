@@ -414,6 +414,52 @@ body.matrix-item-dialog-open{overflow:hidden}
 @media(max-width:720px){.gear-slot-grid{grid-template-columns:1fr}.gear-summary-grid{grid-template-columns:1fr 1fr}.gear-setup{grid-template-columns:1fr}.gear-profile-actions{grid-column:auto}.gear-profile-actions .btn{width:100%}}
 @media(max-width:420px){.gear-summary-grid{grid-template-columns:1fr 1fr}.gear-item-row{grid-template-columns:25px minmax(0,1fr) auto;gap:6px;padding:7px}.gear-item-row .catalog-item-button{font-size:10px}.gear-owned{font-size:9px}}
 
+
+/* Loot priorities: source-first raid planning based on verified item-source records. */
+.gear-loot-planning{margin-top:22px;padding-top:18px;border-top:1px solid #2c3b4c}
+.gear-loot-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}
+.gear-loot-section-head h3{margin:0;color:#e5edf6;font-size:15px}
+.gear-loot-section-head p{margin:5px 0 0;color:#91a1b2;font-size:11px;line-height:1.45}
+.gear-loot-controls{display:flex;gap:9px;min-width:min(390px,48%)}
+.gear-loot-controls .field{flex:1;min-width:0}
+.gear-loot-controls label{font-size:9px}
+.gear-loot-controls select{min-width:0;width:100%}
+.gear-loot-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.gear-loot-summary-card{padding:10px 12px;border:1px solid #2d3e50;border-radius:9px;background:#111b26}
+.gear-loot-summary-card strong{display:block;color:#f0d18e;font-size:18px;line-height:1.15;font-variant-numeric:tabular-nums}
+.gear-loot-summary-card span{display:block;margin-top:4px;color:#9eacbd;font-size:10px}
+.gear-loot-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.gear-loot-target{overflow:hidden;border:1px solid #344456;border-radius:10px;background:#101923}
+.gear-loot-target-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#1a2735;border-bottom:1px solid #2d3d4d}
+.gear-loot-target-title{display:flex;align-items:center;gap:8px;min-width:0}
+.gear-loot-target-title strong{display:block;color:#e6edf5;font-size:12px;line-height:1.3}
+.gear-loot-target-title small{display:block;margin-top:3px;color:#91a1b2;font-size:9px}
+.gear-loot-kind{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:3px 6px;border:1px solid #566477;border-radius:5px;background:#202e3d;color:#b9c9d8;font-size:8px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.gear-loot-kind.boss{border-color:#80673b;background:#382d1c;color:#f3d48f}
+.gear-loot-target-count{text-align:right;white-space:nowrap;color:#aab8c7;font-size:9px}
+.gear-loot-target-count strong{display:block;color:#f0d18e;font-size:15px}
+.gear-loot-target-link{color:#9fc4ff;text-decoration:none;font-size:9px;white-space:nowrap}
+.gear-loot-target-link:hover{text-decoration:underline}
+.gear-loot-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 11px;border-bottom:1px solid #202c38}
+.gear-loot-item:last-child{border-bottom:0}
+.gear-loot-item-main{min-width:0}
+.gear-loot-item .catalog-item-button{width:100%;min-width:0;gap:7px;font-size:11px}
+.gear-loot-item .catalog-row-icon,.gear-loot-item .catalog-row-icon-fallback{width:27px;height:27px;flex-basis:27px}
+.gear-loot-item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:4px 0 0 34px;color:#91a1b2;font-size:9px;line-height:1.35}
+.gear-loot-rank{padding:2px 5px;border-radius:5px;font-weight:850}
+.gear-loot-rank.r1{background:#163b2d;color:#8de4bd}
+.gear-loot-rank.r2{background:#403219;color:#f5cf7a}
+.gear-loot-rank.r3{background:#402522;color:#f1a39c}
+.gear-loot-goal{color:#c3d0dd}
+.gear-loot-chance{color:#8de4bd}
+.gear-loot-item-source{align-self:center;color:#9fc4ff;text-decoration:none;font-size:9px;white-space:nowrap}
+.gear-loot-item-source:hover{text-decoration:underline}
+.gear-loot-empty{padding:14px;border:1px solid #344558;border-radius:9px;background:#111b26;color:#9eacbd;font-size:11px;line-height:1.55}
+.gear-item-position{display:inline-block;margin-left:4px;color:#91a1b2;font-size:8px;font-weight:700}
+.gear-slot-state.pair{color:#f0d18e}
+@media(max-width:900px){.gear-loot-section-head{display:block}.gear-loot-controls{max-width:520px;min-width:0;margin-top:10px}.gear-loot-group-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.gear-loot-controls{display:grid;grid-template-columns:1fr}.gear-loot-summary{grid-template-columns:1fr 1fr}.gear-loot-target-head{padding:9px}.gear-loot-item{grid-template-columns:minmax(0,1fr) auto;padding:7px}.gear-loot-target-title strong{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -519,6 +565,17 @@ body.matrix-item-dialog-open{overflow:hidden}
    <div class="gear-profile-status" id="gearProfileStatus" role="status" aria-live="polite">Lege einen Charakter an, um deinen Gear-Fortschritt zu verfolgen.</div>
    <div id="gearProgressSummary"></div>
    <div id="gearProgressContent"><div class="empty-state">Wähle eine Klasse und Spezialisierung und speichere deinen Charakter.</div></div>
+   <section class="gear-loot-planning" aria-labelledby="gearLootHeading">
+    <div class="gear-loot-section-head">
+     <div><h3 id="gearLootHeading">Loot-Priorisierung</h3><p>Offene BiS-Ziele nach Boss, Dropquelle, Quest und Händler. Sortiert nach dem möglichen Gear-Fortschritt.</p></div>
+     <div class="gear-loot-controls">
+      <div class="field"><label for="gearLootFilter">Quellen filtern</label><select id="gearLootFilter"><option value="all">Alle Quellen</option><option value="boss">Nur bestätigte Bossdrops</option><option value="drop">Weitere Dropquellen</option><option value="other">Quests, Händler & Berufe</option></select></div>
+      <div class="field"><label for="gearLootSort">Sortieren nach</label><select id="gearLootSort"><option value="priority">Höchste Priorität</option><option value="count">Meiste offene Items</option><option value="name">Name A–Z</option></select></div>
+     </div>
+    </div>
+    <div id="gearLootSummary"></div>
+    <div id="gearLootTargets"><div class="gear-empty-note">Lade einen Charakter, um die nächsten Loot-Ziele zu sehen.</div></div>
+   </section>
   </div>
  </div>
 </section>
@@ -961,6 +1018,191 @@ function deleteGearPlannerProfile(){
   $('gearProfileStatus').textContent=profile?'Profil „'+profile.name+'“ gelöscht.':'Profil gelöscht.';
   renderGearPlanner();
 }
+function gearIsRecommendedPair(group){
+  if(!['finger','trinket'].includes(group.slotId))return false;
+  const pairNote=entry=>/empfohlenes paar:\s*position\s*1\s*\+\s*2/i.test(String(entry.note||''));
+  return group.entries.some(entry=>entry.rank===1&&pairNote(entry))&&
+    group.entries.some(entry=>entry.rank===2&&pairNote(entry));
+}
+function gearSourceFactionAllowed(source,faction){
+  const extra=String(source.extra||'').toLocaleLowerCase();
+  const current=String(faction||'').toLocaleLowerCase();
+  if(extra.includes('both'))return true;
+  if(current==='horde'&&extra.includes('alliance')&&!extra.includes('horde'))return false;
+  if(current==='alliance'&&extra.includes('horde')&&!extra.includes('alliance'))return false;
+  return true;
+}
+function gearLootKindLabel(source){
+  const kind=String(source.kind||'').toLocaleLowerCase();
+  const extra=String(source.extra||'').toLocaleLowerCase();
+  if(kind==='drop'&&extra==='boss')return 'Boss';
+  if(kind==='drop'&&extra.includes('rare elite'))return 'Rare Elite';
+  if(kind==='drop'&&extra.includes('elite'))return 'Elite';
+  return ({
+    drop:'Drop',quest:'Quest',vendor:'Händler',crafted:'Beruf',
+    pvp:'PvP',container:'Behälter',object:'Objekt',rep:'Ruf'
+  })[kind]||'Quelle';
+}
+function gearLootCategory(source){
+  const kind=String(source.kind||'').toLocaleLowerCase();
+  const extra=String(source.extra||'').toLocaleLowerCase();
+  if(kind==='drop'&&extra==='boss')return 'boss';
+  if(kind==='drop')return 'drop';
+  return 'other';
+}
+function gearBuildLootCandidates(groups,owned){
+  const candidates=[];
+  for(const group of groups){
+    const isPair=gearIsRecommendedPair(group);
+    const ownedEntries=group.entries.filter(entry=>owned.has(String(entry.itemId)));
+    const ownedCount=ownedEntries.length;
+    const bestOwnedRank=ownedEntries.length?Math.min(...ownedEntries.map(entry=>Number(entry.rank)||99)):Infinity;
+    if(isPair){
+      const rank1=group.entries.find(entry=>entry.rank===1);
+      const rank2=group.entries.find(entry=>entry.rank===2);
+      const rank3=group.entries.find(entry=>entry.rank===3);
+      const hasRank1=Boolean(rank1&&owned.has(String(rank1.itemId)));
+      const hasRank2=Boolean(rank2&&owned.has(String(rank2.itemId)));
+      const hasRank3=Boolean(rank3&&owned.has(String(rank3.itemId)));
+      if(rank1&&!hasRank1)candidates.push({
+        entry:rank1,group,priorityOrder:ownedCount<2?0:1,
+        goal:ownedCount<2?'Paarposition 1 ergänzen':'BiS-Paar verbessern',
+        priorityLabel:ownedCount<2?'Paar vervollständigen':'Upgrade'
+      });
+      if(rank2&&!hasRank2)candidates.push({
+        entry:rank2,group,priorityOrder:ownedCount<2?0:1,
+        goal:ownedCount<2?'Paarposition 2 ergänzen':'BiS-Paar verbessern',
+        priorityLabel:ownedCount<2?'Paar vervollständigen':'Upgrade'
+      });
+      if(rank3&&!hasRank3&&!hasRank2&&ownedCount<2)candidates.push({
+        entry:rank3,group,priorityOrder:3,
+        goal:'Alternative für die zweite Position',
+        priorityLabel:'Alternative'
+      });
+      continue;
+    }
+    for(const entry of group.entries){
+      if(owned.has(String(entry.itemId)))continue;
+      if(bestOwnedRank!==Infinity&&Number(entry.rank)>=bestOwnedRank)continue;
+      const noOwned=ownedCount===0;
+      candidates.push({
+        entry,group,
+        priorityOrder:noOwned?(entry.rank===1?0:3):1,
+        goal:noOwned?(entry.rank===1?'Neuen Slot schließen':'Alternative für offenen Slot'):'Vorhandenen Slot verbessern',
+        priorityLabel:noOwned?(entry.rank===1?'Neuer Slot':'Alternative'):'Upgrade'
+      });
+    }
+  }
+  return candidates;
+}
+function gearLootSourceRecords(candidate,faction){
+  const item=normalizedModel.items.find(record=>record.id===candidate.entry.itemId);
+  const detail=item?.tooltip||{};
+  const structured=(Array.isArray(detail.sources)?detail.sources:[]).filter(source=>gearSourceFactionAllowed(source,faction));
+  if(structured.length)return structured;
+  const fallback=detail.sourceSummary||item?.sourceSummary||'Fundortdaten nicht hinterlegt';
+  return [{kind:'unknown',name:fallback,zone:'',extra:'',wowhead:detail.wowhead||item?.wowheadUrl||''}];
+}
+function renderGearLootPlan(profile,candidates){
+  const summary=$('gearLootSummary'),targetHost=$('gearLootTargets');
+  if(!summary||!targetHost)return;
+  if(!profile||!normalizedModel){
+    summary.innerHTML='';
+    targetHost.innerHTML='<div class="gear-loot-empty">Lade einen Charakter, um offene BiS-Items und ihre Fundorte nach Boss bzw. Lootquelle zu gruppieren.</div>';
+    return;
+  }
+  const grouped=new Map();
+  for(const candidate of candidates){
+    const item=normalizedModel.items.find(record=>record.id===candidate.entry.itemId);
+    const name=item?.name||catalogItemName(candidate.entry.itemId);
+    for(const source of gearLootSourceRecords(candidate,profile.faction||activeFaction)){
+      const category=gearLootCategory(source);
+      const sourceName=String(source.name||'Unbekannte Quelle').trim();
+      const zone=String(source.zone||'').trim();
+      const key=[category,source.kind||'unknown',sourceName.toLocaleLowerCase(),zone.toLocaleLowerCase()].join('|');
+      if(!grouped.has(key)){
+        grouped.set(key,{
+          key,category,kind:source.kind||'unknown',type:gearLootKindLabel(source),
+          name:sourceName,zone,extra:source.extra||'',wowhead:source.wowhead||'',
+          candidates:[]
+        });
+      }
+      const target=grouped.get(key);
+      const already=target.candidates.some(value=>value.entry.id===candidate.entry.id);
+      if(!already)target.candidates.push({...candidate,itemName:name,source});
+    }
+  }
+  let targets=[...grouped.values()];
+  const filter=$('gearLootFilter')?.value||'all';
+  const sort=$('gearLootSort')?.value||'priority';
+  if(filter!=='all')targets=targets.filter(target=>target.category===filter);
+  targets.forEach(target=>{
+    target.candidates.sort((a,b)=>
+      a.priorityOrder-b.priorityOrder||
+      a.entry.rank-b.entry.rank||
+      a.itemName.localeCompare(b.itemName)
+    );
+    target.priorityOrder=Math.min(...target.candidates.map(item=>item.priorityOrder));
+    target.uniqueItems=new Set(target.candidates.map(item=>item.entry.itemId)).size;
+    target.affectedSlots=new Set(target.candidates.map(item=>item.group.slotId)).size;
+  });
+  targets.sort((a,b)=>{
+    if(sort==='count')return b.uniqueItems-a.uniqueItems||a.priorityOrder-b.priorityOrder||a.name.localeCompare(b.name);
+    if(sort==='name')return a.name.localeCompare(b.name)||a.zone.localeCompare(b.zone);
+    return a.priorityOrder-b.priorityOrder||b.uniqueItems-a.uniqueItems||a.name.localeCompare(b.name);
+  });
+  const allTargets=[...grouped.values()];
+  const bossTargets=allTargets.filter(target=>target.category==='boss');
+  const uniqueCandidateItems=new Set(candidates.map(candidate=>candidate.entry.itemId));
+  summary.innerHTML='<div class="gear-loot-summary">'+
+    '<div class="gear-loot-summary-card"><strong>'+uniqueCandidateItems.size+'</strong><span>Offene Upgrade-Items</span></div>'+
+    '<div class="gear-loot-summary-card"><strong>'+bossTargets.length+'</strong><span>Bestätigte Boss-Ziele</span></div>'+
+    '<div class="gear-loot-summary-card"><strong>'+allTargets.length+'</strong><span>Lootquellen insgesamt</span></div>'+
+    '</div>';
+  if(!targets.length){
+    targetHost.innerHTML=candidates.length
+      ?'<div class="gear-loot-empty">Für diesen Filter sind keine offenen Loot-Ziele vorhanden.</div>'
+      :'<div class="gear-loot-empty">Alle aktuell erfassten BiS-Ziele sind abgedeckt. Es gibt für diesen Charakter keine offenen Upgrade-Items.</div>';
+    return;
+  }
+  const cards=targets.map(target=>{
+    const targetItems=target.candidates.map(candidate=>{
+      const entry=candidate.entry;
+      const item=normalizedModel.items.find(record=>record.id===entry.itemId);
+      const itemName=item?.name||candidate.itemName;
+      const source=candidate.source||{};
+      const chance=source.chance!==undefined&&source.chance!==null
+        ?'<span class="gear-loot-chance">'+esc(Number(source.chance).toFixed(2))+'% Dropchance</span>'
+        :'';
+      const sourceUrl=source.wowhead&&/^https?:\/\//i.test(source.wowhead)
+        ?'<a class="gear-loot-item-source" href="'+esc(source.wowhead)+'" target="_blank" rel="noopener">Quelle ↗</a>'
+        :'';
+      return '<div class="gear-loot-item">'+
+        '<div class="gear-loot-item-main">'+catalogItemNameButton(entry.itemId,itemName)+
+          '<div class="gear-loot-item-meta">'+
+            '<span class="gear-loot-rank r'+entry.rank+'">Rang '+entry.rank+'</span>'+
+            '<span>'+esc(candidate.group.slotName)+'</span>'+
+            '<span class="gear-loot-goal">'+esc(candidate.goal)+'</span>'+chance+
+          '</div>'+
+        '</div>'+sourceUrl+
+      '</div>';
+    }).join('');
+    const badgeClass=target.category==='boss'?' boss':'';
+    const targetName=target.wowhead&&/^https?:\/\//i.test(target.wowhead)
+      ?'<a class="gear-loot-target-link" href="'+esc(target.wowhead)+'" target="_blank" rel="noopener">Wowhead ↗</a>'
+      :'';
+    const zone=target.zone?'<small>'+esc(target.zone)+'</small>':'<small>Gebiet nicht hinterlegt</small>';
+    const targetExtra=target.extra&&target.category!=='boss'?' · '+esc(target.extra):'';
+    return '<article class="gear-loot-target">'+
+      '<header class="gear-loot-target-head">'+
+        '<div class="gear-loot-target-title"><span class="gear-loot-kind'+badgeClass+'">'+esc(target.type)+'</span>'+
+          '<div><strong>'+esc(target.name)+'</strong>'+zone+'</div>'+targetName+'</div>'+
+        '<div class="gear-loot-target-count"><strong>'+target.uniqueItems+'</strong>Item(s)<br><span>'+target.affectedSlots+' Slot(s)'+targetExtra+'</span></div>'+
+      '</header>'+targetItems+
+    '</article>';
+  }).join('');
+  targetHost.innerHTML='<div class="gear-loot-group-grid">'+cards+'</div>';
+}
 function renderGearPlanner(){
   const summary=$('gearProgressSummary'),content=$('gearProgressContent');
   if(!summary||!content)return;
@@ -968,12 +1210,13 @@ function renderGearPlanner(){
   if(!normalizedModel||!profile){
     summary.innerHTML='';
     content.innerHTML='<div class="gear-empty-note">Wähle eine Klasse und Spezialisierung, gib deinem Charakter einen Namen und speichere ihn. Danach kannst du pro Slot markieren, welche der empfohlenen BiS-Optionen du bereits besitzt.</div>';
+    renderGearLootPlan(null,[]);
     return;
   }
   const spec=modelSpecById($('gearSpecSelect').value);
   const trackId=$('gearTrackSelect').value;
-  if(!spec||!trackId){summary.innerHTML='';content.innerHTML='<div class="gear-empty-note">Für diese Spezialisierung ist keine Gear-Variante verfügbar.</div>';return;}
-  const factionId=String(activeFaction||'Horde').toLocaleLowerCase();
+  if(!spec||!trackId){summary.innerHTML='';content.innerHTML='<div class="gear-empty-note">Für diese Spezialisierung ist keine Gear-Variante verfügbar.</div>';renderGearLootPlan(null,[]);return;}
+  const factionId=String(profile.faction||activeFaction||'Horde').toLocaleLowerCase();
   const entries=normalizedModel.bisEntries.filter(entry=>
     entry.specId===spec.id&&entry.gearTrackId===trackId&&(!entry.factionId||entry.factionId===factionId)
   );
@@ -983,6 +1226,7 @@ function renderGearPlanner(){
       ?'Für diese Spezialisierung sind noch keine BiS-Daten veröffentlicht.'
       :'Für diese Gear-Variante liegen aktuell keine BiS-Zuordnungen vor.';
     content.innerHTML='<div class="gear-empty-note"><strong>'+esc(spec.name)+'</strong><br>'+esc(status)+' Sobald verlässliche BiS-Daten verfügbar sind, erscheinen die Slots hier automatisch. Dein Charakterprofil bleibt gespeichert.</div>';
+    renderGearLootPlan(profile,[]);
     return;
   }
   const slotOrder=new Map((normalizedModel.slots||[]).map(slot=>[slot.id,Number(slot.order)||0]));
@@ -998,34 +1242,53 @@ function renderGearPlanner(){
   })).sort((a,b)=>(slotOrder.get(a.slotId)??999)-(slotOrder.get(b.slotId)??999)||a.slotName.localeCompare(b.slotName));
 
   const owned=new Set(profile.ownedItemIds.map(String));
-  const filledSlots=groups.filter(group=>group.entries.some(entry=>owned.has(String(entry.itemId))));
-  const bis1Slots=groups.filter(group=>group.entries.some(entry=>entry.rank===1&&owned.has(String(entry.itemId))));
-  const totalSlots=groups.length,filledCount=filledSlots.length,bis1Count=bis1Slots.length;
-  const percent=totalSlots?Math.round(filledCount/totalSlots*100):0;
+  const progress=groups.map(group=>{
+    const pair=gearIsRecommendedPair(group);
+    const ownedEntries=group.entries.filter(entry=>owned.has(String(entry.itemId)));
+    const exactCount=pair
+      ?[1,2].filter(rank=>ownedEntries.some(entry=>entry.rank===rank)).length
+      :(ownedEntries.some(entry=>entry.rank===1)?1:0);
+    const capacity=pair?2:1;
+    const filled=Math.min(capacity,pair?ownedEntries.length:(ownedEntries.length?1:0));
+    const bestOwned=ownedEntries.slice().sort((a,b)=>a.rank-b.rank)[0]||null;
+    return {...group,pair,ownedEntries,exactCount,capacity,filled,bestOwned};
+  });
+  const totalPositions=progress.reduce((sum,group)=>sum+group.capacity,0);
+  const filledPositions=progress.reduce((sum,group)=>sum+group.filled,0);
+  const exactBisPositions=progress.reduce((sum,group)=>sum+group.exactCount,0);
+  const missingPositions=totalPositions-filledPositions;
+  const percent=totalPositions?Math.round(filledPositions/totalPositions*100):0;
   summary.innerHTML='<div class="gear-summary-grid">'+
-    '<div class="gear-summary-card"><strong>'+filledCount+' / '+totalSlots+'</strong><span>Slots mit vorhandenem BiS-Item</span></div>'+
-    '<div class="gear-summary-card"><strong>'+bis1Count+' / '+totalSlots+'</strong><span>Slots mit Rang-1-BiS</span></div>'+
-    '<div class="gear-summary-card"><strong>'+(totalSlots-filledCount)+'</strong><span>Fehlende Slots</span></div>'+
-    '</div><div class="gear-progress-track" aria-label="Top-3-Slotabdeckung '+percent+' Prozent"><span style="width:'+percent+'%"></span></div>';
-  $('gearProfileStatus').textContent='Profil „'+profile.name+'“ · '+spec.name+' · '+(groups.length-filledCount)+' Slot(s) ohne markierte BiS-Option.';
-  const cards=groups.map(group=>{
-    const hasOwned=group.entries.some(entry=>owned.has(String(entry.itemId)));
-    const bestOwned=group.entries.filter(entry=>owned.has(String(entry.itemId))).sort((a,b)=>a.rank-b.rank)[0];
-    const state=hasOwned?'done':'';
+    '<div class="gear-summary-card"><strong>'+filledPositions+' / '+totalPositions+'</strong><span>Ausrüstungspositionen belegt</span></div>'+
+    '<div class="gear-summary-card"><strong>'+exactBisPositions+' / '+totalPositions+'</strong><span>Exaktes BiS (Rang 1 bzw. Paar 1+2)</span></div>'+
+    '<div class="gear-summary-card"><strong>'+missingPositions+'</strong><span>Fehlende Positionen</span></div>'+
+    '</div><div class="gear-progress-track" aria-label="Ausrüstungsabdeckung '+percent+' Prozent"><span style="width:'+percent+'%"></span></div>';
+  $('gearProfileStatus').textContent='Profil „'+profile.name+'“ · '+spec.name+' · '+missingPositions+' fehlende Ausrüstungsposition(en).';
+
+  const candidates=gearBuildLootCandidates(progress,owned);
+  const cards=progress.map(group=>{
+    const state=group.pair
+      ?(group.exactCount===2?'Paar-BiS komplett':group.filled===2?'2 / 2 · Upgrade offen':group.filled+' / 2 Positionen belegt')
+      :(group.bestOwned?'Vorhanden · Rang '+group.bestOwned.rank:'Offen');
+    const stateClass=group.pair?'pair':(group.bestOwned?'done':'');
     const rowsHtml=group.entries.map(entry=>{
-      const item=normalizedModel.items.find(item=>item.id===entry.itemId);
+      const item=normalizedModel.items.find(record=>record.id===entry.itemId);
       const itemName=item?.name||catalogItemName(entry.itemId);
       const checked=owned.has(String(entry.itemId));
-      const quality=item?.tooltip?.quality??item?.quality??2;
+      const position=group.pair
+        ?(entry.rank===1?'Position 1':entry.rank===2?'Position 2':'Alternative')
+        :'';
       return '<div class="gear-item-row'+(checked?' is-owned':'')+'">'+
         '<span class="gear-item-rank r'+entry.rank+'">'+entry.rank+'</span>'+
         catalogItemNameButton(entry.itemId,itemName)+
+        (position?'<span class="gear-item-position">'+position+'</span>':'')+
         '<label class="gear-owned"><input type="checkbox" data-gear-owned="'+esc(entry.itemId)+'" '+(checked?'checked':'')+' aria-label="'+esc(itemName)+' vorhanden"><span>Habe ich</span></label>'+
         '</div>';
     }).join('');
-    return '<article class="gear-slot-card"><header class="gear-slot-head"><strong>'+esc(group.slotName)+'</strong><span class="gear-slot-state '+state+'">'+(hasOwned?'Vorhanden'+(bestOwned?' · Rang '+bestOwned.rank:''):'Fehlt')+'</span></header>'+rowsHtml+'</article>';
+    return '<article class="gear-slot-card"><header class="gear-slot-head"><strong>'+esc(group.slotName)+(group.pair?' · 2 Positionen':'')+'</strong><span class="gear-slot-state '+stateClass+'">'+esc(state)+'</span></header>'+rowsHtml+'</article>';
   }).join('');
-  content.innerHTML='<p class="gear-priority-note">Markiere alle BiS-Optionen, die du besitzt. Pro Slot wird automatisch dein bester vorhandener Rang ermittelt; mehrere Items pro Slot sind möglich.</p><div class="gear-slot-grid">'+cards+'</div>';
+  content.innerHTML='<p class="gear-priority-note">Markiere alle BiS-Optionen, die du besitzt. Finger und Schmuckstücke zählen als zwei Ausrüstungspositionen: Rang 1 + Rang 2 bilden das empfohlene Paar; Rang 3 ist die nächste Alternative.</p><div class="gear-slot-grid">'+cards+'</div>';
+  renderGearLootPlan(profile,candidates);
 }
 gearPlannerProfiles=readGearPlannerProfiles();
 
@@ -2075,6 +2338,8 @@ $('gearTrackSelect').addEventListener('change',()=>{
   $('gearProfileStatus').textContent='Gear-Variante geändert · speichere die Auswahl als Charakterprofil.';
   renderGearPlanner();
 });
+$('gearLootFilter').addEventListener('change',renderGearPlanner);
+$('gearLootSort').addEventListener('change',renderGearPlanner);
 $('saveGearProfile').addEventListener('click',saveGearPlannerProfile);
 $('deleteGearProfile').addEventListener('click',deleteGearPlannerProfile);
 $('gearProgressContent').addEventListener('change',event=>{
