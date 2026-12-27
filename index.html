@@ -1062,7 +1062,7 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="matrix-collapse-content" id="matrixFilterContent">
      <div class="filters matrix-filters">
       <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
-      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
+      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option><option value="column" hidden>Spaltensortierung</option></select></div>
      </div>
      <div class="matrix-filter-stage">
       <section class="matrix-filter-step" id="matrixRoleFilterStep">
@@ -1664,7 +1664,21 @@ function applyMatrixPreset(id){
   matrixSelectedRarities=requestedRarities;
   matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
-  $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
+  const savedColumnSort=state.columnSort;
+  const savedColumnKind=savedColumnSort?.kind;
+  const savedColumnKey=String(savedColumnSort?.key||'');
+  const validSavedColumnSort=['item','type','spec'].includes(savedColumnKind)&&
+    (savedColumnKind!=='spec'||rows.some(row=>row.spec===savedColumnKey&&
+      (!matrixSelectedClasses.length||matrixSelectedClasses.includes(row.class))&&
+      (!matrixSelectedSpecs.length||matrixSelectedSpecs.includes(row.spec))));
+  matrixColumnSort=validSavedColumnSort?{
+    kind:savedColumnKind,
+    key:savedColumnKind==='spec'?savedColumnKey:'',
+    direction:savedColumnSort.direction==='desc'?'desc':'asc'
+  }:null;
+  $('matrixSort').value=matrixColumnSort?'column':
+    (['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name');
+  matrixUpdateColumnSortOption();
   renderMatrixFilterControls();
   renderMatrixPresetOptions(id);
   $('matrixPresetName').value=preset.name;
