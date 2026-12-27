@@ -33,3 +33,10 @@ WoWSims support is recorded separately from imported presets and BiS coverage. A
 GitHub Actions validates the Python data builders, refreshes/imports source snapshots where possible, builds the normalized model, and deploys the static site to GitHub Pages. If an external source fails, the workflow keeps the last known-good BiS snapshot rather than publishing partial data.
 
 See [DATA_MODEL.md](DATA_MODEL.md) for the schema, source provenance and current data limitations.
+
+
+## Healer gear tracks and language support
+
+Healer data is split into **Healing BiS** and a separate **Damage Set** track. Healing BiS requires a curated healing ranking; the damage track requires a verified damage-capable build and measured DPS results. Current upstream healer defaults and testing gear are not silently promoted to BiS.
+
+German is the current interface locale. English locale keys are being prepared in the data model; the visible language switcher will be added with the next frontend expansion. Original item and source names remain canonical.

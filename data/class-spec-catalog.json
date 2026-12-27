@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "generatedFrom": {
     "repository": "https://github.com/wowsims/forever",
     "commit": "98b4a38efcd3cfe77dc5c8004c21ad26121eb413",
@@ -133,7 +133,35 @@
         "sourceUrl": "https://github.com/wowsims/forever/tree/98b4a38efcd3cfe77dc5c8004c21ad26121eb413/ui/specs/druid/restoration",
         "buildNames": [],
         "limitation": "Gear planner only: the upstream module states that healing spells are not implemented, so this spec has no simulation."
-      }
+      },
+      "gearTracks": [
+        {
+          "id": "healing",
+          "label": {
+            "de-DE": "Heilungs-BiS",
+            "en-US": "Healing BiS"
+          },
+          "intent": "healing",
+          "performanceMetric": "healing-throughput",
+          "rankingType": "curated-bis",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "gear-planner-only",
+          "note": "The upstream Restoration Druid module is a gear planner; healing spells are not implemented."
+        },
+        {
+          "id": "damage",
+          "label": {
+            "de-DE": "Damage-Variante",
+            "en-US": "Damage Set"
+          },
+          "intent": "damage",
+          "performanceMetric": "dps",
+          "rankingType": "measured-simulation",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "not-yet-verified",
+          "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
+        }
+      ]
     },
     {
       "id": "beast-mastery-hunter",
@@ -266,7 +294,35 @@
         "buildNames": [
           "Holy Testing"
         ]
-      }
+      },
+      "gearTracks": [
+        {
+          "id": "healing",
+          "label": {
+            "de-DE": "Heilungs-BiS",
+            "en-US": "Healing BiS"
+          },
+          "intent": "healing",
+          "performanceMetric": "healing-throughput",
+          "rankingType": "curated-bis",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "healing-simulation-available",
+          "note": "The upstream Holy Paladin spec enables healing simulation; its published default gear is marked devOnly and is not imported as BiS."
+        },
+        {
+          "id": "damage",
+          "label": {
+            "de-DE": "Damage-Variante",
+            "en-US": "Damage Set"
+          },
+          "intent": "damage",
+          "performanceMetric": "dps",
+          "rankingType": "measured-simulation",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "not-yet-verified",
+          "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
+        }
+      ]
     },
     {
       "id": "protection-paladin",
@@ -316,7 +372,35 @@
         "buildNames": [
           "Disc Testing"
         ]
-      }
+      },
+      "gearTracks": [
+        {
+          "id": "healing",
+          "label": {
+            "de-DE": "Heilungs-BiS",
+            "en-US": "Healing BiS"
+          },
+          "intent": "healing",
+          "performanceMetric": "healing-throughput",
+          "rankingType": "curated-bis",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "healing-simulation-available",
+          "note": "The upstream Priest healer spec enables healing simulation; the published Pre-Raid gear is marked devOnly and is not imported as BiS."
+        },
+        {
+          "id": "damage",
+          "label": {
+            "de-DE": "Damage-Variante",
+            "en-US": "Damage Set"
+          },
+          "intent": "damage",
+          "performanceMetric": "dps",
+          "rankingType": "measured-simulation",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "not-yet-verified",
+          "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
+        }
+      ]
     },
     {
       "id": "holy-priest",
@@ -332,7 +416,35 @@
         "buildNames": [
           "Holy Testing"
         ]
-      }
+      },
+      "gearTracks": [
+        {
+          "id": "healing",
+          "label": {
+            "de-DE": "Heilungs-BiS",
+            "en-US": "Healing BiS"
+          },
+          "intent": "healing",
+          "performanceMetric": "healing-throughput",
+          "rankingType": "curated-bis",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "healing-simulation-available",
+          "note": "The upstream Priest healer spec enables healing simulation; the published Pre-Raid gear is marked devOnly and is not imported as BiS."
+        },
+        {
+          "id": "damage",
+          "label": {
+            "de-DE": "Damage-Variante",
+            "en-US": "Damage Set"
+          },
+          "intent": "damage",
+          "performanceMetric": "dps",
+          "rankingType": "measured-simulation",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "not-yet-verified",
+          "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
+        }
+      ]
     },
     {
       "id": "shadow-priest",
@@ -447,7 +559,35 @@
         "buildNames": [
           "Restoration"
         ]
-      }
+      },
+      "gearTracks": [
+        {
+          "id": "healing",
+          "label": {
+            "de-DE": "Heilungs-BiS",
+            "en-US": "Healing BiS"
+          },
+          "intent": "healing",
+          "performanceMetric": "healing-throughput",
+          "rankingType": "curated-bis",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "raw-healing-rotation",
+          "note": "The upstream Restoration Shaman spec notes that its rotation measures raw healing; this is not a DPS build."
+        },
+        {
+          "id": "damage",
+          "label": {
+            "de-DE": "Damage-Variante",
+            "en-US": "Damage Set"
+          },
+          "intent": "damage",
+          "performanceMetric": "dps",
+          "rankingType": "measured-simulation",
+          "dataStatus": "not-yet-imported",
+          "simulatorCapability": "not-yet-verified",
+          "note": "Keep separate from healing BiS. Only publish after a damage-capable build and its simulation settings/results have been verified."
+        }
+      ]
     },
     {
       "id": "affliction-warlock",

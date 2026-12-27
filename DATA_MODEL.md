@@ -83,3 +83,30 @@ The first generated model reflects the coverage in the currently validated sourc
 ## Versioning
 
 The top-level `schemaVersion` is independent of the website version. Increment it when the structure or semantics of the model change in a way that requires frontend migration.
+
+
+## Healer gear tracks
+
+Every healer specialization has two independent gear tracks in `specs[].gearTracks`:
+
+- `healing`: curated healing BiS, ranked for healing throughput. This must not be inferred from DPS-oriented gear or from an arbitrary simulator default.
+- `damage`: a damage-oriented set, ranked only from a separately validated damage build and measured DPS simulations. A static gear preset alone is not a simulation result.
+
+Each track contains a localized label, intended performance metric, ranking type, source-data status and simulator capability. Track-level BiS counts and imported preset counts are rebuilt from the actual records. A healer preset must explicitly declare its `gearTrackId` and `performanceMetric`; the build fails if they do not agree.
+
+The upstream healer modules were checked individually at the catalog's pinned WoWSims commit:
+
+- Holy Paladin uses `enableHealing: true`; its default gear is explicitly `devOnly` and remains excluded from BiS import.
+- Discipline/Holy Priest uses `enableHealing: true`; its Pre-Raid gear is explicitly `devOnly` and remains excluded from BiS import.
+- Restoration Shaman's source comments that its rotation measures raw healing; this is not classified as a damage build. No `gear_sets` folder exists for this module at the inspected commit.
+- Restoration Druid remains gear-planner-only because healing spells are not implemented upstream.
+
+Accordingly, no healer damage preset or healer BiS list is fabricated. The two track definitions are present with `not-yet-imported` / capability statuses until a verified source is available.
+
+## Localization foundation
+
+The model declares German (`de-DE`) as the enabled default locale and English (`en-US`) as a planned locale. Curated labels such as the two healer gear tracks already have locale-keyed values. The visible language switcher is a later frontend milestone; until then the page remains German. Canonical item, boss, encounter and source names are preserved rather than machine-translated. The frontend will use a locale dictionary with German fallback when the switcher is implemented.
+
+## Validation
+
+The deployment runs `scripts/validate_data_model.py` after generation. It checks unique IDs, class/spec/profile/item references, role-to-gear-track compatibility, healer-specific track semantics, preset metric consistency, duplicate equipment slots, item resolution counts and track-level coverage counters. Known unresolved upstream item tokens are allowed but must remain explicitly unresolved.

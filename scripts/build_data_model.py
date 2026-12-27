@@ -170,6 +170,19 @@ def main() -> int:
     if not catalog_classes or not catalog_specs:
         raise ValueError("Class/spec catalog must contain classes and specs")
 
+    catalog_class_ids = {clean(record.get("id")) for record in catalog_classes}
+    catalog_spec_lookup: dict[str, dict[str, Any]] = {}
+    for catalog_spec in catalog_specs:
+        catalog_spec_id = clean(catalog_spec.get("id"))
+        catalog_class_id = clean(catalog_spec.get("classId"))
+        if not catalog_spec_id or catalog_spec_id in catalog_spec_lookup:
+            raise ValueError(f"Class/spec catalog has a missing or duplicate spec id: {catalog_spec_id!r}")
+        if catalog_class_id not in catalog_class_ids:
+            raise ValueError(f"Catalog spec {catalog_spec_id} references unknown class {catalog_class_id!r}")
+        catalog_spec_lookup[catalog_spec_id] = catalog_spec
+
+    DEFAULT_TRACK_BY_ROLE = {"dps": "damage", "tank": "tank", "healer": "healing"}
+
     item_metadata: dict[str, dict[str, Any]] = {}
     item_file = Path(args.items)
     if item_file.exists():
@@ -188,6 +201,7 @@ def main() -> int:
     entries: list[dict[str, Any]] = []
     source_urls: dict[str, set[str]] = defaultdict(set)
     item_usage: Counter[str] = Counter()
+    bis_track_usage: Counter[tuple[str, str]] = Counter()
     entry_ids: Counter[str] = Counter()
 
     meta = bis.get("meta", {}) if isinstance(bis.get("meta"), dict) else {}
@@ -215,6 +229,11 @@ def main() -> int:
         faction_id = slug(faction_name)
         class_id = CLASS_IDS.get(class_name, slug(class_name))
         spec_id = slug(spec_name)
+        catalog_spec = catalog_spec_lookup.get(spec_id, {})
+        role = clean(catalog_spec.get("role")) or ROLE_BY_SPEC.get(normalize(spec_name), "unknown")
+        gear_track_id = clean(row.get("gearTrackId")) or DEFAULT_TRACK_BY_ROLE.get(role, "unclassified")
+        if role == "healer" and gear_track_id not in {"healing", "damage"}:
+            raise ValueError(f"BiS row {row_index} has invalid healer gearTrackId: {gear_track_id!r}")
         profile_id = f"{faction_id}:{class_id}:{spec_id}"
         slot_id = SLOT_IDS.get(slot_name, slug(slot_name))
         source_url = clean(row.get("source"))
@@ -230,7 +249,6 @@ def main() -> int:
             "name": class_name,
             "englishName": CLASS_ENGLISH.get(class_name, class_name),
         })
-        role = ROLE_BY_SPEC.get(normalize(spec_name), "unknown")
         specs.setdefault(spec_id, {
             "id": spec_id,
             "name": spec_name,
@@ -249,8 +267,12 @@ def main() -> int:
             "phase": phase,
             "sourceIds": [],
             "sourceUrls": [],
+            "gearTrackIds": [],
             "entryCount": 0,
         })
+        if gear_track_id not in profiles[profile_id]["gearTrackIds"]:
+            profiles[profile_id]["gearTrackIds"].append(gear_track_id)
+        bis_track_usage[(spec_id, gear_track_id)] += 1
         if source_id not in profiles[profile_id]["sourceIds"]:
             profiles[profile_id]["sourceIds"].append(source_id)
         if source_url and source_url not in profiles[profile_id]["sourceUrls"]:
@@ -325,6 +347,7 @@ def main() -> int:
             "factionId": faction_id,
             "classId": class_id,
             "specId": spec_id,
+            "gearTrackId": gear_track_id,
             "slotId": slot_id,
             "slotName": slot_name,
             "rank": rank,
@@ -436,6 +459,26 @@ def main() -> int:
     # canonical item pool. Preserve the upstream numeric ID for traceability.
     sim_presets = wowsims_payload.get("presets", [])
     for preset in sim_presets:
+        preset_spec = catalog_spec_lookup.get(clean(preset.get("specId")))
+        if not preset_spec or clean(preset_spec.get("classId")) != clean(preset.get("classId")):
+            raise ValueError(f"WoWSims preset references unknown class/spec: {preset.get('classId')}/{preset.get('specId')}")
+        preset_role = clean(preset_spec.get("role"))
+        preset_track = clean(preset.get("gearTrackId"))
+        if not preset_track:
+            if preset_role == "healer":
+                raise ValueError(f"Healer WoWSims preset {preset.get('id')} must declare gearTrackId explicitly")
+            preset_track = DEFAULT_TRACK_BY_ROLE.get(preset_role, "unclassified")
+            preset["gearTrackId"] = preset_track
+        if preset_role == "healer":
+            declared_tracks = {clean(track.get("id")) for track in preset_spec.get("gearTracks", [])}
+            if preset_track not in declared_tracks:
+                raise ValueError(f"Healer preset {preset.get('id')} references undeclared gear track {preset_track!r}")
+        elif preset_track != DEFAULT_TRACK_BY_ROLE.get(preset_role, "unclassified"):
+            raise ValueError(f"Preset {preset.get('id')} has gear track {preset_track!r} incompatible with role {preset_role!r}")
+        expected_metric = {"healing": "healing-throughput", "damage": "dps", "tank": "tps"}.get(preset_track)
+        if expected_metric and clean(preset.get("performanceMetric")) != expected_metric:
+            raise ValueError(f"Preset {preset.get('id')} metric {preset.get('performanceMetric')!r} does not match gear track {preset_track!r}")
+        preset["evidenceType"] = preset.get("evidenceType") or "static-gear-preset"
         preset["sourceRef"] = wowsims_payload.get("source", {}).get("sourceRef", "master")
         for gear_entry in preset.get("gear", []):
             upstream_id = clean(gear_entry.get("itemId"))
@@ -480,6 +523,10 @@ def main() -> int:
         (clean(preset.get("classId")), clean(preset.get("specId")))
         for preset in sim_presets
     )
+    preset_track_counts: Counter[tuple[str, str, str]] = Counter(
+        (clean(preset.get("classId")), clean(preset.get("specId")), clean(preset.get("gearTrackId")))
+        for preset in sim_presets
+    )
 
     class_roles: dict[str, set[str]] = defaultdict(set)
     for catalog_spec in catalog_specs:
@@ -513,6 +560,21 @@ def main() -> int:
         simulator["presetImportStatus"] = "imported" if imported_preset_count else "not-yet-imported"
         simulator["upstreamCommit"] = class_spec_catalog.get("generatedFrom", {}).get("commit")
 
+        role = clean(catalog_spec.get("role")) or "unknown"
+        gear_tracks = json.loads(json.dumps(catalog_spec.get("gearTracks", [])))
+        gear_track_ids = [clean(track.get("id")) for track in gear_tracks]
+        if role == "healer" and set(gear_track_ids) != {"healing", "damage"}:
+            raise ValueError(f"Healer spec {spec_id} must define exactly healing and damage gear tracks")
+        if len(gear_track_ids) != len(set(gear_track_ids)):
+            raise ValueError(f"Spec {spec_id} has duplicate gear track ids")
+        for track in gear_tracks:
+            track_id = clean(track.get("id"))
+            track["bisCoverage"] = {
+                "status": "seed-data-present" if bis_track_usage.get((spec_id, track_id), 0) else "not-yet-imported",
+                "entryCount": bis_track_usage.get((spec_id, track_id), 0),
+            }
+            track["importedPresetCount"] = preset_track_counts.get((class_id, spec_id, track_id), 0)
+
         coverage = bis_coverage.get(spec_id, {
             "status": "not-yet-imported",
             "factions": [],
@@ -529,6 +591,7 @@ def main() -> int:
             "specializationType": clean(catalog_spec.get("specializationType")) or "talent-tree",
             "parentSpecId": catalog_spec.get("parentSpecId"),
             "simulator": simulator,
+            "gearTracks": gear_tracks,
             "bisCoverage": {
                 **coverage,
                 "factions": sorted(coverage.get("factions", [])),
@@ -596,8 +659,18 @@ def main() -> int:
         )
 
     model = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "localization": {
+            "defaultLocale": "de-DE",
+            "fallbackLocale": "de-DE",
+            "enabledLocales": ["de-DE"],
+            "plannedLocales": ["en-US"],
+            "status": "foundation-defined-not-yet-enabled",
+            "strategy": "locale-keyed-interface-and-curated-labels",
+            "preserveCanonicalNames": ["item", "boss", "encounter", "source"],
+            "note": "The language switcher is a frontend milestone. Translations must use locale dictionaries and fall back to German; canonical item and source names are not machine-translated."
+        },
         "game": {"id": "wow-forever", "name": "WoW Forever"},
         "catalog": {
             "schemaVersion": class_spec_catalog.get("schemaVersion", "1.0.0"),
@@ -630,12 +703,14 @@ def main() -> int:
         "simulationResults": [],
         "simulationResultsSchema": {
             "status": "not-yet-populated",
+            "supportedMetrics": ["dps", "healing-throughput", "tps"],
             "requiredContext": [
-                "profileId", "specId", "gearItemIds", "talents", "rotation",
-                "encounter", "buffs", "debuffs", "consumables", "professions",
-                "simulatorVersion", "iterations", "dpsMean", "simulatedAt",
+                "profileId", "specId", "gearTrackId", "performanceMetric", "gearItemIds",
+                "talents", "rotation", "encounter", "buffs", "debuffs", "consumables",
+                "professions", "simulatorVersion", "iterations", "metricMean",
+                "metricSpread", "simulatedAt",
             ],
-            "note": "Gear presets are not simulation results. Only measured runs with their full configuration belong here.",
+            "note": "Damage and healing results use separate gear tracks and metric types. Static gear presets are not measured simulation results."
         },
         "legacy": {
             "currentDataPath": "data/current.json",
