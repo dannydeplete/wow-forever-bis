@@ -986,6 +986,32 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 .matrix .itembutton .mini-icon{flex:0 0 22px}
 .matrix .matrix-item-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Click-to-sort matrix headers. */
+.matrix .matrix-sort-trigger{
+ display:inline-flex;align-items:center;gap:7px;max-width:100%;
+ padding:2px 0;border:0;background:transparent;color:inherit;
+ font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;
+ cursor:pointer;
+}
+.matrix .matrix-sort-trigger:hover{color:#f3d48f}
+.matrix .matrix-sort-trigger:focus-visible{
+ outline:2px solid #d5b875;outline-offset:3px;border-radius:3px
+}
+.matrix .matrix-sort-indicator{
+ display:inline-block;flex:0 0 auto;color:#71849a;font-size:10px;
+ line-height:1;opacity:.72;
+}
+.matrix .matrix-sort-trigger.is-active .matrix-sort-indicator{
+ color:#f0d18e;opacity:1;font-size:11px
+}
+.matrix th.matrix-fixed-head .matrix-sort-trigger{justify-content:flex-start}
+.matrix th.matrix-spec-head .matrix-sort-trigger{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:4px;width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+.matrix th.matrix-spec-head .matrix-sort-indicator{font-size:9px}
+.matrix th.matrix-spec-head .matrix-sort-trigger.is-active .matrix-sort-indicator{font-size:10px}
 </style>
 </head>
 <body>
@@ -1062,7 +1088,7 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="matrix-collapse-content" id="matrixFilterContent">
      <div class="filters matrix-filters">
       <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
-      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
+      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option><option value="column" hidden>Spaltensortierung</option></select></div>
      </div>
      <div class="matrix-filter-stage">
       <section class="matrix-filter-step" id="matrixRoleFilterStep">
@@ -1542,6 +1568,7 @@ let matrixSelectedSpecs=[];
 let matrixSelectedRaids=[];
 let matrixSelectedRarities=[];
 let matrixSelectedSlots=[];
+let matrixColumnSort=null;
 
 function matrixPresetState(){
   return {
@@ -1553,8 +1580,79 @@ function matrixPresetState(){
     rarities:[...matrixSelectedRarities],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
+    columnSort:matrixColumnSort?{...matrixColumnSort}:null,
     slots:[...matrixSelectedSlots]
   };
+}
+function matrixColumnSortIsActive(kind,key=''){
+  return Boolean(matrixColumnSort&&matrixColumnSort.kind===kind&&
+    (kind!=='spec'||matrixColumnSort.key===key));
+}
+function matrixColumnSortDescription(sort=matrixColumnSort){
+  if(!sort)return 'Spaltensortierung';
+  const direction=sort.direction==='desc'?'Z–A':'A–Z';
+  if(sort.kind==='item')return 'Itemname '+direction;
+  if(sort.kind==='type')return 'Itemtyp '+direction;
+  if(sort.kind==='spec'){
+    const className=specClass[sort.key]||'';
+    const label=matrixSpecLabel(sort.key,className);
+    return label+' · Rang '+(sort.direction==='desc'?'3 → 1':'1 → 3');
+  }
+  return 'Spaltensortierung';
+}
+function matrixUpdateColumnSortOption(){
+  const select=$('matrixSort');
+  const option=select.querySelector('option[value="column"]');
+  if(!option)return;
+  option.hidden=!matrixColumnSort;
+  option.textContent=matrixColumnSortDescription();
+  if(matrixColumnSort)select.value='column';
+  else if(select.value==='column')select.value='name';
+}
+function matrixSortHeaderButton(label,kind,key=''){
+  const active=matrixColumnSortIsActive(kind,key);
+  const indicator=active?(matrixColumnSort.direction==='desc'?'▼':'▲'):'↕';
+  const action=kind==='spec'?' nach BiS-Rang': ' alphabetisch';
+  const nextDirection=active&&matrixColumnSort.direction==='asc'?'absteigend':'aufsteigend';
+  const aria=active
+    ?label+' sortiert '+(kind==='spec'?(matrixColumnSort.direction==='asc'?'nach Rang 1 bis 3':'nach Rang 3 bis 1'):(matrixColumnSort.direction==='asc'?'A bis Z':'Z bis A'))+'. Klick zum Umschalten.'
+    :'Sortiere '+label+action+' '+nextDirection+'.';
+  const data=kind==='spec'
+    ?' data-matrix-sort-spec="'+esc(key)+'"'
+    :' data-matrix-sort-column="'+kind+'"';
+  return '<button type="button" class="matrix-sort-trigger'+(active?' is-active':'')+'"'+data+' aria-label="'+esc(aria)+'" title="'+esc(aria)+'">'+
+    '<span>'+esc(label)+'</span><span class="matrix-sort-indicator" aria-hidden="true">'+indicator+'</span></button>';
+}
+function matrixSetColumnSort(kind,key=''){
+  const same=matrixColumnSortIsActive(kind,key);
+  matrixColumnSort={
+    kind,
+    key:kind==='spec'?key:'',
+    direction:same&&matrixColumnSort.direction==='asc'?'desc':'asc'
+  };
+  matrixUpdateColumnSortOption();
+  markMatrixPresetDirty();
+  renderMatrix();
+}
+function matrixCompareColumnSort(a,b){
+  const direction=matrixColumnSort?.direction==='desc'?-1:1;
+  let comparison=0;
+  if(matrixColumnSort?.kind==='item'){
+    comparison=a.item.localeCompare(b.item,undefined,{sensitivity:'base'});
+  }else if(matrixColumnSort?.kind==='type'){
+    comparison=a.itemType.localeCompare(b.itemType,undefined,{sensitivity:'base'});
+  }else if(matrixColumnSort?.kind==='spec'){
+    const spec=matrixColumnSort.key;
+    const aRow=a.rows.find(row=>row.spec===spec);
+    const bRow=b.rows.find(row=>row.spec===spec);
+    const aRank=aRow?Number(aRow.rank):NaN;
+    const bRank=bRow?Number(bRow.rank):NaN;
+    const aEmpty=!Number.isFinite(aRank)||aRank<=0;
+    const bEmpty=!Number.isFinite(bRank)||bRank<=0;
+    if(aEmpty!==bEmpty)return aEmpty?1:-1;
+    if(!aEmpty)comparison=aRank-bRank;
+  }
+  return comparison*direction||a.item.localeCompare(b.item,undefined,{sensitivity:'base'});
 }
 function matrixReadPanelState(){
   try{
@@ -1662,7 +1760,21 @@ function applyMatrixPreset(id){
   matrixSelectedRarities=requestedRarities;
   matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
-  $('matrixSort').value=['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name';
+  const savedColumnSort=state.columnSort;
+  const savedColumnKind=savedColumnSort?.kind;
+  const savedColumnKey=String(savedColumnSort?.key||'');
+  const validSavedColumnSort=['item','type','spec'].includes(savedColumnKind)&&
+    (savedColumnKind!=='spec'||rows.some(row=>row.spec===savedColumnKey&&
+      (!matrixSelectedClasses.length||matrixSelectedClasses.includes(row.class))&&
+      (!matrixSelectedSpecs.length||matrixSelectedSpecs.includes(row.spec))));
+  matrixColumnSort=validSavedColumnSort?{
+    kind:savedColumnKind,
+    key:savedColumnKind==='spec'?savedColumnKey:'',
+    direction:savedColumnSort.direction==='desc'?'desc':'asc'
+  }:null;
+  $('matrixSort').value=matrixColumnSort?'column':
+    (['name','slot','coverage','rank','itemlevel'].includes(state.sort)?state.sort:'name');
+  matrixUpdateColumnSortOption();
   renderMatrixFilterControls();
   renderMatrixPresetOptions(id);
   $('matrixPresetName').value=preset.name;
@@ -2208,6 +2320,14 @@ function reconcileMatrixFilterSelections(){
     .filter(row=>selectedSpecs.has(row.spec)&&matrixRowPassesSelectedRarity(row))
     .map(row=>row.slot).filter(Boolean));
   matrixSelectedSlots=[...new Set(matrixSelectedSlots)].filter(slot=>availableSlots.has(slot));
+  if(matrixColumnSort?.kind==='spec'){
+    const sortSpecStillVisible=classRows.some(row=>row.spec===matrixColumnSort.key&&
+      (!selectedSpecs.size||selectedSpecs.has(row.spec)));
+    if(!sortSpecStillVisible){
+      matrixColumnSort=null;
+      matrixUpdateColumnSortOption();
+    }
+  }
 }
 function matrixFilterChip(label,attribute,value,pressed,title=''){
   return '<button type="button" class="matrix-filter-chip" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+Boolean(pressed)+'"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'</button>';
@@ -2618,6 +2738,7 @@ function renderMatrix(){
     if((q&&!item.toLocaleLowerCase().includes(q))||raidMismatch||rarityMismatch||!matches.length)return null;
     return {
       item,
+      itemType:matrixItemTypeLabel(item),
       rows:matches,
       specCount:new Set(matches.map(row=>row.spec)).size,
       bestRank:Math.min(...matches.map(row=>Number(row.rank)||99)),
@@ -2629,6 +2750,7 @@ function renderMatrix(){
     };
   }).filter(Boolean);
   shown.sort((a,b)=>{
+    if(matrixColumnSort)return matrixCompareColumnSort(a,b);
     if(sortKey==='coverage')return b.specCount-a.specCount||a.bestRank-b.bestRank||a.item.localeCompare(b.item);
     if(sortKey==='rank')return a.bestRank-b.bestRank||b.specCount-a.specCount||a.item.localeCompare(b.item);
     if(sortKey==='itemlevel'){
@@ -2679,14 +2801,14 @@ function renderMatrix(){
   const specColumnWidth=54;
   let h='<colgroup><col class="matrix-col-item" style="width:'+itemColumnWidth+'px"><col class="matrix-col-type" style="width:'+typeColumnWidth+'px">'+
     shownSpecs.map(()=>'<col class="matrix-col-spec" style="width:'+specColumnWidth+'px">').join('')+
-    '</colgroup><thead><tr><th class="matrix-fixed-head" rowspan="2">Item</th><th class="matrix-fixed-head matrix-type-head" rowspan="2">Itemtyp</th>';
+    '</colgroup><thead><tr><th class="matrix-fixed-head" rowspan="2" aria-sort="'+(matrixColumnSortIsActive('item')?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton('Item','item')+'</th><th class="matrix-fixed-head matrix-type-head" rowspan="2" aria-sort="'+(matrixColumnSortIsActive('type')?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton('Itemtyp','type')+'</th>';
   for(const group of classGroups){
     h+='<th class="matrix-class-head" colspan="'+group.specs.length+'">'+esc(group.label)+'</th>';
   }
   h+='</tr><tr>';
   for(const group of classGroups){
     for(const spec of group.specs){
-      h+='<th class="matrix-spec-head" title="'+esc(group.label)+'">'+esc(matrixSpecLabel(spec,group.className))+'</th>';
+      h+='<th class="matrix-spec-head" title="'+esc(group.label)+'" aria-sort="'+(matrixColumnSortIsActive('spec',spec)?(matrixColumnSort.direction==='desc'?'descending':'ascending'):'none')+'">'+matrixSortHeaderButton(matrixSpecLabel(spec,group.className),'spec',spec)+'</th>';
     }
   }
   h+='</tr></thead><tbody>';
@@ -2694,7 +2816,7 @@ function renderMatrix(){
     const bySpec={};
     for(const row of entry.rows)bySpec[row.spec]=row;
     h+='<tr><td class="matrix-item-name-cell"><button class="itembutton" data-item="'+esc(entry.item)+'">'+itemIcon(entry.item)+'<span class="matrix-item-name">'+esc(entry.item)+'</span></button></td>';
-    const itemType=matrixItemTypeLabel(entry.item);
+    const itemType=entry.itemType;
     h+='<td class="matrix-item-type" title="'+esc(itemType)+'">'+esc(itemType)+'</td>';
     for(const spec of shownSpecs){
       const row=bySpec[spec];
@@ -2707,6 +2829,12 @@ function renderMatrix(){
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
   $('matrixTable').style.width=(itemColumnWidth+typeColumnWidth+shownSpecs.length*specColumnWidth)+'px';
+  $('matrixTable').querySelectorAll('[data-matrix-sort-column]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort(button.dataset.matrixSortColumn);
+  }));
+  $('matrixTable').querySelectorAll('[data-matrix-sort-spec]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort('spec',button.dataset.matrixSortSpec);
+  }));
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
 }
 function renderSpec(){
@@ -4185,7 +4313,14 @@ $('matrixRarityFilters').addEventListener('click',event=>{
   handleMatrixRarityFilter(button.dataset.matrixRarity);
 });
 $('matrixRank').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
-$('matrixSort').addEventListener('change',()=>{markMatrixPresetDirty();renderMatrix();});
+$('matrixSort').addEventListener('change',()=>{
+  if($('matrixSort').value!=='column'){
+    matrixColumnSort=null;
+    matrixUpdateColumnSortOption();
+  }
+  markMatrixPresetDirty();
+  renderMatrix();
+});
 $('matrixSlotFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-slot]');
   if(!button)return;
@@ -4200,7 +4335,9 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   matrixSelectedRarities=[];
   matrixSelectedSlots=[];
   $('matrixRank').value='';
+  matrixColumnSort=null;
   $('matrixSort').value='name';
+  matrixUpdateColumnSortOption();
   renderMatrixFilterControls();
   renderMatrixPresetOptions();
   $('matrixPresetName').value='';
