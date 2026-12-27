@@ -1807,34 +1807,136 @@ function renderGearPlanner(){
 }
 gearPlannerProfiles=readGearPlannerProfiles();
 
-function updateMatrixSpecOptions(){
-  const classFilter=$('matrixClass').value;
-  const previous=$('matrixSpec').value;
-  const available=[...new Set(rows.filter(r=>!classFilter||r.class===classFilter).map(r=>r.spec))].sort((a,b)=>a.localeCompare(b));
-  $('matrixSpec').innerHTML='<option value="">Alle Specs</option>'+available.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
-  $('matrixSpec').value=available.includes(previous)?previous:'';
+function matrixAvailableClasses(){
+  return [...new Set(rows.map(r=>r.class).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b));
+}
+function matrixAvailableRowsForSelectedClasses(){
+  const selected=new Set(matrixSelectedClasses);
+  return rows.filter(r=>!selected.size||selected.has(r.class));
+}
+function reconcileMatrixFilterSelections(){
+  const availableClasses=new Set(matrixAvailableClasses());
+  matrixSelectedClasses=[...new Set(matrixSelectedClasses)].filter(name=>availableClasses.has(name));
+  if(!matrixSelectedClasses.length){
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+    return;
+  }
+  const classRows=matrixAvailableRowsForSelectedClasses();
+  const availableSpecs=new Set(classRows.map(r=>r.spec).filter(Boolean));
+  matrixSelectedSpecs=[...new Set(matrixSelectedSpecs)].filter(name=>availableSpecs.has(name));
+  if(!matrixSelectedSpecs.length){
+    matrixSelectedSlots=[];
+    return;
+  }
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const availableSlots=new Set(classRows.filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean));
+  matrixSelectedSlots=[...new Set(matrixSelectedSlots)].filter(slot=>availableSlots.has(slot));
+}
+function matrixFilterChip(label,attribute,value,pressed,title=''){
+  return '<button type="button" class="matrix-filter-chip" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+Boolean(pressed)+'"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'</button>';
+}
+function renderMatrixClassFilters(){
+  const host=$('matrixClassFilters');
+  const classes=matrixAvailableClasses();
+  const selected=new Set(matrixSelectedClasses);
+  host.innerHTML=matrixFilterChip('Alle Klassen','matrix-class','',selected.size===0)+
+    classes.map(name=>matrixFilterChip(name,'matrix-class',name,selected.has(name))).join('');
+}
+function renderMatrixSpecFilters(){
+  const step=$('matrixSpecFilterStep');
+  const host=$('matrixSpecFilters');
+  if(!matrixSelectedClasses.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  const classRows=matrixAvailableRowsForSelectedClasses();
+  const selected=new Set(matrixSelectedSpecs);
+  const grouped=new Map();
+  for(const row of classRows){
+    if(!row.spec||!row.class)continue;
+    if(!grouped.has(row.class))grouped.set(row.class,new Set());
+    grouped.get(row.class).add(row.spec);
+  }
+  const classNames=[...grouped.keys()].sort((a,b)=>a.localeCompare(b));
+  let html=matrixFilterChip('Alle Specs','matrix-spec','',selected.size===0);
+  for(const className of classNames){
+    const groupSpecs=[...grouped.get(className)].sort((a,b)=>matrixSpecLabel(a,className).localeCompare(matrixSpecLabel(b,className)));
+    html+='<div class="matrix-spec-filter-group"><span class="matrix-spec-filter-class">'+esc(className)+'</span><div class="matrix-filter-chip-list">'+
+      groupSpecs.map(spec=>matrixFilterChip(matrixSpecLabel(spec,className),'matrix-spec',spec,selected.has(spec),spec)).join('')+
+      '</div></div>';
+  }
+  host.innerHTML=html;
 }
 function renderMatrixSlotFilters(){
+  const step=$('matrixSlotFilterStep');
   const host=$('matrixSlotFilters');
-  const current=host.dataset.activeSlot||'';
-  const available=[...new Set(rows.map(r=>r.slot).filter(Boolean))].sort((a,b)=>{
-    const ai=MATRIX_SLOT_ORDER.indexOf(a),bi=MATRIX_SLOT_ORDER.indexOf(b);
-    return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
-  });
-  const selected=available.includes(current)?current:'';
-  host.dataset.activeSlot=selected;
-  host.innerHTML='<button type="button" class="matrix-slot-chip" data-matrix-slot="" aria-pressed="'+(!selected)+'">Alle Slots</button>'+
-    available.map(slot=>'<button type="button" class="matrix-slot-chip" data-matrix-slot="'+esc(slot)+'" aria-pressed="'+(slot===selected)+'">'+esc(slot)+'</button>').join('');
+  if(!matrixSelectedSpecs.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  const selectedSpecs=new Set(matrixSelectedSpecs);
+  const available=[...new Set(matrixAvailableRowsForSelectedClasses()
+    .filter(r=>selectedSpecs.has(r.spec)).map(r=>r.slot).filter(Boolean))]
+    .sort((a,b)=>{
+      const ai=MATRIX_SLOT_ORDER.indexOf(a),bi=MATRIX_SLOT_ORDER.indexOf(b);
+      return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
+    });
+  const selected=new Set(matrixSelectedSlots);
+  host.innerHTML=matrixFilterChip('Alle Slots','matrix-slot','',selected.size===0)+
+    available.map(slot=>matrixFilterChip(slot,'matrix-slot',slot,selected.has(slot))).join('');
+}
+function renderMatrixFilterControls(){
+  reconcileMatrixFilterSelections();
+  renderMatrixClassFilters();
+  renderMatrixSpecFilters();
+  renderMatrixSlotFilters();
+}
+function handleMatrixClassFilter(value){
+  if(!value){
+    matrixSelectedClasses=[];
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedClasses.includes(value)){
+    matrixSelectedClasses=matrixSelectedClasses.filter(name=>name!==value);
+  }else{
+    matrixSelectedClasses=[...matrixSelectedClasses,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixSpecFilter(value){
+  if(!value){
+    matrixSelectedSpecs=[];
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedSpecs.includes(value)){
+    matrixSelectedSpecs=matrixSelectedSpecs.filter(name=>name!==value);
+  }else{
+    matrixSelectedSpecs=[...matrixSelectedSpecs,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixSlotFilter(value){
+  if(!value){
+    matrixSelectedSlots=[];
+  }else if(matrixSelectedSlots.includes(value)){
+    matrixSelectedSlots=matrixSelectedSlots.filter(slot=>slot!==value);
+  }else{
+    matrixSelectedSlots=[...matrixSelectedSlots,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
 }
 function fillControls(){
   updateStats();
   $('itemSpecFilter').innerHTML='<option value="">Alle Specs</option>'+specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
-  const previousClass=$('matrixClass').value;
-  const classes=[...new Set(rows.map(r=>r.class).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  $('matrixClass').innerHTML='<option value="">Alle Klassen</option>'+classes.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
-  $('matrixClass').value=classes.includes(previousClass)?previousClass:'';
-  updateMatrixSpecOptions();
-  renderMatrixSlotFilters();
+  renderMatrixFilterControls();
   $('specSelect').innerHTML=specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
   buildItemPool();
 }
