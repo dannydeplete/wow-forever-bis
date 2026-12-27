@@ -370,6 +370,49 @@ body.matrix-item-dialog-open{overflow:hidden}
   .matrix .matrix-item-type{font-size:9px;min-width:110px}
 }
 
+
+/* Keep the Itemtyp column visually grouped with the sticky Item column. */
+.matrix td:nth-child(2){background:#15202b}
+.matrix tr:hover td:nth-child(2){background:#203246}
+
+
+/* Personal gear progress planner. */
+.gear-setup{display:grid;grid-template-columns:minmax(170px,1fr) minmax(160px,.85fr) minmax(210px,1.2fr) minmax(160px,.85fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+.gear-profile-actions{display:flex;gap:7px;align-items:end}.gear-profile-actions .btn{white-space:nowrap;padding:0 12px}
+.gear-delete{border-color:#62413e;background:#2b1c1c;color:#e8aaa1}.gear-delete:not(:disabled):hover{background:#432525}
+.gear-profile-actions button:disabled{opacity:.38;cursor:not-allowed}
+.gear-profile-status{min-height:17px;margin:6px 0 14px;color:#91a1b2;font-size:11px}
+.gear-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.gear-summary-card{padding:12px 14px;border:1px solid #2d3e50;border-radius:10px;background:#111b26}
+.gear-summary-card strong{display:block;color:#f0d18e;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
+.gear-summary-card span{display:block;margin-top:5px;color:#9eacbd;font-size:10px}
+.gear-progress-track{height:8px;overflow:hidden;border-radius:99px;background:#202d3b;margin:10px 0 3px}
+.gear-progress-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#297c60,#77d5a5);transition:width .2s ease}
+.gear-slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gear-slot-card{overflow:hidden;border:1px solid #2d3d4d;border-radius:10px;background:#101923}
+.gear-slot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#1a2735;border-bottom:1px solid #2d3d4d}
+.gear-slot-head strong{font-size:12px;color:#e2eaf2}
+.gear-slot-state{font-size:10px;color:#91a1b2;white-space:nowrap}
+.gear-slot-state.done{color:#8de4bd}
+.gear-item-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 11px;border-bottom:1px solid #202c38}
+.gear-item-row:last-child{border-bottom:0}
+.gear-item-rank{min-width:24px;padding:3px 4px;border-radius:6px;text-align:center;font-size:10px;font-weight:850}
+.gear-item-rank.r1{background:#163b2d;color:#8de4bd}
+.gear-item-rank.r2{background:#403219;color:#f5cf7a}
+.gear-item-rank.r3{background:#402522;color:#f1a39c}
+.gear-item-row .catalog-item-button{min-width:0;width:100%;gap:7px;font-size:11px}
+.gear-item-row .catalog-row-icon,.gear-item-row .catalog-row-icon-fallback{width:30px;height:30px;flex-basis:30px}
+.gear-owned{display:inline-flex;align-items:center;gap:6px;color:#aab8c7;font-size:10px;white-space:nowrap;cursor:pointer}
+.gear-owned input{accent-color:#36a779;width:14px;height:14px;margin:0;cursor:pointer}
+.gear-owned:has(input:checked){color:#8de4bd}
+.gear-item-row.is-owned{background:#14251f}
+.gear-item-row.is-owned .gear-owned{color:#8de4bd}
+.gear-empty-note{padding:14px;border:1px solid #344558;border-radius:9px;background:#111b26;color:#9eacbd;font-size:12px;line-height:1.55}
+.gear-priority-note{margin:0 0 12px;color:#91a1b2;font-size:11px}
+@media(max-width:1100px){.gear-setup{grid-template-columns:repeat(2,minmax(0,1fr))}.gear-profile-actions{grid-column:1/-1}.gear-profile-actions .btn{flex:1}}
+@media(max-width:720px){.gear-slot-grid{grid-template-columns:1fr}.gear-summary-grid{grid-template-columns:1fr 1fr}.gear-setup{grid-template-columns:1fr}.gear-profile-actions{grid-column:auto}.gear-profile-actions .btn{width:100%}}
+@media(max-width:420px){.gear-summary-grid{grid-template-columns:1fr 1fr}.gear-item-row{grid-template-columns:25px minmax(0,1fr) auto;gap:6px;padding:7px}.gear-item-row .catalog-item-button{font-size:10px}.gear-owned{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -397,6 +440,7 @@ body.matrix-item-dialog-open{overflow:hidden}
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
   <button class="tab" data-view="specView">Spec-Ansicht</button>
   <button class="tab" data-view="catalogView">Klassen & Gear</button>
+  <button class="tab" data-view="gearView">Gear-Fortschritt</button>
 </nav>
 <section id="itemView" class="view active">
  <div class="panel">
@@ -457,6 +501,23 @@ body.matrix-item-dialog-open{overflow:hidden}
     <div class="field"><label for="catalogTrackSelect">Gear-Variante</label><select id="catalogTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
    </div>
    <div id="catalogDetail"><div class="empty-state">Das normalisierte Datenmodell wird geladen …</div></div>
+  </div>
+ </div>
+</section>
+<section id="gearView" class="view">
+ <div class="panel">
+  <div class="panel-head"><h2>Gear-Fortschritt</h2><p>Markiere Items aus den BiS-Rängen, die dein Charakter bereits besitzt. Der Fortschritt wird lokal in diesem Browser gespeichert.</p></div>
+  <div class="panel-body">
+   <div class="gear-setup">
+    <div class="field"><label for="gearProfileSelect">Gespeicherten Charakter laden</label><select id="gearProfileSelect"><option value="">Charakter auswählen …</option></select></div>
+    <div class="field"><label for="gearCharacterName">Charaktername</label><input id="gearCharacterName" type="text" maxlength="48" placeholder="z. B. Mein Mage"></div>
+    <div class="field"><label for="gearSpecSelect">Klasse & Spezialisierung</label><select id="gearSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
+    <div class="field"><label for="gearTrackSelect">Gear-Variante</label><select id="gearTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
+    <div class="gear-profile-actions"><button class="btn" id="saveGearProfile" type="button">Charakter speichern</button><button class="btn gear-delete" id="deleteGearProfile" type="button" disabled>Löschen</button></div>
+   </div>
+   <div class="gear-profile-status" id="gearProfileStatus" role="status" aria-live="polite">Lege einen Charakter an, um deinen Gear-Fortschritt zu verfolgen.</div>
+   <div id="gearProgressSummary"></div>
+   <div id="gearProgressContent"><div class="empty-state">Wähle eine Klasse und Spezialisierung und speichere deinen Charakter.</div></div>
   </div>
  </div>
 </section>
@@ -790,6 +851,182 @@ function deleteCurrentMatrixPreset(){
   $('matrixPresetStatus').textContent=preset?'Ansicht „'+preset.name+'“ gelöscht.':'Ansicht gelöscht.';
 }
 matrixPresets=readMatrixPresets();
+
+const GEAR_PROGRESS_STORAGE_KEY='wowForeverBis.gearProgress.v1';
+let gearPlannerProfiles=[];
+function readGearPlannerProfiles(){
+  try{
+    const raw=window.localStorage.getItem(GEAR_PROGRESS_STORAGE_KEY);
+    const parsed=raw?JSON.parse(raw):[];
+    return Array.isArray(parsed)?parsed.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&typeof p.specId==='string'&&Array.isArray(p.ownedItemIds)):[];
+  }catch(error){console.warn('Gear progress unavailable:',error);return [];}
+}
+function writeGearPlannerProfiles(){
+  try{window.localStorage.setItem(GEAR_PROGRESS_STORAGE_KEY,JSON.stringify(gearPlannerProfiles));return true;}
+  catch(error){console.warn('Could not save gear progress:',error);$('gearProfileStatus').textContent='Speichern nicht möglich. Prüfe die Browser-Speichereinstellungen.';return false;}
+}
+function gearProfileById(id){return gearPlannerProfiles.find(p=>p.id===id)||null;}
+function renderGearProfileOptions(selectedId=''){
+  const select=$('gearProfileSelect');
+  select.innerHTML='<option value="">Charakter auswählen …</option>'+gearPlannerProfiles
+    .slice().sort((a,b)=>a.name.localeCompare(b.name))
+    .map(p=>{
+      const spec=modelSpecById(p.specId);
+      return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(spec?.name||p.specId)+'</option>';
+    }).join('');
+  select.value=gearPlannerProfiles.some(p=>p.id===selectedId)?selectedId:'';
+  $('deleteGearProfile').disabled=!select.value;
+}
+function loadGearPlannerControls(){
+  if(!normalizedModel)return;
+  const select=$('gearSpecSelect'),previous=select.value;
+  const classes=[...normalizedModel.classes].sort((a,b)=>(a.englishName||a.name).localeCompare(b.englishName||b.name));
+  select.innerHTML=classes.map(c=>{
+    const classSpecs=normalizedModel.specs.filter(s=>s.classId===c.id).sort((a,b)=>a.name.localeCompare(b.name));
+    return '<optgroup label="'+esc(c.englishName||c.name)+'">'+classSpecs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup>';
+  }).join('');
+  const preferred=previous&&modelSpecById(previous)?previous:
+    (gearPlannerProfiles[0]?.specId||normalizedModel.specs.find(s=>(s.gearTracks||[]).some(t=>t.bisCoverage?.entryCount>0))?.id||normalizedModel.specs[0]?.id||'');
+  select.value=preferred;
+  updateGearTrackOptions();
+  renderGearProfileOptions($('gearProfileSelect').value);
+}
+function updateGearTrackOptions(preferredTrack=''){
+  const spec=modelSpecById($('gearSpecSelect').value);
+  const select=$('gearTrackSelect');
+  if(!spec||!select)return;
+  const tracks=getCatalogTracks(spec),previous=preferredTrack||select.value;
+  select.innerHTML=tracks.map(t=>{
+    const label=typeof t.label==='string'?t.label:(t.label?.['de-DE']||t.id);
+    return '<option value="'+esc(t.id)+'">'+esc(label)+'</option>';
+  }).join('');
+  select.disabled=tracks.length<=1;
+  select.value=tracks.some(t=>t.id===previous)?previous:(tracks[0]?.id||'');
+}
+function saveGearPlannerProfile(){
+  const name=$('gearCharacterName').value.trim();
+  const spec=modelSpecById($('gearSpecSelect').value);
+  const trackId=$('gearTrackSelect').value;
+  if(!name){$('gearProfileStatus').textContent='Bitte einen Charakternamen eingeben.';$('gearCharacterName').focus();return;}
+  if(!spec||!trackId){$('gearProfileStatus').textContent='Bitte Klasse, Spezialisierung und Gear-Variante auswählen.';return;}
+  const selectedId=$('gearProfileSelect').value;
+  const existing=selectedId?gearProfileById(selectedId):null;
+  const sameName=gearPlannerProfiles.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&p.specId===spec.id&&p.trackId===trackId&&p.faction===activeFaction);
+  const target=existing||sameName;
+  const profile={
+    id:target?.id||('gear-profile-'+Date.now()),
+    name,
+    faction:activeFaction,
+    specId:spec.id,
+    specName:spec.name,
+    trackId,
+    ownedItemIds:target?[...target.ownedItemIds]:[],
+    updatedAt:new Date().toISOString()
+  };
+  gearPlannerProfiles=target
+    ?gearPlannerProfiles.map(p=>p.id===target.id?profile:p)
+    :[...gearPlannerProfiles,profile];
+  if(!writeGearPlannerProfiles())return;
+  $('gearCharacterName').value=name;
+  renderGearProfileOptions(profile.id);
+  $('gearProfileStatus').textContent='Ausrüstungsprofil „'+name+'“ gespeichert. Änderungen an vorhandenen Items werden automatisch gesichert.';
+  renderGearPlanner();
+}
+function loadGearPlannerProfile(){
+  const profile=gearProfileById($('gearProfileSelect').value);
+  if(!profile){$('deleteGearProfile').disabled=true;renderGearPlanner();return;}
+  $('gearCharacterName').value=profile.name;
+  if(profile.faction&&[...$('globalFaction').options].some(o=>o.value===profile.faction)&&profile.faction!==activeFaction){
+    $('globalFaction').value=profile.faction;
+    activeFaction=profile.faction;
+    rebuildFactionData();fillControls();renderItem();renderMatrix();renderSpec();renderCatalogView();
+  }
+  $('gearSpecSelect').value=profile.specId;
+  updateGearTrackOptions(profile.trackId);
+  renderGearProfileOptions(profile.id);
+  $('gearProfileStatus').textContent='Profil „'+profile.name+'“ geladen · Änderungen werden lokal gespeichert.';
+  renderGearPlanner();
+}
+function deleteGearPlannerProfile(){
+  const id=$('gearProfileSelect').value;
+  if(!id)return;
+  const profile=gearProfileById(id);
+  const previous=gearPlannerProfiles;
+  gearPlannerProfiles=gearPlannerProfiles.filter(p=>p.id!==id);
+  if(!writeGearPlannerProfiles()){gearPlannerProfiles=previous;return;}
+  renderGearProfileOptions();
+  $('gearCharacterName').value='';
+  $('gearProfileStatus').textContent=profile?'Profil „'+profile.name+'“ gelöscht.':'Profil gelöscht.';
+  renderGearPlanner();
+}
+function renderGearPlanner(){
+  const summary=$('gearProgressSummary'),content=$('gearProgressContent');
+  if(!summary||!content)return;
+  const profile=gearProfileById($('gearProfileSelect').value);
+  if(!normalizedModel||!profile){
+    summary.innerHTML='';
+    content.innerHTML='<div class="gear-empty-note">Wähle eine Klasse und Spezialisierung, gib deinem Charakter einen Namen und speichere ihn. Danach kannst du pro Slot markieren, welche der empfohlenen BiS-Optionen du bereits besitzt.</div>';
+    return;
+  }
+  const spec=modelSpecById($('gearSpecSelect').value);
+  const trackId=$('gearTrackSelect').value;
+  if(!spec||!trackId){summary.innerHTML='';content.innerHTML='<div class="gear-empty-note">Für diese Spezialisierung ist keine Gear-Variante verfügbar.</div>';return;}
+  const factionId=String(activeFaction||'Horde').toLocaleLowerCase();
+  const entries=normalizedModel.bisEntries.filter(entry=>
+    entry.specId===spec.id&&entry.gearTrackId===trackId&&(!entry.factionId||entry.factionId===factionId)
+  );
+  if(!entries.length){
+    summary.innerHTML='';
+    const status=spec.bisCoverage?.status==='not-yet-imported'
+      ?'Für diese Spezialisierung sind noch keine BiS-Daten veröffentlicht.'
+      :'Für diese Gear-Variante liegen aktuell keine BiS-Zuordnungen vor.';
+    content.innerHTML='<div class="gear-empty-note"><strong>'+esc(spec.name)+'</strong><br>'+esc(status)+' Sobald verlässliche BiS-Daten verfügbar sind, erscheinen die Slots hier automatisch. Dein Charakterprofil bleibt gespeichert.</div>';
+    return;
+  }
+  const slotOrder=new Map((normalizedModel.slots||[]).map(slot=>[slot.id,Number(slot.order)||0]));
+  const grouped=new Map();
+  for(const entry of entries){
+    if(!grouped.has(entry.slotId))grouped.set(entry.slotId,[]);
+    grouped.get(entry.slotId).push(entry);
+  }
+  const groups=[...grouped.entries()].map(([slotId,slotEntries])=>({
+    slotId,
+    slotName:slotEntries[0].slotName||normalizedModel.slots.find(s=>s.id===slotId)?.name||slotId,
+    entries:slotEntries.slice().sort((a,b)=>a.rank-b.rank||catalogItemName(a.itemId).localeCompare(catalogItemName(b.itemId)))
+  })).sort((a,b)=>(slotOrder.get(a.slotId)??999)-(slotOrder.get(b.slotId)??999)||a.slotName.localeCompare(b.slotName));
+
+  const owned=new Set(profile.ownedItemIds.map(String));
+  const filledSlots=groups.filter(group=>group.entries.some(entry=>owned.has(String(entry.itemId))));
+  const bis1Slots=groups.filter(group=>group.entries.some(entry=>entry.rank===1&&owned.has(String(entry.itemId))));
+  const totalSlots=groups.length,filledCount=filledSlots.length,bis1Count=bis1Slots.length;
+  const percent=totalSlots?Math.round(filledCount/totalSlots*100):0;
+  summary.innerHTML='<div class="gear-summary-grid">'+
+    '<div class="gear-summary-card"><strong>'+filledCount+' / '+totalSlots+'</strong><span>Slots mit mindestens einer BiS-Option</span></div>'+
+    '<div class="gear-summary-card"><strong>'+bis1Count+' / '+totalSlots+'</strong><span>Slots mit Rang-1-BiS</span></div>'+
+    '<div class="gear-summary-card"><strong>'+percent+'%</strong><span>Top-3-Slotabdeckung</span></div>'+
+    '</div><div class="gear-progress-track" aria-label="Top-3-Slotabdeckung '+percent+' Prozent"><span style="width:'+percent+'%"></span></div>';
+  $('gearProfileStatus').textContent='Profil „'+profile.name+'“ · '+spec.name+' · '+(groups.length-filledCount)+' Slot(s) ohne markierte BiS-Option.';
+  const cards=groups.map(group=>{
+    const hasOwned=group.entries.some(entry=>owned.has(String(entry.itemId)));
+    const bestOwned=group.entries.filter(entry=>owned.has(String(entry.itemId))).sort((a,b)=>a.rank-b.rank)[0];
+    const state=hasOwned?'done':'';
+    const rowsHtml=group.entries.map(entry=>{
+      const item=normalizedModel.items.find(item=>item.id===entry.itemId);
+      const itemName=item?.name||catalogItemName(entry.itemId);
+      const checked=owned.has(String(entry.itemId));
+      const quality=item?.tooltip?.quality??item?.quality??2;
+      return '<div class="gear-item-row'+(checked?' is-owned':'')+'">'+
+        '<span class="gear-item-rank r'+entry.rank+'">'+entry.rank+'</span>'+
+        catalogItemNameButton(entry.itemId,itemName)+
+        '<label class="gear-owned"><input type="checkbox" data-gear-owned="'+esc(entry.itemId)+'" '+(checked?'checked':'')+' aria-label="'+esc(itemName)+' vorhanden"><span>Habe ich</span></label>'+
+        '</div>';
+    }).join('');
+    return '<article class="gear-slot-card"><header class="gear-slot-head"><strong>'+esc(group.slotName)+'</strong><span class="gear-slot-state '+state+'">'+(hasOwned?'Vorhanden'+(bestOwned?' · Rang '+bestOwned.rank:''):'Fehlt')+'</span></header>'+rowsHtml+'</article>';
+  }).join('');
+  content.innerHTML='<p class="gear-priority-note">Markiere alle BiS-Optionen, die du besitzt. Pro Slot wird automatisch dein bester vorhandener Rang ermittelt; mehrere Items pro Slot sind möglich.</p><div class="gear-slot-grid">'+cards+'</div>';
+}
+gearPlannerProfiles=readGearPlannerProfiles();
+
 function updateMatrixSpecOptions(){
   const classFilter=$('matrixClass').value;
   const previous=$('matrixSpec').value;
@@ -1735,6 +1972,8 @@ async function loadNormalizedModel(){
       if(!Array.isArray(model.classes)||!Array.isArray(model.specs)||!Array.isArray(model.items)||!Array.isArray(model.bisEntries)||!Array.isArray(model.simPresets))throw new Error('Unerwartetes Datenmodell');
       normalizedModel=model;
       loadCatalogControls();
+      loadGearPlannerControls();
+      renderGearPlanner();
       return model;
     }catch(error){
       console.warn('Normalized class/spec model unavailable:',error);
@@ -1751,6 +1990,7 @@ function setView(id){
   if(id==='matrixView')renderMatrix();
   if(id==='specView')renderSpec();
   if(id==='catalogView')loadNormalizedModel();
+  if(id==='gearView')loadNormalizedModel().then(()=>renderGearPlanner());
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
 $('itemSearch').addEventListener('focus',openItemDropdown);
@@ -1817,6 +2057,37 @@ $('globalFaction').addEventListener('change',()=>{
   rebuildFactionData(); fillControls();
   $('itemSearch').value=items.includes($('itemSearch').value)?$('itemSearch').value:(items.includes('Bark of the Scale')?'Bark of the Scale':items[0]||'');
   renderItem();renderMatrix();renderSpec();renderCatalogView();
+  if($('gearProfileSelect')){renderGearProfileOptions();renderGearPlanner();}
+});
+$('gearProfileSelect').addEventListener('change',loadGearPlannerProfile);
+$('gearSpecSelect').addEventListener('change',()=>{
+  updateGearTrackOptions();
+  $('gearProfileSelect').value='';
+  $('deleteGearProfile').disabled=true;
+  $('gearProfileStatus').textContent='Neue Auswahl · speichere sie als Charakterprofil.';
+  renderGearPlanner();
+});
+$('gearTrackSelect').addEventListener('change',()=>{
+  $('gearProfileSelect').value='';
+  $('deleteGearProfile').disabled=true;
+  $('gearProfileStatus').textContent='Gear-Variante geändert · speichere die Auswahl als Charakterprofil.';
+  renderGearPlanner();
+});
+$('saveGearProfile').addEventListener('click',saveGearPlannerProfile);
+$('deleteGearProfile').addEventListener('click',deleteGearPlannerProfile);
+$('gearProgressContent').addEventListener('change',event=>{
+  const checkbox=event.target.closest('[data-gear-owned]');
+  if(!checkbox)return;
+  const profile=gearProfileById($('gearProfileSelect').value);
+  if(!profile)return;
+  const itemId=String(checkbox.dataset.gearOwned);
+  const set=new Set(profile.ownedItemIds.map(String));
+  if(checkbox.checked)set.add(itemId);else set.delete(itemId);
+  const previous=profile.ownedItemIds;
+  profile.ownedItemIds=[...set];
+  profile.updatedAt=new Date().toISOString();
+  if(!writeGearPlannerProfiles()){profile.ownedItemIds=previous;return;}
+  renderGearPlanner();
 });
 renderItem();renderMatrix();renderSpec();
 loadNormalizedModel();
