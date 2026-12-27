@@ -6,7 +6,8 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 
 - `data/current.json` remains the validated source-list payload and continues to support the existing frontend.
 - `data/bis-items.json` remains the compact metadata payload for the current BiS item picker.
-- `data/model.json` is generated during the deployment build from those two files. It is the canonical, normalized foundation for the next frontend and data-source integrations.
+- `data/class-spec-catalog.json` defines all nine classes and the curated specialization roster independently from current BiS coverage.
+- `data/model.json` is generated during the deployment build from those inputs. It is the canonical, normalized foundation for the next frontend and data-source integrations.
 - The model is generated atomically. A failed build does not replace the previous source data.
 
 ## Main collections
@@ -15,7 +16,7 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 | --- | --- |
 | `factions` | Shared faction definitions. Items are not duplicated by faction. |
 | `classes` | Class identifiers and display names. |
-| `specs` | Specializations, their class relation and role. |
+| `specs` | Specializations, their class relation, role, simulator support and BiS coverage status. |
 | `slots` | Canonical equipment slots and display order. |
 | `profiles` | A faction + class + specialization + phase combination. |
 | `items` | Deduplicated shared item records. |
@@ -23,6 +24,20 @@ The site now publishes a normalized data file at `data/model.json` (on GitHub Pa
 | `simPresets` | Imported community simulator gear presets; never treated as measured results. |
 | `simulationResults` | Reserved collection for measured, fully configured simulator runs. Empty until real runs are stored. |
 | `sources` | Registry of BiS, item metadata and simulation data sources. |
+
+## Class and specialization catalog
+
+The catalog currently contains 9 classes and 29 entries: 28 talent-tree specializations plus the Frostfire Mage build variant already used by the current BiS dataset. It is curated from the WoWSims Forever module tree at commit `98b4a38efcd3cfe77dc5c8004c21ad26121eb413`.
+
+A simulator module is not always one-to-one with a talent-tree specialization. For example, the Hunter module contains Beast Mastery, Marksmanship and Survival builds; the Mage module contains Arcane, Fire, Frost and Frostfire builds; the Rogue module contains Assassination, Combat and Subtlety builds. The catalog therefore stores both the canonical specialization and its upstream simulator module/proto spec, plus the upstream build names used for that specialization.
+
+Each spec has independent status fields:
+
+- `simulator.status`: `simulated` or `gear-planner-only`. Restoration Druid is explicitly marked gear-planner-only because the upstream module says healing spells are not implemented.
+- `simulator.presetImportStatus`: whether this project has imported gear preset records for that spec. The simulator module can exist even when this project has not yet imported its presets.
+- `bisCoverage.status`: `seed-data-present` when the current BiS seed contains entries, otherwise `not-yet-imported`. The current seed still covers only the original 10 ranged-caster specs and Horde.
+
+A catalog entry is not a claim that the spec has a complete or validated BiS list. Missing BiS coverage must remain visible as missing data, not be filled with inferred gear.
 
 ## Stable identifiers
 
