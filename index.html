@@ -2680,20 +2680,38 @@ function armoryBisFactionRestriction(spec){
  if(['alliance','alliance-only','alliance_only','alliance-exclusive','alliance_exclusive'].includes(value))return 'alliance';
  return null;
 }
+function armoryBisFactionHasDifferences(profile,spec){
+ if(!normalizedModel||!spec||armoryBisFactionRestriction(spec))return false;
+ const matches=normalizedModel.bisEntries.filter(entry=>
+  entry.specId===spec.id&&entry.gearTrackId===profile.bisTrackId
+ );
+ const horde=matches.filter(entry=>String(entry.factionId||'').toLowerCase()==='horde');
+ const alliance=matches.filter(entry=>String(entry.factionId||'').toLowerCase()==='alliance');
+ // Only show the selector when both factions have imported rows and their actual
+ // recommended slot/rank/item combinations differ. Missing data is not proof
+ // that the guide is faction-exclusive or that the lists differ.
+ if(!horde.length||!alliance.length)return false;
+ const signature=entries=>entries
+  .map(entry=>[entry.slotId,entry.rank,entry.itemId].join('|'))
+  .sort()
+  .join('\n');
+ return signature(horde)!==signature(alliance);
+}
 function armoryPrepareBisFactionMode(profile,spec){
  const specId=String(profile.bisSpecId||'');
  const restriction=armoryBisFactionRestriction(spec);
+ const hasDifferences=armoryBisFactionHasDifferences(profile,spec);
  const validModes=['both','horde','alliance'];
  if(restriction){
   profile.bisFactionMode=restriction;
- }else if(profile.bisFactionSpecId!==specId||!validModes.includes(profile.bisFactionMode)){
+ }else if(!hasDifferences||profile.bisFactionSpecId!==specId||!validModes.includes(profile.bisFactionMode)){
   profile.bisFactionMode='both';
  }
  profile.bisFactionSpecId=specId;
- return {mode:profile.bisFactionMode,restriction};
+ return {mode:profile.bisFactionMode,restriction,hasDifferences};
 }
 function armoryBisFactionCoverageMessage(profile,spec){
- const {mode,restriction}=armoryPrepareBisFactionMode(profile,spec);
+ const {mode,restriction,hasDifferences}=armoryPrepareBisFactionMode(profile,spec);
  const available=(spec?.bisCoverage?.factions||[]).map(value=>String(value).toLowerCase());
  if(restriction){
   return 'Der BiS-Guide kennzeichnet diese Spezialisierung ausdrücklich als '+(restriction==='horde'?'Horde':'Allianz')+'-exklusiv. Die Fraktion ist deshalb fest vorgegeben.';
@@ -2703,9 +2721,10 @@ function armoryBisFactionCoverageMessage(profile,spec){
   if(available.length&&missing.length){
    const names=available.map(faction=>faction==='horde'?'Horde':faction==='alliance'?'Allianz':faction).join(' und ');
    const missingNames=missing.map(faction=>faction==='horde'?'Horde':'Allianz').join(' und ');
-   return 'Gemeinsame Ansicht Horde & Allianz. Aktuell sind nur '+names+'-BiS-Daten importiert; '+missingNames+'-Daten fehlen noch und werden ergänzt, sobald der Guide sie liefert.';
+   return 'Gemeinsame Ansicht Horde & Allianz. Aktuell sind nur '+names+'-BiS-Daten importiert; '+missingNames+'-Daten fehlen noch. Der Fraktionsfilter erscheint erst, wenn für beide Fraktionen unterschiedliche Empfehlungen vorliegen.';
   }
   if(!available.length)return 'Für diese Spezialisierung sind noch keine BiS-Fraktionsdaten importiert.';
+  if(!hasDifferences)return 'Die BiS-Empfehlungen sind für Horde und Allianz identisch. Der Fraktionsfilter bleibt deshalb ausgeblendet.';
  }
  if((mode==='horde'||mode==='alliance')&&!available.includes(mode)){
   return 'Für '+(mode==='horde'?'Horde':'Allianz')+' liegen für diese Spezialisierung aktuell noch keine importierten BiS-Daten vor.';
@@ -2733,10 +2752,13 @@ function armoryRenderBisControls(profile){
   {id:'horde',label:'Horde'},
   {id:'alliance',label:'Allianz'}
  ].map(option=>'<option value="'+option.id+'" '+(option.id===factionState.mode?'selected':'')+'>'+option.label+'</option>').join('');
+ const factionFilter=factionState.hasDifferences&&!factionState.restriction
+  ?'<div class="field"><label for="armoryBisFactionSelect">BiS-Fraktion</label><select id="armoryBisFactionSelect">'+factionOptions+'</select></div>'
+  :'';
  return '<div class="armory-bis-selects">'+
   '<div class="field"><label for="armoryBisSpecSelect">BiS-Spezialisierung vergleichen</label><select id="armoryBisSpecSelect">'+specOptions+'</select></div>'+
   '<div class="field"><label for="armoryBisTrackSelect">Gear-Variante</label><select id="armoryBisTrackSelect" '+(tracks.length<=1?'disabled':'')+'>'+trackOptions+'</select></div>'+
-  '<div class="field"><label for="armoryBisFactionSelect">BiS-Fraktion</label><select id="armoryBisFactionSelect" '+(factionState.restriction?'disabled':'')+'>'+factionOptions+'</select></div>'+
+  factionFilter+
  '</div>';
 }
 function armoryGetBisEntries(profile){
