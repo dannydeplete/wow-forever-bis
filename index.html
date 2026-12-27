@@ -1162,7 +1162,7 @@ function rebuildFactionData(){
   }
 }
 function itemMeta(item){ const rr=itemMap.get(item)||[]; const first=rr[0]||{}; const catalog=itemCatalogByName.get(String(item).toLowerCase())||{}; return {...catalog,...first,quality:catalog.quality??first.quality,quality_name:catalog.quality_name||first.quality_name,item_level:catalog.item_level??first.item_level,item_class:catalog.item_class||first.item_class,subclass:catalog.subclass||first.subclass,classes:catalog.classes||first.classes,icon:rr.find(r=>r.icon)?.icon||catalog.icon||'',dropSource:rr.find(r=>r.dropSource)?.dropSource||catalog.source_summary||'',dropDetails:rr.find(r=>r.dropDetails)?.dropDetails||'',itemUrl:rr.find(r=>r.itemUrl)?.itemUrl||catalog.wowhead||''}; }
-function itemQuality(item){const q=Number(itemMeta(item).quality??2);return Number.isFinite(q)?Math.max(0,Math.min(5,q)):2;}
+function itemQuality(item){const q=Number(itemMeta(item).quality??2);return Number.isFinite(q)?Math.max(0,Math.min(7,q)):2;}
 function itemIcon(item){const meta=itemMeta(item);const src=meta.icon;return src ? `<img class="mini-icon" src="${esc(src)}" alt="" loading="lazy">` : `<span class="item-quality-mark q${itemQuality(item)}" aria-hidden="true">◆</span>`;}
 function itemMetaLine(meta){const parts=[];if(meta.item_class||meta.subclass)parts.push([meta.item_class,meta.subclass].filter(Boolean).join(' · '));if(meta.item_level)parts.push('Item-Level '+meta.item_level);if(meta.slot)parts.push(meta.slot);if(Array.isArray(meta.classes)&&meta.classes.length)parts.push(meta.classes.join(', '));return parts.join(' · ')||'WoW-Forever-Gegenstand';}
 function iconUrlFromName(value){if(!value)return '';if(String(value).startsWith('http'))return value;return 'https://wow.zamimg.com/images/wow/icons/large/'+encodeURIComponent(value)+'.jpg';}
@@ -1327,14 +1327,63 @@ function matrixSpecLabel(spec,className){
   const suffix=' '+matrixClassLabel(className);
   return spec.endsWith(suffix)?spec.slice(0,-suffix.length):spec;
 }
+const MATRIX_SLOT_TYPE_LABELS={
+  'head':'Helm','kopf':'Helm',
+  'neck':'Hals','hals':'Hals',
+  'shoulder':'Schulter','shoulders':'Schulter',
+  'back':'Rücken','rücken':'Rücken',
+  'chest':'Brust','brust':'Brust',
+  'shirt':'Hemd','hemd':'Hemd',
+  'tabard':'Wappenrock','wappenrock':'Wappenrock',
+  'wrist':'Handgelenke','wrists':'Handgelenke','handgelenke':'Handgelenke',
+  'hands':'Hände','hand':'Hände','hände':'Hände',
+  'waist':'Taille','taille':'Taille',
+  'legs':'Beine','beine':'Beine',
+  'feet':'Füße','füße':'Füße',
+  'finger':'Ring','ring':'Ring','rings':'Ring','finger 1':'Ring','finger 2':'Ring',
+  'trinket':'Schmuckstück','trinkets':'Schmuckstück','schmuckstück':'Schmuckstück',
+  'weapon':'Waffe','main hand':'Waffe','one-hand':'Waffe','two-hand':'Waffe','two-handed':'Waffe','waffenhand':'Waffe',
+  'off hand':'Nebenhand','off-hand':'Nebenhand','held in off-hand':'Nebenhand','nebenhand':'Nebenhand',
+  'ranged':'Fernkampfwaffe','ranged weapon':'Fernkampfwaffe','distanz':'Fernkampfwaffe',
+  'relic':'Relikt','idol':'Relikt','libram':'Relikt','totem':'Relikt','wand':'Relikt','sigil':'Relikt',
+  'ammo':'Munition','ammunition':'Munition','munition':'Munition',
+  'quiver':'Köcher','köcher':'Köcher'
+};
 function matrixItemTypeLabel(item){
   const meta=itemMeta(item);
-  const itemClass=meta.item_class||meta.itemClass||meta.item_type||meta.typeName||'';
-  const subclass=meta.subclass||meta.armorType||'';
-  const parts=[itemClass,subclass].map(value=>String(value||'').trim()).filter(Boolean);
-  if(parts.length)return [...new Set(parts)].join(' · ');
-  const fallback=(itemMap.get(item)||[]).find(row=>row.slot)?.slot||meta.slot||meta.catalogSlot||'';
-  return fallback||'—';
+  const itemClass=String(meta.item_class||meta.itemClass||meta.item_type||meta.typeName||'').trim();
+  const slot=String(meta.slot||meta.catalogSlot||(itemMap.get(item)||[]).find(row=>row.slot)?.slot||'').trim();
+  const slotLabel=MATRIX_SLOT_TYPE_LABELS[slot.toLocaleLowerCase()];
+  const classKey=itemClass.toLocaleLowerCase();
+  if(classKey==='weapon'||classKey==='weapons'||classKey==='ranged weapon')return classKey==='ranged weapon'?'Fernkampfwaffe':'Waffe';
+  if(classKey==='quest'||classKey==='consumable'||classKey==='container'||classKey==='trade goods'||classKey==='miscellaneous'){
+    return ({quest:'Quest',consumable:'Verbrauchsgut',container:'Behälter','trade goods':'Handwerksware',miscellaneous:'Sonstiges'})[classKey];
+  }
+  if(slotLabel)return slotLabel;
+  if(classKey==='armor')return 'Rüstung';
+  if(itemClass)return itemClass;
+  return '—';
+}
+const MATRIX_RARITIES=[
+  {id:0,name:'Schlecht',color:'#9d9d9d'},
+  {id:1,name:'Gewöhnlich',color:'#f1f1f1'},
+  {id:2,name:'Ungewöhnlich',color:'#1eff00'},
+  {id:3,name:'Selten',color:'#0070dd'},
+  {id:4,name:'Episch',color:'#a335ee'},
+  {id:5,name:'Legendär',color:'#ff8000'},
+  {id:6,name:'Artefakt',color:'#e6cc80'},
+  {id:7,name:'Erbstück',color:'#00ccff'}
+];
+function matrixItemRarity(item){
+  const meta=itemMeta(item);
+  const raw=meta.quality;
+  if(raw!==undefined&&raw!==null&&raw!==''){
+    const quality=Number(raw);
+    if(Number.isInteger(quality)&&quality>=0&&quality<=7)return quality;
+  }
+  const name=String(meta.quality_name||meta.qualityName||'').trim().toLocaleLowerCase();
+  const aliases={'poor':0,'common':1,'uncommon':2,'rare':3,'epic':4,'legendary':5,'artifact':6,'heirloom':7};
+  return Object.prototype.hasOwnProperty.call(aliases,name)?aliases[name]:null;
 }
 const MATRIX_PRESET_STORAGE_KEY='wowForeverBis.matrixViews.v1';
 let matrixPresets=[];
