@@ -909,6 +909,47 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 
 /* Matrix follow-up: rarity chips, strict column sizing and sticky-header correction. */
+
+/* Matrix role/raid filters and persistent collapsible panels. */
+.matrix-collapsible-panel{margin:0 0 10px;border:1px solid #2d3e50;border-radius:11px;background:linear-gradient(120deg,#152230,#111923);overflow:hidden}
+.matrix-collapse-toggle{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:42px;padding:9px 13px;border:0;background:#192838;color:#dce7f1;text-align:left;cursor:pointer}
+.matrix-collapse-toggle:hover{background:#203246}
+.matrix-collapse-title{font-size:12px;font-weight:850;white-space:nowrap}
+.matrix-collapse-toggle small{color:#8fa1b4;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matrix-collapse-chevron{justify-self:end;color:#d9bd7a;font-size:19px;line-height:1;transition:transform .16s ease}
+.matrix-collapsible-panel.is-collapsed .matrix-collapse-chevron{transform:rotate(-90deg)}
+.matrix-collapse-content[hidden]{display:none!important}
+.matrix-preset-panel .matrix-preset-toolbar{margin:0;padding:12px;border:0;border-top:1px solid #2d3e50;border-radius:0;background:transparent}
+.matrix-preset-panel .matrix-preset-intro{min-height:36px}
+.matrix-search-tools{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:10px;align-items:end;margin:0 0 10px}
+.matrix-search-tools .matrix-search-field{min-width:220px}
+.matrix-search-tools #clearMatrixFilters{min-width:145px;height:40px;white-space:nowrap}
+.matrix-filter-panel{margin-bottom:13px}
+.matrix-filter-panel .matrix-filters{grid-template-columns:minmax(150px,.72fr) minmax(220px,1.15fr);max-width:680px;margin:0 0 3px;padding:11px 12px 4px;gap:10px}
+.matrix-filter-panel .matrix-filter-stage{margin:0;padding:0 12px 7px}
+.matrix-filter-panel .matrix-filter-step:first-child{padding-top:7px}
+.matrix-filter-chip[data-matrix-role="caster"][aria-pressed="true"]{border-color:#6b82c1;background:#202c48;color:#c7d7ff;box-shadow:inset 0 0 0 1px #6b82c155}
+.matrix-filter-chip[data-matrix-role="melee"][aria-pressed="true"]{border-color:#9c6e48;background:#39291f;color:#f1c39b;box-shadow:inset 0 0 0 1px #9c6e4855}
+.matrix-filter-chip[data-matrix-role="ranged"][aria-pressed="true"]{border-color:#648da7;background:#1e3442;color:#c0e0f2;box-shadow:inset 0 0 0 1px #648da755}
+.matrix-filter-chip[data-matrix-role="tank"][aria-pressed="true"]{border-color:#688c82;background:#1e3733;color:#b9e2d5;box-shadow:inset 0 0 0 1px #688c8255}
+.matrix-filter-chip[data-matrix-role="healer"][aria-pressed="true"]{border-color:#9c789e;background:#34273a;color:#e3c9e7;box-shadow:inset 0 0 0 1px #9c789e55}
+@media(max-width:850px){
+ .matrix-search-tools{grid-template-columns:minmax(0,1fr) auto}
+ .matrix-search-tools #clearMatrixFilters{min-width:130px}
+ .matrix-preset-panel .matrix-preset-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ .matrix-collapse-toggle{grid-template-columns:1fr 18px;gap:4px 8px;padding:10px}
+ .matrix-collapse-title{grid-column:1}
+ .matrix-collapse-toggle small{grid-column:1;grid-row:2;white-space:normal}
+ .matrix-collapse-chevron{grid-column:2;grid-row:1/3}
+ .matrix-search-tools{grid-template-columns:1fr}
+ .matrix-search-tools .matrix-search-field{min-width:0}
+ .matrix-search-tools #clearMatrixFilters{width:100%;min-width:0}
+ .matrix-filter-panel .matrix-filters{grid-template-columns:1fr 1fr;padding:9px 9px 4px}
+ .matrix-filter-panel .matrix-filter-stage{padding:0 9px 6px}
+ .matrix-preset-panel .matrix-preset-toolbar{grid-template-columns:1fr}
+}
 .item-quality-mark.q6{border-color:#e6cc80;color:#e6cc80;background:#352d1b}
 .item-quality-mark.q7{border-color:#00ccff;color:#00ccff;background:#12313b}
 .matrix-filter-empty{align-self:center;color:#8fa0b2;font-size:10px;padding:5px 3px}
@@ -992,37 +1033,65 @@ body.matrix-item-dialog-open{overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
-   <div class="filters matrix-filters">
+   <section class="matrix-collapsible-panel matrix-preset-panel" id="matrixPresetPanel">
+    <button class="matrix-collapse-toggle" id="matrixPresetToggle" type="button" aria-expanded="true" aria-controls="matrixPresetContent">
+     <span class="matrix-collapse-title">Meine Ansichten</span>
+     <small>Filterkombinationen speichern und später wieder laden</small>
+     <span class="matrix-collapse-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="matrix-collapse-content" id="matrixPresetContent">
+     <div class="matrix-preset-toolbar">
+      <div class="matrix-preset-intro"><span>Gespeicherte Ansichten bleiben in diesem Browser auf diesem Gerät erhalten.</span></div>
+      <div class="field"><label for="matrixPresetSelect">Gespeicherte Ansicht</label><select id="matrixPresetSelect"><option value="">Ansicht auswählen …</option></select></div>
+      <div class="field"><label for="matrixPresetName">Name der Ansicht</label><input id="matrixPresetName" type="text" maxlength="48" placeholder="z. B. Balance · BiS · Finger"></div>
+      <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
+      <div class="matrix-preset-status" id="matrixPresetStatus" role="status" aria-live="polite"></div>
+     </div>
+    </div>
+   </section>
+   <div class="matrix-search-tools">
     <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
-    <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
     <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
    </div>
-   <div class="matrix-filter-stage">
-    <section class="matrix-filter-step" id="matrixClassFilterStep">
-     <div class="matrix-filter-step-head"><span>1 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
-     <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
-    </section>
-    <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>2 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
-     <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
-    </section>
-    <section class="matrix-filter-step" id="matrixRarityFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>3 · Seltenheit</span><small>Qualität der Items in den ausgewählten Specs</small></div>
-     <div class="matrix-filter-chip-list" id="matrixRarityFilters" aria-label="Nach Item-Seltenheit filtern"></div>
-    </section>
-    <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
-     <div class="matrix-filter-step-head"><span>4 · Ausrüstungsslots</span><small>Slots passend zu Specs und Seltenheit</small></div>
-     <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
-    </section>
-   </div>
-   <div class="matrix-preset-toolbar">
-    <div class="matrix-preset-intro"><strong>Meine Ansichten</strong><span>Filterkombination speichern und später wieder laden</span></div>
-    <div class="field"><label for="matrixPresetSelect">Gespeicherte Ansicht</label><select id="matrixPresetSelect"><option value="">Ansicht auswählen …</option></select></div>
-    <div class="field"><label for="matrixPresetName">Name der Ansicht</label><input id="matrixPresetName" type="text" maxlength="48" placeholder="z. B. Balance · BiS · Finger"></div>
-    <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
-    <div class="matrix-preset-status" id="matrixPresetStatus" role="status" aria-live="polite">Gespeicherte Ansichten bleiben in diesem Browser auf diesem Gerät erhalten.</div>
-   </div>
+   <section class="matrix-collapsible-panel matrix-filter-panel" id="matrixFilterPanel">
+    <button class="matrix-collapse-toggle" id="matrixFilterToggle" type="button" aria-expanded="true" aria-controls="matrixFilterContent">
+     <span class="matrix-collapse-title">Filter</span>
+     <small>Rolle, Klassen, Specs, Raids, Seltenheit und Ausrüstungsslots</small>
+     <span class="matrix-collapse-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="matrix-collapse-content" id="matrixFilterContent">
+     <div class="filters matrix-filters">
+      <div class="field"><label for="matrixRank">Rang</label><select id="matrixRank"><option value="">Alle Ränge</option><option value="1">Nur BiS (1)</option><option value="2">Nur Rang 2</option><option value="3">Nur Rang 3</option></select></div>
+      <div class="field"><label for="matrixSort">Sortierung</label><select id="matrixSort"><option value="name">Itemname A–Z</option><option value="slot">Ausrüstungsslot</option><option value="coverage">Meiste Specs</option><option value="rank">BiS zuerst</option><option value="itemlevel">Item-Level ↓</option></select></div>
+     </div>
+     <div class="matrix-filter-stage">
+      <section class="matrix-filter-step" id="matrixRoleFilterStep">
+       <div class="matrix-filter-step-head"><span>1 · Spielstil / Rolle</span><small>Wählt automatisch passende Spezialisierungen aus</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRoleFilters" aria-label="Spielstil oder Rolle auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixClassFilterStep">
+       <div class="matrix-filter-step-head"><span>2 · Klassen</span><small>Eine oder mehrere Klassen auswählen</small></div>
+       <div class="matrix-filter-chip-list" id="matrixClassFilters" aria-label="Klassen auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixSpecFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>3 · Spezialisierungen</span><small>Specs der ausgewählten Klassen</small></div>
+       <div class="matrix-spec-filter-groups" id="matrixSpecFilters" aria-label="Spezialisierungen auswählen"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixRaidFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>4 · Raids</span><small>Items mit einer bekannten Quelle in den ausgewählten Raids</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRaidFilters" aria-label="Nach Raidquelle filtern"></div>
+      </section>
+      <section class="matrix-filter-step" id="matrixRarityFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>5 · Seltenheit</span><small>Qualität der Items in den ausgewählten Specs und Raids</small></div>
+       <div class="matrix-filter-chip-list" id="matrixRarityFilters" aria-label="Nach Item-Seltenheit filtern"></div>
+      </section>
+      <section class="matrix-filter-step matrix-slot-filter-step" id="matrixSlotFilterStep" hidden>
+       <div class="matrix-filter-step-head"><span>6 · Ausrüstungsslots</span><small>Slots passend zu Specs, Raids und Seltenheit</small></div>
+       <div class="matrix-filter-chip-list" id="matrixSlotFilters" aria-label="Ausrüstungsslots auswählen"></div>
+      </section>
+     </div>
+    </div>
+   </section>
    <div class="countnote" id="matrixCount"></div>
    <div class="tablewrap"><table class="matrix" id="matrixTable"></table></div>
   </div>
@@ -1443,8 +1512,34 @@ function renderMatrixPresetOptions(selectedId=''){
   select.value=matrixPresets.some(p=>p.id===selectedId)?selectedId:'';
   $('deleteMatrixPreset').disabled=!select.value;
 }
+const MATRIX_CASTER_SPEC_IDS=new Set([
+  'balance-druid',
+  'arcane-mage','fire-mage','frost-mage','frostfire-mage','arcane-fire-mage',
+  'elemental-shaman','shadow-priest',
+  'affliction-warlock','demonology-warlock','demonology-fire-warlock','demonology-shadow-warlock','destruction-warlock',
+  'shockadin-paladin'
+]);
+const MATRIX_RANGED_SPEC_IDS=new Set([
+  'beast-mastery-hunter','marksmanship-hunter','survival-hunter'
+]);
+const MATRIX_ARCHETYPES=[
+  {id:'caster',label:'Caster',hint:'Zauberbasierte DPS-Builds'},
+  {id:'melee',label:'Melee',hint:'Nahkampf-Builds'},
+  {id:'ranged',label:'Fernkampf',hint:'Physische Fernkampf-Builds, insbesondere Jäger'},
+  {id:'tank',label:'Tank',hint:'Tank-Spezialisierungen'},
+  {id:'healer',label:'Heiler',hint:'Heilungs-Spezialisierungen'}
+];
+const MATRIX_RAIDS=[
+  {id:'barrow-deeps',label:'Barrow Deeps',aliases:['barrow deeps']},
+  {id:'hyjal-summit',label:'Hyjal Summit',aliases:['hyjal summit']},
+  {id:'onyxias-lair',label:"Onyxia's Lair",aliases:["onyxia's lair",'onyxias lair']},
+  {id:'raid-unknown',label:'Raid P1 · Quelle unbekannt',aliases:[]}
+];
+const MATRIX_PANEL_STORAGE_KEY='wowForeverBis.matrixPanels.v1';
+const matrixRaidCache=new Map();
 let matrixSelectedClasses=[];
 let matrixSelectedSpecs=[];
+let matrixSelectedRaids=[];
 let matrixSelectedRarities=[];
 let matrixSelectedSlots=[];
 
@@ -1454,11 +1549,48 @@ function matrixPresetState(){
     search:$('matrixSearch').value,
     classes:[...matrixSelectedClasses],
     specs:[...matrixSelectedSpecs],
+    raids:[...matrixSelectedRaids],
     rarities:[...matrixSelectedRarities],
     rank:$('matrixRank').value,
     sort:$('matrixSort').value,
     slots:[...matrixSelectedSlots]
   };
+}
+function matrixReadPanelState(){
+  try{
+    const raw=window.localStorage.getItem(MATRIX_PANEL_STORAGE_KEY);
+    const parsed=raw?JSON.parse(raw):{};
+    return parsed&&typeof parsed==='object'?parsed:{};
+  }catch(error){return {};}
+}
+function matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,save=true){
+  const panel=$(panelId),content=$(contentId),toggle=$(toggleId);
+  if(!panel||!content||!toggle)return;
+  panel.classList.toggle('is-collapsed',!isOpen);
+  content.hidden=!isOpen;
+  toggle.setAttribute('aria-expanded',String(isOpen));
+  if(save){
+    try{
+      const state=matrixReadPanelState();
+      state[panelId]=isOpen;
+      window.localStorage.setItem(MATRIX_PANEL_STORAGE_KEY,JSON.stringify(state));
+    }catch(error){console.warn('Matrix panel state could not be saved:',error);}
+  }
+}
+function initMatrixCollapsiblePanels(){
+  const state=matrixReadPanelState();
+  const panels=[
+    ['matrixPresetPanel','matrixPresetContent','matrixPresetToggle'],
+    ['matrixFilterPanel','matrixFilterContent','matrixFilterToggle']
+  ];
+  for(const [panelId,contentId,toggleId] of panels){
+    const isOpen=state[panelId]===undefined?true:state[panelId]!==false;
+    matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,false);
+    $(toggleId).addEventListener('click',()=>{
+      const nextOpen=$(toggleId).getAttribute('aria-expanded')!=='true';
+      matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
+    });
+  }
 }
 function markMatrixPresetDirty(){
   if($('matrixPresetSelect').value){
@@ -1505,6 +1637,9 @@ function applyMatrixPreset(id){
     matrixSelectedClasses=[...new Set(rows.filter(r=>r.spec===legacySpec).map(r=>r.class))];
   }
 
+  const requestedRaids=Array.isArray(state.raids)
+    ?state.raids.map(String).filter(value=>MATRIX_RAIDS.some(raid=>raid.id===value))
+    :[];
   const requestedRarities=Array.isArray(state.rarities)
     ?state.rarities.map(Number).filter(value=>Number.isInteger(value)&&value>=0&&value<=7)
     :[];
@@ -1523,6 +1658,7 @@ function applyMatrixPreset(id){
   if(!Array.isArray(state.slots)&&legacySlot&&!requestedSpecs.length){
     matrixSelectedSpecs=availableSpecs;
   }
+  matrixSelectedRaids=requestedRaids;
   matrixSelectedRarities=requestedRarities;
   matrixSelectedSlots=requestedSlots;
   $('matrixRank').value=['','1','2','3'].includes(String(state.rank??''))?String(state.rank??''):'';
@@ -1937,19 +2073,101 @@ function matrixAvailableRowsForSelectedClasses(){
   const selected=new Set(matrixSelectedClasses);
   return rows.filter(r=>!selected.size||selected.has(r.class));
 }
+function matrixEffectiveSelectedSpecs(){
+  if(matrixSelectedSpecs.length)return [...matrixSelectedSpecs];
+  if(matrixSelectedClasses.length){
+    return [...new Set(matrixAvailableRowsForSelectedClasses().map(row=>row.spec).filter(Boolean))];
+  }
+  return [];
+}
+function matrixSpecArchetype(row){
+  if(row.role==='tank')return 'tank';
+  if(row.role==='healer')return 'healer';
+  if(row.role!=='dps')return null;
+  if(MATRIX_CASTER_SPEC_IDS.has(row.specId))return 'caster';
+  if(MATRIX_RANGED_SPEC_IDS.has(row.specId))return 'ranged';
+  return 'melee';
+}
+function matrixSpecsForArchetype(archetype){
+  return [...new Set(rows.filter(row=>matrixSpecArchetype(row)===archetype).map(row=>row.spec).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b));
+}
+function matrixArchetypeIsSelected(archetype){
+  const groupSpecs=matrixSpecsForArchetype(archetype);
+  if(!groupSpecs.length)return false;
+  const selected=new Set(matrixEffectiveSelectedSpecs());
+  return groupSpecs.every(spec=>selected.has(spec));
+}
+function matrixNormalizeSourceText(value){
+  return String(value||'').toLocaleLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+}
+function matrixRaidIdFromSource(value){
+  const normalized=matrixNormalizeSourceText(value);
+  if(!normalized)return null;
+  for(const raid of MATRIX_RAIDS){
+    if(raid.id==='raid-unknown')continue;
+    if(raid.aliases.some(alias=>normalized.includes(matrixNormalizeSourceText(alias))))return raid.id;
+  }
+  if(/\braid\s+p1\b/.test(normalized))return 'raid-unknown';
+  return null;
+}
+function matrixItemRaidIds(item){
+  if(matrixRaidCache.has(item))return matrixRaidCache.get(item);
+  const found=new Set();
+  const collect=value=>{
+    const raidId=matrixRaidIdFromSource(value);
+    if(raidId)found.add(raidId);
+  };
+  const meta=itemMeta(item);
+  const records=[
+    ...(Array.isArray(meta.tooltip?.sources)?meta.tooltip.sources:[]),
+    ...(Array.isArray(meta.sources)?meta.sources:[]),
+    ...(Array.isArray(meta.wowsimsData?.sources)?meta.wowsimsData.sources:[])
+  ];
+  for(const source of records){
+    if(typeof source==='string'){collect(source);continue;}
+    if(!source||typeof source!=='object')continue;
+    collect(source.zone||source.zoneName||source.zone_name||'');
+    collect(source.sourceSummary||source.summary||'');
+    collect(source.name||'');
+  }
+  collect(meta.tooltip?.sourceSummary||'');
+  collect(meta.sourceSummary||meta.source_summary||'');
+  for(const row of itemMap.get(item)||[]){
+    collect(row.dropSource||'');
+    collect(row.dropDetails||'');
+  }
+  const result=MATRIX_RAIDS.filter(raid=>found.has(raid.id)).map(raid=>raid.id);
+  matrixRaidCache.set(item,result);
+  return result;
+}
+function matrixItemPassesSelectedRaids(item){
+  if(!matrixSelectedRaids.length)return true;
+  const itemRaids=new Set(matrixItemRaidIds(item));
+  return matrixSelectedRaids.some(id=>itemRaids.has(id));
+}
 function matrixRowsForSelectedSpecs(){
   const selected=new Set(matrixSelectedSpecs);
   return matrixAvailableRowsForSelectedClasses().filter(row=>selected.has(row.spec));
 }
+function matrixAvailableRaidIds(){
+  const available=new Set();
+  for(const row of matrixRowsForSelectedSpecs()){
+    for(const raidId of matrixItemRaidIds(row.item))available.add(raidId);
+  }
+  return MATRIX_RAIDS.filter(raid=>available.has(raid.id));
+}
 function matrixAvailableRarityIds(){
   const available=new Set();
   for(const row of matrixRowsForSelectedSpecs()){
+    if(!matrixItemPassesSelectedRaids(row.item))continue;
     const quality=matrixItemRarity(row.item);
     if(quality!==null)available.add(quality);
   }
   return MATRIX_RARITIES.filter(rarity=>available.has(rarity.id));
 }
 function matrixRowPassesSelectedRarity(row){
+  if(!matrixItemPassesSelectedRaids(row.item))return false;
   if(!matrixSelectedRarities.length)return true;
   const quality=matrixItemRarity(row.item);
   if(quality===null&&!bisMetadataLoaded)return true;
@@ -1960,6 +2178,7 @@ function reconcileMatrixFilterSelections(){
   matrixSelectedClasses=[...new Set(matrixSelectedClasses)].filter(name=>availableClasses.has(name));
   if(!matrixSelectedClasses.length){
     matrixSelectedSpecs=[];
+    matrixSelectedRaids=[];
     matrixSelectedRarities=[];
     matrixSelectedSlots=[];
     return;
@@ -1968,10 +2187,13 @@ function reconcileMatrixFilterSelections(){
   const availableSpecs=new Set(classRows.map(r=>r.spec).filter(Boolean));
   matrixSelectedSpecs=[...new Set(matrixSelectedSpecs)].filter(name=>availableSpecs.has(name));
   if(!matrixSelectedSpecs.length){
+    matrixSelectedRaids=[];
     matrixSelectedRarities=[];
     matrixSelectedSlots=[];
     return;
   }
+  const availableRaids=new Set(matrixAvailableRaidIds().map(raid=>raid.id));
+  matrixSelectedRaids=[...new Set(matrixSelectedRaids)].filter(id=>availableRaids.has(id));
   const rarityAvailable=matrixAvailableRarityIds();
   if(bisMetadataLoaded||rarityAvailable.length){
     const availableRarities=new Set(rarityAvailable.map(rarity=>rarity.id));
@@ -1989,6 +2211,12 @@ function reconcileMatrixFilterSelections(){
 }
 function matrixFilterChip(label,attribute,value,pressed,title=''){
   return '<button type="button" class="matrix-filter-chip" data-'+attribute+'="'+esc(value)+'" aria-pressed="'+Boolean(pressed)+'"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'</button>';
+}
+function renderMatrixRoleFilters(){
+  const host=$('matrixRoleFilters');
+  host.innerHTML=MATRIX_ARCHETYPES.map(archetype=>
+    matrixFilterChip(archetype.label,'matrix-role',archetype.id,matrixArchetypeIsSelected(archetype.id),archetype.hint)
+  ).join('');
 }
 function renderMatrixClassFilters(){
   const host=$('matrixClassFilters');
@@ -2022,6 +2250,22 @@ function renderMatrixSpecFilters(){
       groupSpecs.map(spec=>matrixFilterChip(matrixSpecLabel(spec,className),'matrix-spec',spec,selected.has(spec),spec)).join('')+
       '</div></div>';
   }
+  host.innerHTML=html;
+}
+function renderMatrixRaidFilters(){
+  const step=$('matrixRaidFilterStep');
+  const host=$('matrixRaidFilters');
+  if(!matrixSelectedSpecs.length){
+    step.hidden=true;
+    host.innerHTML='';
+    return;
+  }
+  step.hidden=false;
+  const available=matrixAvailableRaidIds();
+  const selected=new Set(matrixSelectedRaids);
+  let html=matrixFilterChip('Alle Raids','matrix-raid','',selected.size===0);
+  html+=available.map(raid=>matrixFilterChip(raid.label,'matrix-raid',raid.id,selected.has(raid.id))).join('');
+  if(!available.length)html+='<span class="matrix-filter-empty">Für diese Specs sind keine Raidfundorte hinterlegt.</span>';
   host.innerHTML=html;
 }
 function renderMatrixRarityFilters(){
@@ -2064,15 +2308,34 @@ function renderMatrixSlotFilters(){
 }
 function renderMatrixFilterControls(){
   reconcileMatrixFilterSelections();
+  renderMatrixRoleFilters();
   renderMatrixClassFilters();
   renderMatrixSpecFilters();
+  renderMatrixRaidFilters();
   renderMatrixRarityFilters();
   renderMatrixSlotFilters();
+}
+function handleMatrixArchetypeFilter(archetype){
+  const groupSpecs=matrixSpecsForArchetype(archetype);
+  if(!groupSpecs.length)return;
+  const selected=new Set(matrixEffectiveSelectedSpecs());
+  const groupAlreadySelected=groupSpecs.every(spec=>selected.has(spec));
+  if(groupAlreadySelected){
+    for(const spec of groupSpecs)selected.delete(spec);
+  }else{
+    for(const spec of groupSpecs)selected.add(spec);
+  }
+  matrixSelectedSpecs=[...selected].sort((a,b)=>a.localeCompare(b));
+  matrixSelectedClasses=[...new Set(rows.filter(row=>selected.has(row.spec)).map(row=>row.class))].sort((a,b)=>a.localeCompare(b));
+  if(!matrixSelectedSpecs.length)matrixSelectedClasses=[];
+  renderMatrixFilterControls();
+  renderMatrix();
 }
 function handleMatrixClassFilter(value){
   if(!value){
     matrixSelectedClasses=[];
     matrixSelectedSpecs=[];
+    matrixSelectedRaids=[];
     matrixSelectedRarities=[];
     matrixSelectedSlots=[];
   }else if(matrixSelectedClasses.includes(value)){
@@ -2086,12 +2349,24 @@ function handleMatrixClassFilter(value){
 function handleMatrixSpecFilter(value){
   if(!value){
     matrixSelectedSpecs=[];
+    matrixSelectedRaids=[];
     matrixSelectedRarities=[];
     matrixSelectedSlots=[];
   }else if(matrixSelectedSpecs.includes(value)){
     matrixSelectedSpecs=matrixSelectedSpecs.filter(name=>name!==value);
   }else{
     matrixSelectedSpecs=[...matrixSelectedSpecs,value];
+  }
+  renderMatrixFilterControls();
+  renderMatrix();
+}
+function handleMatrixRaidFilter(value){
+  if(value===''||value===null||value===undefined){
+    matrixSelectedRaids=[];
+  }else if(matrixSelectedRaids.includes(value)){
+    matrixSelectedRaids=matrixSelectedRaids.filter(id=>id!==value);
+  }else{
+    matrixSelectedRaids=[...matrixSelectedRaids,value];
   }
   renderMatrixFilterControls();
   renderMatrix();
@@ -2123,6 +2398,7 @@ function handleMatrixSlotFilter(value){
 }
 function fillControls(){
   updateStats();
+  matrixRaidCache.clear();
   $('itemSpecFilter').innerHTML='<option value="">Alle Specs</option>'+specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
   renderMatrixFilterControls();
   $('specSelect').innerHTML=specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
@@ -2140,6 +2416,7 @@ async function loadBisItemMetadata(){
       bisItemMetadataByName=new Map(list.filter(x=>x.name).map(x=>[String(x.name).toLocaleLowerCase(),x]));
       bisMetadataLoaded=true;
       buildItemPool();
+      matrixRaidCache.clear();
       renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
@@ -2147,6 +2424,7 @@ async function loadBisItemMetadata(){
       console.warn('BiS item metadata unavailable:',error);
       bisMetadataLoaded=true;
       buildItemPool();
+      matrixRaidCache.clear();
       renderMatrixFilterControls();
       renderMatrix();
       return bisItemMetadataByName;
@@ -2319,6 +2597,7 @@ function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
   const selectedClasses=new Set(matrixSelectedClasses);
   const selectedSpecs=new Set(matrixSelectedSpecs);
+  const selectedRaids=new Set(matrixSelectedRaids);
   const selectedRarities=new Set(matrixSelectedRarities);
   const selectedSlots=new Set(matrixSelectedSlots);
   const rankFilter=Number($('matrixRank').value||0);
@@ -2333,9 +2612,10 @@ function renderMatrix(){
       inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
       (!rankFilter||Number(row.rank)===rankFilter)
     );
+    const raidMismatch=selectedRaids.size&&!matrixItemPassesSelectedRaids(item);
     const rarityMismatch=selectedRarities.size&&
       !(rarity===null&&!bisMetadataLoaded)&&!selectedRarities.has(rarity);
-    if((q&&!item.toLocaleLowerCase().includes(q))||rarityMismatch||!matches.length)return null;
+    if((q&&!item.toLocaleLowerCase().includes(q))||raidMismatch||rarityMismatch||!matches.length)return null;
     return {
       item,
       rows:matches,
@@ -2377,16 +2657,21 @@ function renderMatrix(){
     .sort((a,b)=>a.label.localeCompare(b.label));
   const shownSpecs=classGroups.flatMap(group=>group.specs);
 
+  const roleNames=MATRIX_ARCHETYPES.filter(role=>matrixArchetypeIsSelected(role.id)).map(role=>role.label);
+  const roleSummary=roleNames.length?roleNames.join(' / '):'Alle Rollen';
   const classSummary=matrixSelectedClasses.length===0?'Alle Klassen':
     matrixSelectedClasses.length===1?matrixSelectedClasses[0]:matrixSelectedClasses.length+' Klassen';
   const specSummary=matrixSelectedSpecs.length===0?'Alle Specs':
     matrixSelectedSpecs.length===1?matrixSelectedSpecs[0]:matrixSelectedSpecs.length+' Specs';
+  const raidNames=matrixSelectedRaids.map(id=>MATRIX_RAIDS.find(raid=>raid.id===id)?.label).filter(Boolean);
+  const raidSummary=raidNames.length===0?'Alle Raids':
+    raidNames.length===1?raidNames[0]:raidNames.length+' Raids';
   const rarityNames=matrixSelectedRarities.map(id=>MATRIX_RARITIES.find(rarity=>rarity.id===id)?.name).filter(Boolean);
   const raritySummary=rarityNames.length===0?'Alle Seltenheiten':
     rarityNames.length===1?rarityNames[0]:rarityNames.length+' Seltenheiten';
   const slotSummary=matrixSelectedSlots.length===0?'Alle Slots':
     matrixSelectedSlots.length===1?matrixSelectedSlots[0]:matrixSelectedSlots.length+' Slots';
-  const filterSummary=[classSummary,specSummary,raritySummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
+  const filterSummary=[roleSummary,classSummary,specSummary,raidSummary,raritySummary,slotSummary,rankFilter?rankLabel(rankFilter):'Alle Ränge'].join(' · ');
   $('matrixCount').textContent=shown.length+' von '+items.length+' Items angezeigt · '+filterSummary+' · Klassen gruppiert, Spezialisierungen darunter.';
 
   const itemColumnWidth=280;
@@ -3875,11 +4160,23 @@ $('matrixClassFilters').addEventListener('click',event=>{
   markMatrixPresetDirty();
   handleMatrixClassFilter(button.dataset.matrixClass);
 });
+$('matrixRoleFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-role]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixArchetypeFilter(button.dataset.matrixRole);
+});
 $('matrixSpecFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-spec]');
   if(!button)return;
   markMatrixPresetDirty();
   handleMatrixSpecFilter(button.dataset.matrixSpec);
+});
+$('matrixRaidFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-matrix-raid]');
+  if(!button)return;
+  markMatrixPresetDirty();
+  handleMatrixRaidFilter(button.dataset.matrixRaid);
 });
 $('matrixRarityFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-rarity]');
@@ -3899,6 +4196,7 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   $('matrixSearch').value='';
   matrixSelectedClasses=[];
   matrixSelectedSpecs=[];
+  matrixSelectedRaids=[];
   matrixSelectedRarities=[];
   matrixSelectedSlots=[];
   $('matrixRank').value='';
@@ -3910,6 +4208,7 @@ $('clearMatrixFilters').addEventListener('click',()=>{
   renderMatrix();
 });
 renderMatrixPresetOptions();
+initMatrixCollapsiblePanels();
 $('matrixPresetSelect').addEventListener('change',()=>applyMatrixPreset($('matrixPresetSelect').value));
 $('saveMatrixPreset').addEventListener('click',saveCurrentMatrixPreset);
 $('deleteMatrixPreset').addEventListener('click',deleteCurrentMatrixPreset);
