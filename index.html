@@ -2333,9 +2333,9 @@ function renderMatrix(){
       inClassScope(row)&&inSpecScope(row)&&inSlotScope(row)&&
       (!rankFilter||Number(row.rank)===rankFilter)
     );
-    if((q&&!item.toLocaleLowerCase().includes(q))||
-       (selectedRarities.size&&(!selectedRarities.has(rarity)))||
-       !matches.length)return null;
+    const rarityMismatch=selectedRarities.size&&
+      !(rarity===null&&!bisMetadataLoaded)&&!selectedRarities.has(rarity);
+    if((q&&!item.toLocaleLowerCase().includes(q))||rarityMismatch||!matches.length)return null;
     return {
       item,
       rows:matches,
