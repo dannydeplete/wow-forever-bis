@@ -373,6 +373,7 @@ body.matrix-item-dialog-open{overflow:hidden}
 
 /* Keep the Itemtyp column visually grouped with the sticky Item column. */
 .matrix td:nth-child(2){background:#15202b}
+.matrix th.matrix-type-head{background:#203044}
 .matrix tr:hover td:nth-child(2){background:#203246}
 
 
@@ -885,8 +886,9 @@ function loadGearPlannerControls(){
     const classSpecs=normalizedModel.specs.filter(s=>s.classId===c.id).sort((a,b)=>a.name.localeCompare(b.name));
     return '<optgroup label="'+esc(c.englishName||c.name)+'">'+classSpecs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup>';
   }).join('');
+  const savedSpec=gearPlannerProfiles.find(p=>modelSpecById(p.specId))?.specId||'';
   const preferred=previous&&modelSpecById(previous)?previous:
-    (gearPlannerProfiles[0]?.specId||normalizedModel.specs.find(s=>(s.gearTracks||[]).some(t=>t.bisCoverage?.entryCount>0))?.id||normalizedModel.specs[0]?.id||'');
+    (savedSpec||normalizedModel.specs.find(s=>(s.gearTracks||[]).some(t=>t.bisCoverage?.entryCount>0))?.id||normalizedModel.specs[0]?.id||'');
   select.value=preferred;
   updateGearTrackOptions();
   renderGearProfileOptions($('gearProfileSelect').value);
@@ -1001,7 +1003,7 @@ function renderGearPlanner(){
   const totalSlots=groups.length,filledCount=filledSlots.length,bis1Count=bis1Slots.length;
   const percent=totalSlots?Math.round(filledCount/totalSlots*100):0;
   summary.innerHTML='<div class="gear-summary-grid">'+
-    '<div class="gear-summary-card"><strong>'+filledCount+' / '+totalSlots+'</strong><span>Slots mit mindestens einer BiS-Option</span></div>'+
+    '<div class="gear-summary-card"><strong>'+filledCount+' / '+totalSlots+'</strong><span>Slots mit vorhandenem BiS-Item</span></div>'+
     '<div class="gear-summary-card"><strong>'+bis1Count+' / '+totalSlots+'</strong><span>Slots mit Rang-1-BiS</span></div>'+
     '<div class="gear-summary-card"><strong>'+percent+'%</strong><span>Top-3-Slotabdeckung</span></div>'+
     '</div><div class="gear-progress-track" aria-label="Top-3-Slotabdeckung '+percent+' Prozent"><span style="width:'+percent+'%"></span></div>';
