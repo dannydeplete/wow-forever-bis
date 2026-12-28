@@ -1,0 +1,1 @@
+alter table public.account_sync_snapshots add constraint account_sync_required_fields check (payload ?& array['version','storage','characters'] and (payload->'version')='1'::jsonb and jsonb_typeof(payload->'storage')='object' and jsonb_typeof(payload->'characters')='array' and octet_length(payload::text)<=4194304);
