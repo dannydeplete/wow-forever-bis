@@ -1263,6 +1263,44 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  .data-info-content .notice{font-size:10px;padding:9px}
  .data-info-content .data-info-stats{flex-wrap:wrap}
 }
+
+/* Character-specific personal BiS tracking, independent of the standard ranking. */
+.armory-my-bis{display:grid;gap:12px}
+.armory-my-bis .armory-section-head{align-items:flex-end;flex-wrap:wrap}
+.armory-my-bis-select{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px;min-width:0}
+.armory-my-bis-select .field{min-width:min(100%,240px);flex:1}
+.armory-my-bis-select select{max-width:100%}
+.armory-my-bis-context{color:#a7bacb;font-size:12px;line-height:1.5}
+.armory-my-bis-progress{display:grid;gap:8px;padding:12px;border:1px solid #35485a;background:#111b26;border-radius:8px}
+.armory-my-bis-progress-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.armory-my-bis-progress-head strong{font-size:16px;color:#d7f0dd}
+.armory-my-bis-progress-track{height:8px;background:#293848;border-radius:9px;overflow:hidden}
+.armory-my-bis-progress-track span{height:100%;display:block;background:#48a974;border-radius:9px}
+.armory-my-bis-filters{display:flex;gap:7px;flex-wrap:wrap}
+.armory-my-bis-filter{border:1px solid #42576b;border-radius:6px;padding:6px 10px;background:#182433;color:#c1d1e1;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.armory-my-bis-filter[data-armory-my-bis-filter="done"]{color:#98e6b5;border-color:#326b4d}
+.armory-my-bis-filter[data-armory-my-bis-filter="missing"],.armory-my-bis-filter[data-armory-my-bis-filter="high"]{color:#f5ce8b;border-color:#896537}
+.armory-my-bis-filter[aria-pressed="true"]{background:#32485e;box-shadow:inset 0 0 0 1px currentColor}
+.armory-my-bis-list{display:grid;gap:7px}
+.armory-my-bis-row{display:grid;grid-template-columns:minmax(85px,.65fr) minmax(0,1.2fr) minmax(0,1.6fr) minmax(95px,.55fr);align-items:center;gap:12px;padding:10px 12px;background:#121c27;border:1px solid #34475b;border-left:3px solid #546a80;border-radius:8px;min-width:0}
+.armory-my-bis-row.done{border-left-color:#4aa873;background:#14241f}
+.armory-my-bis-row.missing{border-left-color:#c49a5d}
+.armory-my-bis-row .catalog-item-button{white-space:normal;min-width:0;width:100%;text-align:left}
+.armory-my-bis-row .catalog-item-label{white-space:normal;overflow-wrap:anywhere}
+.armory-my-bis-row .catalog-row-icon{width:42px;height:42px;flex:0 0 42px;object-fit:cover}
+.armory-my-bis-slot{font-size:12px;font-weight:800;color:#dce7f3}
+.armory-my-bis-item{display:grid;gap:4px;min-width:0}
+.armory-my-bis-item small{font-size:10px;color:#a6b8c9}
+.armory-my-bis-sources{font-size:11px;line-height:1.45;color:#bacbdb;overflow-wrap:anywhere;padding-left:0;margin:3px 0 0;list-style:none}
+.armory-my-bis-sources li+li{margin-top:3px}
+.armory-my-bis-state{display:grid;gap:5px;justify-items:start;font-size:11px;min-width:0}
+.armory-my-bis-state strong{padding:4px 7px;border-radius:5px;background:#2c3b4b;color:#bed0e0}
+.armory-my-bis-row.done .armory-my-bis-state strong{background:#204b35;color:#a4e9bb}
+.armory-my-bis-row.missing .armory-my-bis-state strong{background:#4b3923;color:#f5ce8b}
+.armory-my-bis-state .priority-high{color:#f5ce8b;font-weight:700}
+@media(max-width:1050px){.armory-my-bis-row{grid-template-columns:minmax(80px,.65fr) minmax(0,1fr) minmax(0,1.2fr)}.armory-my-bis-state{grid-column:2/-1;display:flex;align-items:center;flex-wrap:wrap}}
+@media(max-width:650px){.armory-my-bis-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.armory-my-bis-slot{grid-column:1/-1}.armory-my-bis-state{grid-column:1/-1}.armory-my-bis-select{width:100%}.armory-my-bis-row .catalog-row-icon{width:34px;height:34px;flex-basis:34px}}
+
 </style>
 </head>
 <body>
@@ -4581,6 +4619,8 @@ async function armoryDeleteCharacter(key){
  const profile=armoryProfilesCache.find(value=>value.key===key);
  if(!profile)return;
  await armoryStoreDelete(key);
+ armoryMyBisSetLink(profile,'');
+ armoryMyBisSessionLinks.delete(profile.key);
  armoryProfilesCache=await armoryStoreGetAll();
  if(armoryActiveProfileKey===key)armoryActiveProfileKey=armoryProfilesCache[0]?.key||'';
  if(!armoryProfilesCache.length){
@@ -5007,6 +5047,147 @@ function armoryRenderProfessions(profile){
   '</div>';
  }).join('')+'</div>';
 }
+
+const ARMORY_MY_BIS_LINK_PREFIX='wowForeverBis.armoryMyBis.v1:';
+const armoryMyBisSessionLinks=new Map();
+const armoryMyBisFilters=new Map();
+const ARMORY_MY_BIS_SLOT_MAP={
+ head:'HEAD',neck:'NECK',shoulder:'SHOULDER',back:'BACK',chest:'CHEST',wrist:'WRIST',
+ hands:'HANDS',waist:'WAIST',legs:'LEGS',feet:'FEET',finger1:'FINGER_1',finger2:'FINGER_2',
+ trinket1:'TRINKET_1',trinket2:'TRINKET_2',main_hand:'MAIN_HAND',off_hand:'OFF_HAND',ranged:'RANGED',
+ ammo:'AMMO',quiver:'QUIVER'
+};
+function armoryMyBisFaction(profile){
+ const raw=String(profile.faction||'').trim().toLowerCase();
+ return raw==='horde'?'Horde':['alliance','allianz'].includes(raw)?'Alliance':'';
+}
+function armoryMyBisAvailable(profile,lists){
+ const specs=new Set(armorySpecsForProfile(profile).map(s=>s.id)),faction=armoryMyBisFaction(profile);
+ return lists.filter(list=>specs.has(list.specId)&&(!faction||list.faction===faction))
+  .sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+}
+function armoryMyBisLink(profile){
+ if(armoryMyBisSessionLinks.has(profile.key))return armoryMyBisSessionLinks.get(profile.key);
+ try{return {id:localStorage.getItem(ARMORY_MY_BIS_LINK_PREFIX+profile.key)||'',temporary:false};}
+ catch{return {id:'',temporary:true};}
+}
+function armoryMyBisSetLink(profile,id){
+ let temporary=false;
+ try{if(id)localStorage.setItem(ARMORY_MY_BIS_LINK_PREFIX+profile.key,id);else localStorage.removeItem(ARMORY_MY_BIS_LINK_PREFIX+profile.key);}
+ catch{temporary=true;}
+ if(temporary)armoryMyBisSessionLinks.set(profile.key,{id,temporary});
+ else armoryMyBisSessionLinks.delete(profile.key);
+}
+function armoryMyBisNumericId(value){
+ const raw=String(value??'').trim(),match=raw.match(/^(?:item:)?([1-9]\d*)$/);
+ return match?match[1]:'';
+}
+function armoryMyBisMatches(target,gear){
+ if(!gear||!target)return false;
+ const targetId=armoryMyBisNumericId(target.id)||armoryMyBisNumericId(target.tooltip?.itemId);
+ const currentId=armoryMyBisNumericId(gear.itemId);
+ if(targetId&&currentId)return targetId===currentId;
+ const name=String(target.name||'').trim().toLowerCase();
+ if(!name||name!==String(gear.name||'').trim().toLowerCase())return false;
+ // Never guess between distinct same-name items when their IDs are absent.
+ const ids=new Set((normalizedModel?.items||[]).filter(i=>String(i.name||'').trim().toLowerCase()===name).map(i=>armoryMyBisNumericId(i.itemId)||armoryMyBisNumericId(i.id)).filter(Boolean));
+ return ids.size<=1&&(!targetId||!ids.size||ids.has(targetId))&&(!currentId||!ids.size||ids.has(currentId));
+}
+function armoryMyBisCompare(profile,list){
+ const rows=MY_BIS_SLOTS.filter(s=>list.slots[s.key]?.name).map(slot=>({slot,target:list.slots[slot.key],current:null,status:'unknown'}));
+ const hasGear=Array.isArray(profile.gear)&&profile.gear.length>0;
+ const groups=new Map();
+ for(const row of rows){
+  const key=row.slot.slotId;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(row);
+ }
+ for(const [group,targets] of groups){
+  const pool=MY_BIS_SLOTS.filter(s=>s.slotId===group).map(s=>({key:s.key,item:armorySlotGear(profile,ARMORY_MY_BIS_SLOT_MAP[s.key])})).filter(x=>x.item);
+  // One equipped item can satisfy exactly one target. First match its own position,
+  // then the other position of the same ring/trinket pair.
+  const used=new Set();
+  for(const exact of [true,false]){
+   for(const row of targets){
+    if(row.status==='done')continue;
+    const match=pool.find(x=>!used.has(x.key)&&(!exact||x.key===row.slot.key)&&armoryMyBisMatches(row.target,x.item));
+    if(match){row.current=match.item;row.status='done';used.add(match.key);}
+   }
+  }
+  for(const row of targets){
+   if(row.status==='done')continue;
+   const candidate=pool.find(x=>!used.has(x.key)&&x.key===row.slot.key)||pool.find(x=>!used.has(x.key));
+   if(candidate){row.current=candidate.item;used.add(candidate.key);}
+   row.status=hasGear&&(!['ammo','quiver'].includes(group)||pool.length)?'missing':'unknown';
+  }
+ }
+ return rows;
+}
+function armoryMyBisSourceLabels(target,faction){
+ const model=normalizedModel?.items?.find(i=>i.id===target.id);
+ const detail=model?.tooltip||target.tooltip||{};
+ const structured=Array.isArray(detail.sources)&&detail.sources.length?detail.sources:Array.isArray(target.tooltip?.sources)?target.tooltip.sources:[];
+ const allowed=structured.map(s=>typeof s==='string'?specSourceParseText(s):s).filter(s=>s&&typeof s==='object'&&gearSourceFactionAllowed(s,faction));
+ const labels=allowed.map(source=>{
+  const label=gearLootKindLabel(source);
+  const name=String(source.name||'').trim(),zone=String(source.zone||'').trim();
+  return [label,name,zone&&zone!==name?zone:''].filter(Boolean).join(' · ');
+ }).filter(Boolean);
+ if(labels.length)return [...new Set(labels)];
+ if(structured.length)return ['Keine passende Fundortangabe für diese Fraktion'];
+ const fallback=detail.sourceSummary||model?.sourceSummary||target.tooltip?.sourceSummary||target.sourceSummary;
+ return fallback?[String(fallback)]:['Fundortdaten nicht hinterlegt'];
+}
+function armoryMyBisRender(profile){
+ const header='<div class="armory-section-head"><div><h3>Meine BiS-Ziele</h3><p>Persönliche Wunschliste mit deiner aktuell angelegten Ausrüstung abgleichen.</p></div>';
+ const start='<section class="armory-sheet-section armory-my-bis" id="armoryMyBisSection">';
+ if(!normalizedModel)return start+header+'</div><div class="armory-empty">Klassen- und Itemdaten werden geladen …</div></section>';
+ const lists=myBisRead(),available=armoryMyBisAvailable(profile,lists),link=armoryMyBisLink(profile);
+ const chosen=available.find(l=>l.id===link.id);
+ const options='<option value="">Liste auswählen</option>'+available.map(list=>{
+  const spec=modelSpecById(list.specId),track=getCatalogTracks(spec).find(t=>t.id===list.trackId);
+  const label=typeof track?.label==='string'?track.label:track?.label?.['de-DE']||list.trackId;
+  return '<option value="'+esc(list.id)+'"'+(list.id===chosen?.id?' selected':'')+'>'+esc(list.name+' · '+(spec?.name||list.specId)+' · '+label+' · '+list.faction)+'</option>';
+ }).join('');
+ const controls='<div class="armory-my-bis-select"><div class="field"><label for="armoryMyBisSelect">Gespeicherte Wunschliste</label><select id="armoryMyBisSelect"'+(!available.length?' disabled':'')+'>'+options+'</select></div><button type="button" class="btn" data-armory-my-bis-open>My BiS Lists '+(chosen?'öffnen':'verwalten')+'</button></div></div>';
+ if(myBisStorageError)return start+header+controls+'<div class="armory-empty">Die lokal gespeicherten Listen konnten nicht gelesen werden.</div></section>';
+ const note=link.temporary?'<div class="armory-my-bis-context">Die Zuordnung gilt nur für diese Sitzung (lokaler Speicher nicht verfügbar).</div>':'';
+ if(!chosen){
+  const message=link.id?'Die zuvor verknüpfte Liste wurde gelöscht oder passt nicht mehr zu Klasse und Fraktion. Bitte eine andere Liste wählen.':available.length?'Wähle die Wunschliste für diesen Charakter.':'Noch keine passende gespeicherte Liste für diese Klasse und Fraktion vorhanden.';
+  return start+header+controls+note+'<div class="armory-empty">'+esc(message)+'</div></section>';
+ }
+ const rows=armoryMyBisCompare(profile,chosen),done=rows.filter(r=>r.status==='done').length,missing=rows.filter(r=>r.status==='missing').length,unknown=rows.filter(r=>r.status==='unknown').length,high=rows.filter(r=>r.status==='missing'&&r.target.priority==='high').length;
+ const filterKey=profile.key+'|'+chosen.id,filter=armoryMyBisFilters.get(filterKey)||'all';
+ const visible=rows.filter(r=>filter==='all'||filter===r.status||(filter==='high'&&r.status==='missing'&&r.target.priority==='high'));
+ const weight={high:0,normal:1,low:2},stateWeight={missing:0,unknown:1,done:2};
+ visible.sort((a,b)=>stateWeight[a.status]-stateWeight[b.status]||(weight[a.target.priority]??1)-(weight[b.target.priority]??1)||MY_BIS_SLOTS.indexOf(a.slot)-MY_BIS_SLOTS.indexOf(b.slot));
+ const percent=rows.length?Math.round(done/rows.length*100):0;
+ const button=(key,value,label)=>'<button type="button" class="armory-my-bis-filter" data-armory-my-bis-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+value+' '+label+'</button>';
+ const filters=button('all',rows.length,'Ziele')+button('done',done,'Ausgerüstet')+button('missing',missing,'Offen')+button('high',high,'Hohe Priorität')+(unknown||filter==='unknown'?button('unknown',unknown,'Nicht prüfbar'):'');
+ const progress='<div class="armory-my-bis-progress"><div class="armory-my-bis-progress-head"><strong>'+done+' / '+rows.length+' Ziele ausgerüstet</strong><span>'+percent+' %'+(unknown?' · '+unknown+' nicht prüfbar':'')+'</span></div><div class="armory-my-bis-progress-track" role="progressbar" aria-label="Persönliche BiS-Ziele ausgerüstet" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+percent+'%"></span></div><div class="armory-my-bis-filters">'+filters+'</div></div>';
+ const body=visible.map(row=>{
+  const cur=row.current,model=cur?armoryFindModelItem(cur):null;
+  const current=cur?catalogItemNameButton(model?.id||'',cur.name):'<span class="smallmuted">'+(row.status==='unknown'?'Nicht verfügbar':'Nicht belegt')+'</span>';
+  const sources=row.status!=='done'?'<ul class="armory-my-bis-sources">'+armoryMyBisSourceLabels(row.target,chosen.faction).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'';
+  const state={done:'Ausgerüstet',missing:'Noch offen',unknown:'Nicht prüfbar'}[row.status];
+  const priority=['high','normal','low'].includes(row.target.priority)?row.target.priority:'normal';
+  return '<article class="armory-my-bis-row '+row.status+'"><div class="armory-my-bis-slot">'+esc(row.slot.label)+'</div><div class="armory-my-bis-item"><small>Aktuell</small>'+current+'</div><div class="armory-my-bis-item"><small>Wunschitem</small>'+catalogItemNameButton(row.target.id,row.target.name)+sources+'</div><div class="armory-my-bis-state"><strong>'+state+'</strong><span class="priority-'+priority+'">'+({high:'Hohe Priorität',normal:'Normale Priorität',low:'Niedrige Priorität'})[priority]+'</span></div></article>';
+ }).join('');
+ return start+header+controls+note+'<div class="armory-my-bis-context">Vergleich basiert ausschließlich auf dem zuletzt importierten Armory-Stand. Items in Taschen oder auf der Bank sind nicht sichtbar.</div>'+progress+'<div class="armory-my-bis-list">'+(body||'<div class="armory-empty">'+(rows.length?'Keine Ziele mit diesem Filter.':'In dieser Liste sind noch keine Wunschitems hinterlegt.')+'</div>')+'</div></section>';
+}
+function armoryMyBisRefreshSection(profile){
+ const section=$('armoryMyBisSection');if(section&&profile)section.outerHTML=armoryMyBisRender(profile);
+}
+function armoryMyBisOpen(){
+ const profile=armoryGetActiveProfile(),id=profile?armoryMyBisLink(profile).id:'';
+ setView('myBisView');
+ loadNormalizedModel().then(()=>{
+  initializeMyBis();
+  if(myBisDraft&&id&&myBisLists.some(list=>list.id===id)&&myBisDraft.id!==id)myBisLoad(id);
+ });
+ window.scrollTo(0,0);
+}
+
 function armoryRenderCurrentSheet(){
  const host=$('armoryCharacterSheet');
  if(!host)return;
@@ -5059,6 +5240,7 @@ function armoryRenderCurrentSheet(){
       '<span class="stage-caption">'+esc(profile.name)+' · '+esc(classInfo)+'</span></div>'+
      '<div class="armory-slot-column">'+rightSlots+'</div></div>'+
    '</section>'+
+   armoryMyBisRender(profile)+
    '<section class="armory-sheet-section"><div class="armory-sheet-grid">'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Attribute & Kampfwerte</strong></header><div class="armory-info-card-body">'+armoryRenderStats(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Talente · '+esc(profile.activeTalentTree||'Talentbäume')+'</strong></header><div class="armory-info-card-body">'+armoryRenderTalents(profile)+'</div></article>'+
@@ -5080,7 +5262,11 @@ function armoryPersistActiveProfile(){
 async function armoryHandleSheetChange(event){
  const profile=armoryGetActiveProfile();
  if(!profile)return;
- if(event.target.id==='armoryBisSpecSelect'){
+ if(event.target.id==='armoryMyBisSelect'){
+  const id=event.target.value;
+  if(id&&!armoryMyBisAvailable(profile,myBisRead()).some(list=>list.id===id))return;
+  armoryMyBisSetLink(profile,id);armoryMyBisRefreshSection(profile);
+ }else if(event.target.id==='armoryBisSpecSelect'){
   profile.bisSpecId=event.target.value;
   const spec=modelSpecById(profile.bisSpecId);
   profile.bisTrackId=getCatalogTracks(spec)[0]?.id||'';
@@ -5584,6 +5770,9 @@ $('armoryCharacterList').addEventListener('click',event=>{
 });
 $('armoryCharacterSheet').addEventListener('click',event=>{
  if(event.target.closest('[data-armory-refresh]'))armoryRefreshCurrent();
+ const filter=event.target.closest('[data-armory-my-bis-filter]');
+ if(filter){const profile=armoryGetActiveProfile();if(profile){const key=profile.key+'|'+armoryMyBisLink(profile).id;const next=filter.dataset.armoryMyBisFilter;armoryMyBisFilters.set(key,armoryMyBisFilters.get(key)===next?'all':next);armoryMyBisRefreshSection(profile);}}
+ if(event.target.closest('[data-armory-my-bis-open]'))armoryMyBisOpen();
 });
 $('armoryCharacterSheet').addEventListener('change',armoryHandleSheetChange);
 armoryInitializeCharacterUI();
