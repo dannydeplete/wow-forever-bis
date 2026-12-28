@@ -1396,6 +1396,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #raidPlanner[hidden],#raidMatrixPanel[hidden]{display:none!important}
 .raid-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.raid-controls .field{flex:1;min-width:160px}.raid-controls select{width:100%;padding:10px;border:1px solid #405268;border-radius:8px;background:#172332;color:#e5edf7;font:inherit;color-scheme:dark}
 .raid-boss{border:1px solid #344456;border-radius:8px;margin:12px 0;overflow:hidden}.raid-boss header{display:flex;justify-content:space-between;gap:8px;padding:12px;background:#202e40}.raid-boss header span,.raid-summary{color:#aab8c7}.raid-loot{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,120px) minmax(80px,130px);gap:8px;align-items:center;padding:9px 12px;border-top:1px solid #29394a}.raid-loot.reached{opacity:.5}.raid-loot.high{background:#403219}.raid-loot.high>span:last-child{color:#f5cf7a;font-weight:700}
+ .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.admin-metric{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #344456;border-radius:8px;background:#172332}.admin-metric strong{font-size:26px;color:#f5cf7a}.admin-metric span,.admin-note{color:#aab8c7}.admin-source{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #344456;flex-wrap:wrap}#adminContent h3{margin-top:24px}#adminContent details{padding:12px;border:1px solid #344456;border-radius:8px;margin:8px 0}#adminContent summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1674,7 +1675,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view"><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Öffentliche, rein lesende Datenprüfung. Keine administrativen Schreibrechte.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten erneut prüfen</button><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink">Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -1813,6 +1814,7 @@ function setDatabase(next, sourceLabel='Live-Daten'){
   renderItem(); renderMatrix(); renderSpec();
   const updated=DB.meta?.updatedAt || DB.generated || 'unbekannt';
   syncStatus(`${sourceLabel} · Stand ${updated}`,'ok');
+  if($('adminView')?.classList.contains('active'))adminRender();
 }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6164,13 +6166,22 @@ function dashboardRender(){
 }
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
 $('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
+function adminRender(){
+ const host=$('adminContent');if(!host)return;
+ const pool=itemPool||[],model=normalizedModel;
+ const metric=(label,value)=>'<div class="admin-metric"><strong>'+esc(value)+'</strong><span>'+esc(label)+'</span></div>';
+ const missing=pool.filter(x=>!x.icon),missingLevel=pool.filter(x=>!Number(x.item_level));
+ const status=(label,value)=>'<div class="admin-source"><strong>'+esc(label)+'</strong><span>'+esc(value)+'</span></div>';
+ host.innerHTML='<div class="admin-grid">'+metric('BiS-Items · '+activeFaction,items.length)+metric('Specs · '+activeFaction,specs.length)+metric('BiS-Zuordnungen · '+activeFaction,rows.length)+metric('Klassen · Modell',model?.classes?.length??'—')+metric('Items · Modell',model?.items?.length??'—')+metric('WoWSims Presets',model?.simPresets?.length??'—')+'</div><h3>Datenquellen</h3>'+status('Live BiS · data/current.json',$('syncStatus').textContent)+status('Normalisiertes Modell',model?'Geladen':specSimModelError?'Ladefehler':'Nicht geladen / ausstehend')+status('BiS-Metadaten',bisMetadataLoaded?(bisItemMetadataByName.size+' Einträge'):'Ausstehend')+status('Externer Itemkatalog',itemCatalogError?'Ladefehler':itemCatalogLoaded?itemCatalog.length+' Einträge':'Noch nicht angefordert')+status('WoWSims Itemdaten',wowSimsItemDbLoaded?wowSimsItemByName.size+' Einträge':'Noch nicht angefordert')+'<h3>Datenqualität · aktuelle Fraktion</h3><div class="admin-grid">'+metric('Ohne Icon',missing.length)+metric('Ohne Item-Level',missingLevel.length)+'</div>'+(!bisMetadataLoaded?'<p>Metadaten werden noch geladen; Zahlen sind vorläufig.</p>':'')+'<details><summary>Items ohne Icon ('+missing.length+')</summary>'+missing.map(x=>'<div>'+esc(x.name)+'</div>').join('')+'</details><details><summary>Items ohne Item-Level ('+missingLevel.length+')</summary>'+missingLevel.map(x=>'<div>'+esc(x.name)+'</div>').join('')+'</details><p class="admin-note">Fehlende Werte sind Diagnosehinweise, keine bestätigten Datenfehler. Attribute und Fundorte benötigen eine gesonderte Quellenprüfung.</p>';
+}
 function navigationViewFromUrl(){
  const id=new URL(location.href).searchParams.get('view');
+ if(id==='adminView')return id;
  return document.querySelectorAll('.tab[data-view]').length&&Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id)?id:'itemView';
 }
 function setView(id,recordHistory=true){
- if(!Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id))return;
- const previous=document.querySelector('.tab.active')?.dataset.view;
+ if(id!=='adminView'&&!Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id))return;
+ const previous=document.querySelector('.view.active')?.id;
  if(recordHistory&&previous!==id){
   const url=new URL(location.href);url.searchParams.set('view',id);url.hash='';
   history.pushState({view:id},'',url);
@@ -6179,6 +6190,7 @@ function setView(id,recordHistory=true){
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  if(id==='adminView'){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
@@ -6452,6 +6464,8 @@ async function loadLatestData(){
     setDatabase(next,'JSON-Daten geladen');
   }catch(err){syncStatus('Live-Daten nicht erreichbar · Fallback-Daten aktiv','warn');console.warn('WoW Forever data refresh failed:',err);}
 }
+$('adminLink').addEventListener('click',e=>{e.preventDefault();setView('adminView');window.scrollTo(0,0);});
+$('adminRefresh').addEventListener('click',async()=>{const b=$('adminRefresh');b.disabled=true;try{await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
 loadLatestData();
 const initialNavigationView=location.hash.startsWith('#matrix-item=')?'matrixView':navigationViewFromUrl();
 const initialNavigationState={view:initialNavigationView};
@@ -6462,7 +6476,7 @@ if(location.hash.startsWith('#matrix-item=')){
 }
 window.addEventListener('popstate',event=>{
  const id=event.state?.view||navigationViewFromUrl();
- if(document.querySelector('.tab.active')?.dataset.view!==id)setView(id,false);
+ if(document.querySelector('.view.active')?.id!==id)setView(id,false);
  const item=event.state?.matrixItemDrawer;
  if(item)showMatrixItemDrawer(item,false);else hideMatrixItemDrawer();
 });
