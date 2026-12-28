@@ -964,6 +964,9 @@ body.matrix-item-dialog-open{overflow:hidden}
 .matrix-rarity-chip.quality-q6{--matrix-rarity-color:#e6cc80}
 .matrix-rarity-chip.quality-q7{--matrix-rarity-color:#00ccff}
 .matrix{table-layout:fixed;width:max-content;min-width:0}
+/* Move the real two-row header within the horizontal scrollport, above sticky item cells. */
+.matrix thead{position:relative;z-index:6;transform:translateY(var(--matrix-header-offset,0px))}
+.matrix thead th{top:auto}
 .matrix .matrix-col-item{width:280px}
 .matrix .matrix-col-type{width:116px}
 .matrix .matrix-col-spec{width:54px}
@@ -2811,6 +2814,27 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
   const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span>${r.source?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">BiS-Quelle ↗</a>':''}</div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
   wrap.innerHTML=hero+`<div class="results-top"><h3>BiS-Position nach Spezialisierung</h3><span class="smallmuted">Nicht aufgeführte Specs: kein Eintrag in den Top 3</span></div><div class="results-grid">${cards}</div>`;
 }
+// The horizontal table scrollport prevents native viewport-sticky headers.
+// Keep the original thead (including its sticky first cell and sorting controls)
+// and move it only as far as the table's remaining height allows.
+let matrixHeaderFrame=0;
+function updateMatrixStickyHeader(){
+  matrixHeaderFrame=0;
+  const table=$('matrixTable');
+  const header=table.tHead;
+  if(!header||!table.getClientRects().length)return;
+  const tableRect=table.getBoundingClientRect();
+  const toolbarBottom=$('matrixStickyTools').getBoundingClientRect().bottom;
+  const maxOffset=Math.max(0,tableRect.height-header.getBoundingClientRect().height);
+  const offset=Math.max(0,Math.min(toolbarBottom-tableRect.top-1,maxOffset));
+  const value=offset+'px';
+  if(header.style.getPropertyValue('--matrix-header-offset')!==value){
+    header.style.setProperty('--matrix-header-offset',value);
+  }
+}
+function scheduleMatrixStickyHeader(){
+  if(!matrixHeaderFrame)matrixHeaderFrame=requestAnimationFrame(updateMatrixStickyHeader);
+}
 function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
   const selectedClasses=new Set(matrixSelectedClasses);
@@ -2934,6 +2958,7 @@ function renderMatrix(){
     matrixSetColumnSort('spec',button.dataset.matrixSortSpec);
   }));
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
+  scheduleMatrixStickyHeader();
 }
 function renderSpec(){
   const spec=$('specSelect').value;
@@ -4369,6 +4394,14 @@ function updateStickyTabsHeight(){
 updateStickyTabsHeight();
 window.addEventListener('resize',updateStickyTabsHeight);
 if(typeof ResizeObserver==='function')new ResizeObserver(updateStickyTabsHeight).observe(primaryTabs);
+window.addEventListener('scroll',scheduleMatrixStickyHeader,{passive:true});
+window.addEventListener('resize',scheduleMatrixStickyHeader);
+if(typeof ResizeObserver==='function'){
+  const matrixHeaderObserver=new ResizeObserver(scheduleMatrixStickyHeader);
+  [primaryTabs,$('matrixStickyTools'),$('matrixTable'),$('matrixView'),
+    $('matrixPresetPanel'),$('matrixFilterPanel'),$('matrixCount')]
+    .forEach(element=>matrixHeaderObserver.observe(element));
+}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   if(t.classList.contains('active'))return;
   const wasSticky=primaryTabs.getBoundingClientRect().top<=1;
