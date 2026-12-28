@@ -1,0 +1,52 @@
+# Roadmap – WoW Forever BiS Database & Raid Management
+
+Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Stand prüfen. Nur bestehendes Kontingent nutzen, niemals Zusatzcredits oder kostenpflichtige Upgrades. Bestehende Daten, dunkles Design und funktionierende Bedienung erhalten. Die Häkchen stehen für implementierte Teilfunktionen, nicht automatisch für Ende-zu-Ende-Abnahme.
+
+## Phase 1 – Accounts und Cloud-Synchronisierung
+- [x] Registrierung, Anmeldung, Gastmodus und Passwort-Recovery im Frontend
+- [x] Owner/Admin/User-Rollenabfrage und Admin-Navigationsschutz
+- [x] Kontogebundener lokaler Speicher und Cloud-Snapshot-Abgleich mit Versionsprüfung, Backups und Export
+- [x] Bewusster Import alter Browserdaten bei leerem Konto
+- [ ] Zwei-Konten-/Zwei-Geräte-Abnahme inkl. E-Mail-Bestätigung, Passwort-Recovery und RLS-Negativtests
+- [ ] Sichere Zusammenführung unterschiedlicher Datenstände und Import in nichtleere Konten
+- [ ] Persönliche Profile, Main-/Twink-Zuordnung
+- [ ] Discord/Battle.net-Verknüpfung auf technische Machbarkeit und Kostenfreiheit prüfen
+
+## Phase 2 – Admin Control Center
+- [x] Datenqualitätsansicht, Icon-Registry und Item-Korrektur-Editor als vorhandene Grundlagen
+- [ ] Serverseitige Benutzer-/Rollenverwaltung und Admin-Autorisierung vollständig überprüfen
+- [ ] Zentrale Verwaltung von Itemdaten, fehlenden Icons und Datenquellen
+- [ ] Prüfung/Freigabe vor Veröffentlichung, Änderungshistorie, Rollback und Audit
+
+## Phase 3 – HR/SR und Raid Management
+- [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast
+- [ ] HR/SR, einstellbare SR-Anzahl und Raid-Regeln
+- [ ] Teilnehmerübersicht und konkurrierende Reservierungen
+- [ ] Anbindung persönlicher BiS-Listen und Erkennung relevanter Wunschitems
+- [ ] Exporte für Raidleitung und Teilnehmer, sichere Berechtigungen
+
+## Phase 4 – Charakter- und Gear-Management
+- [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets
+- [ ] Charakterverwaltung und Upgrade-Potenzial weiterentwickeln
+- [ ] Enchant-Planung, Farm-Routen/Farm-Listen, Raid-/Boss-Loot-Empfehlungen ausbauen
+- [ ] WoWSims-Integration: gemessene Resultate von statischen Presets unterscheiden
+- [ ] Persönliches Dashboard
+
+## Phase 5 – Personalisierung
+- [x] Lokale persönliche Matrixansichten; in Cloud-Snapshot berücksichtigt
+- [ ] Individuelle Akzentfarben, Live-Vorschau, Paletten und Reset
+- [ ] Geräteübergreifende Einstellungen und persönliche Filter-/Ansichtsvorlagen vervollständigen
+
+## Phase 6 – Eigenes WoW Forever Addon
+- [ ] Charakter- und Ausrüstungsimport
+- [ ] Import/Export persönlicher BiS-Listen
+- [ ] HR/SR-Integration und BiS-Indikatoren in Tooltips
+- [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen
+
+## Querschnitt
+- [ ] Kompakte Sticky-Navigation, Such- und Filterleisten sowie Item-Spalten erhalten/optimieren
+- [ ] Öffentliche Oberfläche von technischen Admin-Daten trennen
+- [ ] Item-Suche zunächst aus BiS-Daten, zusätzlichen Katalog erst bei gezielter Suche laden
+- [ ] Alphabetische Klassen-/Spec-Dropdowns; Mobil- und Desktop-Regressionen
+- [ ] Vollständige deutsche/englische Lokalisierung
+- [ ] Fortlaufend ROADMAP.md, PROGRESS.md und öffentliche Statusansicht aktualisieren
