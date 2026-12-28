@@ -1016,24 +1016,20 @@ body.matrix-item-dialog-open{overflow:hidden}
 </head>
 <body>
 <div class="shell">
-<header class="top">
-  <div>
-    <div class="eyebrow">WoW Forever · Phase 1 · Loot-Tool</div>
+<header class="top top-compact">
+  <div class="top-brand">
     <h1 class="title">WoW Forever · BiS Database</h1>
-    <div class="subtitle">Items, Loot-Matrix und Klassen-Gearsets an einem Ort. Die Klassenansicht unterscheidet veröffentlichte BiS-Daten, statische WoWSims-Presets und noch offene Datenabdeckung.</div>
-    <div class="chiprow"><span class="chip gold">Raid Phase 1</span><span class="chip">9 Klassen · 35 Raid-BiS-Builds</span><span class="chip">52 WoWSims-Gearpresets</span></div>
     <div class="global-tools">
       <div class="field"><label for="globalFaction">Fraktion</label><select id="globalFaction"><option value="Horde">Horde</option></select></div>
       <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>Datenstand wird geladen …</span></div>
     </div>
   </div>
-  <div class="stats">
+  <div class="stats" hidden aria-hidden="true">
     <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
     <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
     <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
   </div>
 </header>
-<div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Die Raid-P1-BiS-Listen kommen aus dem Klassen-/Build-Katalog von <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> (35 Builds). Die Ranglisten nutzen geschätzte Stat-Gewichte und Effektwerte, die noch nicht vollständig im Spiel validiert sind. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt.</div></div>
 <nav class="tabs" aria-label="Ansichten">
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
@@ -1059,6 +1055,17 @@ body.matrix-item-dialog-open{overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
+   <section class="matrix-sticky-tools" id="matrixStickyTools" aria-label="Loot-Matrix Schnellzugriff">
+    <div class="field matrix-sticky-search">
+     <label for="matrixSearch">Item-Suche</label>
+     <input id="matrixSearch" type="search" placeholder="Itemname suchen …">
+    </div>
+    <div class="matrix-sticky-actions">
+     <button class="btn matrix-shortcut-btn" id="matrixViewsShortcut" type="button" aria-controls="matrixPresetContent" aria-expanded="true">Meine Ansichten</button>
+     <button class="btn matrix-shortcut-btn" id="matrixFiltersShortcut" type="button" aria-controls="matrixFilterContent" aria-expanded="true">Filter</button>
+     <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Zurücksetzen</button>
+    </div>
+   </section>
    <section class="matrix-collapsible-panel matrix-preset-panel" id="matrixPresetPanel">
     <button class="matrix-collapse-toggle" id="matrixPresetToggle" type="button" aria-expanded="true" aria-controls="matrixPresetContent">
      <span class="matrix-collapse-title">Meine Ansichten</span>
@@ -1075,10 +1082,6 @@ body.matrix-item-dialog-open{overflow:hidden}
      </div>
     </div>
    </section>
-   <div class="matrix-search-tools">
-    <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
-   </div>
    <section class="matrix-collapsible-panel matrix-filter-panel" id="matrixFilterPanel">
     <button class="matrix-collapse-toggle" id="matrixFilterToggle" type="button" aria-expanded="true" aria-controls="matrixFilterContent">
      <span class="matrix-collapse-title">Filter</span>
@@ -1222,6 +1225,17 @@ body.matrix-item-dialog-open{overflow:hidden}
   </div>
  </div>
 </section>
+<details class="data-info-disclosure">
+ <summary>Datenbasis & Projektinformationen</summary>
+ <div class="data-info-content">
+  <div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Die Raid-P1-BiS-Listen kommen aus dem Klassen-/Build-Katalog von <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> (35 Builds). Die Ranglisten nutzen geschätzte Stat-Gewichte und Effektwerte, die noch nicht vollständig im Spiel validiert sind. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt.</div></div>
+  <div class="stats data-info-stats">
+   <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
+   <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
+   <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
+  </div>
+ </div>
+</details>
 <footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
