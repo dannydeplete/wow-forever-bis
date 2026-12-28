@@ -1045,7 +1045,7 @@ body.matrix-item-dialog-open{overflow:hidden}
 
 /* Persistent Loot-Matrix workspace toolbar. */
 .matrix-sticky-tools{
- position:sticky;top:var(--tabs-sticky-height);z-index:90;
+ position:sticky;top:calc(var(--tabs-sticky-height) - 1px);z-index:90;
  display:grid;grid-template-columns:minmax(220px,1fr) auto;
  align-items:end;gap:12px;
  margin:-18px -18px 12px;padding:9px 18px 10px;
@@ -4364,7 +4364,7 @@ function setView(id){
 }
 const primaryTabs=document.querySelector('.tabs');
 function updateStickyTabsHeight(){
-  document.documentElement.style.setProperty('--tabs-sticky-height',Math.ceil(primaryTabs.getBoundingClientRect().height)+'px');
+  document.documentElement.style.setProperty('--tabs-sticky-height',primaryTabs.getBoundingClientRect().height+'px');
 }
 updateStickyTabsHeight();
 window.addEventListener('resize',updateStickyTabsHeight);
