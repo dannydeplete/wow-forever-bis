@@ -322,6 +322,19 @@ def parse_gear_sections(soup: BeautifulSoup, expected_heading: str) -> dict[str,
     return sections
 
 
+def split_item_metadata(value: str) -> tuple[str, str]:
+    """Strip explicit source/EP suffixes, never arbitrary commas in item names."""
+    name = clean(value)
+    match = re.search(r",\s*(?:drop|quest|vendor|crafted|world drop|pvp|reputation|raid|dungeon|profession|reward)\s*:", name, re.I)
+    details = ""
+    if match:
+        details = name[match.start()+1:].strip()
+        name = name[:match.start()].strip()
+    name = re.sub(r",\s*\d+(?:\.\d+)?\s*EP\s*$", "", name, flags=re.I).strip()
+    details = re.sub(r",\s*\d+(?:\.\d+)?\s*EP\s*$", "", details, flags=re.I).strip()
+    return name, details
+
+
 def rows_for_faction(
     spec_def: dict,
     faction: str,
@@ -373,7 +386,7 @@ def rows_for_faction(
         seen_names: set[str] = set()
         rank = 0
         for item, position in normalised:
-            name = clean(item.get("item"))
+            name, embedded_source = split_item_metadata(item.get("item"))
             if not name or key(name) in seen_names:
                 continue
             seen_names.add(key(name))
@@ -401,7 +414,7 @@ def rows_for_faction(
                 "item": name,
                 "note": note,
                 "source": source_page,
-                "dropSource": clean(item.get("dropSource")),
+                "dropSource": embedded_source or clean(item.get("dropSource")),
                 "dropDetails": "",
                 "enchant": clean(item.get("enchant")),
                 "icon": clean(item.get("icon")),
