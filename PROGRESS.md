@@ -32,7 +32,8 @@ Stand: 28.12.2026 · FORGE
 - Für diesen Arbeitslauf werden keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und transaktionaler Zwei-Konten-RLS-Test. Pages-Deployment 52336393623 und Armory-/Character-Test 52336393540 erfolgreich.
 - b924276e6ba1a0ff96504aa61f729191dda387de · FORGE-Dokumentation, Statusseite und Cloud-Regressionstests; beide Actions erfolgreich.
 - 12f6c5a257908b44ad174f96cfd7f3c8f31a020e · erster RLS-Audit als Dokumentationsnachtrag.
 - e5a9c8fff8adb4e451e751cf92e50da1972bd5e1 · Cloud-Snapshot-Abgleich mit Versionsschutz.
-- Neuer Arbeitslauf: Veröffentlichung über GitHub Actions nach Commit prüfen.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
