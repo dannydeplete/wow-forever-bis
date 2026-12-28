@@ -1424,7 +1424,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div class="panel-head"><h2>Item finden</h2><p>Item eintippen oder aus der Liste auswählen. Die Ergebnisse zeigen nur Specs, in deren Top 3 das Item vorkommt.</p></div>
   <div class="panel-body">
    <div class="searchbar">
-    <div class="field item-picker-field"><label for="itemSearch">Item suchen</label><div class="item-picker" id="itemPicker"><div class="item-search-row"><input id="itemSearch" type="search" placeholder="Itemname eingeben oder Liste öffnen …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itemDropdown"><button class="item-picker-toggle" id="toggleItemDropdown" type="button" aria-label="Itemliste öffnen" title="Itemliste öffnen">⌄</button></div><div class="item-dropdown" id="itemDropdown" hidden><div class="item-dropdown-head"><span id="itemResultCount">BiS-Items werden geladen …</span><span class="item-sort-label">Seltenheit ↓</span></div><div class="item-option-list" id="itemOptionList" role="listbox" aria-label="Items"></div></div></div></div>
+    <div class="field item-picker-field"><label for="itemSearch">Item suchen</label><div class="item-picker" id="itemPicker"><div class="item-search-row"><input id="itemSearch" type="search" placeholder="Itemname eingeben oder Liste öffnen …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itemDropdown"><button class="item-picker-toggle" id="toggleItemDropdown" type="button" aria-label="Itemliste öffnen" title="Itemliste öffnen">⌄</button></div><div class="item-dropdown" id="itemDropdown" hidden><div class="item-dropdown-head"><span id="itemResultCount">BiS-Items werden geladen …</span><span class="item-sort-label">Seltenheit ↓ · A–Z</span></div><div class="item-option-list" id="itemOptionList" role="listbox" aria-label="Items"></div></div></div></div>
     <div class="field"><label for="itemClassFilter">Klasse</label><select id="itemClassFilter"><option value="">Alle Klassen</option></select></div>
      <div class="field"><label for="itemSpecFilter">Spezialisierung</label><select id="itemSpecFilter"><option value="">Alle Specs</option></select></div>
     <button class="btn" id="clearItem">Zurücksetzen</button>
@@ -3273,9 +3273,7 @@ function renderItemDropdown(reset=true){
     }
     itemDropdownResults=[...resultMap.values()].sort((a,b)=>
       (Number(b.quality??2)-Number(a.quality??2))||
-      (Number(b.bisCount??0)-Number(a.bisCount??0))||
-      (Number(b.item_level??0)-Number(a.item_level??0))||
-      a.name.localeCompare(b.name)
+      a.name.localeCompare(b.name,undefined,{sensitivity:'base'})
     );
     list.innerHTML='';
     if(!itemDropdownResults.length){
@@ -3289,7 +3287,7 @@ function renderItemDropdown(reset=true){
     }else if(!itemCatalogLoaded){
       $('itemResultCount').textContent=`${bisCount} BiS-Treffer · erweiterte Suche wird geladen …`;
     }else{
-      $('itemResultCount').textContent=`${itemDropdownResults.length} Treffer · nach Seltenheit sortiert`;
+      $('itemResultCount').textContent=`${itemDropdownResults.length} Treffer · Seltenheit ↓ · A–Z`;
     }
   }
   const total=itemDropdownResults.length;
