@@ -1367,6 +1367,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 @media(max-width:650px){.enchant-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.enchant-row{grid-template-columns:1fr 1fr}.enchant-row-slot{grid-column:1/-1}.enchant-row-target{grid-column:1/-1}.enchant-row .enchant-badge{grid-column:1/-1}}
 
 
+.armory-overlay-toolbar [hidden]{display:none!important}
+.armory-overlay-source{display:block;font-size:11px;opacity:.85;margin-top:3px;white-space:normal;overflow-wrap:anywhere}
 .armory-overlay-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .armory-overlay-toolbar .btn[aria-pressed="true"]{border-color:#bca16b;background:#403219;color:#f5cf7a}
 .armory-paperdoll[data-overlay] .armory-slot .armory-slot-rank{display:none}
@@ -5088,13 +5090,13 @@ try{const saved=localStorage.getItem('wowForeverBis.armoryOverlay.v1');if(Object
 function armoryOverlayToolbar(){
  return '<div class="armory-overlay-toolbar" role="group" aria-label="Charakteranalyse">'+Object.entries(ARMORY_OVERLAY_MODES).map(([key,label])=>'<button type="button" class="btn" data-armory-overlay="'+key+'" aria-pressed="'+(key===armoryOverlayMode)+'">'+label+'</button>').join('')+'</div>';
 }
-function armoryOverlayData(profile,entries){
- const map=new Map(),mode=armoryOverlayMode,defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
+function armoryOverlayData(profile,entries,mode=armoryOverlayMode){
+ const map=new Map(),defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
  if(mode==='personal'){
   const list=armoryMyBisAvailable(profile,myBisRead()).find(l=>l.id===armoryMyBisLink(profile).id);
   if(list)for(const row of armoryMyBisCompare(profile,list)){
    const id=row.current?defs.find(d=>armorySlotGear(profile,d.id)===row.current)?.id:ARMORY_MY_BIS_SLOT_MAP[row.slot.key];
-   if(id)map.set(id,{label:row.status==='done'?'Ziel erreicht':row.status==='missing'?'Ziel offen':'Nicht prüfbar',kind:row.status==='done'?'good':row.status==='missing'?'warn':'neutral',target:row.target.name,section:'armoryMyBisSection'});
+   if(id)map.set(id,{label:row.status==='done'?'Ziel erreicht':row.status==='missing'?'Ziel offen':'Nicht prüfbar',kind:row.status==='done'?'good':row.status==='missing'?'warn':'neutral',target:row.target.name,source:row.status==='missing'?armoryMyBisSourceLabels(row.target,armoryMyBisFaction(profile)).join(' | '):'',section:'armoryMyBisSection'});
   }
  }else if(mode==='enchant'&&normalizedModel){
   const context=enchantContext(profile),state=enchantRead(profile,context),presets=context.specId?myBisPresets(context):[];
@@ -5109,7 +5111,7 @@ function armoryOverlayData(profile,entries){
    const equipped=new Set(defs.filter(d=>ARMORY_BIS_SLOT_BY_ARMORY_SLOT[d.id]===slot).map(d=>{const g=armorySlotGear(profile,d.id);return g?armoryFindModelItem(g)?.id:null;}));
    const next=candidates.find(e=>!equipped.has(e.itemId)&&(!rank||e.rank<rank));
    const target=next&&normalizedModel?.items.find(i=>i.id===next.itemId);
-   map.set(def.id,{label:target?'Upgrade verfügbar':rank===1?'BiS erreicht':'Kein Vorschlag',kind:target?'warn':rank===1?'good':'neutral',target:target?.name,section:'armoryStandardBisDetails'});
+   if(target)map.set(def.id,{label:'Upgrade verfügbar',kind:'warn',target:target.name,source:armoryMyBisSourceLabels(target,armoryMyBisFaction(profile)).join(' | '),section:'armoryStandardBisDetails'});
   }
  }
  return map;
@@ -5117,15 +5119,17 @@ function armoryOverlayData(profile,entries){
 function armoryApplyOverlay(){
  const host=$('armoryCharacterSheet'),profile=armoryGetActiveProfile();if(!host||!profile)return;
  const doll=host.querySelector('.armory-paperdoll');if(!doll)return;
- const mode=armoryOverlayMode,map=armoryOverlayData(profile,armoryGetBisEntries(profile));
+ const entries=armoryGetBisEntries(profile),available=new Map();
+ for(const key of Object.keys(ARMORY_OVERLAY_MODES)){const data=armoryOverlayData(profile,entries,key);if(key==='standard'||data.size)available.set(key,data);}
+ const mode=available.has(armoryOverlayMode)?armoryOverlayMode:'standard',map=available.get(mode);
  doll.dataset.overlay=mode;
- host.querySelectorAll('[data-armory-overlay]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.armoryOverlay===mode)));
+ host.querySelectorAll('[data-armory-overlay]').forEach(b=>{b.hidden=!available.has(b.dataset.armoryOverlay);b.setAttribute('aria-pressed',String(b.dataset.armoryOverlay===mode));});
  doll.querySelectorAll('[data-overlay-slot]').forEach(card=>{
   card.querySelector('.armory-overlay-indicator')?.remove();delete card.dataset.overlayStatus;
   if(mode==='standard')return;
   const row=map.get(card.dataset.overlaySlot);if(!row)return;
   card.dataset.overlayStatus=row.kind;
-  const button=document.createElement('button');button.type='button';button.className='armory-overlay-indicator '+row.kind;button.dataset.overlayDetail=row.section;button.textContent=row.label+(row.target?' · '+row.target:'');card.append(button);
+  const button=document.createElement('button');button.type='button';button.className='armory-overlay-indicator '+row.kind;button.dataset.overlayDetail=row.section;button.textContent=row.label+(row.target?' · '+row.target:'');if(row.source){const source=document.createElement('small');source.className='armory-overlay-source';source.textContent=row.source;button.append(source);}card.append(button);
  });
 }
 
