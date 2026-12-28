@@ -1012,28 +1012,82 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 .matrix th.matrix-spec-head .matrix-sort-indicator{font-size:9px}
 .matrix th.matrix-spec-head .matrix-sort-trigger.is-active .matrix-sort-indicator{font-size:10px}
+
+/* Compact public shell: keep orientation controls, move diagnostics out of the way. */
+.top-compact{align-items:center;gap:16px;margin-bottom:12px}
+.top-compact .top-brand{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-width:0}
+.top-compact .title{margin:0;font-size:clamp(22px,2.35vw,31px);white-space:nowrap}
+.top-compact .global-tools{align-items:center;gap:12px;margin:0;flex-wrap:nowrap}
+.top-compact .global-tools .field{min-width:136px}
+.top-compact .sync-status{padding:0 0 8px;white-space:nowrap}
+.data-info-disclosure{margin:24px 0 10px;border:1px solid #2d3e50;border-radius:10px;background:#111a24;overflow:hidden}
+.data-info-disclosure>summary{display:flex;align-items:center;gap:9px;min-height:40px;padding:9px 13px;color:#b8c7d6;font-size:11px;font-weight:750;cursor:pointer;list-style:none}
+.data-info-disclosure>summary::-webkit-details-marker{display:none}
+.data-info-disclosure>summary:before{content:"＋";color:#d9bd7a;font-size:15px;line-height:1}
+.data-info-disclosure[open]>summary:before{content:"−"}
+.data-info-disclosure>summary:hover{color:#f0d18e;background:#182635}
+.data-info-content{padding:0 12px 12px;border-top:1px solid #2a3a4b}
+.data-info-content .notice{margin:11px 0 0}
+.data-info-content .data-info-stats{display:flex;margin-top:10px;gap:8px}
+.data-info-content .stat{padding:8px 11px;min-width:100px}
+.data-info-content .stat strong{font-size:17px}
+.data-info-content .stat span{font-size:10px}
+
+/* Persistent Loot-Matrix workspace toolbar. */
+.matrix-sticky-tools{
+ position:sticky;top:0;z-index:90;
+ display:grid;grid-template-columns:minmax(220px,1fr) auto;
+ align-items:end;gap:12px;
+ margin:-18px -18px 12px;padding:9px 18px 10px;
+ border-bottom:1px solid #34485b;
+ background:rgba(15,23,33,.97);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ box-shadow:0 7px 17px rgba(0,0,0,.24);
+}
+.matrix-sticky-search{min-width:0}
+.matrix-sticky-search label{margin-bottom:4px;font-size:9px;letter-spacing:.08em}
+.matrix-sticky-search input{height:39px}
+.matrix-sticky-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.matrix-sticky-actions .btn{height:39px;padding:0 11px;white-space:nowrap;font-size:11px}
+.matrix-sticky-actions .matrix-shortcut-btn[aria-expanded="true"]{
+ border-color:#80652d;background:#342817;color:#f2d18a;
+}
+.matrix-sticky-actions .matrix-clear{min-width:0}
+.matrix-preset-panel,.matrix-filter-panel{scroll-margin-top:58px}
+@media(max-width:900px){
+ .top-compact .top-brand{align-items:flex-start;flex-wrap:wrap}
+ .top-compact .global-tools{flex-wrap:wrap}
+ .matrix-sticky-tools{grid-template-columns:minmax(190px,1fr) auto;gap:9px}
+ .matrix-sticky-actions{gap:5px}
+ .matrix-sticky-actions .btn{padding:0 9px;font-size:10px}
+}
+@media(max-width:680px){
+ .top-compact{margin-bottom:9px}
+ .top-compact .top-brand{gap:8px}
+ .top-compact .title{font-size:23px;white-space:normal}
+ .top-compact .global-tools{width:100%;justify-content:space-between}
+ .top-compact .global-tools .field{min-width:125px;max-width:170px}
+ .top-compact .sync-status{font-size:10px}
+ .matrix-sticky-tools{grid-template-columns:minmax(0,1fr);gap:7px;padding:8px 12px 9px;margin:-18px -12px 10px}
+ .matrix-sticky-search{display:grid;grid-template-columns:1fr;gap:0}
+ .matrix-sticky-actions{display:grid;grid-template-columns:1fr 1fr auto;width:100%}
+ .matrix-sticky-actions .btn{width:100%;padding:0 8px}
+ .data-info-content .notice{font-size:10px;padding:9px}
+ .data-info-content .data-info-stats{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
 <div class="shell">
-<header class="top">
-  <div>
-    <div class="eyebrow">WoW Forever · Phase 1 · Loot-Tool</div>
+<header class="top top-compact">
+  <div class="top-brand">
     <h1 class="title">WoW Forever · BiS Database</h1>
-    <div class="subtitle">Items, Loot-Matrix und Klassen-Gearsets an einem Ort. Die Klassenansicht unterscheidet veröffentlichte BiS-Daten, statische WoWSims-Presets und noch offene Datenabdeckung.</div>
-    <div class="chiprow"><span class="chip gold">Raid Phase 1</span><span class="chip">9 Klassen · 35 Raid-BiS-Builds</span><span class="chip">52 WoWSims-Gearpresets</span></div>
     <div class="global-tools">
       <div class="field"><label for="globalFaction">Fraktion</label><select id="globalFaction"><option value="Horde">Horde</option></select></div>
       <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>Datenstand wird geladen …</span></div>
     </div>
   </div>
-  <div class="stats">
-    <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
-    <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
-    <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
-  </div>
 </header>
-<div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Die Raid-P1-BiS-Listen kommen aus dem Klassen-/Build-Katalog von <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> (35 Builds). Die Ranglisten nutzen geschätzte Stat-Gewichte und Effektwerte, die noch nicht vollständig im Spiel validiert sind. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt.</div></div>
 <nav class="tabs" aria-label="Ansichten">
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
@@ -1059,6 +1113,17 @@ body.matrix-item-dialog-open{overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
+   <section class="matrix-sticky-tools" id="matrixStickyTools" aria-label="Loot-Matrix Schnellzugriff">
+    <div class="field matrix-sticky-search">
+     <label for="matrixSearch">Item-Suche</label>
+     <input id="matrixSearch" type="search" placeholder="Itemname suchen …">
+    </div>
+    <div class="matrix-sticky-actions">
+     <button class="btn matrix-shortcut-btn" id="matrixViewsShortcut" type="button" aria-controls="matrixPresetContent" aria-expanded="true">Meine Ansichten</button>
+     <button class="btn matrix-shortcut-btn" id="matrixFiltersShortcut" type="button" aria-controls="matrixFilterContent" aria-expanded="true">Filter</button>
+     <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Zurücksetzen</button>
+    </div>
+   </section>
    <section class="matrix-collapsible-panel matrix-preset-panel" id="matrixPresetPanel">
     <button class="matrix-collapse-toggle" id="matrixPresetToggle" type="button" aria-expanded="true" aria-controls="matrixPresetContent">
      <span class="matrix-collapse-title">Meine Ansichten</span>
@@ -1075,10 +1140,6 @@ body.matrix-item-dialog-open{overflow:hidden}
      </div>
     </div>
    </section>
-   <div class="matrix-search-tools">
-    <div class="field matrix-search-field"><label for="matrixSearch">Item-Suche · immer aktiv</label><input id="matrixSearch" type="search" placeholder="Itemname suchen …"></div>
-    <button class="btn matrix-clear" id="clearMatrixFilters" type="button">Filter zurücksetzen</button>
-   </div>
    <section class="matrix-collapsible-panel matrix-filter-panel" id="matrixFilterPanel">
     <button class="matrix-collapse-toggle" id="matrixFilterToggle" type="button" aria-expanded="true" aria-controls="matrixFilterContent">
      <span class="matrix-collapse-title">Filter</span>
@@ -1222,6 +1283,17 @@ body.matrix-item-dialog-open{overflow:hidden}
   </div>
  </div>
 </section>
+<details class="data-info-disclosure">
+ <summary>Datenbasis & Projektinformationen</summary>
+ <div class="data-info-content">
+  <div class="notice"><span>ⓘ</span><div><b>Datenbasis:</b> Die Raid-P1-BiS-Listen kommen aus dem Klassen-/Build-Katalog von <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> (35 Builds). Die Ranglisten nutzen geschätzte Stat-Gewichte und Effektwerte, die noch nicht vollständig im Spiel validiert sind. Angezeigt werden ausschließlich tatsächlich importierte Zuordnungen. Ein neuer Datenstand wird nur übernommen, wenn alle Quellseiten erfolgreich geprüft wurden; bei Fehlern bleibt der letzte gültige Stand erhalten. Statische WoWSims-Gearpresets werden separat von veröffentlichten BiS-Ranglisten geführt.</div></div>
+  <div class="stats data-info-stats">
+   <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
+   <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
+   <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
+  </div>
+ </div>
+</details>
 <footer class="footer"><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
@@ -1661,12 +1733,21 @@ function matrixReadPanelState(){
     return parsed&&typeof parsed==='object'?parsed:{};
   }catch(error){return {};}
 }
+function matrixPanelShortcutId(panelId){
+  return panelId==='matrixPresetPanel'?'matrixViewsShortcut':
+    panelId==='matrixFilterPanel'?'matrixFiltersShortcut':'';
+}
 function matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,save=true){
   const panel=$(panelId),content=$(contentId),toggle=$(toggleId);
   if(!panel||!content||!toggle)return;
   panel.classList.toggle('is-collapsed',!isOpen);
   content.hidden=!isOpen;
   toggle.setAttribute('aria-expanded',String(isOpen));
+  const shortcut=$(matrixPanelShortcutId(panelId));
+  if(shortcut){
+    shortcut.setAttribute('aria-expanded',String(isOpen));
+    shortcut.classList.toggle('is-open',isOpen);
+  }
   if(save){
     try{
       const state=matrixReadPanelState();
@@ -1688,6 +1769,13 @@ function initMatrixCollapsiblePanels(){
       const nextOpen=$(toggleId).getAttribute('aria-expanded')!=='true';
       matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
     });
+    const shortcut=$(matrixPanelShortcutId(panelId));
+    if(shortcut){
+      shortcut.addEventListener('click',()=>{
+        const nextOpen=shortcut.getAttribute('aria-expanded')!=='true';
+        matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
+      });
+    }
   }
 }
 function markMatrixPresetDirty(){
