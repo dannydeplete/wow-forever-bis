@@ -437,11 +437,16 @@ def main() -> int:
             wowsims_payload = loaded
 
     wanted: dict[str, dict[str, Any]] = {}
+    bis_slots: dict[str, set[str]] = defaultdict(set)
+    slot_conflicts = []
+    fixed_armor_slots = {"Kopf":"Head", "Hals":"Neck", "Schulter":"Shoulder", "Rücken":"Back", "Brust":"Chest", "Handgelenke":"Wrist", "Hände":"Hands", "Taille":"Waist", "Beine":"Legs", "Füße":"Feet", "Finger":"Finger", "Schmuckstück":"Trinket"}
     for row in rows:
         name = str(row.get("item") or "").strip()
         if name:
             record = wanted.setdefault(normalize(name), {"name": name, "fallback": {}, "sim": {}})
             record["fallback"] = row
+            if row.get("slot"):
+                bis_slots[normalize(name)].add(row["slot"])
     for item in wowsims_payload.get("items", []):
         name = str(item.get("name") or "").strip()
         if name:
@@ -598,6 +603,17 @@ def main() -> int:
             "tooltipMatch": "numeric-id" if kb_item_id is not None or sims_item_id is not None else "exact-name",
         }
         item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
+        effective_slot = (kb or {}).get("slot") or (tooltip or {}).get("slot", "")
+        observed_slots = bis_slots.get(normalize(name), set())
+        if len(observed_slots) == 1:
+            expected_slot = fixed_armor_slots.get(next(iter(observed_slots)))
+            if expected_slot and effective_slot != expected_slot:
+                slot_conflicts.append({"name": name, "id": item_id, "original": effective_slot, "expected": expected_slot})
+                # Explicit, consistent BiS equipment positions override the ambiguous simulator enum.
+                effective_slot = expected_slot
+                if tooltip:
+                    tooltip = dict(tooltip, slot=expected_slot)
+                field_sources["slot"] = "consistent-bis-slot"
         output.append({
             "name": name,
             "id": item_id or "",
@@ -606,7 +622,7 @@ def main() -> int:
             "item_level": level,
             "item_class": (kb or {}).get("item_class", (sim or {}).get("typeName", "")),
             "subclass": (kb or {}).get("subclass", ""),
-            "slot": (kb or {}).get("slot", (tooltip or {}).get("slot", "")),
+            "slot": effective_slot,
             "classes": classes,
             "icon": icon_url(raw_icon),
             "wowhead": (kb or {}).get("wowhead") or fallback.get("itemUrl") or ((tooltip or {}).get("wowhead", "")),
@@ -633,6 +649,7 @@ def main() -> int:
         "wowsimsTooltipCount": wowsims_tooltip_count,
         "sourceRowCount": tooltip_source_count,
         "ambiguousItemNames": ambiguous_count,
+        "slotCorrections": slot_conflicts,
         "sources": {
             "items": KB_ITEMS_URL,
             "itemSources": KB_SOURCES_URL,
