@@ -1024,11 +1024,6 @@ body.matrix-item-dialog-open{overflow:hidden}
       <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>Datenstand wird geladen …</span></div>
     </div>
   </div>
-  <div class="stats" hidden aria-hidden="true">
-    <div class="stat"><strong id="statItems">—</strong><span>Items</span></div>
-    <div class="stat"><strong id="statSpecs">—</strong><span>Specs & Builds</span></div>
-    <div class="stat"><strong id="statRows">—</strong><span>BiS-Zuordnungen</span></div>
-  </div>
 </header>
 <nav class="tabs" aria-label="Ansichten">
   <button class="tab active" data-view="itemView">Item-Suche</button>
@@ -1675,12 +1670,21 @@ function matrixReadPanelState(){
     return parsed&&typeof parsed==='object'?parsed:{};
   }catch(error){return {};}
 }
+function matrixPanelShortcutId(panelId){
+  return panelId==='matrixPresetPanel'?'matrixViewsShortcut':
+    panelId==='matrixFilterPanel'?'matrixFiltersShortcut':'';
+}
 function matrixSetPanelOpen(panelId,contentId,toggleId,isOpen,save=true){
   const panel=$(panelId),content=$(contentId),toggle=$(toggleId);
   if(!panel||!content||!toggle)return;
   panel.classList.toggle('is-collapsed',!isOpen);
   content.hidden=!isOpen;
   toggle.setAttribute('aria-expanded',String(isOpen));
+  const shortcut=$(matrixPanelShortcutId(panelId));
+  if(shortcut){
+    shortcut.setAttribute('aria-expanded',String(isOpen));
+    shortcut.classList.toggle('is-open',isOpen);
+  }
   if(save){
     try{
       const state=matrixReadPanelState();
@@ -1702,6 +1706,13 @@ function initMatrixCollapsiblePanels(){
       const nextOpen=$(toggleId).getAttribute('aria-expanded')!=='true';
       matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
     });
+    const shortcut=$(matrixPanelShortcutId(panelId));
+    if(shortcut){
+      shortcut.addEventListener('click',()=>{
+        const nextOpen=shortcut.getAttribute('aria-expanded')!=='true';
+        matrixSetPanelOpen(panelId,contentId,toggleId,nextOpen,true);
+      });
+    }
   }
 }
 function markMatrixPresetDirty(){
