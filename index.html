@@ -1407,7 +1407,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #accountOpen{white-space:nowrap;height:36px}
 #accountDialog{width:min(440px,calc(100vw - 28px));padding:0;border:1px solid var(--line);border-radius:15px;color:var(--text);background:var(--panel);box-shadow:0 24px 80px #000b}
 .cloud-box{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.cloud-box h3{margin:0;font-size:15px}.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloud-box .account-link{text-align:left}.cloud-box #cloudConflict p{color:var(--orange);margin-bottom:8px}
+.cloud-merge-choice{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:9px;margin:8px 0;overflow-wrap:anywhere}.cloud-merge-choice select{width:100%;background:#172332;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.cloud-merge-choice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#101820;padding:8px;font-size:11px}.cloud-merge-choice summary{cursor:pointer;color:var(--muted);font-size:12px}#cloudMergeReview{margin:10px 0}.cloud-box h3{margin:0;font-size:15px}.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloud-box .account-link{text-align:left}.cloud-box #cloudConflict p{color:var(--orange);margin-bottom:8px}
 #accountDialog{max-height:calc(100dvh - 28px);overflow:auto}
 #accountDialog::backdrop{background:#050a10b0;backdrop-filter:blur(3px)}
 .account-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);gap:10px}
@@ -1762,7 +1762,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <p>Charaktere, BiS-Listen, Gear-Fortschritt und gespeicherte Ansichten mit deinem Konto verbinden.</p>
   <div id="cloudStatus" class="account-message" role="status" aria-live="polite">Noch nicht geprüft.</div>
   <button class="btn" type="button" id="cloudSync">Jetzt synchronisieren</button>
-  <div id="cloudConflict" hidden><p>Lokale und Cloud-Version unterscheiden sich. Wähle bewusst, welche Version du behalten möchtest.</p><div class="cloud-actions"><button class="btn" type="button" id="cloudUseLocal">Lokal → Cloud</button><button class="btn" type="button" id="cloudUseRemote">Cloud → Lokal</button></div></div>
+  <div id="cloudConflict" hidden><p>Lokale und Cloud-Version unterscheiden sich.</p><button class="btn" type="button" id="cloudMergePreview">Zusammenführung prüfen</button><div id="cloudMergeReview" hidden><p id="cloudMergeSummary"></p><div id="cloudMergeChoices"></div><button class="btn" type="button" id="cloudMergeApply">Zusammenführung übernehmen</button></div><div class="cloud-actions"><button class="btn" type="button" id="cloudUseLocal">Lokal → Cloud</button><button class="btn" type="button" id="cloudUseRemote">Cloud → Lokal</button></div></div>
   <button class="account-link" type="button" id="cloudLegacy">Alte Browserdaten übernehmen</button>
   <button class="account-link" type="button" id="cloudBackup">Lokale Daten / Sicherungen exportieren</button>
   <p class="smallmuted">Nach der ersten Synchronisierung werden gespeicherte Änderungen automatisch übertragen. Konflikte werden nicht automatisch überschrieben.</p>
@@ -1956,17 +1956,32 @@ const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
 const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1']);
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
-let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false;
+let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
 function cloudStatus(text,tone='',conflict=false){
  const el=accountGet('cloudStatus');el.textContent=text;el.dataset.tone=tone;cloudConflict=conflict;accountGet('cloudConflict').hidden=!conflict;
 }
 function cloudSetBusy(busy){
  cloudBusy=busy;
- for(const id of ['cloudSync','cloudUseLocal','cloudUseRemote','cloudLegacy','cloudBackup','accountLogout'])accountGet(id).disabled=busy;
+ for(const id of ['cloudSync','cloudUseLocal','cloudUseRemote','cloudMergePreview','cloudMergeApply','cloudLegacy','cloudBackup','accountLogout'])accountGet(id).disabled=busy;
 }
 function cloudMeta(){try{const m=JSON.parse(localStorage.getItem(cloudMetaKey)||'null');return m&&typeof m.revision==='string'&&typeof m.hash==='string'?m:null;}catch{return null;}}
-function cloudSetMeta(row,hash){localStorage.setItem(cloudMetaKey,JSON.stringify({revision:row.revision,hash}));}
+async function cloudSetMeta(row,hash,payload){
+ // Only persist a common base that corresponds to a confirmed cloud revision.
+ // Failure to store the optional base does not invalidate an otherwise successful sync.
+ try{await cloudWriteDb(cloudBackupDb,'backups','kind',[{kind:'sync-base',revision:row.revision,hash,savedAt:new Date().toISOString(),payload}]);}
+ catch{console.warn('Cloud merge base unavailable on this device.');}
+ localStorage.setItem(cloudMetaKey,JSON.stringify({revision:row.revision,hash}));
+}
+async function cloudGetBase(meta){
+ if(!meta)return null;
+ try{
+  const rows=await cloudReadDb(cloudBackupDb,'backups','kind'),base=rows.find(r=>r.kind==='sync-base');
+  if(!base||base.revision!==meta.revision||base.hash!==meta.hash)return null;
+  cloudValidate(base.payload);
+  return await cloudHash(base.payload)===meta.hash?base.payload:null;
+ }catch{return null;}
+}
 function cloudOpenDb(name,store,keyPath){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(name,1);
@@ -2061,14 +2076,14 @@ function cloudPlan(localEmpty,localHash,remoteHash,remoteRevision,meta){
  if(!remoteRevision)return meta?'conflict':'first';
  if(localHash===remoteHash)return 'equal';
  if(!meta)return localEmpty?'pull':'conflict';
- if(meta.revision===remoteRevision)return 'push';
  if(meta.hash===localHash)return 'pull';
+ if(meta.revision===remoteRevision&&meta.hash===remoteHash)return 'push';
  return 'conflict';
 }
 async function cloudRun(mode='manual'){
  if(!accountUser||!accountClient||cloudBusy||accountReloading)return;
  if(mode==='background'&&(!cloudMeta()||cloudConflict))return;
- cloudSetBusy(true);cloudStatus('Synchronisierung wird geprüft …');
+ cloudClearReview();cloudSetBusy(true);cloudStatus('Synchronisierung wird geprüft …');
  try{
   const local=await cloudSnapshot(),hash=await cloudHash(local),meta=cloudMeta();
   const remote=await cloudGet(),remoteHash=remote?await cloudHash(remote.payload):null;
@@ -2079,21 +2094,21 @@ async function cloudRun(mode='manual'){
    if(mode==='local'&&remote)await cloudBackup('cloud-before-replace',remote.payload);
    plan=mode==='local'?'push':'pull';
   }
-  if(plan==='equal'){cloudSetMeta(remote,hash);cloudStatus('Synchronisiert · '+cloudFormat(remote),'success');return;}
+  if(plan==='equal'){await cloudSetMeta(remote,hash,remote.payload);cloudStatus('Synchronisiert · '+cloudFormat(remote),'success');return;}
   if(plan==='conflict'){cloudStatus('Versionskonflikt. Keine Daten überschrieben.','error',true);return;}
   if(plan==='first'&&mode==='startup'){cloudStatus('Noch nicht verbunden. Klicke auf „Jetzt synchronisieren“.');return;}
   if(plan==='pull'){
    if(mode==='background'){cloudStatus('Neuere Cloud-Version vorhanden. Jetzt synchronisieren oder Seite neu öffnen.');return;}
    if(cloudAppReady&&myBisDirty){cloudStatus('Bitte ungespeicherte BiS-Änderungen zuerst speichern.','error');return;}
    if(await cloudHash(await cloudSnapshot())!==hash){cloudStatus('Lokale Daten wurden inzwischen geändert. Bitte erneut synchronisieren.','error',true);return;}
-   await cloudReplaceLocal(remote.payload,local);cloudSetMeta(remote,remoteHash);
+   await cloudReplaceLocal(remote.payload,local);await cloudSetMeta(remote,remoteHash,remote.payload);
    cloudStatus('Cloud-Daten übernommen · '+cloudFormat(remote),'success');
    if(cloudAppReady){accountReloading=true;location.reload();}
    return;
   }
   if(plan==='first'||plan==='push'){
    if(mode==='startup'&&!meta){cloudStatus('Noch nicht verbunden. Klicke auf „Jetzt synchronisieren“.');return;}
-   const saved=await cloudPush(local,remote);cloudSetMeta(saved,hash);
+   const saved=await cloudPush(local,remote);await cloudSetMeta(saved,hash,local);
    cloudStatus('Synchronisiert · '+cloudFormat(saved),'success');
    if(await cloudHash(await cloudSnapshot())!==hash)cloudAgain=true;
   }
@@ -2144,8 +2159,119 @@ function cloudMergeAdditive(local,incoming){
  if(conflicts.length)return {payload:null,conflicts:[...new Set(conflicts)],added:0};
  return {payload:cloudValidate({version:1,storage,characters}),conflicts:[],added};
 }
+// Three-way merge: unchanged side yields to the changed side, including deletion.
+// Concurrent changes to the same record/opaque setting require an explicit choice.
+function cloudMergeThreeWay(base,local,remote,choices=new Map()){
+ [base,local,remote].forEach(cloudValidate);
+ const conflicts=[],storage={};let unresolved=0;
+ const same=(a,b)=>cloudCanonical(a)===cloudCanonical(b);
+ const decide=(b,l,r,group,id,label)=>{
+  if(same(l,r))return l;
+  if(same(b,l))return r;
+  if(same(b,r))return l;
+  const token=JSON.stringify([group,id]),choice=choices.get(token);
+  conflicts.push({token,label,local:l,remote:r});
+  if(choice==='local')return l;
+  if(choice==='remote')return r;
+  unresolved++;return l;
+ };
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste'};
+ const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
+ function combine(b,l,r,key,group,label){
+  const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
+  const [bm,lm,rm]=[b,l,r].map(toMap),output=[];
+  for(const id of new Set([...lm.keys(),...rm.keys(),...bm.keys()])){
+   const a=bm.get(id),x=lm.get(id),y=rm.get(id);
+   const v=decide(a,x,y,group,id,label+': '+(rowName(x,y,a)||id));
+   if(v!==undefined)output.push(v);
+  }
+  return output;
+ }
+ const list=(value,key)=>{
+  if(value===undefined)return [];
+  const rows=JSON.parse(value);
+  if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id||!cloudMergeListRecord(key,r))||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('invalid list');
+  return rows;
+ };
+ for(const key of new Set([...Object.keys(local.storage),...Object.keys(remote.storage),...Object.keys(base.storage)])){
+  const [b,l,r]=[base,local,remote].map(s=>s.storage[key]);let v;
+  if(cloudMergeListKeys.has(key)&&!same(l,r)&&!same(b,l)&&!same(b,r)){
+   try{v=JSON.stringify(combine(list(b,key),list(l,key),list(r,key),'id',key,names[key]));}
+   catch{v=decide(b,l,r,'setting',key,names[key]+' (gesamte Liste)');}
+  }else v=decide(b,l,r,'setting',key,names[key]||key.replace('wowForeverBis.',''));
+  if(v!==undefined)storage[key]=v;
+ }
+ const characters=combine(base.characters,local.characters,remote.characters,'key','characters','Charakter');
+ return {conflicts,unresolved,payload:unresolved?null:cloudValidate({version:1,storage,characters})};
+}
+function cloudClearReview(){
+ cloudReview=null;accountGet('cloudMergeReview').hidden=true;accountGet('cloudMergeChoices').replaceChildren();
+}
+function cloudRenderReview(review,result){
+ const box=accountGet('cloudMergeChoices');box.replaceChildren();review.selects=new Map();
+ accountGet('cloudMergeSummary').textContent=result.conflicts.length?result.conflicts.length+' Konflikte: wähle für jeden Eintrag bewusst eine Version. Eindeutige Änderungen werden kombiniert.':'Keine Einzelkonflikte. Eindeutige Änderungen und Löschungen werden kombiniert.';
+ for(const conflict of result.conflicts){
+  const row=document.createElement('div');row.className='cloud-merge-choice';
+  const label=document.createElement('label'),select=document.createElement('select');
+  select.id='cloudChoice'+review.selects.size;label.htmlFor=select.id;label.textContent=conflict.label;
+  for(const [value,name] of [['','Version auswählen …'],['local',conflict.local===undefined?'Lokal (gelöscht)':'Lokale Version'],['remote',conflict.remote===undefined?'Cloud (gelöscht)':'Cloud-Version']]){
+   const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);
+  }
+  row.append(label,select);review.selects.set(conflict.token,select);
+  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Beide Datenstände anzeigen';details.append(summary);
+  for(const [name,value] of [['Lokal',conflict.local],['Cloud',conflict.remote]]){
+   const text=document.createElement('p'),pre=document.createElement('pre');text.textContent=name;
+   pre.textContent=value===undefined?'(gelöscht)':typeof value==='string'?value:JSON.stringify(value,null,2);details.append(text,pre);
+  }
+  row.append(details);box.append(row);
+ }
+ accountGet('cloudMergeReview').hidden=false;
+}
+async function cloudMergePreview(){
+ if(cloudBusy||!accountUser||!accountClient||accountReloading)return;
+ cloudClearReview();cloudSetBusy(true);
+ try{
+  if(cloudAppReady&&myBisDirty)throw Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  const meta=cloudMeta(),base=await cloudGetBase(meta);
+  if(!base)throw Error('Keine verifizierte gemeinsame Basis auf diesem Gerät. Beide Stände bleiben unverändert. Eine automatische Zusammenführung ist hier nicht möglich.');
+  const local=await cloudSnapshot(),remote=await cloudGet();
+  if(!remote)throw Error('Keine Cloud-Version vorhanden.');
+  const localHash=await cloudHash(local),remoteHash=await cloudHash(remote.payload);
+  const result=cloudMergeThreeWay(base,local,remote.payload);
+  cloudReview={meta,base,local,remote,localHash,remoteHash};
+  cloudStatus('Zusammenführung vorbereitet. Noch keine Daten geändert.','',true);
+  cloudRenderReview(cloudReview,result);
+ }catch(error){cloudClearReview();cloudStatus(error.message||'Zusammenführung nicht möglich.','error',true);}
+ finally{cloudSetBusy(false);}
+}
+async function cloudMergeApply(){
+ if(cloudBusy||!accountUser||!accountClient||accountReloading||!cloudReview)return;
+ const review=cloudReview,choices=new Map([...review.selects].map(([key,select])=>[key,select.value]));
+ let committed=false;
+ cloudSetBusy(true);
+ try{
+  const result=cloudMergeThreeWay(review.base,review.local,review.remote.payload,choices);
+  if(!result.payload){cloudStatus('Bitte jeden Konflikt ausdrücklich auswählen.','error',true);return;}
+  if(cloudAppReady&&myBisDirty)throw Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  if(!window.confirm('Zusammengeführte Version lokal und in der Cloud speichern? Beide bisherigen Stände werden als lokale Sicherungen erhalten.'))return;
+  const meta=cloudMeta(),remote=await cloudGet();
+  if(!meta||meta.hash!==review.meta.hash||meta.revision!==review.meta.revision||!remote||remote.revision!==review.remote.revision||await cloudHash(remote.payload)!==review.remoteHash)throw Error('Cloud oder Basis wurde inzwischen geändert. Bitte Zusammenführung erneut prüfen.');
+  if(await cloudHash(await cloudSnapshot())!==review.localHash)throw Error('Lokale Daten wurden inzwischen geändert. Bitte Zusammenführung erneut prüfen.');
+  await cloudBackup('local-before-merge',review.local);
+  await cloudBackup('cloud-before-merge',remote.payload);
+  if(await cloudHash(await cloudSnapshot())!==review.localHash||cloudAppReady&&myBisDirty)throw Error('Lokale Daten wurden während der Sicherung geändert. Bitte erneut prüfen.');
+  // Compare-and-swap cloud update first. On rejection the current local snapshot is untouched.
+  const hash=await cloudHash(result.payload),saved=await cloudPush(result.payload,remote);committed=true;
+  await cloudReplaceLocal(result.payload,review.local);
+  await cloudSetMeta(saved,hash,result.payload);
+  cloudClearReview();cloudStatus('Zusammengeführt und synchronisiert.','success');
+  accountReloading=true;location.reload();
+ }catch(error){
+  cloudClearReview();cloudStatus(committed?'Cloud wurde zusammengeführt; lokale Übernahme oder Abschluss fehlgeschlagen. Beide ursprünglichen Stände sind im Sicherungsexport. Bitte erneut synchronisieren.':error.message||'Zusammenführung nicht möglich.','error',true);
+ }finally{cloudSetBusy(false);}
+}
 async function cloudLegacy(){
- if(cloudBusy||!accountUser)return;cloudSetBusy(true);
+ if(cloudBusy||!accountUser)return;cloudClearReview();cloudSetBusy(true);
  try{
   const local=await cloudSnapshot(),legacy=await cloudSnapshot(true);
   if(cloudEmpty(legacy)){cloudStatus('Keine alten Browserdaten gefunden.');return;}
@@ -2175,6 +2301,8 @@ if(accountUser){
  accountGet('cloudSync').addEventListener('click',()=>cloudRun());
  accountGet('cloudUseLocal').addEventListener('click',()=>cloudRun('local'));
  accountGet('cloudUseRemote').addEventListener('click',()=>cloudRun('remote'));
+ accountGet('cloudMergePreview').addEventListener('click',cloudMergePreview);
+ accountGet('cloudMergeApply').addEventListener('click',cloudMergeApply);
  accountGet('cloudLegacy').addEventListener('click',cloudLegacy);
  accountGet('cloudBackup').addEventListener('click',cloudExport);
  await cloudRun('startup');

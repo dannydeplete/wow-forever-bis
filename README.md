@@ -70,7 +70,7 @@ The frontend fetches a profile only when it is first imported or when the user e
 
 ## Accounts and personal data
 
-The website supports guest mode and Supabase email accounts. Signed-in personal settings and cached characters are isolated by account and can be synchronized using versioned snapshots. On conflicting device versions, the interface requires an explicit choice; no automatic field-level cloud merge is implemented yet.
+The website supports guest mode and Supabase email accounts. Signed-in personal settings and cached characters are isolated by account and can be synchronized using versioned snapshots. After a confirmed sync, the browser stores a revision- and hash-verified common base. On conflicting device versions, choose “Zusammenführung prüfen” to combine independent additions, edits and deletions at record level (BiS lists, matrix views, gear profiles and characters) or storage-key level (other settings). Conflicting edits to the same record or setting require an explicit local/cloud choice; both originals are backed up before applying the merged version. Devices without a verified common base cannot use this merge. The cloud update is revision-filtered and local changes are rechecked; a partial local/cloud failure is reported. This is not a field-level or fully atomic cross-device merge.
 
 The account dialog also supports importing old, unscoped browser data. Import into an existing account adds distinct record IDs and missing settings, skips identical records, and stops without replacing data if the same record or setting has a different version. Confirmation and a local backup precede replacement. The original unscoped store is not deleted. Backups can be exported from the account dialog.
 

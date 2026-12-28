@@ -10,7 +10,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Transaktionaler RLS- und Versionsschutz-Test mit zwei synthetischen Konten (Rollback bestätigt)
 - [ ] Zwei-Geräte-/Browser-Abnahme inkl. E-Mail-Bestätigung und Passwort-Recovery
 - [x] Verlustfreier, ausdrücklich bestätigter Altimport in nichtleere Konten bei konfliktfreien Datensätzen
-- [ ] Cloud-Konfliktzusammenführung mit gemeinsamem Basisstand und einzelner Konfliktauflösung
+- [x] Cloud-Konfliktzusammenführung mit verifiziertem lokalem Basisstand und Einzelentscheidung pro Datensatz/Einstellung (Logik-/DOM-Tests bestanden)
+- [ ] Browser-Abnahme der Konfliktoberfläche und Multi-Tab-Synchronisierung
 - [ ] Persönliche Profile, Main-/Twink-Zuordnung
 - [ ] Discord/Battle.net-Verknüpfung auf technische Machbarkeit und Kostenfreiheit prüfen
 

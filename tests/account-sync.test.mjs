@@ -27,6 +27,8 @@ test("cloud decision matrix does not silently overwrite independent changes", ()
     [false, "b", "a", "r1", { revision: "r1", hash: "a" }, "push"],
     [false, "a", "b", "r2", { revision: "r1", hash: "a" }, "pull"],
     [false, "c", "b", "r2", { revision: "r1", hash: "a" }, "conflict"],
+    [false, "c", "b", "r1", { revision: "r1", hash: "a" }, "conflict"],
+    [false, "a", "b", "r1", { revision: "r1", hash: "a" }, "pull"],
   ];
   for (const [empty, local, remote, revision, meta, expected] of cases)
     assert.equal(plan(empty, local, remote, revision, meta), expected);
@@ -96,7 +98,7 @@ test("legacy import never writes when a conflict is detected or confirmation is 
  let incoming=payload({[bisKey]:json([data("a","different")])});
  let writes=0,confirmations=0,status="";
  const context={cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,
-  cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
+  cloudClearReview:()=>{},cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
   cloudEmpty:()=>false,cloudMergeAdditive:merge,cloudStatus:s=>{status=s;},
   window:{confirm:()=>{confirmations++;return false;}},
   cloudHash:async x=>json(x),cloudReplaceLocal:async()=>{writes++;},
@@ -114,7 +116,7 @@ test("legacy import aborts if local data changes while confirmation is open",asy
  let writes=0,status="";
  const run=runInNewContext(source+"\ncloudLegacy",{
   cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,
-  cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
+  cloudClearReview:()=>{},cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
   cloudEmpty:()=>false,cloudMergeAdditive:merge,cloudStatus:s=>{status=s;},
   window:{confirm:()=>{local=payload({[bisKey]:json([data("new")])});return true;}},
   cloudHash:async x=>json(x),cloudReplaceLocal:async()=>{writes++;},
@@ -136,4 +138,135 @@ test("replacement aborts after backup if local data changed during backup",async
  });
  await assert.rejects(replace(next,previous),/während der Sicherung geändert/);
  assert.equal(backups,1);assert.equal(writes,0);
+});
+
+const threeWay=runInNewContext(
+ extract("const cloudKeys=", "function cloudStatus(")+"\n"+
+ extract("function cloudValidate(", "async function cloudSnapshot(")+"\n"+
+ extract("function cloudCanonical(", "async function cloudHash(")+"\n"+
+ extract("const cloudMergeListKeys=", "async function cloudLegacy(")+"\ncloudMergeThreeWay",{TextEncoder}
+);
+const parsed=r=>JSON.parse(json(r));
+const lists=rows=>payload({[bisKey]:json(rows)});
+test("three-way merge combines independent record changes, additions and deletions",()=>{
+ const base=lists([data("a"),data("b"),data("c")]);
+ const local=lists([data("a","local"),data("b"),data("d")]);
+ const remote=lists([data("a"),data("b","cloud"),data("c"),data("e")]);
+ const original=[base,local,remote].map(json),out=threeWay(base,local,remote);
+ assert.equal(out.unresolved,0);assert.equal(out.conflicts.length,0);
+ assert.deepEqual(JSON.parse(out.payload.storage[bisKey]),[data("a","local"),data("b","cloud"),data("d"),data("e")]);
+ assert.deepEqual([base,local,remote].map(json),original);
+});
+test("three-way merge requires independent explicit choices for edit-edit and edit-delete",()=>{
+ const base=lists([data("a"),data("b")]),local=lists([data("a","local")]),remote=lists([data("a","cloud"),data("b","cloud")]);
+ const preview=threeWay(base,local,remote);
+ assert.equal(preview.payload,null);assert.equal(preview.unresolved,2);
+ const [a,b]=preview.conflicts;assert.equal(b.local,undefined);
+ const partial=threeWay(base,local,remote,new Map([[a.token,"local"]]));
+ assert.equal(partial.payload,null);assert.equal(partial.unresolved,1);
+ const result=threeWay(base,local,remote,new Map([[a.token,"remote"],[b.token,"local"]]));
+ assert.equal(result.unresolved,0);assert.deepEqual(JSON.parse(result.payload.storage[bisKey]),[data("a","cloud")]);
+});
+test("three-way merge handles distinct characters and opaque setting deletion",()=>{
+ const key="wowForeverBis.farmOwned.v1:p";
+ const base=payload({[key]:"{}"},[char("a"),char("b")]);
+ const local=payload({},[char("a","renamed"),char("b")]);
+ const remote=payload({[key]:"{}"},[char("a"),char("b","remote"),char("c")]);
+ const out=threeWay(base,local,remote);
+ assert.equal(out.unresolved,0);assert.equal(Object.hasOwn(out.payload.storage,key),false);
+ assert.deepEqual(parsed(out.payload.characters),[char("a","renamed"),char("b","remote"),char("c")]);
+});
+test("three-way merge does not resurrect deletions and treats simultaneous same edits as equal",()=>{
+ const base=payload({},[char("a"),char("b")]),local=payload({},[char("b","same")]),remote=payload({},[char("b","same")]);
+ const out=threeWay(base,local,remote);
+ assert.deepEqual(parsed(out.payload.characters),[char("b","same")]);
+ assert.equal(out.conflicts.length,0);
+});
+test("three-way merge treats unrecognized list shapes as whole-setting conflicts",()=>{
+ const base=lists([data("a")]),local=payload({[bisKey]:"not-json"}),remote=lists([data("b")]);
+ const out=threeWay(base,local,remote);
+ assert.equal(out.payload,null);assert.equal(out.unresolved,1);
+ const resolved=threeWay(base,local,remote,new Map([[out.conflicts[0].token,"remote"]]));
+ assert.equal(resolved.payload.storage[bisKey],remote.storage[bisKey]);
+});
+test("three-way merge honors character and payload limits rather than truncating",()=>{
+ const a=Array.from({length:11},(_,i)=>char("a"+i)),b=Array.from({length:10},(_,i)=>char("b"+i));
+ assert.throws(()=>threeWay(payload(),payload({},a),payload({},b)),/Unbekanntes Cloud/);
+ const large="z".repeat(2000000);
+ assert.throws(()=>threeWay(payload(),payload({"wowForeverBis.farmOwned.v1:a":large}),payload({"wowForeverBis.farmOwned.v1:b":large})),/zu groß/);
+});
+test("merge base must match both saved revision and verified hash",async()=>{
+ const source=extract("async function cloudGetBase(","function cloudOpenDb(");
+ const p=payload({},[char("a")]);let row={kind:"sync-base",revision:"r1",hash:json(p),payload:p};
+ const getBase=runInNewContext(source+"\ncloudGetBase",{
+  cloudReadDb:async()=>[row],cloudBackupDb:"test",cloudValidate:validate,cloudHash:async x=>json(x)
+ });
+ assert.equal(await getBase({revision:"r1",hash:json(p)}),p);
+ assert.equal(await getBase({revision:"r2",hash:json(p)}),null);
+ row={...row,payload:payload({},[char("b")])};
+ assert.equal(await getBase({revision:"r1",hash:json(p)}),null);
+});
+function applyHarness({confirm=true,stale=false,failPush=false,failLocal=false,changeDuringBackup=false}={}){
+ const base=payload(),local=payload({},[char("a")]),remote=payload({},[char("b")]),meta={revision:"r0",hash:json(base)};
+ let current=local,events=[],status="";
+ const review={base,local,remote:{revision:"r1",payload:remote},meta,localHash:json(local),remoteHash:json(remote),selects:new Map()};
+ const run=runInNewContext(extract("async function cloudMergeApply(","async function cloudLegacy(")+"\ncloudMergeApply",{
+  cloudBusy:false,accountUser:{},accountClient:{},accountReloading:false,cloudReview:review,
+  cloudMergeThreeWay:threeWay,cloudSetBusy:()=>{},cloudAppReady:true,myBisDirty:false,
+  window:{confirm:()=>confirm},cloudMeta:()=>meta,
+  cloudGet:async()=>({revision:stale?"r2":"r1",payload:remote}),
+  cloudHash:async x=>json(x),cloudSnapshot:async()=>current,
+  cloudBackup:async(kind)=>{events.push(kind);if(changeDuringBackup)current=payload({},[char("changed")]);},
+  cloudPush:async()=>{events.push("push");if(failPush)throw Error("CAS rejected");return {revision:"r2"};},
+  cloudReplaceLocal:async()=>{events.push("replace");if(failLocal)throw Error("local changed");},
+  cloudSetMeta:async()=>events.push("meta"),cloudClearReview:()=>{},cloudStatus:s=>{status=s;},
+  location:{reload:()=>events.push("reload")}
+ });
+ return {run,events,status:()=>status};
+}
+test("merge confirmation and stale review do not write data",async()=>{
+ for(const config of [{confirm:false},{stale:true}]){
+  const h=applyHarness(config);await h.run();assert.deepEqual(h.events,[]);
+ }
+});
+test("merge saves both backups before CAS, then applies locally and records base",async()=>{
+ const h=applyHarness();await h.run();
+ assert.deepEqual(h.events,["local-before-merge","cloud-before-merge","push","replace","meta","reload"]);
+});
+test("merge CAS rejection leaves local data unchanged; late local failure is reported",async()=>{
+ const h=applyHarness({failPush:true});await h.run();assert.deepEqual(h.events,["local-before-merge","cloud-before-merge","push"]);assert.match(h.status(),/CAS rejected/);
+ const late=applyHarness({failLocal:true});await late.run();assert.deepEqual(late.events,["local-before-merge","cloud-before-merge","push","replace"]);assert.match(late.status(),/Cloud wurde zusammengeführt/);
+});
+test("merge stops before CAS when local data changes during backups",async()=>{
+ const h=applyHarness({changeDuringBackup:true});await h.run();assert.deepEqual(h.events,["local-before-merge","cloud-before-merge"]);assert.match(h.status(),/während der Sicherung geändert/);
+});
+
+test("conflict review renders explicit unselected choices and labels deletions",()=>{
+ class Element{
+  constructor(tag){this.tagName=tag;this.children=[];this.hidden=true;this.value="";}
+  append(...els){this.children.push(...els);}
+  replaceChildren(...els){this.children=els;}
+ }
+ const nodes=new Map();
+ const get=id=>{if(!nodes.has(id))nodes.set(id,new Element(id));return nodes.get(id);};
+ const render=runInNewContext(extract("function cloudRenderReview(","async function cloudMergePreview(")+"\ncloudRenderReview",{
+  accountGet:get,document:{createElement:tag=>new Element(tag)}
+ });
+ const review={};
+ const result=threeWay(payload({},[char("a"),char("b")]),payload({},[char("a","local")]),payload({},[char("a","remote"),char("b","remote")]));
+ render(review,result);
+ assert.equal(get("cloudMergeReview").hidden,false);
+ assert.equal(review.selects.size,2);
+ for(const select of review.selects.values())assert.equal(select.children[0].value,"");
+ assert.equal([...review.selects.values()][1].children[1].textContent,"Lokal (gelöscht)");
+ assert.match(get("cloudMergeSummary").textContent,/2 Konflikte/);
+});
+test("preview without verified base never reads or writes cloud data",async()=>{
+ let status="",calls=0;
+ const run=runInNewContext(extract("async function cloudMergePreview(","async function cloudMergeApply(")+"\ncloudMergePreview",{
+  cloudBusy:false,accountUser:{},accountClient:{},accountReloading:false,cloudClearReview:()=>{},cloudSetBusy:()=>{},
+  cloudAppReady:true,myBisDirty:false,cloudMeta:()=>null,cloudGetBase:async()=>null,
+  cloudSnapshot:async()=>{calls++;},cloudGet:async()=>{calls++;},cloudStatus:s=>{status=s;}
+ });
+ await run();assert.equal(calls,0);assert.match(status,/Keine verifizierte gemeinsame Basis/);
 });
