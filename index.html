@@ -1391,6 +1391,11 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .dashboard-head #dashboardCharacter:focus-visible{outline:2px solid #bca16b;outline-offset:2px}
 .dashboard-head #dashboardCharacter option{background:#172332;color:#e5edf7}
 @media(max-width:600px){.dashboard-head #dashboardCharacter{min-width:0;width:100%}}
+
+.raid-mode{display:flex;gap:8px;margin-bottom:12px}.raid-mode .btn[aria-pressed=true],#raidPlanner .btn[aria-pressed=true]{background:#624719!important;border-color:#f5cf7a!important;color:#fff0bf!important;font-weight:800}
+#raidPlanner[hidden],#raidMatrixPanel[hidden]{display:none!important}
+.raid-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.raid-controls .field{flex:1;min-width:160px}.raid-controls select{width:100%;padding:10px;border:1px solid #405268;border-radius:8px;background:#172332;color:#e5edf7;font:inherit;color-scheme:dark}
+.raid-boss{border:1px solid #344456;border-radius:8px;margin:12px 0;overflow:hidden}.raid-boss header{display:flex;justify-content:space-between;gap:8px;padding:12px;background:#202e40}.raid-boss header span,.raid-summary{color:#aab8c7}.raid-loot{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,120px) minmax(80px,130px);gap:8px;align-items:center;padding:9px 12px;border-top:1px solid #29394a}.raid-loot.reached{opacity:.5}.raid-loot.high{background:#403219}.raid-loot.high>span:last-child{color:#f5cf7a;font-weight:700}
 </style>
 </head>
 <body>
@@ -1429,7 +1434,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  </div>
 </section>
 <section id="matrixView" class="view">
- <div class="panel">
+ <div class="raid-mode"><button class="btn" type="button" data-raid-mode="matrix" aria-pressed="true">Loot-Matrix</button><button class="btn" type="button" data-raid-mode="personal" aria-pressed="false">Raid Loot Planner</button></div><div id="raidPlanner" hidden></div>
+ <div class="panel" id="raidMatrixPanel">
   <div class="panel-head"><h2>Loot-Matrix</h2><p>Items zeilenweise, alle Spezialisierungen nebeneinander. Rang und Slot stehen in jeder belegten Zelle.</p></div>
   <div class="panel-body">
    <section class="matrix-sticky-tools" id="matrixStickyTools" aria-label="Loot-Matrix Schnellzugriff">
@@ -5999,6 +6005,39 @@ function farmBuildLocations(rows,faction){
  const order=(a,b)=>high(b.rows)-high(a.rows)||b.rows.size-a.rows.size||(a.location||a.label).localeCompare(b.location||b.label);
  return [...locations.values()].sort(order).map(l=>({...l,bosses:[...l.bosses.values()].sort(order)}));
 }
+let raidMode='matrix',raidProfile='',raidList='',raidLocation='',raidBoss='',raidOpenOnly=false;
+function raidRender(){
+ const host=$('raidPlanner');if(!host||raidMode!=='personal')return;
+ const profiles=armoryProfilesCache.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const profile=profiles.find(p=>p.key===raidProfile)||profiles.find(p=>p.key===armoryActiveProfileKey)||profiles[0];
+ raidProfile=profile?.key||'';
+ if(!profile||!normalizedModel){host.innerHTML='<div class="panel"><div class="panel-body">'+(profile?'Itemdaten werden geladen …':'Importiere zuerst einen Charakter im Charakterbogen.')+'</div></div>';return;}
+ const lists=armoryMyBisAvailable(profile,myBisRead()),list=lists.find(l=>l.id===raidList)||lists.find(l=>l.id===armoryMyBisLink(profile).id)||lists[0];
+ raidList=list?.id||'';
+ const select=(id,label,options)=>'<div class="field"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options+'</select></div>';
+ const controls=select('raidCharacter','Charakter',profiles.map(p=>farmOption(p.key,p.name,p.key===raidProfile)).join(''))+select('raidList','Persönliche BiS-Liste',lists.length?lists.map(l=>farmOption(l.id,l.name,l.id===raidList)).join(''):farmOption('','Keine passende Liste',true));
+ let body='';
+ if(list){
+ const stored=farmReadOwned(profile,list),rows=farmProgress(profile,list,stored.counts),locations=farmBuildLocations(rows,list.faction).filter(l=>l.category==='raid');
+ if(!locations.some(l=>l.locationKey===raidLocation)){raidLocation=locations[0]?.locationKey||'';raidBoss='';}
+ const location=locations.find(l=>l.locationKey===raidLocation),bosses=location?.bosses||[];
+ if(!bosses.some(b=>b.key===raidBoss))raidBoss='';
+ const count=b=>[...b.rows.values()].filter(r=>r.status==='open').length;
+ const unique=new Set();for(const b of bosses)for(const r of b.rows.values())if(r.status==='open')unique.add(r.slot.key);
+ body='<div class="raid-controls">'+select('raidLocation','Raid',locations.length?locations.map(l=>farmOption(l.locationKey,l.location,l.locationKey===raidLocation)).join(''):farmOption('','Keine Raid-Fundorte',true))+select('raidBoss','Boss',farmOption('','Alle Bosse',!raidBoss)+bosses.map(b=>farmOption(b.key,b.label+' · '+count(b)+' offen',b.key===raidBoss)).join(''))+'<button type="button" class="btn" data-raid-open aria-pressed="'+raidOpenOnly+'">Nur offene Ziele</button></div><p class="raid-summary">'+unique.size+' offene Wunschitems in diesem Raid'+(stored.error?' · Besitzdaten nicht lesbar':'')+'</p>';
+ body+=bosses.filter(b=>!raidBoss||b.key===raidBoss).map(b=>{
+ const visible=[...b.rows.values()].filter(r=>!raidOpenOnly||r.status==='open').sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||farmPriority(a)-farmPriority(b));
+ if(!visible.length)return '';
+ return '<article class="raid-boss"><header><strong>'+esc(b.label)+'</strong><span>'+count(b)+' offen / '+b.rows.size+' Ziele</span></header>'+visible.map(r=>'<div class="raid-loot '+(r.status==='open'?'': 'reached')+' '+(r.status==='open'&&r.target.priority==='high'?'high':'')+'">'+catalogItemNameButton(r.target.id,r.target.name)+'<span>'+esc(r.slot.label)+'</span><span>'+esc(r.status==='equipped'?'Ausgerüstet':r.status==='owned'?'Im Besitz':r.target.priority==='high'?'Hohe Priorität':'Offen')+'</span></div>').join('')+'</article>';
+ }).join('')||'<p>Keine passenden Raid-Ziele.</p>';
+ }else body='<p>Erstelle zuerst eine passende persönliche BiS-Liste.</p>';
+ host.innerHTML='<div class="panel"><div class="panel-head"><h2>Raid Loot Planner</h2><p>Persönliche Wunschitems nach Raid und Boss.</p></div><div class="panel-body"><div class="raid-controls">'+controls+'</div>'+body+'</div></div>';
+}
+function raidSetMode(mode){
+ raidMode=mode;$('raidPlanner').hidden=mode!=='personal';$('raidMatrixPanel').hidden=mode==='personal';
+ document.querySelectorAll('[data-raid-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.raidMode===mode)));
+ if(mode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else{renderMatrix();updateMatrixToolbarHeight();}
+}
 function farmModeSet(mode){
  $('farmPersonalMode').setAttribute('aria-pressed',String(mode==='personal'));
  $('farmStandardMode').setAttribute('aria-pressed',String(mode==='standard'));
@@ -6134,7 +6173,7 @@ function setView(id,recordHistory=true){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
-  if(id==='matrixView')renderMatrix();
+  if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
   if(id==='catalogView')loadNormalizedModel();
   if(id==='myBisView')loadNormalizedModel().then(initializeMyBis);
@@ -6391,6 +6430,8 @@ $('gearProgressContent').addEventListener('change',event=>{
   if(!writeGearPlannerProfiles()){profile.ownedItemIds=previous;return;}
   renderGearPlanner();
 });
+$('matrixView').addEventListener('click',e=>{const mode=e.target.closest('[data-raid-mode]');if(mode){raidSetMode(mode.dataset.raidMode);return;}if(e.target.closest('[data-raid-open]')){raidOpenOnly=!raidOpenOnly;raidRender();}});
+$('raidPlanner').addEventListener('change',e=>{if(e.target.id==='raidCharacter'){raidProfile=e.target.value;raidList='';raidLocation='';raidBoss='';}else if(e.target.id==='raidList'){raidList=e.target.value;raidLocation='';raidBoss='';}else if(e.target.id==='raidLocation'){raidLocation=e.target.value;raidBoss='';}else if(e.target.id==='raidBoss'){raidBoss=e.target.value;}else return;raidRender();});
 renderItem();renderMatrix();renderSpec();
 loadNormalizedModel();
 loadBisItemMetadata();
