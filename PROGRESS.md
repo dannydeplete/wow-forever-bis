@@ -3,12 +3,12 @@
 Stand: 28.12.2026 · FORGE
 
 ## Aktueller Fokus
-- Phase 1: Konto- und Cloud-Synchronisierung absichern.
-- Nächster Schritt: Browser-Abnahme der neuen Konfliktoberfläche und Zwei-Konten-/Zwei-Geräte-Tests inklusive Anmeldung, E-Mail-Bestätigung und Recovery; danach persönliche Profile und Main-/Twink-Zuordnung.
-- Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten verändert.
+- Phase 1: Konto- und Cloud-Synchronisierung abschließen.
+- Nächster Schritt: Browser-Abnahme (Login, E-Mail-Bestätigung, Passwort-Recovery, zwei Geräte und Konfliktoberfläche); Discord/Battle.net-Verknüpfungen auf technische Machbarkeit und Kostenfreiheit prüfen. Danach Phase 2: Admin-Autorisierung und Control Center.
+- Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
-- Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport und basisgestützte Cloud-Konfliktzusammenführung vorhanden; reale Browser-Abnahme offen.
+- Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und externe Verknüpfungen offen.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; serverseitiger Admin-Audit offen.
 - Phase 3 · Geplant: Raid-Management mit HR/SR.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
@@ -16,12 +16,12 @@ Stand: 28.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
-- Nach erfolgreicher Synchronisierung wird ein kontogebundener Basis-Snapshot gespeichert. Revision und SHA-256-Fingerprint müssen bei späterer Nutzung übereinstimmen.
-- Neuer Schalter „Zusammenführung prüfen“ bei Cloud-Konflikten: eindeutige Änderungen werden anhand von drei Ständen kombiniert; zeitgleiche Änderungen an demselben Eintrag oder Einstellung benötigen je eine ausdrückliche Auswahl. Löschungen werden berücksichtigt.
-- BiS-Listen, Matrixansichten, Gear-Profile und Charaktere werden auf Datensatzebene verglichen; sonstige Einstellungen auf Speicherschlüsselebene. Keine feldweise Verschmelzung innerhalb eines einzelnen Datensatzes.
-- Beide ursprünglichen Stände werden vor der bestätigten Cloud-Aktualisierung lokal gesichert. Cloud-Revision, Basis und lokaler Fingerabdruck werden erneut geprüft; eine abgelehnte Versionsaktualisierung lässt lokale Daten unangetastet.
-- Versionsprüfung zusätzlich verschärft: falls Inhalt trotz unveränderter Remote-Revision abweicht, erfolgt kein stilles Überschreiben konkurrierender Änderungen.
-- 24 Node-Regressions-/DOM-Tests und vollständige JavaScript-Syntaxprüfung bestanden. Echter Chromium-Start in dieser Umgebung nicht möglich (Browser-Binary fehlt); keine reale Browser- oder E-Mail-Abnahme behauptet.
+- Privates persönliches Profil im Kontodialog mit optionalem Anzeigenamen und genau einem auswählbaren Main. Dashboard und Charakterliste zeigen die Zuordnung; Stern-Schalter im Charakterbogen erlaubt Main-Auswahl oder Aufheben.
+- Main steht in der Charakterliste und im Dashboard-Dropdown zuerst und wird bei Neustart als aktiver Charakter bevorzugt. Andere importierte Charaktere sind Twinks, sofern ein vorhandener Main ausgewählt ist. Fehlt der Main, wird kein anderer automatisch befördert; die bisherige Referenz kann bewusst gelöscht, geändert oder durch erneuten Import wieder nutzbar werden.
+- Profil ist ausschließlich kontogebunden und verwendet den vorhandenen Cloud-Snapshot, keine öffentliche Profilseite, keine neue Datenbanktabelle und keine Auth-Rollen-Metadaten. Konfliktlösung und Altimport behandeln Profil als eigene Einstellung.
+- Validierung, Schutz vor veralteten Formularen, Schreibsperre bei laufender Synchronisierung und Schutz ungespeicherter Profildaten bei Cloud-Übernahme.
+- 33 Node-Regressions-/DOM-Tests und vollständige JavaScript-Syntaxprüfung bestanden. Kein ausführbares Chromium/Playwright-Browser-Binary in dieser Umgebung; reale Browser-/E-Mail-Abnahme offen.
+- Kompatibilität: ältere offene Website-Tabs kennen den neuen Profilschlüssel nicht; vor der Synchronisierung nach Veröffentlichung sollten sie neu geladen werden. Der bisherige Validator weist unbekannte Schlüssel ab.
 
 ## Tests und offene Risiken
 - Vorheriger transaktionaler Zwei-Konten-RLS-Test auf Supabase bestanden und alle Testfixtures zurückgerollt. Siehe tests/account-rls.integration.sql.
@@ -34,7 +34,6 @@ Stand: 28.12.2026 · FORGE
 
 ## Letzte verifizierte Veröffentlichung
 - f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
-- a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test. Pages-Deployment 52336393623 und Armory-/Character-Test 52336393540 erfolgreich.
-- 6231a81d3aea0b32c30329387d8e2573e3d17610 · Dokumentationsnachtrag zur Veröffentlichung.
-- b924276e6ba1a0ff96504aa61f729191dda387de · FORGE-Dokumentation, Statusseite und Cloud-Regressionstests; beide Actions erfolgreich.
-- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
+- f3b8139a03d999fda50592d7fc920fe902cf79b3 · Dokumentationsnachtrag zur Veröffentlichung.
+- a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test; beide Actions erfolgreich.
+- Neuer Arbeitslauf: Veröffentlichung über GitHub Actions nach Commit prüfen.

@@ -12,7 +12,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Verlustfreier, ausdrücklich bestätigter Altimport in nichtleere Konten bei konfliktfreien Datensätzen
 - [x] Cloud-Konfliktzusammenführung mit verifiziertem lokalem Basisstand und Einzelentscheidung pro Datensatz/Einstellung (Logik-/DOM-Tests bestanden)
 - [ ] Browser-Abnahme der Konfliktoberfläche und Multi-Tab-Synchronisierung
-- [ ] Persönliche Profile, Main-/Twink-Zuordnung
+- [x] Privates persönliches Profil (Anzeigename), Main-/Twink-Zuordnung, Dashboard- und Charakterbogen-Anbindung, Cloud-Snapshot-Integration
 - [ ] Discord/Battle.net-Verknüpfung auf technische Machbarkeit und Kostenfreiheit prüfen
 
 ## Phase 2 – Admin Control Center

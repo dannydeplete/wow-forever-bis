@@ -75,3 +75,8 @@ The website supports guest mode and Supabase email accounts. Signed-in personal 
 The account dialog also supports importing old, unscoped browser data. Import into an existing account adds distinct record IDs and missing settings, skips identical records, and stops without replacing data if the same record or setting has a different version. Confirmation and a local backup precede replacement. The original unscoped store is not deleted. Backups can be exported from the account dialog.
 
 Tests: `node --test tests/account-sync.test.mjs` for frontend logic; `tests/account-rls.integration.sql` is a rollback-only database integration test for an administrator in an appropriate test environment. It creates synthetic SQL fixtures, not real login sessions. See [ROADMAP.md](ROADMAP.md), [PROGRESS.md](PROGRESS.md) and the [public project status](https://dannydeplete.github.io/wow-forever-bis/status/).
+
+
+### Personal profile and main/alt characters
+
+In the account dialog, an optional private display name and one imported character can be selected as the main. The character list also has a star toggle. When a saved main exists, other imported characters are labeled as alts, the main is listed first and preferred on page startup. No character is promoted automatically if the main is absent. Profile data is stored in the account-scoped snapshot; the setting is not a public profile or an authorization field. After this release, reload older open tabs before syncing because older clients do not recognize the new profile setting.

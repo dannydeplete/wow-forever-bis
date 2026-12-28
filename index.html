@@ -520,7 +520,7 @@ body.matrix-item-dialog-open{overflow:hidden}
 .armory-saved-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid #304153;background:#1a2938}
 .armory-saved-header strong{color:#f0d18e;font-size:12px;font-variant-numeric:tabular-nums}
 .armory-character-list{display:grid;gap:0}
-.armory-character-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:stretch;padding:7px;border-bottom:1px solid #263544}
+.armory-character-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:stretch;padding:7px;border-bottom:1px solid #263544}
 .armory-character-card:last-child{border-bottom:0}
 .armory-character-select{display:block;min-width:0;border:1px solid transparent;border-radius:7px;background:transparent;padding:7px;text-align:left;color:#dce6ef;cursor:pointer}
 .armory-character-card.active .armory-character-select{border-color:#80673b;background:#2c251b}
@@ -528,6 +528,7 @@ body.matrix-item-dialog-open{overflow:hidden}
 .armory-character-select small{display:block;margin-top:3px;color:#91a1b2;font-size:9px}
 .armory-character-delete{width:29px;height:29px;align-self:center;border:1px solid #513c3b;border-radius:6px;background:#25191a;color:#d89d97;cursor:pointer;font-size:13px}
 .armory-character-delete:hover{background:#402322}
+.armory-character-main{width:29px;height:29px;align-self:center;border:1px solid #405268;border-radius:6px;background:#172332;color:#aab8c7;cursor:pointer;font-size:17px;line-height:1}.armory-character-main:hover,.armory-character-main[aria-pressed=true]{border-color:#bca16b;color:#f5cf7a;background:#40351f}.player-role{display:inline-block;font-size:10px;font-weight:700;color:#aab8c7;border:1px solid #405268;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:middle}.player-role.main{color:#f5cf7a;border-color:#80673b;background:#2c251b}.dashboard-profile{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.dashboard-profile .account-link{font-size:13px}
 .armory-empty{padding:13px;color:#92a3b4;font-size:10px;line-height:1.5}
 .armory-sheet-area{min-width:0}
 .armory-sheet-empty{min-height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:35px;border:1px dashed #3a4d60;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#213448,#101821 70%);color:#e2eaf2}
@@ -1409,6 +1410,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .cloud-box{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .cloud-merge-choice{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:9px;margin:8px 0;overflow-wrap:anywhere}.cloud-merge-choice select{width:100%;background:#172332;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.cloud-merge-choice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#101820;padding:8px;font-size:11px}.cloud-merge-choice summary{cursor:pointer;color:var(--muted);font-size:12px}#cloudMergeReview{margin:10px 0}.cloud-box h3{margin:0;font-size:15px}.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloud-box .account-link{text-align:left}.cloud-box #cloudConflict p{color:var(--orange);margin-bottom:8px}
 #accountDialog{max-height:calc(100dvh - 28px);overflow:auto}
+#playerProfileForm{display:grid;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#playerProfileForm h3{margin:0;font-size:15px}#playerProfileForm select{width:100%;padding:10px;background:#172332;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;color-scheme:dark}
 #accountDialog::backdrop{background:#050a10b0;backdrop-filter:blur(3px)}
 .account-dialog-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);gap:10px}
 .account-dialog-head h2{margin:0;font-size:19px}
@@ -1757,7 +1759,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </form>
   <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
   <div class="account-links" id="accountLinks"><button class="account-link" id="accountRegister" type="button">Konto erstellen</button><button class="account-link" id="accountForgot" type="button">Passwort vergessen?</button><button class="account-link" id="accountLogin" type="button" hidden>Zur Anmeldung</button></div>
-  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel"></p><div class="cloud-box">
+  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel"></p><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><div class="cloud-box">
   <h3>Cloud-Synchronisierung</h3>
   <p>Charaktere, BiS-Listen, Gear-Fortschritt und gespeicherte Ansichten mit deinem Konto verbinden.</p>
   <div id="cloudStatus" class="account-message" role="status" aria-live="polite">Noch nicht geprüft.</div>
@@ -1780,6 +1782,7 @@ const accountRecoveryKey='wowForeverBis.passwordRecovery.v1';
 const accountViews=new Set(['dashboardView','myBisView','characterView','gearView']);
 let accountClient=null,accountUser=null,accountMode='login',accountBusy=false,accountRecovery=false,accountReady=false;
 let accountSessionId=null,accountReloading=false,accountRole=null,accountRoleCheckFailed=false;
+let accountProfileRender=()=>{},accountProfileHasDraft=()=>false,playerProfileReady=false,playerProfileLoadFailed=false;
 function accountIsAdmin(){return !!accountUser&&(accountRole==='owner'||accountRole==='admin');}
 function accountCanView(id){return id==='adminView'?accountIsAdmin():!accountViews.has(id)||!!accountUser;}
 function accountRoleLabel(){return accountRole==='owner'?'Owner · Projektinhaber':accountRole==='admin'?'Administrator':accountRoleCheckFailed?'Rolle konnte nicht geprüft werden. Lade die Seite bei Bedarf neu.':'Benutzer';}
@@ -1804,7 +1807,7 @@ function accountSetMode(mode){
  accountGet('accountSubmit').textContent=({login:'Anmelden',register:'Registrieren',forgot:'Link senden',recovery:'Passwort speichern',profile:''})[mode];
  accountGet('accountLinks').hidden=isProfile||isRecovery;
  accountGet('accountRegister').hidden=mode!=='login';accountGet('accountForgot').hidden=mode!=='login';accountGet('accountLogin').hidden=mode==='login';
- accountGet('accountProfile').hidden=!isProfile;accountGet('accountProfileEmail').textContent=accountUser?.email||'';accountGet('accountRoleLabel').textContent=accountRoleLabel();
+ accountGet('accountProfile').hidden=!isProfile;accountGet('accountProfileEmail').textContent=accountUser?.email||'';accountGet('accountRoleLabel').textContent=accountRoleLabel();if(isProfile)accountProfileRender();
  accountGet('accountLogout').hidden=!isProfile&&!isRecovery;accountGet('accountLogout').textContent=isRecovery?'Abbrechen und abmelden':'Abmelden';
  accountGet('accountGuest').hidden=isProfile||isRecovery;accountGet('accountClose').hidden=isRecovery;
  accountMessage(accountNotice,accountNotice?'error':'');accountNotice='';
@@ -1954,16 +1957,42 @@ const accountStorage={
    prevent a stale device from silently overwriting a newer version. */
 const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
-const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1']);
+const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1']);
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
 let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
+const PLAYER_PROFILE_KEY='wowForeverBis.playerProfile.v1';
+function playerProfileDecode(raw){
+ if(raw===null||raw===undefined)return {version:1,displayName:'',mainKey:''};
+ const p=JSON.parse(raw);
+ if(!p||typeof p!=='object'||Array.isArray(p)||p.version!==1||Object.keys(p).length!==3||
+  typeof p.displayName!=='string'||p.displayName.length>48||p.displayName!==p.displayName.trim()||/[\u0000-\u001f\u007f]/.test(p.displayName)||
+  typeof p.mainKey!=='string'||p.mainKey.length>320||/[\u0000-\u001f\u007f]/.test(p.mainKey))throw Error('Ungültiges persönliches Profil.');
+ return {version:1,displayName:p.displayName,mainKey:p.mainKey};
+}
+function playerProfileRole(profile,characters,key){
+ if(!profile.mainKey||!characters.some(c=>c.key===profile.mainKey)||!characters.some(c=>c.key===key))return '';
+ return key===profile.mainKey?'Main':'Twink';
+}
+function playerProfileSort(profile,characters){
+ return [...characters].sort((a,b)=>Number(b.key===profile.mainKey)-Number(a.key===profile.mainKey)||String(a.name||'').localeCompare(String(b.name||''))||String(a.key).localeCompare(String(b.key)));
+}
+function playerProfileDefault(profile,characters){
+ return characters.find(c=>c.key===profile.mainKey)?.key||characters[0]?.key||'';
+}
+function playerProfileUpdate(raw,displayName,mainKey,characters){
+ const old=playerProfileDecode(raw);
+ const next=playerProfileDecode(JSON.stringify({version:1,displayName:String(displayName).trim(),mainKey}));
+ if(next.mainKey&&next.mainKey!==old.mainKey&&!characters.some(c=>c.key===next.mainKey))throw Error('Dieser Charakter ist nicht mehr verfügbar.');
+ return next;
+}
 function cloudStatus(text,tone='',conflict=false){
  const el=accountGet('cloudStatus');el.textContent=text;el.dataset.tone=tone;cloudConflict=conflict;accountGet('cloudConflict').hidden=!conflict;
 }
 function cloudSetBusy(busy){
  cloudBusy=busy;
  for(const id of ['cloudSync','cloudUseLocal','cloudUseRemote','cloudMergePreview','cloudMergeApply','cloudLegacy','cloudBackup','accountLogout'])accountGet(id).disabled=busy;
+ if(busy)accountGet('playerProfileSave').disabled=true;else if(playerProfileReady&&!accountGet('playerDisplayName').disabled)accountGet('playerProfileSave').disabled=false;
 }
 function cloudMeta(){try{const m=JSON.parse(localStorage.getItem(cloudMetaKey)||'null');return m&&typeof m.revision==='string'&&typeof m.hash==='string'?m:null;}catch{return null;}}
 async function cloudSetMeta(row,hash,payload){
@@ -2010,6 +2039,7 @@ const cloudBackupDb='wowForeverBisCloudBackup.'+accountNamespace;
 function cloudValidate(data){
  if(!data||data.version!==1||!data.storage||typeof data.storage!=='object'||Array.isArray(data.storage)||!Array.isArray(data.characters)||data.characters.length>20)throw new Error('Unbekanntes Cloud-Datenformat.');
  if(Object.entries(data.storage).some(([k,v])=>!cloudAllowed(k)||typeof v!=='string'))throw new Error('Ungültige Cloud-Einstellung.');
+ if(Object.hasOwn(data.storage,PLAYER_PROFILE_KEY))playerProfileDecode(data.storage[PLAYER_PROFILE_KEY]);
  if(data.characters.some(c=>!c||typeof c!=='object'||Array.isArray(c)||typeof c.key!=='string'||!c.key||typeof c.name!=='string')||new Set(data.characters.map(c=>c.key)).size!==data.characters.length)throw new Error('Ungültige Charakterdaten.');
  if(new TextEncoder().encode(JSON.stringify(data)).length>3900000)throw new Error('Daten sind für die Cloud-Sicherung zu groß.');
  return data;
@@ -2043,7 +2073,7 @@ async function cloudReplaceLocal(next,previous){
  await cloudBackup('local-before-replace',previous);
  // Recheck after the asynchronous backup, before changing either local store.
  if(await cloudHash(await cloudSnapshot())!==await cloudHash(previous))throw new Error('Lokale Daten wurden während der Sicherung geändert. Bitte erneut versuchen.');
- if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+ if(cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw new Error('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.');
  const currentKeys=Object.keys(previous.storage);
  try{
   for(const key of currentKeys)if(!Object.hasOwn(next.storage,key))localStorage.removeItem(cloudPrefix+key);
@@ -2099,7 +2129,7 @@ async function cloudRun(mode='manual'){
   if(plan==='first'&&mode==='startup'){cloudStatus('Noch nicht verbunden. Klicke auf „Jetzt synchronisieren“.');return;}
   if(plan==='pull'){
    if(mode==='background'){cloudStatus('Neuere Cloud-Version vorhanden. Jetzt synchronisieren oder Seite neu öffnen.');return;}
-   if(cloudAppReady&&myBisDirty){cloudStatus('Bitte ungespeicherte BiS-Änderungen zuerst speichern.','error');return;}
+   if(cloudAppReady&&(myBisDirty||accountProfileHasDraft())){cloudStatus('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.','error');return;}
    if(await cloudHash(await cloudSnapshot())!==hash){cloudStatus('Lokale Daten wurden inzwischen geändert. Bitte erneut synchronisieren.','error',true);return;}
    await cloudReplaceLocal(remote.payload,local);await cloudSetMeta(remote,remoteHash,remote.payload);
    cloudStatus('Cloud-Daten übernommen · '+cloudFormat(remote),'success');
@@ -2175,7 +2205,7 @@ function cloudMergeThreeWay(base,local,remote,choices=new Map()){
   if(choice==='remote')return r;
   unresolved++;return l;
  };
- const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste'};
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil'};
  const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
  function combine(b,l,r,key,group,label){
   const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
@@ -2231,7 +2261,7 @@ async function cloudMergePreview(){
  if(cloudBusy||!accountUser||!accountClient||accountReloading)return;
  cloudClearReview();cloudSetBusy(true);
  try{
-  if(cloudAppReady&&myBisDirty)throw Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  if(cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw Error('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.');
   const meta=cloudMeta(),base=await cloudGetBase(meta);
   if(!base)throw Error('Keine verifizierte gemeinsame Basis auf diesem Gerät. Beide Stände bleiben unverändert. Eine automatische Zusammenführung ist hier nicht möglich.');
   const local=await cloudSnapshot(),remote=await cloudGet();
@@ -2252,14 +2282,14 @@ async function cloudMergeApply(){
  try{
   const result=cloudMergeThreeWay(review.base,review.local,review.remote.payload,choices);
   if(!result.payload){cloudStatus('Bitte jeden Konflikt ausdrücklich auswählen.','error',true);return;}
-  if(cloudAppReady&&myBisDirty)throw Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  if(cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw Error('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.');
   if(!window.confirm('Zusammengeführte Version lokal und in der Cloud speichern? Beide bisherigen Stände werden als lokale Sicherungen erhalten.'))return;
   const meta=cloudMeta(),remote=await cloudGet();
   if(!meta||meta.hash!==review.meta.hash||meta.revision!==review.meta.revision||!remote||remote.revision!==review.remote.revision||await cloudHash(remote.payload)!==review.remoteHash)throw Error('Cloud oder Basis wurde inzwischen geändert. Bitte Zusammenführung erneut prüfen.');
   if(await cloudHash(await cloudSnapshot())!==review.localHash)throw Error('Lokale Daten wurden inzwischen geändert. Bitte Zusammenführung erneut prüfen.');
   await cloudBackup('local-before-merge',review.local);
   await cloudBackup('cloud-before-merge',remote.payload);
-  if(await cloudHash(await cloudSnapshot())!==review.localHash||cloudAppReady&&myBisDirty)throw Error('Lokale Daten wurden während der Sicherung geändert. Bitte erneut prüfen.');
+  if(await cloudHash(await cloudSnapshot())!==review.localHash||cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw Error('Lokale Daten wurden während der Sicherung geändert. Bitte erneut prüfen.');
   // Compare-and-swap cloud update first. On rejection the current local snapshot is untouched.
   const hash=await cloudHash(result.payload),saved=await cloudPush(result.payload,remote);committed=true;
   await cloudReplaceLocal(result.payload,review.local);
@@ -2275,7 +2305,7 @@ async function cloudLegacy(){
  try{
   const local=await cloudSnapshot(),legacy=await cloudSnapshot(true);
   if(cloudEmpty(legacy)){cloudStatus('Keine alten Browserdaten gefunden.');return;}
-  if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  if(cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw new Error('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.');
   const empty=cloudEmpty(local);
   const merged=cloudMergeAdditive(empty?{version:1,storage:{},characters:[]}:local,legacy);
   if(merged.conflicts.length){cloudStatus('Import gestoppt: '+merged.conflicts.length+' Datenbereiche enthalten unterschiedliche Versionen. Keine Daten verändert. Beide Stände bleiben erhalten.','error');return;}
@@ -2284,7 +2314,7 @@ async function cloudLegacy(){
   if(!window.confirm(confirmText))return;
   if(await cloudHash(await cloudSnapshot(true))!==await cloudHash(legacy))throw new Error('Alte Browserdaten wurden inzwischen geändert. Bitte erneut prüfen.');
   if(await cloudHash(await cloudSnapshot())!==await cloudHash(local))throw new Error('Lokale Daten wurden inzwischen geändert.');
-  if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  if(cloudAppReady&&(myBisDirty||accountProfileHasDraft()))throw new Error('Bitte ungespeicherte Profil- oder BiS-Änderungen zuerst speichern.');
   await cloudReplaceLocal(merged.payload,local);cloudStatus('Alte Daten übernommen.','success');accountReloading=true;location.reload();
  }catch(error){cloudStatus(error.message||'Übernahme nicht möglich.','error');}
  finally{cloudSetBusy(false);}
@@ -2323,6 +2353,63 @@ let bisItemMetadataByName = new Map();
 let armoryTooltipByName = new Map();
 let armoryProfilesCache = [];
 let armoryActiveProfileKey = '';
+let playerProfileDraftRaw=null;
+function playerProfileRead(){
+ try{const raw=accountUser?accountStorage.getItem(PLAYER_PROFILE_KEY):null;return {raw,value:playerProfileDecode(raw),error:false};}
+ catch{return {raw:null,value:playerProfileDecode(null),error:true};}
+}
+function playerProfileMessage(text='',tone=''){
+ const e=accountGet('playerProfileStatus');e.textContent=text;e.dataset.tone=tone;e.hidden=!text;
+}
+function playerProfileRender(){
+ const state=playerProfileRead(),name=accountGet('playerDisplayName'),select=accountGet('playerMainSelect');
+ playerProfileDraftRaw=state.raw;name.value=state.value.displayName;select.replaceChildren(new Option('Kein Main ausgewählt',''));
+ for(const c of playerProfileSort(state.value,armoryProfilesCache))select.append(new Option((c.name||c.slug||c.key)+' · '+String(c.region||'').toUpperCase(),c.key));
+ if(state.value.mainKey&&!armoryProfilesCache.some(c=>c.key===state.value.mainKey))select.append(new Option('Bisheriger Main (nicht verfügbar)',state.value.mainKey));
+ select.value=state.value.mainKey;
+ const disabled=!accountUser||!playerProfileReady||state.error;
+ name.disabled=select.disabled=disabled;accountGet('playerProfileSave').disabled=disabled||cloudBusy;
+ playerProfileMessage(state.error?'Profildaten sind nicht lesbar; Änderungen sind zum Schutz der Daten gesperrt.':!playerProfileReady?(playerProfileLoadFailed?'Charaktere konnten nicht geladen werden.':'Charaktere werden geladen …'):'',state.error||playerProfileLoadFailed?'error':'');
+}
+function playerProfileCommit(displayName,mainKey,expectedRaw){
+ if(!accountUser||!playerProfileReady||cloudBusy||accountReloading)throw Error('Bitte warte, bis die Daten verfügbar sind.');
+ const raw=accountStorage.getItem(PLAYER_PROFILE_KEY);
+ if(raw!==expectedRaw)throw Error('Das Profil wurde inzwischen geändert. Bitte erneut prüfen.');
+ const next=playerProfileUpdate(raw,displayName,mainKey,armoryProfilesCache);
+ const prior=playerProfileDecode(raw);
+ if(next.displayName===prior.displayName&&next.mainKey===prior.mainKey)return false;
+ if(!next.displayName&&!next.mainKey)accountStorage.removeItem(PLAYER_PROFILE_KEY);
+ else accountStorage.setItem(PLAYER_PROFILE_KEY,JSON.stringify(next));
+ return true;
+}
+function playerProfileRefreshViews(){
+ armoryRenderCharacterList();
+ if($('dashboardView').classList.contains('active'))dashboardRender();
+}
+function playerProfileSubmit(event){
+ event.preventDefault();
+ try{
+  const changed=playerProfileCommit(accountGet('playerDisplayName').value,accountGet('playerMainSelect').value,playerProfileDraftRaw);
+  playerProfileRender();playerProfileMessage(changed?'Profil gespeichert.':'Keine Änderungen.','success');
+  if(changed)playerProfileRefreshViews();
+ }catch(e){if(e.message==='Das Profil wurde inzwischen geändert. Bitte erneut prüfen.')playerProfileRender();playerProfileMessage(e.message||'Profil konnte nicht gespeichert werden.','error');}
+}
+function playerProfileToggleMain(key){
+ const state=playerProfileRead();
+ if(state.error){armorySetImportStatus('Profildaten sind nicht lesbar. Keine Änderung.','error');return;}
+ try{
+  const next=state.value.mainKey===key?'':key;
+  if(playerProfileCommit(state.value.displayName,next,state.raw)){
+   playerProfileRefreshViews();armorySetImportStatus(next?'Main-Charakter gespeichert.':'Main-Zuordnung entfernt.','success');
+  }
+ }catch(e){armorySetImportStatus(e.message||'Main konnte nicht gespeichert werden.','error');}
+}
+accountProfileRender=playerProfileRender;
+accountProfileHasDraft=()=>{
+ if(!accountDialog.open||accountMode!=='profile'||!playerProfileReady||accountGet('playerDisplayName').disabled)return false;
+ try{const before=playerProfileDecode(playerProfileDraftRaw);return accountGet('playerDisplayName').value.trim()!==before.displayName||accountGet('playerMainSelect').value!==before.mainKey;}catch{return false;}
+};
+accountGet('playerProfileForm').addEventListener('submit',playerProfileSubmit);
 let bisMetadataLoaded = false;
 let bisMetadataPromise = null;
 let itemPool = [];
@@ -5313,6 +5400,7 @@ async function armoryImportCharacter(region,slug){
   };
   await armoryStorePut(profile);
   armoryProfilesCache=await armoryStoreGetAll();
+  playerProfileReady=true;playerProfileLoadFailed=false;if(accountDialog.open&&accountMode==='profile'&&!accountProfileHasDraft())playerProfileRender();
   armoryActiveProfileKey=key;
   $('armorySearchResults').hidden=true;
   $('armoryLinkInput').value='';
@@ -5360,14 +5448,13 @@ function armoryRenderCharacterList(){
   host.innerHTML='<div class="armory-empty">Noch keine Charaktere importiert.</div>';
   return;
  }
- const list=armoryProfilesCache.slice().sort((a,b)=>
-  String(a.name||'').localeCompare(String(b.name||''))||String(a.region).localeCompare(String(b.region))
- );
+ const personal=playerProfileRead(),list=playerProfileSort(personal.value,armoryProfilesCache);
  host.innerHTML='<div class="armory-character-list">'+list.map(profile=>{
-  const active=profile.key===armoryActiveProfileKey?' active':'';
+  const active=profile.key===armoryActiveProfileKey?' active':'',role=playerProfileRole(personal.value,list,profile.key);
   const subtitle=['Level '+profile.level,profile.className,profile.region.toUpperCase(),profile.ruleset].filter(Boolean).join(' · ');
   return '<div class="armory-character-card'+active+'">'+
-   '<button type="button" class="armory-character-select" data-armory-select="'+esc(profile.key)+'"><strong>'+esc(profile.name||profile.slug)+'</strong><small>'+esc(subtitle)+'</small></button>'+
+   '<button type="button" class="armory-character-select" data-armory-select="'+esc(profile.key)+'"><strong>'+esc(profile.name||profile.slug)+'</strong><small>'+esc(subtitle)+(role?' · '+esc(role):'')+'</small></button>'+
+   '<button type="button" class="armory-character-main" data-armory-main="'+esc(profile.key)+'" aria-pressed="'+String(role==='Main')+'" aria-label="'+(role==='Main'?'Main-Zuordnung entfernen':'Als Main festlegen')+'" title="'+(role==='Main'?'Main-Zuordnung entfernen':'Als Main festlegen')+'" '+(personal.error?'disabled':'')+'>'+(role==='Main'?'★':'☆')+'</button>'+
    '<button type="button" class="armory-character-delete" data-armory-delete="'+esc(profile.key)+'" aria-label="Charakter löschen" title="Charakter löschen">×</button>'+
   '</div>';
  }).join('')+'</div>';
@@ -6293,7 +6380,8 @@ async function armoryInitializeCharacterUI(){
  try{
   armoryProfilesCache=await armoryStoreGetAll();
   armoryProfilesCache.sort((a,b)=>String(b.importedAt||'').localeCompare(String(a.importedAt||'')));
-  armoryActiveProfileKey=armoryProfilesCache[0]?.key||'';
+  armoryActiveProfileKey=playerProfileDefault(playerProfileRead().value,armoryProfilesCache);
+  playerProfileReady=true;if(accountDialog.open&&accountMode==='profile')playerProfileRender();
   if(armoryProfilesCache.length)armorySetImportCollapsed(true,true);
   else{
    accountStorage.removeItem(ARMORY_IMPORT_HAS_PROFILE_KEY);
@@ -6307,6 +6395,7 @@ async function armoryInitializeCharacterUI(){
   if($('gearView').classList.contains('active'))farmRender();
   if($('dashboardView').classList.contains('active'))dashboardRender();
  }catch(error){
+  if(!playerProfileReady){playerProfileLoadFailed=true;if(accountDialog.open&&accountMode==='profile')playerProfileRender();}
   armorySetImportStatus(error.message,'error');
  }
 }
@@ -6755,9 +6844,10 @@ $('farmPersonalPanel').addEventListener('change',e=>{
 
 function dashboardRender(){
  const host=$('personalDashboard');if(!host)return;
- const profiles=armoryProfilesCache,profile=armoryGetActiveProfile();
+ const personalProfile=playerProfileRead().value,profiles=playerProfileSort(personalProfile,armoryProfilesCache),profile=armoryGetActiveProfile();
+ const profileHeader='<div class="dashboard-profile"><span>'+esc(personalProfile.displayName?'Profil: '+personalProfile.displayName:'Mein Profil')+'</span><button type="button" class="account-link" data-dashboard-action="profile">Profil bearbeiten</button></div>';
  const button=(label,action)=>'<button type="button" class="btn" data-dashboard-action="'+action+'">'+esc(label)+'</button>';
- if(!profile||!normalizedModel){host.innerHTML='<h2>Mein Dashboard</h2><p>'+(!normalizedModel?'Itemdaten werden geladen …':'Importiere zuerst einen Charakter.')+'</p>'+button('Charakterbogen öffnen','standard');return;}
+ if(!profile||!normalizedModel){host.innerHTML=profileHeader+'<h2>Mein Dashboard</h2><p>'+(!normalizedModel?'Itemdaten werden geladen …':'Importiere zuerst einen Charakter.')+'</p>'+button('Charakterbogen öffnen','standard');return;}
  const entries=armoryGetBisEntries(profile),defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
  const ranks=defs.filter(d=>entries.some(e=>e.slotId===ARMORY_BIS_SLOT_BY_ARMORY_SLOT[d.id]&&Number(e.rank)<=3)).map(d=>{const g=armorySlotGear(profile,d.id);return g?armoryRankForItem(g,entries,d.id):null;});
  const list=armoryMyBisAvailable(profile,myBisRead()).find(l=>l.id===armoryMyBisLink(profile).id);
@@ -6766,10 +6856,11 @@ function dashboardRender(){
  const enchants=enchantRows(profile,selected,state).filter(r=>r.target),upgrades=armoryOverlayData(profile,entries,'upgrade');
  const metric=(label,n,total,action,note)=>{const pct=total?Math.round(n/total*100):0;return '<button type="button" class="dashboard-metric" data-dashboard-action="'+action+'"><span>'+esc(label)+'</span><strong>'+(total?pct+'%':'—')+'</strong><div class="dashboard-track"><i style="width:'+pct+'%"></i></div><small>'+esc(total?n+' / '+total+' · '+note:note)+'</small></button>';};
  const locations=farmBuildLocations(open,armoryMyBisFaction(profile)).slice(0,5);
- host.innerHTML='<div class="dashboard-head"><div><h2>'+esc(profile.name)+'</h2><p>'+esc('Level '+profile.level+' · '+profile.className)+' · '+esc(armoryDateLabel(profile.updatedAt||profile.importedAt))+'</p></div><select id="dashboardCharacter" aria-label="Charakter">'+profiles.map(p=>farmOption(p.key,p.name,p.key===profile.key)).join('')+'</select></div><div class="dashboard-grid">'+metric('Standard BiS #1',ranks.filter(r=>r===1).length,ranks.length,'bis','Erfasste Slots')+metric('Persönliche BiS',personal.filter(r=>r.status==='done').length,personal.length,'personal',list?list.name:'Keine Wunschliste')+metric('Farming-Fortschritt',rows.filter(r=>r.status!=='open').length,rows.length,'farm',owned?.error?'Besitzspeicher nicht lesbar':'Ausgerüstet oder vorhanden')+metric('Verzauberungen',enchants.filter(r=>r.status==='match').length,enchants.length,'enchant',state.error?'Speicher nicht lesbar':'Zielverzauberungen')+'</div><div class="dashboard-grid dashboard-lower"><section><h3>Farming-Ziele</h3>'+(locations.length?locations.map(l=>'<button class="dashboard-task" type="button" data-dashboard-action="farm">'+esc(l.location||'Unbekannte Quelle')+'<span>'+l.rows.size+' offene Ziele</span></button>').join(''):'<p>'+esc(list?'Keine offenen Farming-Ziele.':'Verknüpfe eine persönliche BiS-Liste.')+'</p>')+'</section><section><h3>Offene Aufgaben</h3>'+button(upgrades.size+' mögliche Gear-Upgrades','upgrade')+button(enchants.filter(r=>r.status==='open').length+' offene Enchant-Ziele','enchant')+button('Wunschlisten verwalten','lists')+'</section></div>';
+ const role=playerProfileRole(personalProfile,profiles,profile.key);
+ host.innerHTML=profileHeader+'<div class="dashboard-head"><div><h2>'+esc(profile.name)+(role?'<span class="player-role'+(role==='Main'?' main':'')+'">'+esc(role)+'</span>':'')+'</h2><p>'+esc('Level '+profile.level+' · '+profile.className)+' · '+esc(armoryDateLabel(profile.updatedAt||profile.importedAt))+'</p></div><select id="dashboardCharacter" aria-label="Charakter">'+profiles.map(p=>farmOption(p.key,(playerProfileRole(personalProfile,profiles,p.key)?playerProfileRole(personalProfile,profiles,p.key)+' · ':'')+p.name,p.key===profile.key)).join('')+'</select></div><div class="dashboard-grid">'+metric('Standard BiS #1',ranks.filter(r=>r===1).length,ranks.length,'bis','Erfasste Slots')+metric('Persönliche BiS',personal.filter(r=>r.status==='done').length,personal.length,'personal',list?list.name:'Keine Wunschliste')+metric('Farming-Fortschritt',rows.filter(r=>r.status!=='open').length,rows.length,'farm',owned?.error?'Besitzspeicher nicht lesbar':'Ausgerüstet oder vorhanden')+metric('Verzauberungen',enchants.filter(r=>r.status==='match').length,enchants.length,'enchant',state.error?'Speicher nicht lesbar':'Zielverzauberungen')+'</div><div class="dashboard-grid dashboard-lower"><section><h3>Farming-Ziele</h3>'+(locations.length?locations.map(l=>'<button class="dashboard-task" type="button" data-dashboard-action="farm">'+esc(l.location||'Unbekannte Quelle')+'<span>'+l.rows.size+' offene Ziele</span></button>').join(''):'<p>'+esc(list?'Keine offenen Farming-Ziele.':'Verknüpfe eine persönliche BiS-Liste.')+'</p>')+'</section><section><h3>Offene Aufgaben</h3>'+button(upgrades.size+' mögliche Gear-Upgrades','upgrade')+button(enchants.filter(r=>r.status==='open').length+' offene Enchant-Ziele','enchant')+button('Wunschlisten verwalten','lists')+'</section></div>';
 }
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
-$('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
+$('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='profile'){accountOpen();return;}if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
 function adminRender(){
  if(!accountIsAdmin())return;
  const host=$('adminContent');if(!host)return;
@@ -7081,6 +7172,8 @@ $('armorySearchResults').addEventListener('click',event=>{
  if(button)armoryImportCharacter(button.dataset.armoryImportRegion,button.dataset.armoryImportSlug);
 });
 $('armoryCharacterList').addEventListener('click',event=>{
+ const main=event.target.closest('[data-armory-main]');
+ if(main){playerProfileToggleMain(main.dataset.armoryMain);return;}
  const remove=event.target.closest('[data-armory-delete]');
  if(remove){armoryDeleteCharacter(remove.dataset.armoryDelete);return;}
  const select=event.target.closest('[data-armory-select]');

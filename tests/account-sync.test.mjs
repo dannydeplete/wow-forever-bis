@@ -97,7 +97,7 @@ test("legacy import never writes when a conflict is detected or confirmation is 
  const local=payload({[bisKey]:json([data("a")])});
  let incoming=payload({[bisKey]:json([data("a","different")])});
  let writes=0,confirmations=0,status="";
- const context={cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,
+ const context={cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>false,
   cloudClearReview:()=>{},cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
   cloudEmpty:()=>false,cloudMergeAdditive:merge,cloudStatus:s=>{status=s;},
   window:{confirm:()=>{confirmations++;return false;}},
@@ -115,7 +115,7 @@ test("legacy import aborts if local data changes while confirmation is open",asy
  const incoming=payload({[bisKey]:json([data("b")])});
  let writes=0,status="";
  const run=runInNewContext(source+"\ncloudLegacy",{
-  cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,
+  cloudBusy:false,accountUser:{},cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>false,
   cloudClearReview:()=>{},cloudSetBusy:()=>{},cloudSnapshot:async(legacy=false)=>legacy?incoming:local,
   cloudEmpty:()=>false,cloudMergeAdditive:merge,cloudStatus:s=>{status=s;},
   window:{confirm:()=>{local=payload({[bisKey]:json([data("new")])});return true;}},
@@ -133,7 +133,7 @@ test("replacement aborts after backup if local data changed during backup",async
  const replace=runInNewContext(source+"\ncloudReplaceLocal",{
   cloudValidate:validate,cloudBackup:async()=>{backups++;local=payload({[bisKey]:json([data("new")])});},
   cloudHash:async x=>json(x),cloudSnapshot:async()=>local,
-  cloudAppReady:true,myBisDirty:false,
+  cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>false,
   localStorage:{setItem:()=>writes++,removeItem:()=>writes++},cloudWriteDb:async()=>writes++
  });
  await assert.rejects(replace(next,previous),/während der Sicherung geändert/);
@@ -212,7 +212,7 @@ function applyHarness({confirm=true,stale=false,failPush=false,failLocal=false,c
  const review={base,local,remote:{revision:"r1",payload:remote},meta,localHash:json(local),remoteHash:json(remote),selects:new Map()};
  const run=runInNewContext(extract("async function cloudMergeApply(","async function cloudLegacy(")+"\ncloudMergeApply",{
   cloudBusy:false,accountUser:{},accountClient:{},accountReloading:false,cloudReview:review,
-  cloudMergeThreeWay:threeWay,cloudSetBusy:()=>{},cloudAppReady:true,myBisDirty:false,
+  cloudMergeThreeWay:threeWay,cloudSetBusy:()=>{},cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>false,
   window:{confirm:()=>confirm},cloudMeta:()=>meta,
   cloudGet:async()=>({revision:stale?"r2":"r1",payload:remote}),
   cloudHash:async x=>json(x),cloudSnapshot:async()=>current,
@@ -265,8 +265,105 @@ test("preview without verified base never reads or writes cloud data",async()=>{
  let status="",calls=0;
  const run=runInNewContext(extract("async function cloudMergePreview(","async function cloudMergeApply(")+"\ncloudMergePreview",{
   cloudBusy:false,accountUser:{},accountClient:{},accountReloading:false,cloudClearReview:()=>{},cloudSetBusy:()=>{},
-  cloudAppReady:true,myBisDirty:false,cloudMeta:()=>null,cloudGetBase:async()=>null,
+  cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>false,cloudMeta:()=>null,cloudGetBase:async()=>null,
   cloudSnapshot:async()=>{calls++;},cloudGet:async()=>{calls++;},cloudStatus:s=>{status=s;}
  });
  await run();assert.equal(calls,0);assert.match(status,/Keine verifizierte gemeinsame Basis/);
+});
+
+const profileFns=runInNewContext(extract("const cloudKeys=","function cloudStatus(")+"\n({decode:playerProfileDecode,role:playerProfileRole,sort:playerProfileSort,choose:playerProfileDefault,update:playerProfileUpdate})");
+const profileKey="wowForeverBis.playerProfile.v1";
+const profile=(displayName="",mainKey="")=>({version:1,displayName,mainKey});
+const roster=[{key:"us:b",name:"B"},{key:"eu:a",name:"A"},{key:"eu:c",name:"C"}];
+test("missing profile is empty and read does not invent a main",()=>{
+ assert.deepEqual(JSON.parse(json(profileFns.decode(null))),profile());
+ assert.equal(profileFns.role(profile(),roster,"eu:a"),"");
+ assert.equal(profileFns.choose(profile(),roster),"us:b");
+});
+test("profile normalizes display name and designates exactly one existing main",()=>{
+ const p=profileFns.update(null,"  Danny Deplete  ","eu:a",roster);
+ assert.deepEqual(JSON.parse(json(p)),profile("Danny Deplete","eu:a"));
+ assert.equal(profileFns.role(p,roster,"eu:a"),"Main");assert.equal(profileFns.role(p,roster,"us:b"),"Twink");
+ assert.equal(profileFns.choose(p,roster),"eu:a");
+ assert.deepEqual(Array.from(profileFns.sort(p,roster),c=>c.key),["eu:a","us:b","eu:c"]);
+ assert.deepEqual(roster.map(c=>c.key),["us:b","eu:a","eu:c"]);
+ const replaced=profileFns.update(json(p),p.displayName,"eu:c",roster);
+ assert.equal(profileFns.role(replaced,roster,"eu:a"),"Twink");assert.equal(profileFns.role(replaced,roster,"eu:c"),"Main");
+});
+test("missing main never silently promotes a twink and can be explicitly cleared",()=>{
+ const stale=profile("Danny","eu:missing");
+ assert.equal(profileFns.role(stale,roster,"eu:a"),"");
+ assert.equal(profileFns.choose(stale,roster),roster[0].key);
+ assert.deepEqual(JSON.parse(json(profileFns.update(json(stale),"New name","eu:missing",roster))),profile("New name","eu:missing"));
+ assert.deepEqual(JSON.parse(json(profileFns.update(json(stale),"Danny","",roster))),profile("Danny",""));
+ assert.throws(()=>profileFns.update(null,"Danny","eu:missing",roster),/nicht mehr verfügbar/);
+});
+test("profile validation rejects malformed, extra, or overlong data without accepting role fields",()=>{
+ for(const bad of ["null","{}",'{"version":2,"displayName":"","mainKey":""}',json({...profile(),role:"owner"}),json(profile("x".repeat(49))),json(profile("x\ny")),json(profile(" leading")),json(profile("", "a".repeat(321)))]){
+  assert.throws(()=>profileFns.decode(bad),/Ungültiges persönliches Profil/);
+  assert.throws(()=>validate(payload({[profileKey]:bad})),/Ungültiges persönliches Profil/);
+ }
+ assert.throws(()=>profileFns.decode("invalid"));
+ const p=payload({[profileKey]:json(profile("Danny","eu:a"))});
+ assert.equal(validate(p),p);
+});
+test("profile is included in snapshot conflict protection",()=>{
+ const base=payload({[profileKey]:json(profile("Name","eu:a"))});
+ const local=payload({[profileKey]:json(profile("Changed","eu:a"))});
+ const remote=payload({[profileKey]:json(profile("Name","eu:c"))});
+ const preview=threeWay(base,local,remote);
+ assert.equal(preview.payload,null);assert.equal(preview.conflicts[0].label,"Persönliches Profil");
+ const merged=threeWay(base,local,remote,new Map([[preview.conflicts[0].token,"remote"]]));
+ assert.equal(merged.payload.storage[profileKey],remote.storage[profileKey]);
+});
+test("profile save respects account scope, invalid input and stale form data",()=>{
+ let raw=null,writes=0;
+ const ctx={accountUser:{},playerProfileReady:true,cloudBusy:false,accountReloading:false,PLAYER_PROFILE_KEY:profileKey,
+  accountStorage:{getItem:k=>{assert.equal(k,profileKey);return raw;},setItem:(k,v)=>{assert.equal(k,profileKey);raw=v;writes++;},removeItem:k=>{assert.equal(k,profileKey);raw=null;writes++;}},
+  armoryProfilesCache:roster,playerProfileUpdate:profileFns.update,playerProfileDecode:profileFns.decode};
+ const commit=runInNewContext(extract("function playerProfileCommit(","function playerProfileRefreshViews(")+"\nplayerProfileCommit",ctx);
+ assert.equal(commit("","",null),false);assert.equal(writes,0);
+ assert.equal(commit("Danny","eu:a",null),true);assert.equal(writes,1);
+ const first=raw;assert.throws(()=>commit("stale","eu:c",null),/inzwischen geändert/);assert.equal(raw,first);
+ assert.throws(()=>commit("Bad","eu:missing",raw),/nicht mehr verfügbar/);assert.equal(writes,1);
+ ctx.cloudBusy=true;assert.throws(()=>commit("Danny","eu:c",raw),/Bitte warte/);
+ ctx.cloudBusy=false;ctx.accountUser=null;assert.throws(()=>commit("Danny","eu:c",raw),/Bitte warte/);
+ ctx.accountUser={};assert.equal(commit("","",raw),true);assert.equal(raw,null);assert.equal(writes,2);
+});
+test("profile editor uses safe text options and retains missing main reference",()=>{
+ const nodes=new Map();
+ class Element{constructor(){this.children=[];this.value="";this.disabled=false;this.dataset={};}replaceChildren(...els){this.children=els;}append(...els){this.children.push(...els);}}
+ const get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
+ const state={raw:json(profile("<Name>","eu:missing")),value:profile("<Name>","eu:missing"),error:false};
+ const render=runInNewContext(extract("function playerProfileRender(","function playerProfileCommit(")+"\nplayerProfileRender",{
+  playerProfileRead:()=>state,accountGet:get,playerProfileDraftRaw:null,Option:function(label,value){this.label=label;this.value=value;},
+  playerProfileSort:profileFns.sort,armoryProfilesCache:roster,accountUser:{},playerProfileReady:true,playerProfileLoadFailed:false,cloudBusy:false,playerProfileMessage:()=>{}
+ });
+ render();assert.equal(get("playerDisplayName").value,"<Name>");assert.equal(get("playerMainSelect").value,"eu:missing");assert.equal(get("playerMainSelect").children.at(-1).label,"Bisheriger Main (nicht verfügbar)");
+});
+
+test("character list pins Main and labels Twinks with escaped markup",()=>{
+ const host={},count={};
+ const roster=[{key:"us:b",name:"B <test>",region:"us",level:60,className:"Mage"},{key:"eu:a",name:"A",region:"eu",level:60,className:"Priest"}];
+ const p=profile("Name","eu:a");
+ const escape=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+ const render=runInNewContext(extract("function armoryRenderCharacterList(","function armoryClassForProfile(")+"\narmoryRenderCharacterList",{
+  $:id=>id==="armoryCharacterList"?host:count,armoryProfilesCache:roster,armoryActiveProfileKey:"us:b",ARMORY_MAX_PROFILES:20,
+  playerProfileRead:()=>({value:p,error:false}),playerProfileSort:profileFns.sort,playerProfileRole:profileFns.role,esc:escape
+ });
+ render();assert.equal(count.textContent,"2 / 20");assert.ok(host.innerHTML.indexOf('data-armory-select="eu:a"')<host.innerHTML.indexOf('data-armory-select="us:b"'));
+ assert.match(host.innerHTML,/aria-pressed="true" aria-label="Main-Zuordnung entfernen"/);assert.match(host.innerHTML,/Twink/);
+ assert.match(host.innerHTML,/B &lt;test&gt;/);assert.ok(!host.innerHTML.includes("B <test>"));
+ assert.equal(profileFns.role(p,roster,"unknown"),"");
+});
+test("cloud replacement protects an unsaved profile draft",async()=>{
+ const source=extract("async function cloudReplaceLocal(","async function cloudGet("),previous=payload(),next=payload({[profileKey]:json(profile("New",""))});
+ let writes=0,backups=0;
+ const replace=runInNewContext(source+"\ncloudReplaceLocal",{
+  cloudValidate:validate,cloudBackup:async()=>backups++,cloudHash:async x=>json(x),cloudSnapshot:async()=>previous,
+  cloudAppReady:true,myBisDirty:false,accountProfileHasDraft:()=>true,
+  localStorage:{setItem:()=>writes++,removeItem:()=>writes++},cloudWriteDb:async()=>writes++
+ });
+ await assert.rejects(replace(next,previous),/ungespeicherte Profil- oder BiS-Änderungen/);
+ assert.equal(backups,1);assert.equal(writes,0);
 });
