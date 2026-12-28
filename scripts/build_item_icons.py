@@ -51,6 +51,48 @@ icons = sorted({icon for values in candidates.values() for icon in values})
 with ThreadPoolExecutor(max_workers=8) as executor:
     checks = dict(zip(icons, executor.map(verify, icons)))
 
+# Query the documented Forever tooltip API only for unresolved items.
+# A name match is mandatory; do not import tooltip HTML or other fields.
+import time
+api_sources = {}
+attempted = set()
+for item in items:
+    key = item_id(item)
+    values = candidates.get(key, set())
+    if not key or key in attempted or len(values) > 1:
+        continue
+    if len(values) == 1 and checks.get(next(iter(values))) is True:
+        continue
+    attempted.add(key)
+    try:
+        response = requests.get(
+            f"https://forever.warcraftdb.com/api/v1/tooltip/item/{key}",
+            timeout=(4, 8),
+            headers={"Accept": "application/json", "User-Agent": "WoW-Forever-BiS-Icon-Resolver/1.0"},
+        )
+        if response.status_code == 429:
+            print("Warcraft DB rate limit reached; remaining items deferred.")
+            break
+        if response.status_code != 200:
+            continue
+        data = response.json()
+        if not isinstance(data, dict) or str(data.get("name", "")).strip().casefold() != item["name"].strip().casefold():
+            continue
+        raw = str(data.get("icon") or "")
+        icon = icon_name(raw) or icon_name(raw.rsplit("/", 1)[-1])
+        if not icon:
+            continue
+        if icon not in checks:
+            checks[icon] = verify(icon)
+        if checks[icon] is True:
+            candidates[key] = {icon}
+            api_sources[key] = "warcraftdb-forever"
+    except (requests.RequestException, ValueError):
+        pass
+    finally:
+        time.sleep(0.5)
+print(f"Warcraft DB: {len(api_sources)} recovered icons from {len(attempted)} attempted IDs")
+
 report = []
 for item in items:
     key = item_id(item)
@@ -58,7 +100,7 @@ for item in items:
     icon = next(iter(values)) if len(values) == 1 else ""
     existing = registry.get(key, {})
     if icon and checks.get(icon) is True and (not existing or existing.get("name", "").casefold() == item["name"].casefold()):
-        registry[key] = {"name": item["name"], "icon": icon, "source": existing.get("source") or (item.get("fieldSources") or {}).get("icon") or "shared-metadata"}
+        registry[key] = {"name": item["name"], "icon": icon, "source": api_sources.get(key) or existing.get("source") or (item.get("fieldSources") or {}).get("icon") or "shared-metadata"}
         item["icon"] = url(icon)
         item.setdefault("fieldSources", {})["icon"] = registry[key]["source"]
         status = "verified"
