@@ -1370,7 +1370,10 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .armory-overlay-toolbar [hidden]{display:none!important}
 .armory-overlay-source{display:block;font-size:11px;opacity:.85;margin-top:3px;white-space:normal;overflow-wrap:anywhere}
 .armory-overlay-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.armory-overlay-toolbar .btn[aria-pressed="true"]{border-color:#bca16b;background:#403219;color:#f5cf7a}
+.armory-overlay-toolbar .btn[data-armory-overlay]{border:1px solid #536478!important;background:#172332!important;color:#c5cfdb!important;box-shadow:none!important;opacity:1!important}
+.armory-overlay-toolbar .btn[data-armory-overlay][aria-pressed="true"]{border:2px solid #f5cf7a!important;background:#624719!important;color:#fff0bf!important;box-shadow:0 0 0 1px #bca16b!important;font-weight:800!important}
+.armory-overlay-toolbar .btn[data-armory-overlay][aria-pressed="true"]::before{content:'✓ ';color:#f5cf7a}
+.armory-overlay-toolbar .btn[data-armory-overlay]:focus-visible{outline:2px solid #fff0bf;outline-offset:3px}
 .armory-paperdoll[data-overlay] .armory-slot .armory-slot-rank{display:none}
 .armory-paperdoll[data-overlay] .armory-slot{border-color:#29394a}
 .armory-paperdoll[data-overlay] .armory-slot .armory-slot-head{background:#1b2734}
@@ -4168,7 +4171,7 @@ function catalogRenderGameTooltip(item,rawName,includeWowhead=false,comparisonMa
   const href=catalogItemHref({itemId:item?.id,sourceItemId:numericId,rawItemToken:name});
   const footer=includeWowhead
     ?'<div class="catalog-game-footer"><span>Item ID '+esc(numericId||'unknown')+'</span><a href="'+esc(href)+'" target="_blank" rel="noopener">Open on Wowhead ↗</a></div>'
-    :'<div class="catalog-game-footer"><span>WoW Forever item data</span><span>'+(detail.estimated?'Classic data':'')+'</span></div>';
+    :'<div class="catalog-game-footer"><span>'+esc(detail.dataLabel||'WoW Forever item data')+'</span><span>'+(detail.estimated?'Classic data':'')+'</span></div>';
   return (comparisonMarkup||'')+'<div class="catalog-game-tip"><div class="catalog-game-title-row">'+iconMarkup+'<div><div class="catalog-game-name q'+quality+'">'+esc(name)+'</div>'+(itemLevel!==undefined&&itemLevel!==null?'<div class="catalog-game-ilvl">Item Level '+esc(itemLevel)+'</div>':'')+'</div></div>'+
     lines.join('')+footer+'</div>';
 }
@@ -4353,7 +4356,7 @@ function showCatalogTooltip(button,event){
   if(enchant){
    const profile=armoryGetActiveProfile(),sources=enchantSourceText(enchant,profile?armoryMyBisFaction(profile):'');
    const effects=[...enchant.stats,...(enchant.weaponDamage?['+'+enchant.weaponDamage+' Weapon Damage']:[]),...(enchant.effect?['Weiterer Effekt (Details nicht erfasst)']:[])];
-   catalogTooltip.innerHTML=catalogRenderGameTooltip({name:enchant.name,quality:1,icon:enchant.icon,tooltip:{slot:'Verzauberung',effects:effects.length?effects:['Keine numerischen Werte erfasst'],sourceSummary:sources.join(' | ')||'Fundortdaten nicht hinterlegt',description:enchant.profession?'Beruf: '+enchant.profession:''}},enchant.name,false);
+   catalogTooltip.innerHTML=catalogRenderGameTooltip({name:enchant.name,quality:1,icon:enchant.icon,tooltip:{slot:'Enchant',dataLabel:'WoWSims Forever · Enchant data',effects:effects.length?effects:['Keine numerischen Werte erfasst'],sourceSummary:sources.join(' | ')||'Fundortdaten nicht hinterlegt',description:enchant.profession?'Beruf: '+enchant.profession:''}},enchant.name,false);
   }else catalogTooltip.innerHTML=catalogItemHoverMarkup(item,token);
   catalogTooltip.classList.add('visible');
   catalogTooltip.setAttribute('aria-hidden','false');
