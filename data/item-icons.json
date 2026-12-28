@@ -1,7 +1,2282 @@
 {
+  "10247": {
+    "icon": "inv_boots_05",
+    "name": "Master's Boots",
+    "source": "wowsims"
+  },
+  "10252": {
+    "icon": "inv_pants_09",
+    "name": "Master's Leggings",
+    "source": "wowsims"
+  },
+  "10256": {
+    "icon": "inv_bracer_13",
+    "name": "Adventurer's Bracers",
+    "source": "wowsims"
+  },
+  "10265": {
+    "icon": "inv_bracer_03",
+    "name": "Masterwork Bracers",
+    "source": "wowsims"
+  },
+  "11662": {
+    "icon": "inv_belt_29",
+    "name": "Ban'thok Sash",
+    "source": "wowsims"
+  },
+  "11748": {
+    "icon": "inv_staff_13",
+    "name": "Pyric Caduceus",
+    "source": "wowsims"
+  },
+  "11810": {
+    "icon": "inv_jewelry_amulet_01",
+    "name": "Force of Will",
+    "source": "wowsims"
+  },
+  "11815": {
+    "icon": "inv_jewelry_talisman_01",
+    "name": "Hand of Justice",
+    "source": "wowsims"
+  },
+  "11819": {
+    "icon": "inv_jewelry_talisman_06",
+    "name": "Second Wind",
+    "source": "wowsims"
+  },
+  "11822": {
+    "icon": "inv_boots_05",
+    "name": "Omnicast Boots",
+    "source": "wowsims"
+  },
+  "11832": {
+    "icon": "inv_jewelry_amulet_07",
+    "name": "Burst of Knowledge",
+    "source": "wowsims"
+  },
+  "12103": {
+    "icon": "inv_jewelry_talisman_08",
+    "name": "Star of Mystaria",
+    "source": "wowsims"
+  },
+  "12543": {
+    "icon": "inv_jewelry_ring_05",
+    "name": "Songstone of Ironforge",
+    "source": "wowsims"
+  },
+  "12544": {
+    "icon": "inv_jewelry_ring_05",
+    "name": "Thrall's Resolve",
+    "source": "wowsims"
+  },
+  "12545": {
+    "icon": "inv_jewelry_ring_05",
+    "name": "Eye of Orgrimmar",
+    "source": "wowsims"
+  },
+  "12554": {
+    "icon": "inv_gauntlets_32",
+    "name": "Hands of the Exalted Herald",
+    "source": "wowsims"
+  },
+  "12590": {
+    "icon": "inv_weapon_shortblade_25",
+    "name": "Felstriker",
+    "source": "wowsims"
+  },
+  "12640": {
+    "icon": "inv_helmet_36",
+    "name": "Lionheart Helm",
+    "source": "wowsims"
+  },
+  "12651": {
+    "icon": "inv_weapon_crossbow_04",
+    "name": "Blackcrow",
+    "source": "wowsims"
+  },
+  "12653": {
+    "icon": "inv_weapon_bow_08",
+    "name": "Riphook",
+    "source": "wowsims"
+  },
+  "12784": {
+    "icon": "inv_axe_09",
+    "name": "Arcanite Reaper",
+    "source": "wowsims"
+  },
+  "12927": {
+    "icon": "inv_shoulder_10",
+    "name": "Truestrike Shoulders",
+    "source": "wowsims"
+  },
+  "12930": {
+    "icon": "inv_misc_root_02",
+    "name": "Briarwood Reed",
+    "source": "wowsims"
+  },
+  "12936": {
+    "icon": "inv_bracer_17",
+    "name": "Battleborn Armbraces",
+    "source": "wowsims"
+  },
+  "12967": {
+    "icon": "inv_misc_cape_05",
+    "name": "Bloodmoon Cloak",
+    "source": "wowsims"
+  },
+  "13023": {
+    "icon": "inv_weapon_bow_11",
+    "name": "Eaglehorn Long Bow",
+    "source": "wowsims"
+  },
+  "13098": {
+    "icon": "inv_jewelry_ring_18",
+    "name": "Painweaver Band",
+    "source": "wowsims"
+  },
+  "13170": {
+    "icon": "inv_pants_13",
+    "name": "Skyshroud Leggings",
+    "source": "wowsims"
+  },
+  "13213": {
+    "icon": "inv_misc_gem_pearl_01",
+    "name": "Smolderweb's Eye",
+    "source": "wowsims"
+  },
+  "13249": {
+    "icon": "inv_staff_13",
+    "name": "Argent Crusader",
+    "source": "wowsims"
+  },
+  "13285": {
+    "icon": "inv_weapon_halberd_11",
+    "name": "The Blackrock Slicer",
+    "source": "wowsims"
+  },
+  "13340": {
+    "icon": "inv_misc_cape_20",
+    "name": "Cape of the Black Baron",
+    "source": "wowsims"
+  },
+  "13369": {
+    "icon": "inv_boots_05",
+    "name": "Fire Striders",
+    "source": "wowsims"
+  },
+  "13396": {
+    "icon": "inv_misc_bone_elfskull_01",
+    "name": "Skul's Ghastly Touch",
+    "source": "wowsims"
+  },
+  "13400": {
+    "icon": "inv_bracer_17",
+    "name": "Vambraces of the Sadist",
+    "source": "wowsims"
+  },
+  "13409": {
+    "icon": "inv_bracer_13",
+    "name": "Tearfall Bracers",
+    "source": "wowsims"
+  },
+  "13937": {
+    "icon": "inv_jewelry_talisman_12",
+    "name": "Headmaster's Charge",
+    "source": "wowsims"
+  },
+  "13938": {
+    "icon": "inv_misc_bone_taurenskull_01",
+    "name": "Bonecreeper Stylus",
+    "source": "wowsims"
+  },
+  "13951": {
+    "icon": "inv_bracer_18",
+    "name": "Vigorsteel Vambraces",
+    "source": "wowsims"
+  },
+  "13965": {
+    "icon": "inv_misc_armorkit_09",
+    "name": "Blackhand's Breadth",
+    "source": "wowsims"
+  },
+  "13967": {
+    "icon": "inv_boots_plate_04",
+    "name": "Windreaver Greaves",
+    "source": "wowsims"
+  },
+  "13968": {
+    "icon": "inv_jewelry_talisman_08",
+    "name": "Eye of the Beast",
+    "source": "wowsims"
+  },
+  "14136": {
+    "icon": "inv_chest_cloth_49",
+    "name": "Robe of Winter Night",
+    "source": "wowsims"
+  },
+  "14140": {
+    "icon": "inv_misc_bandana_01",
+    "name": "Mooncloth Circlet",
+    "source": "wowsims"
+  },
+  "14146": {
+    "icon": "inv_gauntlets_06",
+    "name": "Gloves of Spell Mastery",
+    "source": "wowsims"
+  },
+  "14152": {
+    "icon": "inv_chest_cloth_38",
+    "name": "Robe of the Archmage",
+    "source": "wowsims"
+  },
+  "14153": {
+    "icon": "inv_chest_cloth_51",
+    "name": "Robe of the Void",
+    "source": "wowsims"
+  },
+  "1443": {
+    "icon": "inv_jewelry_amulet_01",
+    "name": "Jeweled Amulet of Cainwyn",
+    "source": "wowsims"
+  },
+  "14552": {
+    "icon": "inv_shoulder_20",
+    "name": "Stockade Pauldrons",
+    "source": "wowsims"
+  },
+  "14553": {
+    "icon": "inv_belt_09",
+    "name": "Sash of Mercy",
+    "source": "wowsims"
+  },
+  "14555": {
+    "icon": "inv_sword_34",
+    "name": "Alcor's Sunrazor",
+    "source": "wowsims"
+  },
+  "14557": {
+    "icon": "inv_misc_horn_03",
+    "name": "The Lion Horn of Stormwind",
+    "source": "wowsims"
+  },
+  "14558": {
+    "icon": "inv_jewelry_necklace_08",
+    "name": "Lady Maye's Pendant",
+    "source": "wowsims"
+  },
+  "15056": {
+    "icon": "inv_chest_leather_08",
+    "name": "Stormshroud Armor",
+    "source": "wowsims"
+  },
+  "15058": {
+    "icon": "inv_shoulder_05",
+    "name": "Stormshroud Shoulders",
+    "source": "wowsims"
+  },
+  "15062": {
+    "icon": "inv_pants_wolf",
+    "name": "Devilsaur Leggings",
+    "source": "wowsims"
+  },
+  "15063": {
+    "icon": "inv_gauntlets_26",
+    "name": "Devilsaur Gauntlets",
+    "source": "wowsims"
+  },
+  "15065": {
+    "icon": "inv_pants_wolf",
+    "name": "Warbear Woolies",
+    "source": "wowsims"
+  },
+  "15066": {
+    "icon": "inv_chest_leather_06",
+    "name": "Ironfeather Breastplate",
+    "source": "wowsims"
+  },
+  "15067": {
+    "icon": "inv_shoulder_06",
+    "name": "Ironfeather Shoulders",
+    "source": "wowsims"
+  },
+  "15411": {
+    "icon": "inv_jewelry_talisman_07",
+    "name": "Mark of Fordring",
+    "source": "wowsims"
+  },
+  "15805": {
+    "icon": "inv_misc_flower_04",
+    "name": "Penelope's Rose",
+    "source": "wowsims"
+  },
+  "15855": {
+    "icon": "inv_jewelry_ring_26",
+    "name": "Ring of Protection",
+    "source": "wowsims"
+  },
+  "15873": {
+    "icon": "inv_drink_03",
+    "name": "Ragged John's Neverending Cup",
+    "source": "wowsims"
+  },
+  "17067": {
+    "icon": "inv_misc_book_07",
+    "name": "Ancient Cornerstone Grimoire",
+    "source": "wowsims"
+  },
+  "17068": {
+    "icon": "inv_axe_09",
+    "name": "Deathbringer",
+    "source": "wowsims"
+  },
+  "17078": {
+    "icon": "inv_misc_cape_16",
+    "name": "Sapphiron Drape",
+    "source": "wowsims"
+  },
+  "1728": {
+    "icon": "inv_sword_22",
+    "name": "Teebu's Blazing Longsword",
+    "source": "wowsims"
+  },
+  "17759": {
+    "icon": "inv_jewelry_talisman_07",
+    "name": "Mark of Resolution",
+    "source": "wowsims"
+  },
+  "17774": {
+    "icon": "inv_jewelry_talisman_08",
+    "name": "Mark of the Chosen",
+    "source": "wowsims"
+  },
+  "18202": {
+    "icon": "inv_misc_monsterclaw_04",
+    "name": "Eskhandar's Left Claw",
+    "source": "wowsims"
+  },
+  "18204": {
+    "icon": "inv_misc_cape_07",
+    "name": "Eskhandar's Pelt",
+    "source": "wowsims"
+  },
+  "18205": {
+    "icon": "inv_belt_12",
+    "name": "Eskhandar's Collar",
+    "source": "wowsims"
+  },
+  "18307": {
+    "icon": "inv_boots_05",
+    "name": "Riptide Shoes",
+    "source": "wowsims"
+  },
+  "18323": {
+    "icon": "inv_weapon_bow_03",
+    "name": "Satyr's Bow",
+    "source": "wowsims"
+  },
+  "18348": {
+    "icon": "inv_sword_01",
+    "name": "Quel'Serrar",
+    "source": "wowsims"
+  },
+  "18371": {
+    "icon": "inv_battery_02",
+    "name": "Mindtap Talisman",
+    "source": "wowsims"
+  },
+  "18375": {
+    "icon": "inv_bracer_07",
+    "name": "Bracers of the Eclipse",
+    "source": "wowsims"
+  },
+  "18386": {
+    "icon": "inv_pants_06",
+    "name": "Padre's Trousers",
+    "source": "wowsims"
+  },
+  "18392": {
+    "icon": "inv_weapon_shortblade_05",
+    "name": "Distracting Dagger",
+    "source": "wowsims"
+  },
+  "18395": {
+    "icon": "inv_jewelry_ring_11",
+    "name": "Emerald Flame Ring",
+    "source": "wowsims"
+  },
+  "18405": {
+    "icon": "inv_belt_31",
+    "name": "Belt of the Archmage",
+    "source": "wowsims"
+  },
+  "18407": {
+    "icon": "inv_gauntlets_19",
+    "name": "Felcloth Gloves",
+    "source": "wowsims"
+  },
+  "18413": {
+    "icon": "inv_misc_cape_06",
+    "name": "Cloak of Warding",
+    "source": "wowsims"
+  },
+  "18421": {
+    "icon": "inv_helmet_19",
+    "name": "Backwood Helm",
+    "source": "wowsims"
+  },
+  "18467": {
+    "icon": "inv_jewelry_talisman_10",
+    "name": "Royal Seal of Eldre'Thalas",
+    "source": "wowsims"
+  },
+  "18495": {
+    "icon": "inv_misc_cape_21",
+    "name": "Redoubt Cloak",
+    "source": "wowsims"
+  },
+  "18497": {
+    "icon": "inv_bracer_13",
+    "name": "Sublime Wristguards",
+    "source": "wowsims"
+  },
+  "18500": {
+    "icon": "inv_jewelry_ring_13",
+    "name": "Tarnished Elven Ring",
+    "source": "wowsims"
+  },
+  "18510": {
+    "icon": "inv_misc_cape_01",
+    "name": "Hide of the Wild",
+    "source": "wowsims"
+  },
+  "18530": {
+    "icon": "inv_chest_chain_12",
+    "name": "Ogre Forged Hauberk",
+    "source": "wowsims"
+  },
+  "18531": {
+    "icon": "inv_hammer_22",
+    "name": "Unyielding Maul",
+    "source": "wowsims"
+  },
+  "18537": {
+    "icon": "inv_stone_02",
+    "name": "Counterattack Lodestone",
+    "source": "wowsims"
+  },
+  "18681": {
+    "icon": "inv_shoulder_05",
+    "name": "Burial Shawl",
+    "source": "wowsims"
+  },
+  "18686": {
+    "icon": "inv_shoulder_03",
+    "name": "Bone Golem Shoulders",
+    "source": "wowsims"
+  },
+  "18691": {
+    "icon": "inv_jewelry_necklace_06",
+    "name": "Dark Advisor's Pendant",
+    "source": "wowsims"
+  },
+  "18717": {
+    "icon": "inv_hammer_06",
+    "name": "Hammer of the Grand Crusader",
+    "source": "wowsims"
+  },
+  "18723": {
+    "icon": "inv_jewelry_necklace_01",
+    "name": "Animated Chain Necklace",
+    "source": "wowsims"
+  },
+  "18736": {
+    "icon": "inv_pants_12",
+    "name": "Plaguehound Leggings",
+    "source": "wowsims"
+  },
+  "18761": {
+    "icon": "inv_wand_12",
+    "name": "Oblivion's Touch",
+    "source": "wowsims"
+  },
+  "19024": {
+    "icon": "inv_misc_armorkit_04",
+    "name": "Arena Grand Master",
+    "source": "wowsims"
+  },
+  "19107": {
+    "icon": "inv_weapon_crossbow_07",
+    "name": "Bloodseeker",
+    "source": "wowsims"
+  },
+  "19108": {
+    "icon": "inv_wand_01",
+    "name": "Wand of Biting Cold",
+    "source": "wowsims"
+  },
+  "19120": {
+    "icon": "inv_misc_rune_07",
+    "name": "Rune of the Guard Captain",
+    "source": "wowsims"
+  },
+  "19288": {
+    "icon": "inv_misc_ticket_tarot_bluedragon_01",
+    "name": "Darkmoon Card: Blue Dragon",
+    "source": "wowsims"
+  },
+  "19289": {
+    "icon": "inv_misc_ticket_tarot_maelstrom_01",
+    "name": "Darkmoon Card: Maelstrom",
+    "source": "wowsims"
+  },
+  "19315": {
+    "icon": "inv_misc_branch_01",
+    "name": "Therazane's Touch",
+    "source": "wowsims"
+  },
+  "19323": {
+    "icon": "inv_hammer_13",
+    "name": "The Unstoppable Force",
+    "source": "wowsims"
+  },
+  "19325": {
+    "icon": "inv_jewelry_ring_35",
+    "name": "Don Julio's Band",
+    "source": "wowsims"
+  },
+  "19426": {
+    "icon": "inv_jewelry_necklace_16",
+    "name": "Orb of the Darkmoon",
+    "source": "wowsims"
+  },
+  "19491": {
+    "icon": "inv_jewelry_necklace_14",
+    "name": "Amulet of the Darkmoon",
+    "source": "wowsims"
+  },
+  "19595": {
+    "icon": "inv_bracer_13",
+    "name": "Dryad's Wrist Bindings",
+    "source": "wowsims"
+  },
+  "20133": {
+    "icon": "inv_gauntlets_30",
+    "name": "Skyfury Gauntlets",
+    "source": "wowsims"
+  },
+  "20512": {
+    "icon": "inv_misc_gem_pearl_04",
+    "name": "Sanctified Orb",
+    "source": "wowsims"
+  },
+  "2100": {
+    "icon": "inv_weapon_rifle_06",
+    "name": "Precisely Calibrated Boomstick",
+    "source": "wowsims"
+  },
+  "21278": {
+    "icon": "inv_gauntlets_05",
+    "name": "Stormshroud Gloves",
+    "source": "wowsims"
+  },
+  "21563": {
+    "icon": "inv_jewelry_ring_34",
+    "name": "Don Rodrigo's Band",
+    "source": "wowsims"
+  },
+  "22004": {
+    "icon": "inv_bracer_07",
+    "name": "Darkmantle Bracers",
+    "source": "wowsims"
+  },
+  "22005": {
+    "icon": "inv_helmet_41",
+    "name": "Darkmantle Cap",
+    "source": "wowsims"
+  },
+  "22007": {
+    "icon": "inv_pants_02",
+    "name": "Darkmantle Pants",
+    "source": "wowsims"
+  },
+  "22008": {
+    "icon": "inv_shoulder_07",
+    "name": "Darkmantle Spaulders",
+    "source": "wowsims"
+  },
+  "22011": {
+    "icon": "inv_bracer_17",
+    "name": "Beastmaster's Bindings",
+    "source": "wowsims"
+  },
+  "220606": {
+    "icon": "inv_relics_idolofferocity",
+    "name": "Idol of the Dream",
+    "source": "wowsims"
+  },
+  "22063": {
+    "icon": "inv_jewelry_ring_23",
+    "name": "Sorcerer's Bindings",
+    "source": "wowsims"
+  },
+  "22065": {
+    "icon": "inv_crown_02",
+    "name": "Sorcerer's Crown",
+    "source": "wowsims"
+  },
+  "22067": {
+    "icon": "inv_pants_06",
+    "name": "Sorcerer's Leggings",
+    "source": "wowsims"
+  },
+  "22068": {
+    "icon": "inv_shoulder_23",
+    "name": "Sorcerer's Mantle",
+    "source": "wowsims"
+  },
+  "22072": {
+    "icon": "inv_pants_08",
+    "name": "Deathmist Leggings",
+    "source": "wowsims"
+  },
+  "22077": {
+    "icon": "inv_gauntlets_32",
+    "name": "Deathmist Wraps",
+    "source": "wowsims"
+  },
+  "22079": {
+    "icon": "inv_belt_31",
+    "name": "Virtuous Bracers",
+    "source": "wowsims"
+  },
+  "22080": {
+    "icon": "inv_crown_01",
+    "name": "Virtuous Crown",
+    "source": "wowsims"
+  },
+  "22084": {
+    "icon": "inv_boots_05",
+    "name": "Virtuous Sandals",
+    "source": "wowsims"
+  },
+  "22086": {
+    "icon": "inv_belt_11",
+    "name": "Soulforge Belt",
+    "source": "wowsims"
+  },
+  "22088": {
+    "icon": "inv_bracer_14",
+    "name": "Soulforge Bracers",
+    "source": "wowsims"
+  },
+  "22089": {
+    "icon": "inv_chest_plate03",
+    "name": "Soulforge Breastplate",
+    "source": "wowsims"
+  },
+  "22090": {
+    "icon": "inv_gauntlets_19",
+    "name": "Soulforge Gauntlets",
+    "source": "wowsims"
+  },
+  "22093": {
+    "icon": "inv_shoulder_10",
+    "name": "Soulforge Spaulders",
+    "source": "wowsims"
+  },
+  "22095": {
+    "icon": "inv_bracer_02",
+    "name": "Bindings of The Five Thunders",
+    "source": "wowsims"
+  },
+  "22097": {
+    "icon": "inv_helmet_04",
+    "name": "Coif of The Five Thunders",
+    "source": "wowsims"
+  },
+  "22098": {
+    "icon": "inv_belt_16",
+    "name": "Cord of The Five Thunders",
+    "source": "wowsims"
+  },
+  "22099": {
+    "icon": "inv_gauntlets_11",
+    "name": "Gauntlets of The Five Thunders",
+    "source": "wowsims"
+  },
+  "22101": {
+    "icon": "inv_shoulder_29",
+    "name": "Pauldrons of The Five Thunders",
+    "source": "wowsims"
+  },
+  "22109": {
+    "icon": "inv_helmet_27",
+    "name": "Feralheart Cowl",
+    "source": "wowsims"
+  },
+  "22112": {
+    "icon": "inv_shoulder_01",
+    "name": "Feralheart Spaulders",
+    "source": "wowsims"
+  },
+  "22113": {
+    "icon": "inv_chest_plate06",
+    "name": "Feralheart Vest",
+    "source": "wowsims"
+  },
+  "22240": {
+    "icon": "inv_boots_chain_04",
+    "name": "Greaves of Withering Despair",
+    "source": "wowsims"
+  },
+  "22241": {
+    "icon": "inv_shoulder_07",
+    "name": "Dark Warder's Pauldrons",
+    "source": "wowsims"
+  },
+  "22254": {
+    "icon": "inv_wand_02",
+    "name": "Wand of Eternal Light",
+    "source": "wowsims"
+  },
+  "22267": {
+    "icon": "inv_helmet_62",
+    "name": "Spellweaver's Turban",
+    "source": "wowsims"
+  },
+  "22268": {
+    "icon": "inv_jewelry_talisman_09",
+    "name": "Draconic Infused Emblem",
+    "source": "wowsims"
+  },
+  "22315": {
+    "icon": "inv_hammer_02",
+    "name": "Hammer of Revitalization",
+    "source": "wowsims"
+  },
+  "22321": {
+    "icon": "inv_misc_gem_bloodstone_01",
+    "name": "Heart of Wyrmthalak",
+    "source": "wowsims"
+  },
+  "22339": {
+    "icon": "inv_jewelry_ring_35",
+    "name": "Rune Band of Wizardry",
+    "source": "wowsims"
+  },
+  "22340": {
+    "icon": "inv_jewelry_necklace_04",
+    "name": "Pendant of Celerity",
+    "source": "wowsims"
+  },
+  "22342": {
+    "icon": "inv_pants_09",
+    "name": "Leggings of Torment",
+    "source": "wowsims"
+  },
+  "22345": {
+    "icon": "inv_relics_totemofrebirth",
+    "name": "Totem of Tides",
+    "source": "wowsims"
+  },
+  "22383": {
+    "icon": "inv_sword_51",
+    "name": "Sageblade",
+    "source": "wowsims"
+  },
+  "22384": {
+    "icon": "inv_hammer_08",
+    "name": "Persuader",
+    "source": "wowsims"
+  },
+  "22398": {
+    "icon": "inv_relics_idolofrejuvenation",
+    "name": "Idol of Rejuvenation",
+    "source": "wowsims"
+  },
+  "22403": {
+    "icon": "inv_jewelry_necklace_10",
+    "name": "Nacreous Shell Necklace",
+    "source": "wowsims"
+  },
+  "22433": {
+    "icon": "inv_jewelry_ring_16",
+    "name": "Don Mauricio's Band of Domination",
+    "source": "wowsims"
+  },
+  "2246": {
+    "icon": "inv_jewelry_ring_05",
+    "name": "Myrmidon's Signet",
+    "source": "wowsims"
+  },
+  "226772": {
+    "icon": "inv_belt_15",
+    "name": "Feralheart Sash",
+    "source": "wowsims"
+  },
+  "226774": {
+    "icon": "inv_boots_08",
+    "name": "Feralheart Galoshes",
+    "source": "wowsims"
+  },
+  "226777": {
+    "icon": "inv_gauntlets_17",
+    "name": "Feralheart Hands",
+    "source": "wowsims"
+  },
+  "226792": {
+    "icon": "inv_helmet_27",
+    "name": "Feralheart Cap",
+    "source": "wowsims"
+  },
+  "226797": {
+    "icon": "inv_belt_15",
+    "name": "Feralheart Waistguard",
+    "source": "wowsims"
+  },
+  "226799": {
+    "icon": "inv_pants_08",
+    "name": "Feralheart Legguards",
+    "source": "wowsims"
+  },
+  "226801": {
+    "icon": "inv_helmet_27",
+    "name": "Feralheart Faceguard",
+    "source": "wowsims"
+  },
+  "226803": {
+    "icon": "inv_boots_08",
+    "name": "Feralheart Treads",
+    "source": "wowsims"
+  },
+  "226804": {
+    "icon": "inv_chest_plate06",
+    "name": "Feralheart Armor",
+    "source": "wowsims"
+  },
+  "226831": {
+    "icon": "inv_boots_08",
+    "name": "Darkmantle Footpads",
+    "source": "wowsims"
+  },
+  "226857": {
+    "icon": "inv_boots_plate_03",
+    "name": "Battleboots of Heroism",
+    "source": "wowsims"
+  },
+  "226881": {
+    "icon": "inv_boots_plate_07",
+    "name": "Beastmaster's Treads",
+    "source": "wowsims"
+  },
+  "226930": {
+    "icon": "inv_gauntlets_17",
+    "name": "Sorcerer's Gauntlets",
+    "source": "wowsims"
+  },
+  "226931": {
+    "icon": "inv_boots_02",
+    "name": "Sorcerer's Sandals",
+    "source": "wowsims"
+  },
+  "226950": {
+    "icon": "inv_gauntlets_14",
+    "name": "Virtuous Mitts",
+    "source": "wowsims"
+  },
+  "226953": {
+    "icon": "inv_belt_31",
+    "name": "Virtuous Wraps",
+    "source": "wowsims"
+  },
+  "226955": {
+    "icon": "inv_shoulder_02",
+    "name": "Virtuous Epaulets",
+    "source": "wowsims"
+  },
+  "226957": {
+    "icon": "inv_crown_01",
+    "name": "Virtuous Cowl",
+    "source": "wowsims"
+  },
+  "226958": {
+    "icon": "inv_gauntlets_14",
+    "name": "Virtuous Hands",
+    "source": "wowsims"
+  },
+  "226959": {
+    "icon": "inv_boots_05",
+    "name": "Virtuous Slippers",
+    "source": "wowsims"
+  },
+  "226974": {
+    "icon": "inv_boots_plate_03",
+    "name": "Soulforge Warboots",
+    "source": "wowsims"
+  },
+  "226976": {
+    "icon": "inv_helmet_08",
+    "name": "Soulforge Greathelm",
+    "source": "wowsims"
+  },
+  "226989": {
+    "icon": "inv_helmet_08",
+    "name": "Soulforge Faceguard",
+    "source": "wowsims"
+  },
+  "226991": {
+    "icon": "inv_boots_plate_03",
+    "name": "Soulforge Sabatons",
+    "source": "wowsims"
+  },
+  "227007": {
+    "icon": "inv_boots_wolf",
+    "name": "Slippers of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227017": {
+    "icon": "inv_bracer_02",
+    "name": "Bands of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227018": {
+    "icon": "inv_belt_16",
+    "name": "Girdle of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227019": {
+    "icon": "inv_shoulder_29",
+    "name": "Spaulders of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227023": {
+    "icon": "inv_boots_wolf",
+    "name": "Treads of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227024": {
+    "icon": "inv_chest_chain_11",
+    "name": "Chain of The Five Thunders",
+    "source": "wowsims"
+  },
+  "228166": {
+    "icon": "inv_misc_key_15",
+    "name": "Key to the Kingdom",
+    "source": "wowsims"
+  },
+  "228175": {
+    "icon": "inv_relics_libramofhope",
+    "name": "Libram of Holy Alacrity",
+    "source": "wowsims"
+  },
+  "228176": {
+    "icon": "inv_relics_totemofrebirth",
+    "name": "Totem of Thunder",
+    "source": "wowsims"
+  },
+  "23197": {
+    "icon": "inv_relics_idolofrejuvenation",
+    "name": "Idol of the Moon",
+    "source": "wowsims"
+  },
+  "23198": {
+    "icon": "inv_relics_idolofferocity",
+    "name": "Idol of Brutality",
+    "source": "wowsims"
+  },
+  "23199": {
+    "icon": "inv_relics_totemofrage",
+    "name": "Totem of the Storm",
+    "source": "wowsims"
+  },
+  "23203": {
+    "icon": "inv_relics_libramoftruth",
+    "name": "Libram of Fervor",
+    "source": "wowsims"
+  },
+  "249385": {
+    "icon": "inv_wand_07",
+    "name": "Brilliant Wand",
+    "source": "wowsims"
+  },
+  "249473": {
+    "icon": "inv_misc_gem_diamond_01",
+    "name": "Dormant Heart of the Mountain",
+    "source": "wowsims"
+  },
+  "260205": {
+    "icon": "inv_misc_stonetablet_10",
+    "name": "Highborne Research Tablet",
+    "source": "wowsims"
+  },
+  "260216": {
+    "icon": "inv_jewelry_ring_40",
+    "name": "Ouroboros Ring",
+    "source": "wowsims"
+  },
+  "260217": {
+    "icon": "inv_jewelry_ring_zulgurub_01",
+    "name": "Eagle's Head Signet",
+    "source": "wowsims"
+  },
+  "270125": {
+    "icon": "inv_bracer_18",
+    "name": "Satyrhide Armbands",
+    "source": "wowsims"
+  },
+  "270275": {
+    "icon": "inv_misc_coin_09",
+    "name": "Cleansed Vilebranch Medallion",
+    "source": "wowsims"
+  },
+  "270276": {
+    "icon": "inv_misc_coin_08",
+    "name": "Cleansed Vilebranch Icon",
+    "source": "wowsims"
+  },
+  "272393": {
+    "icon": "inv_belt_43a",
+    "name": "Magician's Cord",
+    "source": "wowsims"
+  },
+  "272395": {
+    "icon": "inv_belt_26",
+    "name": "Assassin's Waistguard",
+    "source": "wowsims"
+  },
+  "272396": {
+    "icon": "inv_belt_16",
+    "name": "Shifter's Belt",
+    "source": "wowsims"
+  },
+  "272397": {
+    "icon": "inv_belt_25",
+    "name": "Ranger's Belt",
+    "source": "wowsims"
+  },
+  "272403": {
+    "icon": "inv_belt_33",
+    "name": "Valiant's Waistguard",
+    "source": "wowsims"
+  },
+  "272406": {
+    "icon": "inv_jewelry_ring_24",
+    "name": "Channeler's Ring",
+    "source": "wowsims"
+  },
+  "272408": {
+    "icon": "inv_jewelry_ring_01",
+    "name": "Cutthroat's Signet",
+    "source": "wowsims"
+  },
+  "272411": {
+    "icon": "inv_misc_cape_05",
+    "name": "Arcanoweave Cloak",
+    "source": "wowsims"
+  },
+  "272414": {
+    "icon": "inv_misc_cape_10",
+    "name": "Howler's Furs",
+    "source": "wowsims"
+  },
+  "272427": {
+    "icon": "inv_relics_idolofferocity",
+    "name": "Howling Idol",
+    "source": "wowsims"
+  },
+  "272428": {
+    "icon": "talentspec_druid_feral_bear",
+    "name": "Enraged Idol",
+    "source": "wowsims"
+  },
+  "272429": {
+    "icon": "inv_elemental_primal_life",
+    "name": "Idol of Synthesis",
+    "source": "wowsims"
+  },
+  "272431": {
+    "icon": "ability_shaman_manatidetotem",
+    "name": "Tidal Totem",
+    "source": "wowsims"
+  },
+  "272432": {
+    "icon": "spell_shaman_stormtotem",
+    "name": "Totem of the Maelstrom",
+    "source": "wowsims"
+  },
+  "272433": {
+    "icon": "spell_fire_totemofwrath",
+    "name": "Burning Totem",
+    "source": "wowsims"
+  },
+  "272435": {
+    "icon": "inv_misc_book_04",
+    "name": "Libram of Law",
+    "source": "wowsims"
+  },
+  "272436": {
+    "icon": "inv_misc_book_11",
+    "name": "Libram of Economy",
+    "source": "wowsims"
+  },
+  "272437": {
+    "icon": "inv_engineering_90_lightningbox",
+    "name": "Adaptive Combat Assistant",
+    "source": "wowsims"
+  },
+  "272438": {
+    "icon": "inv_misc_blizzcon09_graphicscard",
+    "name": "Weakness Analyzer",
+    "source": "wowsims"
+  },
+  "272439": {
+    "icon": "inv_misc_enggizmos_36",
+    "name": "Serenity Field",
+    "source": "wowsims"
+  },
+  "272496": {
+    "icon": "inv_boots_05",
+    "name": "Premier Chain Boots",
+    "source": "wowsims"
+  },
+  "272596": {
+    "icon": "inv_weapon_shortblade_13",
+    "name": "Premier High Warlord's Razor",
+    "source": "wowsims"
+  },
+  "272604": {
+    "icon": "inv_sword_48",
+    "name": "Premier High Warlord's Greatsword",
+    "source": "wowsims"
+  },
+  "272640": {
+    "icon": "inv_shoulder_01",
+    "name": "Premier Chain Shoulders",
+    "source": "wowsims"
+  },
+  "275977": {
+    "icon": "inv_jewelry_ring_09",
+    "name": "Watcher's Signet of Brilliance",
+    "source": "wowsims"
+  },
+  "275980": {
+    "icon": "inv_jewelry_ring_10",
+    "name": "Watcher's Signet of Vigilance",
+    "source": "wowsims"
+  },
+  "275981": {
+    "icon": "inv_jewelry_ring_25",
+    "name": "Warden's Signet of Ferocity",
+    "source": "wowsims"
+  },
+  "275982": {
+    "icon": "inv_jewelry_ring_09",
+    "name": "Warden's Signet of Brilliance",
+    "source": "wowsims"
+  },
+  "275983": {
+    "icon": "inv_jewelry_ring_11",
+    "name": "Warden's Signet of Resolve",
+    "source": "wowsims"
+  },
+  "275984": {
+    "icon": "inv_jewelry_ring_10",
+    "name": "Warden's Signet of Vigilance",
+    "source": "wowsims"
+  },
+  "276786": {
+    "icon": "inv_sword_1h_raidbarrowc60_d_01",
+    "name": "Quel'Shalla, the Perfect Darkness",
+    "source": "wowsims"
+  },
+  "278204": {
+    "icon": "inv_belt_22",
+    "name": "Wildkeeper's Cord",
+    "source": "wowsims"
+  },
+  "278205": {
+    "icon": "inv_gauntlets_26",
+    "name": "Longwatch Handguards",
+    "source": "wowsims"
+  },
+  "278207": {
+    "icon": "inv_chest_plate11",
+    "name": "Ironoak Breastplate",
+    "source": "wowsims"
+  },
+  "278208": {
+    "icon": "spell_lifegivingseed",
+    "name": "Seed of Eternity",
+    "source": "wowsims"
+  },
+  "278209": {
+    "icon": "inv_hand_1h_raidhyjalc60_d_01",
+    "name": "Bandalar's Grasp",
+    "source": "wowsims"
+  },
+  "278210": {
+    "icon": "inv_bracer_07",
+    "name": "Moonwake Bands",
+    "source": "wowsims"
+  },
+  "278211": {
+    "icon": "inv_boots_05",
+    "name": "Grovewalker Treads",
+    "source": "wowsims"
+  },
+  "278212": {
+    "icon": "inv_shoulder_19",
+    "name": "Mantle of the Greatstag",
+    "source": "wowsims"
+  },
+  "278215": {
+    "icon": "inv_misc_cape_01",
+    "name": "Drape of the Black Thorn",
+    "source": "wowsims"
+  },
+  "278216": {
+    "icon": "inv_shield_1h_raidhyjalc60_d_01",
+    "name": "Bulwark of Lost Seasons",
+    "source": "wowsims"
+  },
+  "278217": {
+    "icon": "inv_axe_2h_raidhyjalc60_d_01",
+    "name": "Wyr'raendor, the Rotcleaver",
+    "source": "wowsims"
+  },
+  "278218": {
+    "icon": "inv_sword_1h_raidhyjalc60_d_01",
+    "name": "Rumination",
+    "source": "wowsims"
+  },
+  "278219": {
+    "icon": "inv_bow_1h_raidhyjalc60_d_01",
+    "name": "Featherstorm Longbow",
+    "source": "wowsims"
+  },
+  "278224": {
+    "icon": "inv_sword_1h_raidhyjalc60_d_01",
+    "name": "Yjn'raathma, Sword of the Still Wind",
+    "source": "wowsims"
+  },
+  "278226": {
+    "icon": "inv_wand_1h_raidhyjalc60_d_01",
+    "name": "Wand of Forgotten Wails",
+    "source": "wowsims"
+  },
+  "278228": {
+    "icon": "inv_polearm_2h_raidhyjalc60_d_01",
+    "name": "Halberd of Regret",
+    "source": "wowsims"
+  },
+  "278229": {
+    "icon": "inv_staff_2h_raidhyjalc60_d_01",
+    "name": "Soulrip Staff",
+    "source": "wowsims"
+  },
+  "278236": {
+    "icon": "inv_chest_cloth_42",
+    "name": "Robe of Withered Boughs",
+    "source": "wowsims"
+  },
+  "278237": {
+    "icon": "inv_misc_bandana_01",
+    "name": "Mask of Festering Madness",
+    "source": "wowsims"
+  },
+  "278239": {
+    "icon": "inv_gauntlets_28",
+    "name": "Grips of Fading Life",
+    "source": "wowsims"
+  },
+  "278247": {
+    "icon": "inv_helmet_06",
+    "name": "Hood of Twisted Renewal",
+    "source": "wowsims"
+  },
+  "278250": {
+    "icon": "inv_bracer_12",
+    "name": "Sporebloom Bracers",
+    "source": "wowsims"
+  },
+  "278251": {
+    "icon": "inv_chest_chain_04",
+    "name": "Blightbark Hauberk",
+    "source": "wowsims"
+  },
+  "278255": {
+    "icon": "inv_chest_plate06",
+    "name": "Echoesworn Brigandine",
+    "source": "wowsims"
+  },
+  "278257": {
+    "icon": "inv_bracer_06",
+    "name": "Spiritbound Wristguards",
+    "source": "wowsims"
+  },
+  "278260": {
+    "icon": "inv_throwingknife_04",
+    "name": "Wraithfang Knives",
+    "source": "wowsims"
+  },
+  "278263": {
+    "icon": "inv_shoulder_05",
+    "name": "Spritewing Mantle",
+    "source": "wowsims"
+  },
+  "278267": {
+    "icon": "inv_pants_plate_15",
+    "name": "Legguards of the Last Stand",
+    "source": "wowsims"
+  },
+  "278269": {
+    "icon": "inv_jewelry_ring_37",
+    "name": "Basaltus' Seal",
+    "source": "wowsims"
+  },
+  "278271": {
+    "icon": "inv_jewelry_necklace_01",
+    "name": "Seed of Unreason",
+    "source": "wowsims"
+  },
+  "278273": {
+    "icon": "inv_helmet_17",
+    "name": "Roostkeeper's Visage",
+    "source": "wowsims"
+  },
+  "278274": {
+    "icon": "inv_boots_cloth_07",
+    "name": "Summitrider Footpads",
+    "source": "wowsims"
+  },
+  "278275": {
+    "icon": "inv_chest_chain_05",
+    "name": "Cuirass of the Broken Oath",
+    "source": "wowsims"
+  },
+  "278277": {
+    "icon": "inv_gauntlets_28",
+    "name": "Huntmaster's Gauntlets",
+    "source": "wowsims"
+  },
+  "278278": {
+    "icon": "inv_misc_book_02",
+    "name": "Libram of the Wild Sky",
+    "source": "wowsims"
+  },
+  "278280": {
+    "icon": "inv_helmet_32",
+    "name": "Tempestwing Circlet",
+    "source": "wowsims"
+  },
+  "278294": {
+    "icon": "inv_pants_08",
+    "name": "Dusksong Dungarees",
+    "source": "wowsims"
+  },
+  "278295": {
+    "icon": "inv_belt_17",
+    "name": "Girdle of Soothing Winds",
+    "source": "wowsims"
+  },
+  "278296": {
+    "icon": "inv_chest_plate14",
+    "name": "Aerieguard Breastplate",
+    "source": "wowsims"
+  },
+  "278297": {
+    "icon": "inv_shoulder_26",
+    "name": "Thundercrest Pauldrons",
+    "source": "wowsims"
+  },
+  "278298": {
+    "icon": "inv_jewelry_necklace_22",
+    "name": "Skywarden Pendant",
+    "source": "wowsims"
+  },
+  "278300": {
+    "icon": "inv_bracer_08",
+    "name": "Astral Bindings",
+    "source": "wowsims"
+  },
+  "278301": {
+    "icon": "inv_boots_cloth_14",
+    "name": "Phasewalkers",
+    "source": "wowsims"
+  },
+  "278302": {
+    "icon": "inv_helmet_04",
+    "name": "Crown of the Crescent Hunt",
+    "source": "wowsims"
+  },
+  "278303": {
+    "icon": "inv_belt_plate_raidwarriorhyjalc60_d_01",
+    "name": "Shattering Star Girdle",
+    "source": "wowsims"
+  },
+  "278304": {
+    "icon": "ability_druid_eclipse",
+    "name": "Prism of Duality",
+    "source": "wowsims"
+  },
+  "278305": {
+    "icon": "inv_wand_1h_raidhyjalc60_d_01",
+    "name": "Wand of Pale Light",
+    "source": "wowsims"
+  },
+  "278306": {
+    "icon": "inv_boots_cloth_03",
+    "name": "Moonstep Slippers",
+    "source": "wowsims"
+  },
+  "278307": {
+    "icon": "inv_chest_cloth_14",
+    "name": "Starshaper Vestments",
+    "source": "wowsims"
+  },
+  "278311": {
+    "icon": "inv_jewelry_ring_34",
+    "name": "Ring of Last Light",
+    "source": "wowsims"
+  },
+  "278314": {
+    "icon": "inv_chest_chain_07",
+    "name": "Chain of the Dark Elder",
+    "source": "wowsims"
+  },
+  "278315": {
+    "icon": "inv_helmet_25",
+    "name": "Helm of the Unbreakable",
+    "source": "wowsims"
+  },
+  "278318": {
+    "icon": "inv_helmet_23",
+    "name": "Headdress of Enduring Faith",
+    "source": "wowsims"
+  },
+  "278320": {
+    "icon": "inv_belt_31",
+    "name": "Waistband of Ala'ro",
+    "source": "wowsims"
+  },
+  "278321": {
+    "icon": "inv_bracer_18",
+    "name": "Snowdrift Bindings",
+    "source": "wowsims"
+  },
+  "278323": {
+    "icon": "inv_jewelry_necklace_04",
+    "name": "Great Bear's Mark",
+    "source": "wowsims"
+  },
+  "278389": {
+    "icon": "inv_pants_07",
+    "name": "Wildweave Pants",
+    "source": "wowsims"
+  },
+  "278390": {
+    "icon": "inv_gauntlets_19",
+    "name": "Godhunter Grips",
+    "source": "wowsims"
+  },
+  "278392": {
+    "icon": "inv_belt_23",
+    "name": "Grovemender's Cinch",
+    "source": "wowsims"
+  },
+  "278395": {
+    "icon": "inv_jewelry_ring_41",
+    "name": "Band of the Bound Wyrm",
+    "source": "wowsims"
+  },
+  "278405": {
+    "icon": "spell_nature_crystalball",
+    "name": "Despair's End",
+    "source": "wowsims"
+  },
+  "278408": {
+    "icon": "inv_pants_cloth_06",
+    "name": "Chaps of Faded Reverie",
+    "source": "wowsims"
+  },
+  "278409": {
+    "icon": "inv_boots_07",
+    "name": "Ashleaf Treads",
+    "source": "wowsims"
+  },
+  "278410": {
+    "icon": "inv_shoulder_10",
+    "name": "Spaulders of the King's Hunt",
+    "source": "wowsims"
+  },
+  "278413": {
+    "icon": "inv_gauntlets_16",
+    "name": "Mirewoven Mitts",
+    "source": "wowsims"
+  },
+  "278414": {
+    "icon": "inv_pants_05",
+    "name": "Miststalker Leggings",
+    "source": "wowsims"
+  },
+  "278418": {
+    "icon": "inv_gauntlets_29",
+    "name": "Suffocating Gauntlets",
+    "source": "wowsims"
+  },
+  "278420": {
+    "icon": "inv_chest_cloth_39",
+    "name": "Robe of Unseen Whispers",
+    "source": "wowsims"
+  },
+  "278422": {
+    "icon": "inv_chest_plate07",
+    "name": "Gloomhide Chestguard",
+    "source": "wowsims"
+  },
+  "278424": {
+    "icon": "inv_belt_27",
+    "name": "Girdle of the Drowned",
+    "source": "wowsims"
+  },
+  "278426": {
+    "icon": "inv_jewelry_ring_08",
+    "name": "Gloomrunner's Ring",
+    "source": "wowsims"
+  },
+  "278429": {
+    "icon": "inv_chest_leather_06",
+    "name": "Dreambound Husk",
+    "source": "wowsims"
+  },
+  "278430": {
+    "icon": "inv_gauntlets_15",
+    "name": "Rothide Handguards",
+    "source": "wowsims"
+  },
+  "278432": {
+    "icon": "inv_helmet_13",
+    "name": "Helm of the Empty Vessel",
+    "source": "wowsims"
+  },
+  "278433": {
+    "icon": "inv_jewelry_ring_39",
+    "name": "Loop of Lingering Echoes",
+    "source": "wowsims"
+  },
+  "278436": {
+    "icon": "inv_pants_03",
+    "name": "Leggings of Borrowed Flesh",
+    "source": "wowsims"
+  },
+  "278441": {
+    "icon": "inv_shoulder_18",
+    "name": "Dreamless Sky Epaulets",
+    "source": "wowsims"
+  },
+  "278442": {
+    "icon": "inv_shoulder_01",
+    "name": "Sunken Spaulders",
+    "source": "wowsims"
+  },
+  "278443": {
+    "icon": "inv_pants_mail_06",
+    "name": "Leggings of Ancient Council",
+    "source": "wowsims"
+  },
+  "278444": {
+    "icon": "inv_boots_chain_03",
+    "name": "Boots of Emerald Lightning",
+    "source": "wowsims"
+  },
+  "278445": {
+    "icon": "inv_bracer_19",
+    "name": "Vambraces of Bound Spirit",
+    "source": "wowsims"
+  },
+  "278446": {
+    "icon": "inv_misc_cape_09",
+    "name": "Cloak of the Verdant Conclave",
+    "source": "wowsims"
+  },
+  "278447": {
+    "icon": "inv_sword_37",
+    "name": "Sacred Glade Talwar",
+    "source": "wowsims"
+  },
+  "278448": {
+    "icon": "inv_pants_cloth_02",
+    "name": "Lucid Slumber Leggings",
+    "source": "wowsims"
+  },
+  "278451": {
+    "icon": "inv_helmet_19",
+    "name": "Crown of Vigilance",
+    "source": "wowsims"
+  },
+  "278452": {
+    "icon": "inv_chest_plate12",
+    "name": "Warplate of Burden",
+    "source": "wowsims"
+  },
+  "278453": {
+    "icon": "inv_jewelry_necklace_04",
+    "name": "Whisperchain Amulet",
+    "source": "wowsims"
+  },
+  "278455": {
+    "icon": "inv_boots_cloth_05",
+    "name": "Footwraps of Serenity",
+    "source": "wowsims"
+  },
+  "278457": {
+    "icon": "inv_helmet_55",
+    "name": "Starsong Circlet",
+    "source": "wowsims"
+  },
+  "278459": {
+    "icon": "inv_boots_plate_06",
+    "name": "Direclaw Greaves",
+    "source": "wowsims"
+  },
+  "278460": {
+    "icon": "inv_relics_idolofrejuvenation",
+    "name": "Idol of the Wild Court",
+    "source": "wowsims"
+  },
+  "278461": {
+    "icon": "inv_weapon_shortblade_39",
+    "name": "Secare'alas, Edge of Shattering Skies",
+    "source": "wowsims"
+  },
+  "278463": {
+    "icon": "inv_boots_cloth_10",
+    "name": "Shriekstep Slippers",
+    "source": "wowsims"
+  },
+  "278464": {
+    "icon": "inv_gauntlets_21",
+    "name": "Gloves of Bitter Service",
+    "source": "wowsims"
+  },
+  "278474": {
+    "icon": "inv_pants_plate_03",
+    "name": "Legplates of Mourning",
+    "source": "wowsims"
+  },
+  "278475": {
+    "icon": "inv_jewelry_necklace_12",
+    "name": "Gorget of Remorse",
+    "source": "wowsims"
+  },
+  "278480": {
+    "icon": "inv_boots_cloth_02",
+    "name": "Foreststalker Treads",
+    "source": "wowsims"
+  },
+  "278481": {
+    "icon": "inv_misc_desecrated_mailshoulder",
+    "name": "Final Bloom Spaulders",
+    "source": "wowsims"
+  },
+  "278486": {
+    "icon": "inv_pants_plate_05",
+    "name": "Mortal King Legguards",
+    "source": "wowsims"
+  },
+  "278495": {
+    "icon": "inv_jewelry_amulet_02",
+    "name": "King's Covenant",
+    "source": "wowsims"
+  },
+  "278496": {
+    "icon": "inv_gauntlets_30",
+    "name": "Starbreaker Gauntlets",
+    "source": "wowsims"
+  },
+  "278498": {
+    "icon": "inv_jewelry_ring_31",
+    "name": "Astraea's Promise",
+    "source": "wowsims"
+  },
+  "278500": {
+    "icon": "inv_chest_plate10",
+    "name": "Convergence Plate",
+    "source": "wowsims"
+  },
+  "278501": {
+    "icon": "inv_boots_cloth_11",
+    "name": "Blackthorne Boots",
+    "source": "wowsims"
+  },
+  "278502": {
+    "icon": "inv_bracer_13",
+    "name": "Stillwind's Bindings",
+    "source": "wowsims"
+  },
+  "278505": {
+    "icon": "inv_bracer_11",
+    "name": "Shackles of Lost Sisters",
+    "source": "wowsims"
+  },
+  "278507": {
+    "icon": "inv_bracer_15",
+    "name": "Dream Prison Shackles",
+    "source": "wowsims"
+  },
+  "278508": {
+    "icon": "inv_gauntlets_23",
+    "name": "Last Seer's Handwraps",
+    "source": "wowsims"
+  },
+  "278509": {
+    "icon": "inv_chest_leather_02",
+    "name": "Vest of the Lightless Sky",
+    "source": "wowsims"
+  },
+  "278513": {
+    "icon": "inv_belt_33",
+    "name": "Belt of Fallen Kingdoms",
+    "source": "wowsims"
+  },
+  "278519": {
+    "icon": "inv_jewelry_ring_56",
+    "name": "Votive Ring",
+    "source": "wowsims"
+  },
+  "278520": {
+    "icon": "inv_pants_cloth_12",
+    "name": "Moonscribe Trousers",
+    "source": "wowsims"
+  },
+  "278522": {
+    "icon": "inv_boots_08",
+    "name": "Footpads of the Sisterhood",
+    "source": "wowsims"
+  },
+  "278537": {
+    "icon": "inv_gauntlets_31",
+    "name": "Great-Horn Gauntlets",
+    "source": "wowsims"
+  },
+  "278538": {
+    "icon": "inv_jewelry_necklace_11",
+    "name": "Oath of Elune",
+    "source": "wowsims"
+  },
   "278539": {
-    "name": "Astral Veil",
     "icon": "inv_cape_cloth_raidmagehyjalc60_d_01",
+    "name": "Astral Veil",
     "source": "Wowhead Forever PTR / Zephras"
+  },
+  "278541": {
+    "icon": "inv_chest_cloth_01",
+    "name": "Vest of Unshackled Beasts",
+    "source": "wowsims"
+  },
+  "278542": {
+    "icon": "inv_bracer_09",
+    "name": "Dreamsap Wristguards",
+    "source": "wowsims"
+  },
+  "278546": {
+    "icon": "inv_jewelry_necklace_16",
+    "name": "Shockseed Amulet",
+    "source": "wowsims"
+  },
+  "278548": {
+    "icon": "inv_belt_30",
+    "name": "Sash of the Broodmother",
+    "source": "wowsims"
+  },
+  "278549": {
+    "icon": "inv_bracer_14",
+    "name": "Bracers of Royal Authority",
+    "source": "wowsims"
+  },
+  "278556": {
+    "icon": "inv_boots_cloth_13",
+    "name": "Sayaadstep Sandals",
+    "source": "wowsims"
+  },
+  "278608": {
+    "icon": "inv_chest_leather_05",
+    "name": "Demonhide Harness",
+    "source": "wowsims"
+  },
+  "278613": {
+    "icon": "inv_shoulder_20",
+    "name": "Pit Lord Pauldrons",
+    "source": "wowsims"
+  },
+  "278615": {
+    "icon": "inv_helmet_27",
+    "name": "Crown of the Hollow Queen",
+    "source": "wowsims"
+  },
+  "278616": {
+    "icon": "inv_belt_03",
+    "name": "Winterhide Cinch",
+    "source": "wowsims"
+  },
+  "278659": {
+    "icon": "inv_belt_07",
+    "name": "Webwoven Sash",
+    "source": "wowsims"
+  },
+  "278660": {
+    "icon": "inv_shoulder_07",
+    "name": "Twin Fang Mantle",
+    "source": "wowsims"
+  },
+  "278663": {
+    "icon": "inv_pants_leather_21",
+    "name": "Cabochon-Stitched Leggings",
+    "source": "wowsims"
+  },
+  "278671": {
+    "icon": "inv_staff_04",
+    "name": "Parallax",
+    "source": "wowsims"
+  },
+  "278685": {
+    "icon": "inv_bracer_17",
+    "name": "Armplates of Dominion",
+    "source": "wowsims"
+  },
+  "278913": {
+    "icon": "inv_misc_organ_01",
+    "name": "Umbrinoth's Heart",
+    "source": "wowsims"
+  },
+  "278915": {
+    "icon": "inv_shoulder_27",
+    "name": "Pauldrons of Shattered Summits",
+    "source": "wowsims"
+  },
+  "278916": {
+    "icon": "inv_belt_28",
+    "name": "Waistguard of Hidden Splendor",
+    "source": "wowsims"
+  },
+  "278917": {
+    "icon": "inv_cape_cloth_raidpriesthyjalc60_d_01",
+    "name": "Drape of the Black March",
+    "source": "wowsims"
+  },
+  "278919": {
+    "icon": "inv_boots_chain_05",
+    "name": "Pulsewalker Boots",
+    "source": "wowsims"
+  },
+  "278920": {
+    "icon": "inv_pants_04",
+    "name": "Talusguard Legplates",
+    "source": "wowsims"
+  },
+  "278921": {
+    "icon": "inv_jewelry_ring_09",
+    "name": "Ring of Violet Diamonds",
+    "source": "wowsims"
+  },
+  "278922": {
+    "icon": "inv_shoulder_09",
+    "name": "Legion Commander Mantle",
+    "source": "wowsims"
+  },
+  "278923": {
+    "icon": "inv_gauntlets_24",
+    "name": "Grips of Tortured Worlds",
+    "source": "wowsims"
+  },
+  "278924": {
+    "icon": "inv_gauntlets_08",
+    "name": "Mooncrusher Handguards",
+    "source": "wowsims"
+  },
+  "278925": {
+    "icon": "inv_shoulder_71",
+    "name": "Skullforged Pauldrons",
+    "source": "wowsims"
+  },
+  "278926": {
+    "icon": "inv_belt_01",
+    "name": "Fallen World Girdle",
+    "source": "wowsims"
+  },
+  "278928": {
+    "icon": "inv_bracer_12",
+    "name": "Manaflow Bracers",
+    "source": "wowsims"
+  },
+  "278930": {
+    "icon": "inv_boots_cloth_12",
+    "name": "Stillwater Striders",
+    "source": "wowsims"
+  },
+  "278932": {
+    "icon": "inv_pants_plate_10",
+    "name": "Undertow Legplates",
+    "source": "wowsims"
+  },
+  "278933": {
+    "icon": "inv_jewelry_necklace_29",
+    "name": "Riptide Pendant",
+    "source": "wowsims"
+  },
+  "278934": {
+    "icon": "inv_pants_13",
+    "name": "Dreadspun Legwraps",
+    "source": "wowsims"
+  },
+  "278936": {
+    "icon": "inv_misc_bandana_03",
+    "name": "Mask of the Dreadmother",
+    "source": "wowsims"
+  },
+  "278938": {
+    "icon": "inv_gauntlets_10",
+    "name": "Venomclasp Gauntlets",
+    "source": "wowsims"
+  },
+  "278939": {
+    "icon": "spell_nature_web",
+    "name": "The Hanging Thread",
+    "source": "wowsims"
+  },
+  "278940": {
+    "icon": "inv_helmet_08",
+    "name": "Circlet of Preserved Moments",
+    "source": "wowsims"
+  },
+  "278941": {
+    "icon": "inv_gauntlets_14",
+    "name": "Songwood Grasps",
+    "source": "wowsims"
+  },
+  "278945": {
+    "icon": "inv_jewelry_ring_21",
+    "name": "The Uncertain Circle",
+    "source": "wowsims"
+  },
+  "278946": {
+    "icon": "inv_shoulder_03",
+    "name": "Deepburn Mantle",
+    "source": "wowsims"
+  },
+  "278947": {
+    "icon": "inv_gauntlets_07",
+    "name": "Hands of the Ancestors",
+    "source": "wowsims"
+  },
+  "278948": {
+    "icon": "inv_bracer_01",
+    "name": "Destructive Bindings",
+    "source": "wowsims"
+  },
+  "278951": {
+    "icon": "inv_belt_16",
+    "name": "Darklash Girdle",
+    "source": "wowsims"
+  },
+  "278958": {
+    "icon": "inv_pants_14",
+    "name": "Greatbear Legguards",
+    "source": "wowsims"
+  },
+  "278959": {
+    "icon": "inv_shoulder_11",
+    "name": "Skyhowl Spaulder",
+    "source": "wowsims"
+  },
+  "278961": {
+    "icon": "inv_boots_plate_04",
+    "name": "Earthshaker Sabatons",
+    "source": "wowsims"
+  },
+  "278964": {
+    "icon": "inv_chest_cloth_17",
+    "name": "Darlissa's Embrace",
+    "source": "wowsims"
+  },
+  "278965": {
+    "icon": "inv_belt_25",
+    "name": "Lover's Guile",
+    "source": "wowsims"
+  },
+  "278966": {
+    "icon": "inv_boots_03",
+    "name": "Footpads of Secret Trysts",
+    "source": "wowsims"
+  },
+  "278967": {
+    "icon": "inv_pants_mail_08",
+    "name": "Kilt of Eternal Devotion",
+    "source": "wowsims"
+  },
+  "278968": {
+    "icon": "inv_shoulder_31",
+    "name": "Mantle of Desire",
+    "source": "wowsims"
+  },
+  "278969": {
+    "icon": "inv_relics_idolofferocity",
+    "name": "Idol of Primal Attraction",
+    "source": "wowsims"
+  },
+  "278971": {
+    "icon": "inv_gauntlets_20",
+    "name": "Gloves of Distant Self",
+    "source": "wowsims"
+  },
+  "278972": {
+    "icon": "inv_helmet_24",
+    "name": "Hood of Fractured Halls",
+    "source": "wowsims"
+  },
+  "278975": {
+    "icon": "inv_misc_pocketwatch_02",
+    "name": "Inverted Stopwatch",
+    "source": "wowsims"
+  },
+  "278976": {
+    "icon": "inv_boots_cloth_01",
+    "name": "Footpads of Final Judgment",
+    "source": "wowsims"
+  },
+  "278978": {
+    "icon": "inv_bracer_10",
+    "name": "Bracers of Unending Watch",
+    "source": "wowsims"
+  },
+  "278979": {
+    "icon": "inv_chest_plate16",
+    "name": "Warden's Resolve",
+    "source": "wowsims"
+  },
+  "278981": {
+    "icon": "inv_jewelry_ring_16",
+    "name": "Signet of Darkhallow",
+    "source": "wowsims"
+  },
+  "278986": {
+    "icon": "inv_belt_29",
+    "name": "Defiance Waistcord",
+    "source": "wowsims"
+  },
+  "278987": {
+    "icon": "inv_shoulder_16",
+    "name": "Doomwarden Spaulders",
+    "source": "wowsims"
+  },
+  "278989": {
+    "icon": "inv_belt_39",
+    "name": "Worldbreaker Belt",
+    "source": "wowsims"
+  },
+  "278990": {
+    "icon": "inv_misc_horn_05",
+    "name": "Left Tusk of Umbrinoth",
+    "source": "wowsims"
+  },
+  "279246": {
+    "icon": "inv_torch_lit",
+    "name": "Torch of Light",
+    "source": "wowsims"
+  },
+  "279248": {
+    "icon": "inv_misc_book_13",
+    "name": "Libram of Infusion",
+    "source": "wowsims"
+  },
+  "279249": {
+    "icon": "inv_ability_totemicshaman_surgingtotem",
+    "name": "Totem of Urgency",
+    "source": "wowsims"
+  },
+  "279250": {
+    "icon": "ability_druid_nourish",
+    "name": "Idol of Swiftness",
+    "source": "wowsims"
+  },
+  "279251": {
+    "icon": "inv_misc_idol_04",
+    "name": "Idol of the Ursine Twins",
+    "source": "wowsims"
+  },
+  "279253": {
+    "icon": "inv_misc_bandana_03",
+    "name": "Outlaw's Collar",
+    "source": "wowsims"
+  },
+  "279261": {
+    "icon": "inv_mace_1h_raidhyjalc60_d_01",
+    "name": "Greenhammer",
+    "source": "wowsims"
+  },
+  "279262": {
+    "icon": "inv_shield_1h_raidhyjalc60_d_01",
+    "name": "Evergreen Shield",
+    "source": "wowsims"
+  },
+  "279263": {
+    "icon": "inv_boots_plate_02",
+    "name": "Depleted Thorium Sabatons",
+    "source": "wowsims"
+  },
+  "279265": {
+    "icon": "inv_pants_plate_15",
+    "name": "Azerothium Legplates",
+    "source": "wowsims"
+  },
+  "279273": {
+    "icon": "inv_weapon_rifle_05",
+    "name": "Hyper Deluxe Sniper Rifle Mk XVII",
+    "source": "wowsims"
+  },
+  "279482": {
+    "icon": "inv_shoulder_04",
+    "name": "Mantle of Malignant Ascension",
+    "source": "wowsims"
+  },
+  "279484": {
+    "icon": "inv_helmet_38",
+    "name": "Shawl of the Seventh Vision",
+    "source": "wowsims"
+  },
+  "279486": {
+    "icon": "inv_chest_plate13",
+    "name": "Dynastic Breastplate",
+    "source": "wowsims"
+  },
+  "279487": {
+    "icon": "inv_shoulder_02",
+    "name": "Shoulders of the First Priestess",
+    "source": "wowsims"
+  },
+  "279489": {
+    "icon": "inv_belt_15",
+    "name": "Starcaller Cord",
+    "source": "wowsims"
+  },
+  "279490": {
+    "icon": "inv_helmet_03",
+    "name": "Vanguard Greathelm",
+    "source": "wowsims"
+  },
+  "279491": {
+    "icon": "inv_belt_10",
+    "name": "Stagspeaker Sash",
+    "source": "wowsims"
+  },
+  "279494": {
+    "icon": "inv_bracer_04",
+    "name": "Vambraces of Echoing Stone",
+    "source": "wowsims"
+  },
+  "279495": {
+    "icon": "inv_pants_cloth_18",
+    "name": "Leggings of Overwhelming Power",
+    "source": "wowsims"
+  },
+  "279496": {
+    "icon": "inv_boots_plate_02",
+    "name": "Broodweaver's Sabatons",
+    "source": "wowsims"
+  },
+  "279497": {
+    "icon": "inv_belt_24",
+    "name": "Warbelt of the Wildlord",
+    "source": "wowsims"
+  },
+  "279498": {
+    "icon": "inv_jewelry_necklace_05",
+    "name": "Locket of Forbidden Love",
+    "source": "wowsims"
+  },
+  "279499": {
+    "icon": "inv_jewelry_ring_10",
+    "name": "Paradox Band",
+    "source": "wowsims"
+  },
+  "279503": {
+    "icon": "inv_gauntlets_13",
+    "name": "Talons of the Iron Raven",
+    "source": "wowsims"
+  },
+  "279517": {
+    "icon": "inv_belt_14",
+    "name": "Frost Giant Belt",
+    "source": "wowsims"
+  },
+  "279518": {
+    "icon": "inv_jewelry_ring_64",
+    "name": "Nordrassil's Ward",
+    "source": "wowsims"
+  },
+  "280065": {
+    "icon": "inv_misc_bone_01",
+    "name": "Behemoth Bones",
+    "source": "wowsims"
+  },
+  "280205": {
+    "icon": "inv_misc_cape_03",
+    "name": "Cloak of Wild Majesty",
+    "source": "wowsims"
+  },
+  "280207": {
+    "icon": "spell_fire_enchantweapon",
+    "name": "Amalgamation Splitter",
+    "source": "wowsims"
+  },
+  "280209": {
+    "icon": "inv_gauntlets_25",
+    "name": "Gloves of Stolen Divinity",
+    "source": "wowsims"
+  },
+  "280210": {
+    "icon": "inv_chest_leather_08",
+    "name": "Ritualforged Breastplate",
+    "source": "wowsims"
+  },
+  "280212": {
+    "icon": "inv_jewelry_ring_ahnqiraj_05",
+    "name": "Band of Fallen Ambition",
+    "source": "wowsims"
+  },
+  "280213": {
+    "icon": "inv_jewelry_ring_45",
+    "name": "Darkened Apotheosis Signet",
+    "source": "wowsims"
+  },
+  "647": {
+    "icon": "inv_sword_19",
+    "name": "Destiny",
+    "source": "wowsims"
+  },
+  "6622": {
+    "icon": "inv_sword_39",
+    "name": "Sword of Zeal",
+    "source": "wowsims"
+  },
+  "812": {
+    "icon": "inv_staff_29",
+    "name": "Glowing Brightwood Staff",
+    "source": "wowsims"
+  },
+  "871": {
+    "icon": "inv_axe_17",
+    "name": "Flurry Axe",
+    "source": "wowsims"
+  },
+  "940": {
+    "icon": "inv_chest_cloth_26",
+    "name": "Robes of Insight",
+    "source": "wowsims"
+  },
+  "944": {
+    "icon": "inv_staff_07",
+    "name": "Elemental Mage Staff",
+    "source": "wowsims"
   }
 }
