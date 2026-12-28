@@ -2009,11 +2009,7 @@ function closeMatrixItemDrawer(){
 function openMatrixItem(item, trigger=null){
   showMatrixItemDrawer(item,true,trigger);
 }
-window.addEventListener('popstate',event=>{
-  const item=event.state&&event.state.matrixItemDrawer;
-  if(item)showMatrixItemDrawer(item,false);
-  else hideMatrixItemDrawer();
-});
+
 
 const MATRIX_SLOT_ORDER=['Kopf','Hals','Schulter','Rücken','Brust','Handgelenke','Hände','Taille','Beine','Füße','Finger','Schmuckstück','Waffenhand','Nebenhand','Distanz','Munition','Köcher'];
 const MATRIX_CLASS_ENGLISH={
@@ -6122,7 +6118,19 @@ function dashboardRender(){
 }
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
 $('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
-function setView(id){
+function navigationViewFromUrl(){
+ const id=new URL(location.href).searchParams.get('view');
+ return document.querySelectorAll('.tab[data-view]').length&&Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id)?id:'itemView';
+}
+function setView(id,recordHistory=true){
+ if(!Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id))return;
+ const previous=document.querySelector('.tab.active')?.dataset.view;
+ if(recordHistory&&previous!==id){
+  const url=new URL(location.href);url.searchParams.set('view',id);url.hash='';
+  history.pushState({view:id},'',url);
+  hideMatrixItemDrawer();
+ }
+
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
@@ -6396,6 +6404,19 @@ async function loadLatestData(){
   }catch(err){syncStatus('Live-Daten nicht erreichbar · Fallback-Daten aktiv','warn');console.warn('WoW Forever data refresh failed:',err);}
 }
 loadLatestData();
+const initialNavigationView=location.hash.startsWith('#matrix-item=')?'matrixView':navigationViewFromUrl();
+const initialNavigationState={view:initialNavigationView};
+history.replaceState(initialNavigationState,'',location.href);
+setView(initialNavigationView,false);
+if(location.hash.startsWith('#matrix-item=')){
+ try{showMatrixItemDrawer(decodeURIComponent(location.hash.slice(13)),false);}catch{}
+}
+window.addEventListener('popstate',event=>{
+ const id=event.state?.view||navigationViewFromUrl();
+ if(document.querySelector('.tab.active')?.dataset.view!==id)setView(id,false);
+ const item=event.state?.matrixItemDrawer;
+ if(item)showMatrixItemDrawer(item,false);else hideMatrixItemDrawer();
+});
 if(['http:','https:'].includes(location.protocol)) setInterval(loadLatestData, 60*60*1000);
 </script>
 </body>
