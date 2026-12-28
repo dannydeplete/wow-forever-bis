@@ -964,9 +964,19 @@ body.matrix-item-dialog-open{overflow:hidden}
 .matrix-rarity-chip.quality-q6{--matrix-rarity-color:#e6cc80}
 .matrix-rarity-chip.quality-q7{--matrix-rarity-color:#00ccff}
 .matrix{table-layout:fixed;width:max-content;min-width:0}
-/* Move the real two-row header within the horizontal scrollport, above sticky item cells. */
-.matrix thead{position:relative;z-index:6;transform:translateY(var(--matrix-header-offset,0px))}
-.matrix thead th{top:auto}
+/* Native viewport-sticky header outside the body's horizontal scrollport.
+   Both grid items share the same origin; the semantic body header reserves its exact space. */
+.matrix-table-region{display:grid;grid-template-columns:minmax(0,1fr)}
+.matrix-table-region>.tablewrap{grid-area:1/1;min-width:0}
+.matrix-header-scroll{
+  position:sticky;top:calc(var(--tabs-sticky-height) + var(--matrix-tools-sticky-height,75px) - 2px);
+  align-self:start;z-index:80;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;border-bottom:0;border-radius:0
+}
+.matrix-header-scroll::-webkit-scrollbar{display:none}
+.matrix-header-scroll .matrix thead th{top:auto}
+.matrix-table-region.has-sticky-header #matrixTable thead{opacity:0;pointer-events:none}
+.matrix-table-region.has-sticky-header #matrixTable thead th{top:auto}
 .matrix .matrix-col-item{width:280px}
 .matrix .matrix-col-type{width:116px}
 .matrix .matrix-col-spec{width:54px}
@@ -1193,7 +1203,10 @@ body.matrix-item-dialog-open{overflow:hidden}
     </div>
    </section>
    <div class="countnote" id="matrixCount"></div>
-   <div class="tablewrap"><table class="matrix" id="matrixTable"></table></div>
+   <div class="matrix-table-region" id="matrixTableRegion">
+     <div class="tablewrap matrix-header-scroll" id="matrixHeaderScroll" hidden><table class="matrix" id="matrixHeaderTable" aria-label="Loot-Matrix Spaltensortierung"></table></div>
+     <div class="tablewrap" id="matrixBodyScroll"><table class="matrix" id="matrixTable"></table></div>
+    </div>
   </div>
  </div>
 </section>
@@ -2814,26 +2827,37 @@ function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null
   const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span>${r.source?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">BiS-Quelle ↗</a>':''}</div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
   wrap.innerHTML=hero+`<div class="results-top"><h3>BiS-Position nach Spezialisierung</h3><span class="smallmuted">Nicht aufgeführte Specs: kein Eintrag in den Top 3</span></div><div class="results-grid">${cards}</div>`;
 }
-// The horizontal table scrollport prevents native viewport-sticky headers.
-// Keep the original thead (including its sticky first cell and sorting controls)
-// and move it only as far as the table's remaining height allows.
-let matrixHeaderFrame=0;
-function updateMatrixStickyHeader(){
-  matrixHeaderFrame=0;
-  const table=$('matrixTable');
-  const header=table.tHead;
-  if(!header||!table.getClientRects().length)return;
-  const tableRect=table.getBoundingClientRect();
-  const toolbarBottom=$('matrixStickyTools').getBoundingClientRect().bottom;
-  const maxOffset=Math.max(0,tableRect.height-header.getBoundingClientRect().height);
-  const offset=Math.max(0,Math.min(toolbarBottom-tableRect.top-1,maxOffset));
-  const value=offset+'px';
-  if(header.style.getPropertyValue('--matrix-header-offset')!==value){
-    header.style.setProperty('--matrix-header-offset',value);
-  }
+// CSS owns vertical stickiness. Only horizontal scrolling is synchronized.
+function syncMatrixHorizontalScroll(source,target){
+  if(target.scrollLeft!==source.scrollLeft)target.scrollLeft=source.scrollLeft;
 }
-function scheduleMatrixStickyHeader(){
-  if(!matrixHeaderFrame)matrixHeaderFrame=requestAnimationFrame(updateMatrixStickyHeader);
+function updateMatrixToolbarHeight(){
+  const height=$('matrixStickyTools').getBoundingClientRect().height;
+  if(height>0)document.documentElement.style.setProperty('--matrix-tools-sticky-height',height+'px');
+}
+function renderMatrixStickyHeader(){
+  const body=$('matrixTable');
+  const header=$('matrixHeaderTable');
+  const viewport=$('matrixHeaderScroll');
+  header.innerHTML=body.querySelector('colgroup').outerHTML+body.tHead.outerHTML;
+  header.style.width=body.style.width;
+  // The actual data table keeps its semantic column headings, without duplicate interactive controls.
+  body.tHead.querySelectorAll('button').forEach(button=>{
+    const label=document.createElement('span');
+    label.className=button.className;
+    label.innerHTML=button.innerHTML;
+    button.replaceWith(label);
+  });
+  header.querySelectorAll('[data-matrix-sort-column]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort(button.dataset.matrixSortColumn);
+  }));
+  header.querySelectorAll('[data-matrix-sort-spec]').forEach(button=>button.addEventListener('click',()=>{
+    matrixSetColumnSort('spec',button.dataset.matrixSortSpec);
+  }));
+  viewport.hidden=false;
+  $('matrixTableRegion').classList.add('has-sticky-header');
+  updateMatrixToolbarHeight();
+  syncMatrixHorizontalScroll($('matrixBodyScroll'),viewport);
 }
 function renderMatrix(){
   const q=$('matrixSearch').value.trim().toLocaleLowerCase();
@@ -2951,14 +2975,8 @@ function renderMatrix(){
   h+='</tbody>';
   $('matrixTable').innerHTML=h;
   $('matrixTable').style.width=(itemColumnWidth+typeColumnWidth+shownSpecs.length*specColumnWidth)+'px';
-  $('matrixTable').querySelectorAll('[data-matrix-sort-column]').forEach(button=>button.addEventListener('click',()=>{
-    matrixSetColumnSort(button.dataset.matrixSortColumn);
-  }));
-  $('matrixTable').querySelectorAll('[data-matrix-sort-spec]').forEach(button=>button.addEventListener('click',()=>{
-    matrixSetColumnSort('spec',button.dataset.matrixSortSpec);
-  }));
+  renderMatrixStickyHeader();
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
-  scheduleMatrixStickyHeader();
 }
 function renderSpec(){
   const spec=$('specSelect').value;
@@ -4394,14 +4412,12 @@ function updateStickyTabsHeight(){
 updateStickyTabsHeight();
 window.addEventListener('resize',updateStickyTabsHeight);
 if(typeof ResizeObserver==='function')new ResizeObserver(updateStickyTabsHeight).observe(primaryTabs);
-window.addEventListener('scroll',scheduleMatrixStickyHeader,{passive:true});
-window.addEventListener('resize',scheduleMatrixStickyHeader);
-if(typeof ResizeObserver==='function'){
-  const matrixHeaderObserver=new ResizeObserver(scheduleMatrixStickyHeader);
-  [primaryTabs,$('matrixStickyTools'),$('matrixTable'),$('matrixView'),
-    $('matrixPresetPanel'),$('matrixFilterPanel'),$('matrixCount')]
-    .forEach(element=>matrixHeaderObserver.observe(element));
-}
+const matrixBodyScroll=$('matrixBodyScroll');
+const matrixHeaderScroll=$('matrixHeaderScroll');
+matrixBodyScroll.addEventListener('scroll',()=>syncMatrixHorizontalScroll(matrixBodyScroll,matrixHeaderScroll),{passive:true});
+matrixHeaderScroll.addEventListener('scroll',()=>syncMatrixHorizontalScroll(matrixHeaderScroll,matrixBodyScroll),{passive:true});
+window.addEventListener('resize',updateMatrixToolbarHeight);
+if(typeof ResizeObserver==='function')new ResizeObserver(updateMatrixToolbarHeight).observe($('matrixStickyTools'));
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   if(t.classList.contains('active'))return;
   const wasSticky=primaryTabs.getBoundingClientRect().top<=1;
