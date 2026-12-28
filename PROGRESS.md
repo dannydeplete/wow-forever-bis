@@ -4,11 +4,11 @@ Stand: 28.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 1: Konto- und Cloud-Synchronisierung absichern.
-- Die Website läuft bereits; die vorhandene Oberfläche und produktive Nutzerdaten werden nicht ersetzt.
-- Nächster Schritt: isolierte Zwei-Konten-/Zwei-Geräte-Tests mit eigenen Testdaten (inkl. Cloud-Schreibschutz, Login und Recovery), anschließend eine verlustfreie Zusammenführung unterschiedlicher Datenstände.
+- Nächster Schritt: Browser-Abnahme mit zwei isolierten Testkonten bzw. Geräten inklusive Login, E-Mail-Bestätigung und Recovery; anschließend gemeinsame Basisversion für sichere Cloud-Konfliktzusammenführung.
+- Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten verändert.
 
 ## Fortschritt je Phase
-- Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionskonflikte, Backup/Export und Altimport implementiert; Live-Abnahme offen.
+- Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionskonflikte, Backup/Export und konfliktfreier Altimport vorhanden; Datenbank-Integrationstest bestanden, Browser-Abnahme offen.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; serverseitiger Admin-Audit offen.
 - Phase 3 · Geplant: Raid-Management mit HR/SR.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
@@ -16,23 +16,23 @@ Stand: 28.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
-- Repository-Bestand, Auth-/Cloud-Code und SQL-Migrationsdateien geprüft.
-- ROADMAP.md und PROGRESS.md als zentrale Dokumentation eingerichtet.
-- Mobile öffentliche Statusseite wird bei jedem Pages-Build direkt aus PROGRESS.md generiert.
-- Drei lokale Regressionstests für Konfliktentscheidung und Payload-Validierung bestanden; Statusgenerierung und HTML-Escaping geprüft. Keine Änderung an produktiven Auth-/Cloud-Abläufen.
+- Transaktionaler Integrationstest mit zwei synthetischen Konten auf der bestehenden Supabase-Datenbank bestanden. Eigener Schreib-/Lesezugriff, Fremdzugriff, Selbstbeförderung, anonyme Claims, ungültige Payload, Client-Löschung und veraltete Versionsfilter geprüft.
+- Testfixtures wurden in einer Subtransaktion vollständig zurückgerollt und ihr Nichtvorhandensein geprüft. Keine echten Konten verändert. Wiederholbarer SQL-Test: tests/account-rls.integration.sql.
+- Altimport kann jetzt ergänzen: unterschiedliche IDs bei persönlichen BiS-Listen, Gear-Profilen, Matrixansichten und Charakteren sowie bisher fehlende Datenbereiche. Identische Datensätze werden nicht dupliziert.
+- Abweichende Versionen desselben Datensatzes oder undurchsichtige Einstellungen stoppen den gesamten Import; keine automatische Konfliktentscheidung. Bestehende und alte Daten bleiben erhalten.
+- Zusätzliche Prüfung nach dem asynchronen Backup verhindert erkannte Schreibkonflikte durch zwischenzeitlich geänderte lokale Daten. Bestätigung und Backup vor Import; erneutes Laden wie bisher.
+- Elf lokale Node-Regressionstests sowie Syntaxprüfung des vollständigen Inline-JavaScripts bestanden.
 
 ## Tests und offene Risiken
-- Produktive RLS-Metadaten beider Kontotabellen geprüft: RLS aktiv; Zugriff auf eigene Zeile begrenzt; anonyme Auth-Claims ausgeschlossen. Gäste haben keine Leserechte, normale Nutzer keine INSERT-/UPDATE-Rechte auf admin_roles und keine DELETE-Rechte auf Snapshots.
-- Lesender Negativtest mit synthetischem authentifiziertem Claim: keine fremden Rollen oder Snapshots sichtbar. Rollen existieren, Cloud-Snapshots noch nicht; positiver und konfliktbehafteter Schreibtest mit isolierten Testdaten steht aus. Keine produktiven Daten verändert.
-- Konfliktauflösung ist derzeit eine bewusst bestätigte Auswahl zwischen lokalem und Cloud-Stand, keine feldweise Zusammenführung.
-- Altimport in bereits gefülltes Konto ist nicht vorgesehen; alte Daten bleiben unangetastet.
-- Live-Tests von Login, E-Mail-Bestätigung, Recovery, Admin-Autorisierung und geräteübergreifendem Verhalten stehen aus.
-- README.md beschreibt teilweise noch ältere lokale Speicher- und Datenstände; bei der nächsten funktionalen Änderung aktualisieren.
+- RLS aktiv; Gäste haben keine Leserechte, normale Nutzer keine INSERT-/UPDATE-Rechte auf admin_roles und keine DELETE-Rechte auf Snapshots.
+- Der Versionsschutz ist ein clientseitiger Vergleichsfilter beim Update; der Datenbanktest belegt dessen Wirkung bei konkurrierenden Revisionen, nicht einen serverseitig erzwungenen CAS für beliebige direkte API-Clients.
+- Aktuell keine feldweise Cloud-Konfliktzusammenführung. Altimport blockiert bewusst auch bei unterschiedlichen, nicht einzeln auflösbaren Einstellungen; keine automatische Wiederherstellung gelöschter Datensätze.
+- Lokaler Speicher und IndexedDB bilden keine gemeinsame atomare Transaktion; Backups und erneute Zustandsprüfung reduzieren Risiken, decken aber nicht jede Multi-Tab-Rennbedingung ab.
+- Datenbanktests verwenden synthetische Claims, keine echten Login-Sessions oder E-Mails. Live-Tests von Login, E-Mail-Bestätigung, Recovery, zwei Browsern und Admin-UI bleiben offen.
+- Für diesen Arbeitslauf werden keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
 - b924276e6ba1a0ff96504aa61f729191dda387de · FORGE-Dokumentation, Statusseite und Cloud-Regressionstests; beide Actions erfolgreich.
+- 12f6c5a257908b44ad174f96cfd7f3c8f31a020e · erster RLS-Audit als Dokumentationsnachtrag.
 - e5a9c8fff8adb4e451e751cf92e50da1972bd5e1 · Cloud-Snapshot-Abgleich mit Versionsschutz.
-- 609c77408b994a1d36228aaa7060324f0a32b135 · Admin-Rollenprüfung.
-- 51486fe69525cbd6754d0d1fd73c613da6b45db1 · Anmeldung und Gastnavigation.
-- GitHub Actions meldete für e5a9c8f erfolgreiche Pages-Veröffentlichung und erfolgreichen Armory-/Character-Test.
-- Pages-Deployment 52332448534 erfolgreich; Armory-/Character-Test 52332448500 erfolgreich. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen (kein zusätzlicher Build erzwungen).
+- Neuer Arbeitslauf: Veröffentlichung über GitHub Actions nach Commit prüfen.

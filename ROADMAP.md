@@ -7,8 +7,10 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Owner/Admin/User-Rollenabfrage und Admin-Navigationsschutz
 - [x] Kontogebundener lokaler Speicher und Cloud-Snapshot-Abgleich mit Versionsprüfung, Backups und Export
 - [x] Bewusster Import alter Browserdaten bei leerem Konto
-- [ ] Zwei-Konten-/Zwei-Geräte-Abnahme inkl. E-Mail-Bestätigung, Passwort-Recovery und RLS-Negativtests
-- [ ] Sichere Zusammenführung unterschiedlicher Datenstände und Import in nichtleere Konten
+- [x] Transaktionaler RLS- und Versionsschutz-Test mit zwei synthetischen Konten (Rollback bestätigt)
+- [ ] Zwei-Geräte-/Browser-Abnahme inkl. E-Mail-Bestätigung und Passwort-Recovery
+- [x] Verlustfreier, ausdrücklich bestätigter Altimport in nichtleere Konten bei konfliktfreien Datensätzen
+- [ ] Cloud-Konfliktzusammenführung mit gemeinsamem Basisstand und einzelner Konfliktauflösung
 - [ ] Persönliche Profile, Main-/Twink-Zuordnung
 - [ ] Discord/Battle.net-Verknüpfung auf technische Machbarkeit und Kostenfreiheit prüfen
 

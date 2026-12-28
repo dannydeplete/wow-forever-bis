@@ -2026,6 +2026,9 @@ async function cloudReplaceLocal(next,previous){
  cloudValidate(next);
  // The backup is written successfully before either local store is touched.
  await cloudBackup('local-before-replace',previous);
+ // Recheck after the asynchronous backup, before changing either local store.
+ if(await cloudHash(await cloudSnapshot())!==await cloudHash(previous))throw new Error('Lokale Daten wurden während der Sicherung geändert. Bitte erneut versuchen.');
+ if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
  const currentKeys=Object.keys(previous.storage);
  try{
   for(const key of currentKeys)if(!Object.hasOwn(next.storage,key))localStorage.removeItem(cloudPrefix+key);
@@ -2101,17 +2104,62 @@ function cloudChanged(key){
  if(!accountUser||accountReloading||!cloudAppReady||(key&&!cloudAllowed(key))||!cloudMeta()||cloudConflict)return;
  if(cloudBusy){cloudAgain=true;return;}clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudRun('background'),2200);
 }
+// Additive import only: no removals and no guesses about conflicting records.
+// For the three ID-keyed lists, distinct IDs can be combined without changing existing records.
+const cloudMergeListKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1']);
+function cloudMergeListRecord(key,row){
+ if(typeof row.name!=='string')return false;
+ if(key==='wowForeverBis.matrixViews.v1')return !!row.state&&typeof row.state==='object';
+ if(key==='wowForeverBis.gearProgress.v1')return typeof row.specId==='string'&&Array.isArray(row.ownedItemIds);
+ if(key==='wowForeverBis.myBisLists.v1')return typeof row.specId==='string'&&typeof row.trackId==='string'&&['Horde','Alliance'].includes(row.faction)&&!!row.slots&&typeof row.slots==='object'&&!Array.isArray(row.slots);
+ return false;
+}
+function cloudMergeAdditive(local,incoming){
+ cloudValidate(local);cloudValidate(incoming);
+ const storage={...local.storage},conflicts=[];
+ let added=0;
+ const same=(a,b)=>cloudCanonical(a)===cloudCanonical(b);
+ function records(left,right,key,label,check=()=>true){
+  const valid=rows=>Array.isArray(rows)&&rows.every(r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r[key]==='string'&&r[key].length>0&&check(r))&&new Set(rows.map(r=>r[key])).size===rows.length;
+  if(!valid(left)||!valid(right)){conflicts.push(label);return left;}
+  const result=[...left],known=new Map(left.map(r=>[r[key],r]));
+  for(const record of right){
+   if(!known.has(record[key])){result.push(record);added++;}
+   else if(!same(known.get(record[key]),record))conflicts.push(label);
+  }
+  return result;
+ }
+ for(const [key,value] of Object.entries(incoming.storage)){
+  if(!Object.hasOwn(storage,key)){
+   if(cloudMergeListKeys.has(key)){
+    try{const rows=records([],JSON.parse(value),'id',key,row=>cloudMergeListRecord(key,row));storage[key]=JSON.stringify(rows);}catch{conflicts.push(key);}
+   }else{storage[key]=value;added++;}
+   continue;
+  }
+  if(cloudMergeListKeys.has(key)){
+   try{const previous=JSON.parse(storage[key]),next=records(previous,JSON.parse(value),'id',key,row=>cloudMergeListRecord(key,row));if(!same(previous,next))storage[key]=JSON.stringify(next);}catch{conflicts.push(key);}
+  }else if(storage[key]!==value)conflicts.push(key);
+ }
+ const characters=records(local.characters,incoming.characters,'key','Charaktere');
+ if(conflicts.length)return {payload:null,conflicts:[...new Set(conflicts)],added:0};
+ return {payload:cloudValidate({version:1,storage,characters}),conflicts:[],added};
+}
 async function cloudLegacy(){
  if(cloudBusy||!accountUser)return;cloudSetBusy(true);
  try{
-  const local=await cloudSnapshot();
-  if(!cloudEmpty(local)){cloudStatus('Dein Konto enthält bereits Daten. Die alten Daten bleiben unverändert; eine Zusammenführung folgt später.','error');return;}
-  const legacy=await cloudSnapshot(true);
+  const local=await cloudSnapshot(),legacy=await cloudSnapshot(true);
   if(cloudEmpty(legacy)){cloudStatus('Keine alten Browserdaten gefunden.');return;}
-  if(!window.confirm('Die alten, nicht kontogebundenen Browserdaten gehören möglicherweise einem anderen Nutzer dieses Geräts. Möchtest du sie bewusst in dein Konto übernehmen? Die alten Daten bleiben erhalten.'))return;
   if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  const empty=cloudEmpty(local);
+  const merged=cloudMergeAdditive(empty?{version:1,storage:{},characters:[]}:local,legacy);
+  if(merged.conflicts.length){cloudStatus('Import gestoppt: '+merged.conflicts.length+' Datenbereiche enthalten unterschiedliche Versionen. Keine Daten verändert. Beide Stände bleiben erhalten.','error');return;}
+  if(!empty&&merged.added===0){cloudStatus('Keine zusätzlichen alten Daten gefunden.');return;}
+  const confirmText='Die alten, nicht kontogebundenen Browserdaten gehören möglicherweise einem anderen Nutzer dieses Geräts. Möchtest du sie bewusst in dein Konto übernehmen? '+(empty?'Die alten Daten bleiben erhalten.':merged.added+' zusätzliche Einträge/Datenbereiche werden ergänzt. Vorhandene und alte Daten bleiben erhalten.');
+  if(!window.confirm(confirmText))return;
+  if(await cloudHash(await cloudSnapshot(true))!==await cloudHash(legacy))throw new Error('Alte Browserdaten wurden inzwischen geändert. Bitte erneut prüfen.');
   if(await cloudHash(await cloudSnapshot())!==await cloudHash(local))throw new Error('Lokale Daten wurden inzwischen geändert.');
-  await cloudReplaceLocal(legacy,local);cloudStatus('Alte Daten übernommen.','success');accountReloading=true;location.reload();
+  if(cloudAppReady&&myBisDirty)throw new Error('Bitte ungespeicherte BiS-Änderungen zuerst speichern.');
+  await cloudReplaceLocal(merged.payload,local);cloudStatus('Alte Daten übernommen.','success');accountReloading=true;location.reload();
  }catch(error){cloudStatus(error.message||'Übernahme nicht möglich.','error');}
  finally{cloudSetBusy(false);}
 }

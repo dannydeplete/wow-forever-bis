@@ -65,4 +65,13 @@ The Worker exposes:
 - `/search?region=eu&q=Character%20Name` – public character search
 - `/profile?region=eu&slug=forename-surname` – full public character profile
 
-The frontend fetches a profile only when it is first imported or when the user explicitly clicks Refresh. Saved profiles remain in IndexedDB and do not need another Armory request on every visit. This local cache is per browser/device; cross-device sync and automatic Battle.net character sync are future work.
+The frontend fetches a profile only when it is first imported or when the user explicitly clicks Refresh. Saved profiles remain in IndexedDB and do not need another Armory request on every visit. This cache is scoped to the guest or signed-in account on each browser/device. Signed-in users can synchronize cached character profiles and personal settings via account snapshots. Automatic Battle.net character sync remains future work.
+
+
+## Accounts and personal data
+
+The website supports guest mode and Supabase email accounts. Signed-in personal settings and cached characters are isolated by account and can be synchronized using versioned snapshots. On conflicting device versions, the interface requires an explicit choice; no automatic field-level cloud merge is implemented yet.
+
+The account dialog also supports importing old, unscoped browser data. Import into an existing account adds distinct record IDs and missing settings, skips identical records, and stops without replacing data if the same record or setting has a different version. Confirmation and a local backup precede replacement. The original unscoped store is not deleted. Backups can be exported from the account dialog.
+
+Tests: `node --test tests/account-sync.test.mjs` for frontend logic; `tests/account-rls.integration.sql` is a rollback-only database integration test for an administrator in an appropriate test environment. It creates synthetic SQL fixtures, not real login sessions. See [ROADMAP.md](ROADMAP.md), [PROGRESS.md](PROGRESS.md) and the [public project status](https://dannydeplete.github.io/wow-forever-bis/status/).
