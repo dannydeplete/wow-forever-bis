@@ -3214,13 +3214,21 @@ function catalogEntry(raw){
     bisCount:0,popularity:0,isBis:false
   };
 }
+let expandedSearchTimer;
 async function loadExpandedItemSearch(query){
-  if(query.length<SEARCH_MIN_LENGTH||itemCatalogLoaded||itemCatalogPromise)return;
+  if(query.length<SEARCH_MIN_LENGTH||itemCatalogError)return;
+  if(itemCatalogLoaded&&wowSimsItemDbLoaded)return;
   $('itemResultCount').textContent='BiS-Treffer · erweiterte Suche wird geladen …';
   await Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]);
   if(itemDropdownOpen)renderItemDropdown(true);
 }
+function scheduleExpandedItemSearch(){
+ clearTimeout(expandedSearchTimer);
+ const query=$('itemSearch').value.trim().toLocaleLowerCase();
+ if(query.length>=SEARCH_MIN_LENGTH&&!itemCatalogError&&(!itemCatalogLoaded||!wowSimsItemDbLoaded))expandedSearchTimer=setTimeout(()=>{if(itemDropdownOpen&&$('itemSearch').value.trim().toLocaleLowerCase()===query)loadExpandedItemSearch(query);},250);
+}
 function closeItemDropdown(){
+  clearTimeout(expandedSearchTimer);
   itemDropdownOpen=false;
   $('itemDropdown').hidden=true;
   $('itemSearch').setAttribute('aria-expanded','false');
@@ -3232,6 +3240,7 @@ function openItemDropdown(){
   $('itemSearch').setAttribute('aria-expanded','true');
   $('toggleItemDropdown').setAttribute('aria-expanded','true');
   renderItemDropdown(true);
+  scheduleExpandedItemSearch();
   if(!bisMetadataLoaded){
     $('itemResultCount').textContent='BiS-Items werden vorbereitet …';
     loadBisItemMetadata().then(()=>{if(itemDropdownOpen)renderItemDropdown(true);});
@@ -3275,6 +3284,8 @@ function renderItemDropdown(reset=true){
     const bisCount=matches.length;
     if(query.length<SEARCH_MIN_LENGTH){
       $('itemResultCount').textContent=`${bisCount} BiS-Items · Gesamtkatalog ab ${SEARCH_MIN_LENGTH} Zeichen`;
+    }else if(itemCatalogError){
+      $('itemResultCount').textContent=`${bisCount} BiS-Treffer · externer Katalog nicht verfügbar`;
     }else if(!itemCatalogLoaded){
       $('itemResultCount').textContent=`${bisCount} BiS-Treffer · erweiterte Suche wird geladen …`;
     }else{
@@ -3286,7 +3297,7 @@ function renderItemDropdown(reset=true){
   const htmlRows=shown.map(x=>{
     const quality=Math.max(0,Math.min(5,Number(x.quality??2)));
     const meta=[x.item_class,x.subclass,x.item_level?'Item-Level '+x.item_level:null,x.slot,x.estimated?'Werte geschätzt (Classic-Daten)':null].filter(Boolean).join(' · ')||'WoW-Forever-Gegenstand';
-    const icon=x.icon?'<img src="'+esc(x.icon)+'" alt="" loading="eager" decoding="async" onerror="this.style.display=\'none\'">':'';
+    const icon=x.icon?'<img src="'+esc(x.icon)+'" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">':'';
     return `<button type="button" class="item-option" role="option" aria-selected="false" data-item-name="${esc(x.name)}"><span class="item-option-icon q${quality}"><span class="item-icon-fallback">◆</span>${icon}</span><span class="item-option-copy"><span class="item-option-name q${quality}">${esc(x.name)}</span><span class="item-option-meta">${esc(meta)}</span></span></button>`;
   }).join('');
   if(htmlRows)list.insertAdjacentHTML('beforeend',htmlRows);
@@ -3294,9 +3305,7 @@ function renderItemDropdown(reset=true){
   if(total>0&&itemDropdownRendered<total){
     $('itemResultCount').textContent=`${itemDropdownRendered.toLocaleString('de-DE')} von ${total.toLocaleString('de-DE')} Items · weiter scrollen`;
   }
-  list.querySelectorAll('[data-item-name]').forEach(button=>{
-    button.addEventListener('click',()=>selectItem(button.dataset.itemName));
-  });
+
 }
 function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null){
   const query=itemOverride===null?$('itemSearch').value.trim():String(itemOverride);
@@ -6201,7 +6210,8 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
 }));
 $('itemSearch').addEventListener('focus',openItemDropdown);
 $('itemSearch').addEventListener('click',openItemDropdown);
-$('itemSearch').addEventListener('input',()=>{if(!itemDropdownOpen)openItemDropdown();else renderItemDropdown(true);const q=$('itemSearch').value.trim().toLocaleLowerCase();if(q.length>=SEARCH_MIN_LENGTH&&!itemCatalogLoaded&&!itemCatalogError)loadExpandedItemSearch(q);renderItem();});
+$('itemSearch').addEventListener('input',()=>{if(!itemDropdownOpen)openItemDropdown();else renderItemDropdown(true);scheduleExpandedItemSearch();renderItem();});
+$('itemOptionList').addEventListener('click',event=>{const button=event.target.closest('[data-item-name]');if(button)selectItem(button.dataset.itemName);});
 $('itemSearch').addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeItemDropdown();return;}
   if(event.key==='ArrowDown'){event.preventDefault();if(!itemDropdownOpen)openItemDropdown();const first=$('itemOptionList').querySelector('[data-item-name]');first?.focus();}
