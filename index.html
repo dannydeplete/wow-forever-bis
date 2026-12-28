@@ -4349,7 +4349,12 @@ function showCatalogTooltip(button,event){
   const token=catalogItemTokenFromElement(button);
   const item=catalogItemRecord(catalogItemIdFromElement(button),token);
   catalogHoverItemButton=button;
-  catalogTooltip.innerHTML=catalogItemHoverMarkup(item,token);
+  const enchant=button.dataset.enchantTooltipKey?ENCHANT_CATALOG.find(e=>e.key===button.dataset.enchantTooltipKey):null;
+  if(enchant){
+   const profile=armoryGetActiveProfile(),sources=enchantSourceText(enchant,profile?armoryMyBisFaction(profile):'');
+   const effects=[...enchant.stats,...(enchant.weaponDamage?['+'+enchant.weaponDamage+' Weapon Damage']:[]),...(enchant.effect?['Weiterer Effekt (Details nicht erfasst)']:[])];
+   catalogTooltip.innerHTML=catalogRenderGameTooltip({name:enchant.name,quality:1,icon:enchant.icon,tooltip:{slot:'Verzauberung',effects:effects.length?effects:['Keine numerischen Werte erfasst'],sourceSummary:sources.join(' | ')||'Fundortdaten nicht hinterlegt',description:enchant.profession?'Beruf: '+enchant.profession:''}},enchant.name,false);
+  }else catalogTooltip.innerHTML=catalogItemHoverMarkup(item,token);
   catalogTooltip.classList.add('visible');
   catalogTooltip.setAttribute('aria-hidden','false');
   positionCatalogTooltip(event);
@@ -5101,7 +5106,7 @@ function armoryOverlayData(profile,entries,mode=armoryOverlayMode){
  }else if(mode==='enchant'&&normalizedModel){
   const context=enchantContext(profile),state=enchantRead(profile,context),presets=context.specId?myBisPresets(context):[];
   const selected=state.presetId==='none'?null:presets.find(p=>p.id===state.presetId)||presets.find(p=>p.tier==='raid')||presets[0]||null;
-  for(const row of enchantRows(profile,selected,state))map.set(row.def.id,{label:row.unresolved||row.invalid?'Nicht eindeutig':({match:'Passend',open:'Enchant offen',unknown:'Nicht eindeutig',none:'Ohne Ziel'}[row.status]),kind:row.status==='match'?'good':row.status==='open'?'warn':'neutral',target:row.target?.name,section:'armoryEnchantSection'});
+  for(const row of enchantRows(profile,selected,state))map.set(row.def.id,{label:row.unresolved||row.invalid?'Nicht eindeutig':({match:'Passend',open:'Enchant offen',unknown:'Nicht eindeutig',none:'Ohne Ziel'}[row.status]),kind:row.status==='match'?'good':row.status==='open'?'warn':'neutral',target:row.target?.name,enchantKey:row.target?.key,section:'armoryEnchantSection'});
  }else if(mode==='bis'||mode==='upgrade'){
   for(const def of defs){
    const slot=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[def.id],gear=armorySlotGear(profile,def.id),rank=gear?armoryRankForItem(gear,entries,def.id):null;
@@ -5129,7 +5134,7 @@ function armoryApplyOverlay(){
   if(mode==='standard')return;
   const row=map.get(card.dataset.overlaySlot);if(!row)return;
   card.dataset.overlayStatus=row.kind;
-  const button=document.createElement('button');button.type='button';button.className='armory-overlay-indicator '+row.kind;button.dataset.overlayDetail=row.section;if(row.itemId&&row.target){button.dataset.itemTooltipName=row.target;button.dataset.itemId=row.itemId;}button.textContent=row.label+(row.target?' · '+row.target:'');if(row.source){const source=document.createElement('small');source.className='armory-overlay-source';source.textContent=row.source;button.append(source);}card.append(button);
+  const button=document.createElement('button');button.type='button';button.className='armory-overlay-indicator '+row.kind;button.dataset.overlayDetail=row.section;if(row.enchantKey){button.dataset.enchantTooltipKey=row.enchantKey;button.dataset.itemTooltipName=row.target;}if(row.itemId&&row.target){button.dataset.itemTooltipName=row.target;button.dataset.itemId=row.itemId;}button.textContent=row.label+(row.target?' · '+row.target:'');if(row.source){const source=document.createElement('small');source.className='armory-overlay-source';source.textContent=row.source;button.append(source);}card.append(button);
  });
 }
 
