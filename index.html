@@ -1033,9 +1033,19 @@ body.matrix-item-dialog-open{overflow:hidden}
 .data-info-content .stat strong{font-size:17px}
 .data-info-content .stat span{font-size:10px}
 
+/* Keep primary navigation accessible while each view scrolls. */
+:root{--tabs-sticky-height:46px}
+.tabs{
+ position:sticky;top:0;z-index:100;
+ background:#0f1721;
+ box-shadow:0 6px 15px rgba(0,0,0,.24);
+ overflow-x:auto;overflow-y:hidden;
+}
+.tabs .tab{flex:0 0 auto}
+
 /* Persistent Loot-Matrix workspace toolbar. */
 .matrix-sticky-tools{
- position:sticky;top:0;z-index:90;
+ position:sticky;top:var(--tabs-sticky-height);z-index:90;
  display:grid;grid-template-columns:minmax(220px,1fr) auto;
  align-items:end;gap:12px;
  margin:-18px -18px 12px;padding:9px 18px 10px;
@@ -1053,7 +1063,7 @@ body.matrix-item-dialog-open{overflow:hidden}
  border-color:#80652d;background:#342817;color:#f2d18a;
 }
 .matrix-sticky-actions .matrix-clear{min-width:0}
-.matrix-preset-panel,.matrix-filter-panel{scroll-margin-top:58px}
+.matrix-preset-panel,.matrix-filter-panel{scroll-margin-top:calc(var(--tabs-sticky-height) + 58px)}
 @media(max-width:900px){
  .top-compact .top-brand{align-items:flex-start;flex-wrap:wrap}
  .top-compact .global-tools{flex-wrap:wrap}
@@ -4352,7 +4362,19 @@ function setView(id){
   if(id==='gearView')loadNormalizedModel().then(()=>renderGearPlanner());
   if(id==='characterView')loadNormalizedModel().then(()=>armoryRenderCurrentSheet());
 }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setView(t.dataset.view)));
+const primaryTabs=document.querySelector('.tabs');
+function updateStickyTabsHeight(){
+  document.documentElement.style.setProperty('--tabs-sticky-height',Math.ceil(primaryTabs.getBoundingClientRect().height)+'px');
+}
+updateStickyTabsHeight();
+window.addEventListener('resize',updateStickyTabsHeight);
+if(typeof ResizeObserver==='function')new ResizeObserver(updateStickyTabsHeight).observe(primaryTabs);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  if(t.classList.contains('active'))return;
+  const wasSticky=primaryTabs.getBoundingClientRect().top<=1;
+  setView(t.dataset.view);
+  if(wasSticky)window.scrollTo(0,0);
+}));
 $('itemSearch').addEventListener('focus',openItemDropdown);
 $('itemSearch').addEventListener('click',openItemDropdown);
 $('itemSearch').addEventListener('input',()=>{if(!itemDropdownOpen)openItemDropdown();else renderItemDropdown(true);const q=$('itemSearch').value.trim().toLocaleLowerCase();if(q.length>=SEARCH_MIN_LENGTH&&!itemCatalogLoaded&&!itemCatalogError)loadExpandedItemSearch(q);renderItem();});
