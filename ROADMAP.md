@@ -13,11 +13,14 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Cloud-Konfliktzusammenführung mit verifiziertem lokalem Basisstand und Einzelentscheidung pro Datensatz/Einstellung (Logik-/DOM-Tests bestanden)
 - [ ] Browser-Abnahme der Konfliktoberfläche und Multi-Tab-Synchronisierung
 - [x] Privates persönliches Profil (Anzeigename), Main-/Twink-Zuordnung, Dashboard- und Charakterbogen-Anbindung, Cloud-Snapshot-Integration
-- [ ] Discord/Battle.net-Verknüpfung auf technische Machbarkeit und Kostenfreiheit prüfen
+- [x] Discord/Battle.net-Verknüpfung technisch recherchieren (Discord nativ, Battle.net ggf. Custom OAuth/OIDC; kein Supabase-Upgrade für bis zu drei Custom Provider laut Free-Plan-Dokumentation)
+- [ ] OAuth-Entwickleranwendungen/Provider-Konfiguration und echte Verknüpfung testen (Zugangsdaten fehlen; Battle.net-Kompatibilität/Anbieterbedingungen offen)
 
 ## Phase 2 – Admin Control Center
 - [x] Datenqualitätsansicht, Icon-Registry und Item-Korrektur-Editor als vorhandene Grundlagen
-- [ ] Serverseitige Benutzer-/Rollenverwaltung und Admin-Autorisierung vollständig überprüfen
+- [x] Vorhandene Admin-RLS und Grants geprüft; Rollen bei Admin-Einstieg, Rückkehr zum Tab, manuell und bei Sitzungswechsel erneut prüfen bzw. entziehen
+- [ ] Serverseitig abgesicherte Owner-Benutzer-/Rollenverwaltung (minimaler Datenumfang, keine direkten Client-Rollenwrites, Audit, Owner-Schutz)
+- [ ] Browser-Abnahme der Rollenentziehung und erweiterter transaktionaler Owner-/Admin-RLS-Test
 - [ ] Zentrale Verwaltung von Itemdaten, fehlenden Icons und Datenquellen
 - [ ] Prüfung/Freigabe vor Veröffentlichung, Änderungshistorie, Rollback und Audit
 

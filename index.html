@@ -1706,7 +1706,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten erneut prüfen</button><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -1759,7 +1759,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </form>
   <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
   <div class="account-links" id="accountLinks"><button class="account-link" id="accountRegister" type="button">Konto erstellen</button><button class="account-link" id="accountForgot" type="button">Passwort vergessen?</button><button class="account-link" id="accountLogin" type="button" hidden>Zur Anmeldung</button></div>
-  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel"></p><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><div class="cloud-box">
+  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel" role="status"></p><button class="account-link" type="button" id="accountRoleRefresh">Berechtigungen erneut prüfen</button><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><div class="cloud-box">
   <h3>Cloud-Synchronisierung</h3>
   <p>Charaktere, BiS-Listen, Gear-Fortschritt und gespeicherte Ansichten mit deinem Konto verbinden.</p>
   <div id="cloudStatus" class="account-message" role="status" aria-live="polite">Noch nicht geprüft.</div>
@@ -1782,10 +1782,63 @@ const accountRecoveryKey='wowForeverBis.passwordRecovery.v1';
 const accountViews=new Set(['dashboardView','myBisView','characterView','gearView']);
 let accountClient=null,accountUser=null,accountMode='login',accountBusy=false,accountRecovery=false,accountReady=false;
 let accountSessionId=null,accountReloading=false,accountRole=null,accountRoleCheckFailed=false;
+let accountRoleEpoch=0,accountRolePending=null,accountRoleCheckedAt=null,accountRoleSessionInvalid=false,accountRoleLost=()=>{};
 let accountProfileRender=()=>{},accountProfileHasDraft=()=>false,playerProfileReady=false,playerProfileLoadFailed=false;
-function accountIsAdmin(){return !!accountUser&&(accountRole==='owner'||accountRole==='admin');}
+function accountIsAdmin(){return !!accountUser&&!accountRoleSessionInvalid&&!accountReloading&&(accountRole==='owner'||accountRole==='admin');}
 function accountCanView(id){return id==='adminView'?accountIsAdmin():!accountViews.has(id)||!!accountUser;}
-function accountRoleLabel(){return accountRole==='owner'?'Owner · Projektinhaber':accountRole==='admin'?'Administrator':accountRoleCheckFailed?'Rolle konnte nicht geprüft werden. Lade die Seite bei Bedarf neu.':'Benutzer';}
+function accountRoleLabel(){
+ if(accountRoleSessionInvalid||accountReloading)return 'Sitzung wird neu geprüft.';
+ if(accountRolePending)return 'Berechtigung wird geprüft …';
+ return accountRole==='owner'?'Owner · Projektinhaber':accountRole==='admin'?'Administrator':accountRoleCheckFailed?'Rolle konnte nicht geprüft werden. Bitte erneut prüfen.':'Benutzer';
+}
+async function accountReadRole(userId){
+ const result=await accountDeadline(accountClient.from('admin_roles').select('role').eq('user_id',userId).maybeSingle());
+ if(result.error)throw result.error;
+ return ['owner','admin'].includes(result.data?.role)?result.data.role:null;
+}
+function accountApplyRoleUI(){
+ for(const el of document.querySelectorAll('[data-admin-only]'))el.hidden=!accountIsAdmin();
+ accountGet('accountStatus').textContent=accountIsAdmin()?(accountRole==='owner'?'Owner':'Admin'):accountUser?'Angemeldet':'Gast';
+ accountGet('accountRoleLabel').textContent=accountRoleLabel();
+ accountGet('accountRoleRefresh').disabled=!!accountRolePending||accountRoleSessionInvalid||accountReloading;
+ const host=accountGet('adminContent');if(host)host.inert=!!accountRolePending;
+ const status=accountGet('adminRoleStatus');
+ if(status)status.textContent=accountRolePending?'Berechtigung wird geprüft …':accountIsAdmin()&&accountRoleCheckedAt?'Rolle: '+accountRoleLabel()+' · geprüft '+new Date(accountRoleCheckedAt).toLocaleTimeString('de-DE'):'';
+ if(!accountIsAdmin()){
+  if(host)host.replaceChildren();
+  accountRoleLost();
+ }
+}
+function accountInvalidateRole(){
+ accountRoleEpoch++;accountRoleSessionInvalid=true;accountRole=null;accountRoleCheckedAt=null;accountRolePending=null;
+ if(accountReady)accountApplyRoleUI();
+}
+function accountRefreshRole(){
+ if(!accountClient||!accountUser||accountRoleSessionInvalid||accountReloading)return Promise.resolve(false);
+ if(accountRolePending)return accountRolePending;
+ const id=accountUser.id,epoch=++accountRoleEpoch;
+ // Never trust a cached role or user-editable metadata. Verify the current Auth user
+ // and read the row protected by Supabase's own_role policy on every explicit check.
+ const isCurrent=()=>epoch===accountRoleEpoch&&accountUser?.id===id&&!accountRoleSessionInvalid&&!accountReloading;
+ accountRolePending=Promise.resolve().then(async()=>{
+  try{
+   const checked=await accountDeadline(accountClient.auth.getUser());
+   if(checked.error||checked.data?.user?.id!==id)throw new Error('Session changed');
+   if(!isCurrent())return false;
+   const role=await accountReadRole(id);
+   if(!isCurrent())return false;
+   accountRole=role;accountRoleCheckFailed=false;accountRoleCheckedAt=Date.now();
+   return accountIsAdmin();
+  }catch{
+   if(isCurrent()){accountRole=null;accountRoleCheckFailed=true;accountRoleCheckedAt=null;}
+   return false;
+  }finally{
+   if(isCurrent()){accountRolePending=null;accountApplyRoleUI();}
+  }
+ });
+ accountApplyRoleUI();
+ return accountRolePending;
+}
 let accountNotice='';
 const accountDialog=accountGet('accountDialog');
 function accountMessage(message='',tone=''){
@@ -1825,7 +1878,7 @@ function accountCleanCallback(){
  }
 }
 function accountReload(signedOut=false){
- accountReloading=true;
+ accountReloading=true;accountInvalidateRole();
  if(signedOut){
   const u=new URL(location.href);if(accountViews.has(u.searchParams.get('view'))||u.searchParams.get('view')==='adminView')u.searchParams.set('view','itemView');
   if(!u.hash.startsWith('#matrix-item='))u.hash='';history.replaceState(history.state,'',u);
@@ -1889,6 +1942,7 @@ function accountWire(){
  accountGet('accountForgot').addEventListener('click',()=>accountSetMode('forgot'));
  accountGet('accountForm').addEventListener('submit',accountSubmit);
  accountGet('accountLogout').addEventListener('click',accountLogout);
+ accountGet('accountRoleRefresh').addEventListener('click',()=>accountRefreshRole());
  accountDialog.addEventListener('cancel',e=>{if(accountBusy||accountRecovery)e.preventDefault();});
 }
 function accountDeadline(promise,ms=5000){
@@ -1909,6 +1963,7 @@ async function accountBoot(){
     const id=session?.user?.id||null;
     if(event==='PASSWORD_RECOVERY'&&id){accountMarkRecovery(id);if(accountReady&&!accountRecovery)setTimeout(()=>accountReload(),0);}
     if(event==='SIGNED_OUT')accountClearRecovery();
+    if(accountReady&&((event==='PASSWORD_RECOVERY'&&id)||(event!=='INITIAL_SESSION'&&id!==accountSessionId)))accountInvalidateRole();
     if(accountReady&&!accountBusy&&!accountReloading&&event!=='INITIAL_SESSION'&&id!==accountSessionId)setTimeout(()=>accountReload(!id),0);
    });
    const {data,error}=await accountDeadline(accountClient.auth.getSession());
@@ -1921,9 +1976,7 @@ async function accountBoot(){
      if(accountRecovery)accountMarkRecovery(accountSessionId);else{
       accountUser=checked.data.user;
       try{
-       const roleResult=await accountDeadline(accountClient.from('admin_roles').select('role').eq('user_id',accountUser.id).maybeSingle());
-       if(roleResult.error)throw roleResult.error;
-       accountRole=['owner','admin'].includes(roleResult.data?.role)?roleResult.data.role:null;
+       accountRole=await accountReadRole(accountUser.id);accountRoleCheckedAt=Date.now();
       }catch{accountRoleCheckFailed=true;accountRole=null;}
      }
     }else accountNotice='Die Sitzung konnte nicht geprüft werden. Bitte melde dich erneut an.';
@@ -1933,8 +1986,7 @@ async function accountBoot(){
  if(accountCallback.has('error')||accountCallback.has('error_description'))accountNotice='Dieser Anmeldelink ist ungültig oder abgelaufen. Bitte fordere einen neuen an.';
  accountCleanCallback();
  for(const el of document.querySelectorAll('[data-account-only]'))el.hidden=!accountUser;
- for(const el of document.querySelectorAll('[data-admin-only]'))el.hidden=!accountIsAdmin();
- accountGet('accountStatus').textContent=accountIsAdmin()?(accountRole==='owner'?'Owner':'Admin'):accountUser?'Angemeldet':'Gast';
+ accountApplyRoleUI();
  accountGet('accountStatus').classList.toggle('signed-in',!!accountUser);
  accountGet('accountOpen').textContent=accountUser?'Mein Konto':'Anmelden';
  accountReady=true;
@@ -6919,7 +6971,7 @@ function qualityCorrectionMarkup(x){
  return '<section class="quality-diagnosis"><h4>Verifizierte Korrekturen</h4>'+(corrections.length?corrections.map(c=>'<div class="quality-reason"><strong>'+esc(c.field)+'</strong><p>'+esc(String(c.previous??'—')+' → '+String(c.value))+'</p><p>'+esc(c.source+' · '+c.reason)+'</p></div>').join(''):'<p>Keine dauerhaft hinterlegte Korrektur.</p>')+(id?'<div class="quality-editor"><h4>Item Correction Editor · '+esc(id)+'</h4><label>Attribut<select id="qualityCorrectionField">'+options+'</select></label><p id="qualityCorrectionCurrent"></p><label>Korrigierter Wert<select id="qualityCorrectionSlot">'+['Head','Neck','Shoulder','Back','Chest','Wrist','Hands','Waist','Legs','Feet','Finger','Trinket','Shirt','Tabard','Main Hand','One-Hand','Off-Hand','Two-Hand','Ranged','Relic','Held In Off-hand','Weapon'].map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><input id="qualityCorrectionValue" type="number" min="0" step="any" hidden></label><label>Quelle<input id="qualityCorrectionSource" placeholder="z. B. Wowhead Forever / URL"></label><label>Begründung<textarea id="qualityCorrectionReason" rows="2"></textarea></label><button class="btn" id="qualityCopyCorrection">Korrektur generieren und kopieren</button><p id="qualityCorrectionStatus" role="status"></p><a href="https://github.com/dannydeplete/wow-forever-bis/edit/main/data/item-corrections.json" target="_blank" rel="noopener noreferrer">Registry auf GitHub bearbeiten</a></div>':'<p>Eine eindeutige Item-ID ist erforderlich.</p>')+'<p class="admin-note">Kopierten Eintrag in das bestehende items-Objekt übernehmen. Vorhandene Korrekturen nicht überschreiben. Änderungen benötigen einen autorisierten GitHub-Commit.</p></section>';
 }
 document.addEventListener('change',e=>{
- if(e.target.id!=='qualityCorrectionField')return;
+ if(e.target.id!=='qualityCorrectionField'||!accountIsAdmin())return;
  const field=e.target.value,slot=field==='slot',x=qualityScan().find(v=>v.name===qualitySelected),t=bisItemMetadataByName.get(x?.name.toLowerCase())?.tooltip||{};
  $('qualityCorrectionSlot').hidden=!slot;$('qualityCorrectionValue').hidden=slot;$('qualityCorrectionValue').value='';
  const current=field.startsWith('stats.')?t.stats?.[field.slice(6)]:t[field];
@@ -6966,7 +7018,7 @@ function setView(id,recordHistory=true){
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
-  if(id==='adminView'){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}
+  if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
@@ -6975,6 +7027,8 @@ function setView(id,recordHistory=true){
   if(id==='gearView')loadNormalizedModel().then(()=>{renderGearPlanner();farmRender();});
   if(id==='characterView')loadNormalizedModel().then(()=>armoryRenderCurrentSheet());
 }
+accountRoleLost=()=>{if($('adminView')?.classList.contains('active'))setView('itemView');};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('adminView')?.classList.contains('active'))accountRefreshRole();});
 const primaryTabs=document.querySelector('.tabs');
 function updateStickyTabsHeight(){
   document.documentElement.style.setProperty('--tabs-sticky-height',primaryTabs.getBoundingClientRect().height+'px');
@@ -7245,7 +7299,7 @@ async function loadLatestData(){
 $('adminContent').addEventListener('click',e=>{if(!accountIsAdmin())return;const f=e.target.closest('[data-quality-filter]'),item=e.target.closest('[data-quality-item]'),page=e.target.closest('[data-quality-page]');if(f){qualityFilter=qualityFilter===f.dataset.qualityFilter?'all':f.dataset.qualityFilter;qualityPage=0;qualityRender();}else if(item){qualitySelected=item.dataset.qualityItem;qualityRender();}else if(page){qualityPage+=Number(page.dataset.qualityPage);qualityRender();}else if(e.target.closest('#qualityCopyCorrection')){const x=qualityScan().find(v=>v.name===qualitySelected);if(x){const id=qualityNumericId(bisItemMetadataByName.get(x.name.toLowerCase())||x.record),field=$('qualityCorrectionField').value,raw=$(field==='slot'?'qualityCorrectionSlot':'qualityCorrectionValue').value,source=$('qualityCorrectionSource').value.trim(),reason=$('qualityCorrectionReason').value.trim(),value=field==='slot'?raw:Number(raw),status=$('qualityCorrectionStatus');if(!id||!raw.trim()||!source||!reason||(field!=='slot'&&(!Number.isFinite(value)||value<0))){status.textContent='Bitte gültigen Wert, Quelle und Begründung eingeben.';}else{navigator.clipboard.writeText(JSON.stringify({[id]:{name:x.name,source,reason,fields:{[field]:value}}},null,2)).then(()=>status.textContent='Korrektur kopiert. Noch nicht gespeichert.').catch(()=>status.textContent='Kopieren nicht möglich.');}}}else if(e.target.closest('#qualityReconcile'))qualityReconcile();else if(e.target.closest('#qualityCheckIcons'))qualityCheckIcons();else if(e.target.closest('#qualityLoadSources')){const btn=e.target.closest('#qualityLoadSources');btn.disabled=true;btn.textContent='Quellen werden geladen …';Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{adminRender();});}});
 $('adminContent').addEventListener('input',e=>{if(!accountIsAdmin())return;if(e.target.id!=='qualitySearch')return;qualityQuery=e.target.value;const cursor=e.target.selectionStart;qualityPage=0;qualityRender();$('qualitySearch').focus();$('qualitySearch').setSelectionRange(cursor,cursor);});
 $('adminLink').addEventListener('click',e=>{e.preventDefault();setView('adminView');window.scrollTo(0,0);});
-$('adminRefresh').addEventListener('click',async()=>{if(!accountIsAdmin())return;const b=$('adminRefresh');b.disabled=true;try{await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
+$('adminRefresh').addEventListener('click',async()=>{if(!accountIsAdmin())return;const b=$('adminRefresh');b.disabled=true;try{if(!await accountRefreshRole())return;await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
 loadLatestData();
 loadPersistentItemIcons();
 const initialNavigationView=location.hash.startsWith('#matrix-item=')?'matrixView':navigationViewFromUrl();

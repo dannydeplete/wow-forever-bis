@@ -367,3 +367,62 @@ test("cloud replacement protects an unsaved profile draft",async()=>{
  await assert.rejects(replace(next,previous),/ungespeicherte Profil- oder BiS-Änderungen/);
  assert.equal(backups,1);assert.equal(writes,0);
 });
+
+ 
+function roleHarness({role="owner",user="account-a",error=null,read=null}={}){
+ const nodes=new Map();
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:"",hidden:false,disabled:false,inert:false,clears:0,replaceChildren(){this.clears++;}});return nodes.get(id);};
+ const admin=[node("adminView"),node("adminLink")];
+ let authCalls=0,roleCalls=0,queryId=null,lost=0;
+ const accountClient={auth:{getUser:async()=>{authCalls++;return {data:{user:{id:user}},error};}},from(table){
+  assert.equal(table,"admin_roles");return {select(field){assert.equal(field,"role");return {eq(key,id){assert.equal(key,"user_id");queryId=id;return {maybeSingle(){roleCalls++;return read?read():Promise.resolve({data:role?{role}:null,error:null});}};}};}};
+ }};
+ const api=runInNewContext(`
+ let accountUser={id:"account-a"},accountReady=true,accountReloading=false,accountRole="owner",accountRoleCheckFailed=false;
+ let accountRoleEpoch=0,accountRolePending=null,accountRoleCheckedAt=null,accountRoleSessionInvalid=false,accountRoleLost=onLost;
+ `+extract("function accountIsAdmin()", "let accountNotice=")+`
+ ({refresh:accountRefreshRole,invalidate:accountInvalidateRole,isAdmin:accountIsAdmin,
+   state:()=>({role:accountRole,failed:accountRoleCheckFailed,pending:!!accountRolePending,checked:accountRoleCheckedAt}),label:accountRoleLabel})
+ `,{accountClient,accountDeadline:p=>p,accountGet:node,document:{querySelectorAll:()=>admin},onLost:()=>lost++});
+ return {api,node,admin,calls:()=>({authCalls,roleCalls,queryId,lost})};
+}
+test("admin role recheck verifies Auth user and scoped database row, then publishes role",async()=>{
+ const h=roleHarness({role:"admin"});
+ assert.equal(await h.api.refresh(),true);
+ assert.equal(h.api.state().role,"admin");assert.ok(h.api.state().checked);
+ assert.equal(h.node("accountStatus").textContent,"Admin");
+ assert.equal(h.admin.every(n=>!n.hidden),true);
+ assert.deepEqual(h.calls(),{authCalls:1,roleCalls:1,queryId:"account-a",lost:0});
+});
+test("role revocation clears admin UI and falls back without changing account data",async()=>{
+ for(const role of [null,"unknown","user"]){
+  const h=roleHarness({role});assert.equal(await h.api.refresh(),false);
+  assert.equal(h.api.isAdmin(),false);assert.equal(h.api.state().failed,false);
+  assert.ok(h.admin.every(n=>n.hidden));assert.equal(h.node("adminContent").clears,1);assert.equal(h.calls().lost,1);
+ }
+});
+test("role check fails closed on wrong Auth user, auth error or role query error",async()=>{
+ for(const config of [{user:"account-b"},{error:new Error("auth")},{read:()=>Promise.resolve({error:new Error("role")})}]){
+  const h=roleHarness(config);assert.equal(await h.api.refresh(),false);
+  assert.equal(h.api.state().failed,true);assert.equal(h.api.isAdmin(),false);
+  assert.ok(h.admin.every(n=>n.hidden));
+  if(!config.read)assert.equal(h.calls().roleCalls,0);
+ }
+});
+test("concurrent role refreshes coalesce and a stale result cannot restore invalidated admin privileges",async()=>{
+ let resolve,started;
+ const waiting=new Promise(r=>started=r);
+ const h=roleHarness({read:()=>{started();return new Promise(r=>resolve=r);}});
+ const a=h.api.refresh(),b=h.api.refresh();assert.equal(a,b);
+ await waiting;assert.equal(h.node("adminContent").inert,true);
+ h.api.invalidate();resolve({data:{role:"owner"},error:null});
+ assert.equal(await a,false);assert.equal(h.api.isAdmin(),false);assert.equal(h.api.state().role,null);
+ assert.equal(h.node("adminContent").inert,false);assert.equal(await h.api.refresh(),false);
+ assert.equal(h.calls().roleCalls,1);assert.ok(h.admin.every(n=>n.hidden));
+});
+test("transient role failure can be rechecked without page reload",async()=>{
+ let count=0;const h=roleHarness({read:()=>Promise.resolve(++count===1?{error:new Error("offline")}:{data:{role:"owner"}})});
+ assert.equal(await h.api.refresh(),false);assert.equal(await h.api.refresh(),true);
+ assert.equal(h.api.state().failed,false);assert.equal(h.node("accountStatus").textContent,"Owner");
+ assert.equal(h.node("accountRoleRefresh").disabled,false);
+});

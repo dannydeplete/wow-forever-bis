@@ -70,6 +70,30 @@ begin
   get diagnostics n = row_count;
   if n<>0 then raise exception 'Anonymous auth update succeeded'; end if;
   reset role;
+  -- Owner/admin are application roles, not database bypass privileges.
+  -- Change only the two rollback-only fixtures as the database administrator.
+  insert into public.admin_roles(user_id,role) values(a,'admin');
+  update public.admin_roles set role='owner' where user_id=b;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated','is_anonymous',false)::text,true);
+  set local role authenticated;
+  if not exists(select 1 from public.admin_roles where user_id=b and role='owner') then raise exception 'Owner own role unreadable'; end if;
+  if exists(select 1 from public.admin_roles where user_id=a) then raise exception 'Owner can read foreign role before management API'; end if;
+  begin
+   update public.admin_roles set role='owner' where user_id=a;
+   raise exception 'Owner direct role update unexpectedly succeeded';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+   delete from public.admin_roles where user_id=b;
+   raise exception 'Owner direct role deletion unexpectedly succeeded';
+  exception when insufficient_privilege then null;
+  end;
+  reset role;
+  delete from public.admin_roles where user_id=b;
+  set local role authenticated;
+  if exists(select 1 from public.admin_roles where user_id=b) then raise exception 'Revoked role still visible'; end if;
+  reset role;
+  if has_table_privilege('anon','public.admin_roles','SELECT') or has_table_privilege('anon','public.admin_roles','INSERT') or has_table_privilege('anon','public.admin_roles','UPDATE') or has_table_privilege('anon','public.admin_roles','DELETE') then raise exception 'Guest has role table privileges'; end if;
   if not exists(select 1 from public.account_sync_snapshots where user_id=a and revision=r2 and payload=sample) then raise exception 'Account A snapshot altered'; end if;
   raise sqlstate 'ZF001' using message='FORGE fixture rollback';
  exception when sqlstate 'ZF001' then
@@ -83,4 +107,4 @@ begin
  end if;
 end
 $forge$;
-select 'PASS: two synthetic accounts, RLS, stale revision, payload checks, rollback' as result;
+select 'PASS: two synthetic accounts, RLS, owner/admin/guest role isolation, revocation, stale revision, payload checks, rollback' as result;
