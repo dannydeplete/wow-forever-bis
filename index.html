@@ -1004,21 +1004,33 @@ body.matrix-item-dialog-open{overflow:hidden}
 #catalogView .catalog-controls{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px}
 #gearView .gear-setup{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
 #specView .specgroups{align-items:start}
-#specView .gearrow{grid-template-columns:50px minmax(0,1fr) auto;gap:4px 9px;align-items:start;padding:9px 10px}
-#specView .gearrank{padding-top:4px;line-height:1.2;font-size:10px;white-space:nowrap}
+#specView{--spec-item-icon-size:64px}
+#specView .gearrow{grid-template-columns:48px var(--spec-item-icon-size) minmax(0,1fr);gap:10px;align-items:start;padding:9px 10px;min-height:calc(var(--spec-item-icon-size) + 18px)}
+#specView .gearrank{align-self:center;line-height:1.2;font-size:10px;white-space:nowrap}
 #specView .gearrank.r1{color:#f0d18a}
-#specView .gearname .itembutton{display:flex;align-items:flex-start;gap:7px;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35;font-size:13px;font-weight:700}
-#specView .gearname .itembutton>span:last-child{min-width:0;overflow-wrap:anywhere}
-#specView .gearname .mini-icon{flex:0 0 24px;width:24px;height:24px;margin:0}
-#specView .gearname .item-quality-mark{flex:0 0 24px;margin:0}
-#specView .gearlink{padding-top:5px;white-space:nowrap}
-#specView .spec-item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:4px 0 0 31px}
-#specView .spec-item-source{display:block;color:#9eafbf;font-size:11px;line-height:1.35;margin:5px 0 0 31px;overflow-wrap:anywhere}
+#specView .gearname{min-width:0;align-self:center;overflow-wrap:anywhere}
+#specView .spec-item-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:5px 9px;flex-wrap:wrap}
+#specView .gearname .itembutton{flex:1;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35;font-size:13px;font-weight:700}
+#specView .spec-item-icon{box-sizing:border-box;position:relative;display:grid;place-items:center;align-self:center;flex:none;width:var(--spec-item-icon-size);height:var(--spec-item-icon-size);aspect-ratio:1;padding:0;overflow:hidden;border:2px solid var(--rarity-color,#596575);border-radius:7px;background:#0b1118;color:var(--rarity-color,#8b9bad);box-shadow:0 0 0 1px #0007}
+#specView button.spec-item-icon{cursor:pointer}
+#specView button.spec-item-icon:hover{filter:brightness(1.15)}
+#specView .spec-item-icon.q0{--rarity-color:#9d9d9d}
+#specView .spec-item-icon.q1{--rarity-color:#ffffff}
+#specView .spec-item-icon.q2{--rarity-color:#1eff00}
+#specView .spec-item-icon.q3{--rarity-color:#0070dd}
+#specView .spec-item-icon.q4{--rarity-color:#a335ee}
+#specView .spec-item-icon.q5{--rarity-color:#ff8000}
+#specView .spec-item-icon.q6{--rarity-color:#e6cc80}
+#specView .spec-item-icon.q7{--rarity-color:#00ccff}
+#specView .spec-item-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#specView .spec-item-icon img[hidden]{display:none}
+#specView .spec-item-icon-fallback{font-size:26px;line-height:1}
+#specView .gearlink{padding-top:2px;white-space:nowrap;flex:0 0 auto}
+#specView .spec-item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:4px 0 0}
+#specView .spec-item-source{display:block;color:#9eafbf;font-size:11px;line-height:1.35;margin:5px 0 0;overflow-wrap:anywhere}
 #specView .spec-sim-extra{padding:0;background:#13202c}
 #specView .spec-sim-extra-label{padding:7px 10px 0;margin:0}
-#specView .spec-sim-extra .gearrow{grid-template-columns:50px minmax(0,1fr) auto}
-#specView .spec-sim-extra .gearname{overflow-wrap:anywhere}
-#specView .spec-sim-extra .spec-item-meta{margin-left:0}
+@media(max-width:680px){#specView{--spec-item-icon-size:56px}#specView .gearrow{grid-template-columns:42px var(--spec-item-icon-size) minmax(0,1fr);gap:8px}}
 #specView .spec-sim-compare{border:1px solid #756037;background:#302818;border-radius:5px;padding:3px 6px;color:#f1d08b;font-size:10px;font-weight:750;cursor:pointer}
 #specView .spec-sim-compare:hover{background:#4b3b20}
 #specView .spec-sim-status button{cursor:pointer;font:inherit;font-size:10px;font-weight:750}
@@ -2889,6 +2901,7 @@ async function loadBisItemMetadata(){
       matrixRaidCache.clear();
       renderMatrixFilterControls();
       renderMatrix();
+      if($('specView').classList.contains('active'))renderSpec();
       return bisItemMetadataByName;
     }catch(error){
       console.warn('BiS item metadata unavailable:',error);
@@ -3336,7 +3349,18 @@ function specSimRecommendationBadge(slot){
   const pair=slot==='Finger'||slot==='Schmuckstück';
   return '<span class="spec-sim-badge match" title="Für diesen Slot im statischen WoWSims-Raid-Preset ausgewählt; keine gemessene Rangliste">'+(pair?'WoWSims: BiS-Paar':'WoWSims: BiS')+'</span>';
 }
-function specSimRenderExtra(result,slot){
+function specItemIcon(name,record,meta={},clickable=false){
+  const rawQuality=record?.tooltip?.quality??record?.quality??meta.quality;
+  const n=rawQuality===null||rawQuality===undefined||rawQuality===''?NaN:Number(rawQuality);
+  const quality=Number.isInteger(n)&&n>=0&&n<=7?'q'+n:'q-unknown';
+  const src=iconUrlFromName(record?.icon||meta.icon||'');
+  const attrs=' class="spec-item-icon '+quality+'" data-item-tooltip-name="'+esc(name)+'" data-item-id="'+esc(record?.id||'')+'"';
+  const content='<span class="spec-item-icon-fallback" aria-hidden="true">◆</span>'+
+    (src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.hidden=true">':'');
+  if(clickable)return '<button type="button"'+attrs+' tabindex="-1" data-item="'+esc(name)+'" aria-label="'+esc(name+' öffnen')+'">'+content+'</button>';
+  return '<span'+attrs+'>'+content+'</span>';
+}
+function specSimRenderExtra(result,slot,index){
   if(!result||!result.sim.length)return '';
   const shownIds=new Set(result.ranked.filter(row=>row.id).map(row=>row.id));
   const additional=result.sim.filter(item=>!item.id||!shownIds.has(item.id));
@@ -3344,13 +3368,12 @@ function specSimRenderExtra(result,slot){
   return '<div class="spec-sim-extra"><div class="spec-sim-extra-label">Zusätzliches WoWSims-Item</div>'+additional.map(item=>{
     const row=result.comparisons.get(item);
     const itemRecord=item.id?catalogItemRecord(item.id,item.name):null;
-    const icon=itemRecord?catalogItemIcon(itemRecord):'';
     const href=item.id?catalogItemHref({itemId:item.id,sourceItemId:itemRecord?.itemId,rawItemToken:item.name}):'';
-    return '<div class="gearrow"><div class="gearrank">WoWSims</div><div class="gearname">'+
-      '<div class="itembutton" data-item-tooltip-name="'+esc(item.name)+'" data-item-id="'+esc(item.id)+'">'+(icon?'<img class="mini-icon" src="'+esc(icon)+'" alt="">':'')+'<span>'+esc(item.name)+'</span></div>'+
+    return '<div class="gearrow"><div class="gearrank">WoWSims</div>'+specItemIcon(item.name,index.byId.get(item.id)||null,itemMeta(item.name))+'<div class="gearname">'+
+      '<div class="spec-item-title-row"><div class="itembutton" data-item-tooltip-name="'+esc(item.name)+'" data-item-id="'+esc(item.id)+'"><span>'+esc(item.name)+'</span></div>'+
+      (href?'<a class="gearlink" href="'+esc(href)+'" target="_blank" rel="noopener">WoWHead ↗</a>':'')+'</div>'+
       '<div class="spec-item-meta">'+(item.id?specSimRecommendationBadge(slot):specSimBadge('unknown','Nicht aufgelöst'))+
-      (item.id?'<span class="spec-sim-badge unknown">Nicht in BiS-Liste</span>':'')+specSimCompareButton(row,item)+'</div></div>'+
-      (href?'<a class="gearlink" href="'+esc(href)+'" target="_blank" rel="noopener">WoWHead ↗</a>':'')+'</div>';
+      (item.id?'<span class="spec-sim-badge unknown">Nicht in BiS-Liste</span>':'')+specSimCompareButton(row,item)+'</div></div></div>';
   }).join('')+'</div>';
 }
 function renderSpec(){
@@ -3394,11 +3417,14 @@ function renderSpec(){
       const match=ref?.id?result.sim.find(item=>item.id===ref.id):null;
       const comparison=match?result.comparisons.get(match):null;
       const meta=match?'<div class="spec-item-meta">'+specSimRecommendationBadge(slot)+specSimCompareButton(comparison,match)+'</div>':'';
-      return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">BiS #'+esc(r.rank)+'</div><div class="gearname"><button class="itembutton" data-item="'+esc(r.item)+'">'+itemIcon(r.item)+'<span>'+esc(r.item)+'</span></button>'+meta+
-        (r.dropSource?'<div class="spec-item-source">'+esc(r.dropSource)+'</div>':'')+'</div><a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a></div>';
+      const iconRef=ref||specSimRowRef(r,index);
+      const record=index.byId.get(iconRef.id)||index.byName.get(String(r.item).trim().toLowerCase())||null;
+      return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">BiS #'+esc(r.rank)+'</div>'+specItemIcon(r.item,record,itemMeta(r.item),true)+'<div class="gearname"><div class="spec-item-title-row"><button class="itembutton" data-item="'+esc(r.item)+'" data-item-id="'+esc(record?.id||'')+'"><span>'+esc(r.item)+'</span></button>'+
+        '<a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a></div>'+meta+
+        (r.dropSource?'<div class="spec-item-source">'+esc(r.dropSource)+'</div>':'')+'</div></div>';
     }).join('');
     return '<section class="slotgroup"><h4 class="spec-sim-slot-head"><span>'+esc(slot)+'</span>'+badge+'</h4>'+
-      (rowsHtml||'<div class="spec-sim-extra-label">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result,slot)+'</section>';
+      (rowsHtml||'<div class="spec-sim-extra-label">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result,slot,index)+'</section>';
   }).join('');
   $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml||'<div class="empty-state" style="grid-column:1/-1">Keine Slots für diese Auswahl.</div>'}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
   $('specDetail').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openItem(b.dataset.item)));
