@@ -560,6 +560,25 @@ def main() -> int:
         sims_item_id = as_int((sim or {}).get("id"))
         source_rows = sources_by_item.get(str(kb_item_id), []) if kb_item_id is not None else []
         kb_tooltip = tooltip_record(kb, source_rows) if kb else None
+        attribute_conflicts = []
+        attribute_validation = "insufficient-sources"
+        if kb_tooltip and sim_tooltip:
+            if kb_item_id is None or sims_item_id is None or kb_item_id != sims_item_id:
+                attribute_validation = "identity-mismatch"
+            else:
+                attribute_validation = "compared"
+                def compare_attribute(field, left, right):
+                    if isinstance(left, bool) or isinstance(right, bool):
+                        return
+                    if isinstance(left, (int, float)) and isinstance(right, (int, float)) and abs(left-right) > 0.01:
+                        attribute_conflicts.append({"field": field, "knowledgeBase": left, "wowSims": right})
+                for field in ("itemLevel", "requiredLevel", "armor", "speed", "minDamage", "maxDamage"):
+                    compare_attribute(field, kb_tooltip.get(field), sim_tooltip.get(field))
+                left_stats = kb_tooltip.get("stats") or {}
+                right_stats = sim_tooltip.get("stats") or {}
+                if isinstance(left_stats, dict) and isinstance(right_stats, dict):
+                    for field in sorted(left_stats.keys() & right_stats.keys()):
+                        compare_attribute("stats."+field, left_stats[field], right_stats[field])
         if kb_tooltip:
             tooltip = dict(kb_tooltip)
             # Knowledge Base stays authoritative, while WoWSims fills genuine
@@ -630,6 +649,7 @@ def main() -> int:
             "estimated": (kb or {}).get("estimated", 0),
             "tooltip": tooltip,
             "fieldSources": {key: value for key, value in field_sources.items() if value},
+            "attributeValidation": {"status": attribute_validation, "conflicts": attribute_conflicts},
         })
         if name.casefold() == "idol of the wild court":
             details = tooltip or {}
