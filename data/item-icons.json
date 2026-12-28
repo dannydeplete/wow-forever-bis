@@ -1294,6 +1294,11 @@
     "name": "Hood of Twisted Renewal",
     "source": "wowsims"
   },
+  "278248": {
+    "icon": "inv_pants_09",
+    "name": "Leggings of Forgotten Duty",
+    "source": "wowsims"
+  },
   "278250": {
     "icon": "inv_bracer_12",
     "name": "Sporebloom Bracers",
@@ -1717,6 +1722,11 @@
   "278505": {
     "icon": "inv_bracer_11",
     "name": "Shackles of Lost Sisters",
+    "source": "wowsims"
+  },
+  "278506": {
+    "icon": "inv_misc_root_02",
+    "name": "Ring of Root and Star",
     "source": "wowsims"
   },
   "278507": {
