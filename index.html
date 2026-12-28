@@ -1040,6 +1040,23 @@ body.matrix-item-dialog-open{overflow:hidden}
 @media(max-width:1100px){#gearView .gear-setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){#itemView .searchbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#catalogView .catalog-controls,#gearView .gear-setup,#itemView .searchbar{grid-template-columns:1fr}}
+/* Progressive source filters for the current spec's actual item sources. */
+.spec-source-filter{margin:0 0 15px;padding:11px 13px;background:#111b26;border:1px solid #344558;border-radius:9px}
+.spec-source-filter-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.spec-source-filter-head strong{font-size:13px;font-weight:800;color:#e5edf6}
+.spec-source-filter-head small{font-size:11px;color:#a6b5c6}
+.spec-source-reset{margin-left:auto;border:1px solid #47586b;border-radius:5px;padding:4px 8px;background:#1a2938;color:#cbd6e1;cursor:pointer;font-size:10px;font-weight:750}
+.spec-source-reset:hover{background:#26384b}
+.spec-source-options{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.spec-source-branch{margin-top:9px;padding-top:8px;border-top:1px solid #29394a;display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr);align-items:start;gap:7px}
+.spec-source-branch-label{font-size:10px;color:#aab8c7;font-weight:750;padding-top:5px;overflow-wrap:anywhere}
+.spec-source-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #35495e;border-radius:6px;background:#162230;color:#cbd6e1;cursor:pointer;font-size:11px;font-weight:700;line-height:1.2}
+.spec-source-chip:hover{border-color:#b29456;color:#f3d48f}
+.spec-source-chip[aria-pressed="true"]{border-color:#b29456;background:#382d1c;color:#f3d48f}
+.spec-source-chip small{font-size:9px;font-weight:650;color:inherit;opacity:.8}
+.spec-source-chip:focus-visible,.spec-source-reset:focus-visible{outline:2px solid #f3d48f;outline-offset:2px}
+.spec-source-filter-note{margin-top:7px;font-size:10px;color:#8596aa}
+@media(max-width:680px){.spec-source-branch{grid-template-columns:1fr;gap:4px}.spec-source-branch-label{padding-top:0}.spec-source-filter{padding:9px 10px}.spec-source-chip{font-size:10px}}
 /* Spec view: compare the existing ranked list with one explicitly identified raid preset. */
 .spec-sim-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1120px;gap:12px;margin-bottom:10px}
 .spec-sim-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#aab8c7;margin:0 0 15px}
@@ -1333,6 +1350,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
      <div class="field"><label for="specSimPreset">WoWSims · Raid-Preset</label><select id="specSimPreset" disabled><option value="">Wird geladen …</option></select></div>
     </div>
     <div class="spec-sim-status" id="specSimStatus" role="status"></div>
+    <section class="spec-source-filter" id="specSourceFilter" aria-label="Fundorte filtern"></section>
    <div id="specDetail"></div>
   </div>
  </div>
@@ -3243,6 +3261,158 @@ const specSimPresetSelections=new Map();
 let specSimModelError=false;
 let specSimSlotFilter='';
 let specSimFilterContext='';
+let specSourceFilterContext='';
+const specSourceSelection={category:new Set(),location:new Set(),target:new Set()};
+const SPEC_SOURCE_CATEGORIES={
+  raid:'Raids',dungeon:'Dungeons',crafted:'Berufe',quest:'Quests',vendor:'Händler',
+  world:'Weltdrops',rep:'Ruf',pvp:'PvP',drop:'Weitere Drops',other:'Sonstige Quellen',unknown:'Unbekannt'
+};
+const SPEC_SOURCE_DUNGEONS=['Blackrock Spire','Blackrock Depths','Dire Maul','Scholomance','Stratholme','Maraudon','Wailing Caverns','Blackfathom Deeps','The Deadmines','Shadowfang Keep','Scarlet Monastery','Razorfen Kraul','Razorfen Downs','Uldaman','Zul\'Farrak','The Stockade','Gnomeregan','The Temple of Atal\'Hakar'];
+const SPEC_SOURCE_WORLD_ZONES=['Kalimdor','Eastern Kingdoms','Western Plaguelands','Eastern Plaguelands','Winterspring','Azshara','Burning Steppes','Blasted Lands','Silithus',"Un'Goro Crater",'Feralas','Stranglethorn Vale','The Hinterlands'];
+function specSourceKey(value){return encodeURIComponent(String(value||'').trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' '));}
+function specSourceSame(a,b){return specSourceKey(a)===specSourceKey(b);}
+function specSourceKnownRaid(value){
+  const id=matrixRaidIdFromSource(value);
+  if(id)return MATRIX_RAIDS.find(raid=>raid.id===id)?.label||'Raid · Quelle unbekannt';
+  const names=['Molten Core','Blackwing Lair',"Zul'Gurub",'Ruins of Ahn\'Qiraj','Temple of Ahn\'Qiraj','Naxxramas','Karazhan'];
+  return names.find(name=>specSourceSame(value,name))||'';
+}
+function specSourcePath(category,location,target){
+  const loc=String(location||'Ort nicht angegeben').trim();
+  const leaf=String(target||'').trim();
+  const locationKey=category+'|'+specSourceKey(loc);
+  return {category,location:loc,locationKey,target:leaf,targetKey:leaf?locationKey+'|'+specSourceKey(leaf):''};
+}
+function specSourceClassify(source){
+  if(!source||typeof source!=='object')return null;
+  const kind=String(source.kind||'').toLowerCase();
+  const name=String(source.name||'').trim();
+  const zone=String(source.zone||source.zoneName||source.zone_name||'').trim();
+  if(kind==='crafted')return specSourcePath('crafted',name||'Beruf nicht angegeben','');
+  if(['quest','vendor','rep','pvp'].includes(kind))return specSourcePath(kind,zone||'Ort nicht angegeben',name);
+  if(['drop','object','container'].includes(kind)){
+    const raid=specSourceKnownRaid(zone)||specSourceKnownRaid(name);
+    if(raid)return specSourcePath('raid',raid,/^raid p1/i.test(name)?'':name);
+    const dungeon=SPEC_SOURCE_DUNGEONS.find(value=>specSourceSame(value,zone));
+    if(dungeon)return specSourcePath('dungeon',dungeon,name);
+    if(source.world||SPEC_SOURCE_WORLD_ZONES.some(value=>specSourceSame(value,zone)))return specSourcePath('world',zone||'Weltweit',name);
+    return specSourcePath(kind==='drop'?'drop':'other',zone||'Ort nicht angegeben',name);
+  }
+  return null;
+}
+function specSourceParseText(value){
+  const text=String(value||'').trim();
+  if(!text)return null;
+  if(/^world drop\b/i.test(text))return {kind:'drop',world:true,name:'',zone:''};
+  const match=text.match(/^(drop|quest|vendor|crafted|reputation|rep|pvp|container|object)\b\s*:?\s*(.*)$/i);
+  if(!match)return null;
+  const kind=({reputation:'rep'})[match[1].toLowerCase()]||match[1].toLowerCase();
+  let tail=match[2].trim();
+  const suffix=tail.match(/\s*\(([^()]*)\)\s*$/);
+  let zone=suffix?suffix[1].trim():'';
+  let name=suffix?tail.slice(0,suffix.index).trim():tail;
+  if(kind==='crafted')return {kind,name:zone||name,zone:''};
+  if(kind==='drop'&&/^raid p1\b/i.test(name))return {kind,name:'Raid P1',zone:''};
+  if(kind==='vendor'&&/^(exalted|revered|honored|friendly|neutral)$/i.test(zone)){name=name+' ('+zone+')';zone='';}
+  return {kind,name,zone};
+}
+function specSourceItemSources(row,record,meta,faction){
+  const raw=specSourceParseText(row?.dropSource);
+  const modelSources=Array.isArray(record?.tooltip?.sources)?record.tooltip.sources:[];
+  const metadataSources=Array.isArray(meta?.tooltip?.sources)?meta.tooltip.sources:Array.isArray(meta?.sources)?meta.sources:[];
+  const sourceRecords=[...modelSources,...metadataSources].map(source=>typeof source==='string'?specSourceParseText(source):source).filter(source=>source&&gearSourceFactionAllowed(source,faction));
+  if(raw)sourceRecords.push(raw);
+  if(!sourceRecords.length){
+    const summary=record?.tooltip?.sourceSummary||record?.sourceSummary||meta?.source_summary||meta?.sourceSummary;
+    const parsed=specSourceParseText(summary);
+    if(parsed)sourceRecords.push(parsed);
+  }
+  // Prefer known zones over generic source entries with the same kind/name.
+  const paths=new Map();
+  for(const source of sourceRecords){
+    let enriched=source;
+    if(!source.zone&&!source.world&&source.name){
+      const known=sourceRecords.find(other=>other.zone&&other.kind===source.kind&&specSourceSame(other.name,source.name));
+      if(known)enriched={...source,zone:known.zone};
+    }
+    const path=specSourceClassify(enriched);
+    if(path)paths.set(path.targetKey||path.locationKey,path);
+  }
+  if(!paths.size){
+    const summary=record?.tooltip?.sourceSummary||record?.sourceSummary||meta?.source_summary||meta?.sourceSummary;
+    const fallback=specSourceClassify(specSourceParseText(summary));
+    if(fallback)return [fallback];
+    return [specSourcePath('unknown','Keine Fundortdaten','')];
+  }
+  return [...paths.values()];
+}
+function specSourceReset(){
+  for(const set of Object.values(specSourceSelection))set.clear();
+}
+function specSourceToggle(level,key){
+  const set=specSourceSelection[level];
+  if(!set)return;
+  if(set.has(key)){
+    set.delete(key);
+    if(level==='category')for(const loc of [...specSourceSelection.location])if(loc.startsWith(key+'|'))specSourceSelection.location.delete(loc);
+    if(level!=='target')for(const target of [...specSourceSelection.target])if(target.startsWith(key+'|'))specSourceSelection.target.delete(target);
+  }else set.add(key);
+}
+function specSourceMatches(paths,selection=specSourceSelection){
+  if(!selection.category.size)return true;
+  return paths.some(path=>{
+    if(!selection.category.has(path.category))return false;
+    const categoryLocations=[...selection.location].filter(key=>key.startsWith(path.category+'|'));
+    if(categoryLocations.length&&!selection.location.has(path.locationKey))return false;
+    const locationTargets=[...selection.target].filter(key=>key.startsWith(path.locationKey+'|'));
+    return !locationTargets.length||selection.target.has(path.targetKey);
+  });
+}
+function specSourceFacets(entries,scopedEntries){
+  const maps={category:new Map(),location:new Map(),target:new Map()};
+  const scoped=new Set(scopedEntries.map(entry=>entry.ref));
+  const add=(level,key,label,parent,entry)=>{
+    if(!key)return;
+    const map=maps[level];
+    if(!map.has(key))map.set(key,{key,label,parent,items:new Set()});
+    if(scoped.has(entry.ref))map.get(key).items.add(entry.itemKey);
+  };
+  for(const entry of entries){
+    for(const source of entry.sources){
+      add('category',source.category,SPEC_SOURCE_CATEGORIES[source.category],null,entry);
+      add('location',source.locationKey,source.location,source.category,entry);
+      add('target',source.targetKey,source.target,source.locationKey,entry);
+    }
+  }
+  for(const level of ['target','location','category']){
+    for(const value of [...specSourceSelection[level]])if(!maps[level].has(value))specSourceSelection[level].delete(value);
+  }
+  for(const key of [...specSourceSelection.location])if(!specSourceSelection.category.has(maps.location.get(key)?.parent))specSourceSelection.location.delete(key);
+  for(const key of [...specSourceSelection.target])if(!specSourceSelection.location.has(maps.target.get(key)?.parent))specSourceSelection.target.delete(key);
+  return maps;
+}
+function renderSpecSourceFilters(entries,scopedEntries){
+  const host=$('specSourceFilter');
+  const facets=specSourceFacets(entries,scopedEntries);
+  const unique=list=>new Set(list.map(entry=>entry.itemKey)).size;
+  const visible=scopedEntries.filter(entry=>specSourceMatches(entry.sources));
+  const count=unique(visible),total=unique(scopedEntries);
+  const active=specSourceSelection.category.size>0;
+  const chip=(level,facet)=>'<button type="button" class="spec-source-chip" data-spec-source-level="'+level+'" data-spec-source-key="'+esc(facet.key)+'" aria-pressed="'+String(specSourceSelection[level].has(facet.key))+'" title="Klicken zum Filtern · erneut klicken zum Abwählen">'+esc(facet.label)+' <small>'+facet.items.size+'</small></button>';
+  const branch=(label,level,list)=>list.length?'<div class="spec-source-branch"><div class="spec-source-branch-label">'+esc(label)+'</div><div class="spec-source-options">'+list.map(facet=>chip(level,facet)).join('')+'</div></div>':'';
+  const order=Object.keys(SPEC_SOURCE_CATEGORIES);
+  const sorted=(map,parent)=>[...map.values()].filter(f=>f.parent===parent).sort((a,b)=>a.label.localeCompare(b.label,'de'));
+  const categories=[...facets.category.values()].sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
+  let html='<div class="spec-source-filter-head"><strong>Fundorte</strong><small>'+count+' von '+total+' Items</small>'+(active?'<button class="spec-source-reset" type="button" data-spec-source-reset>Filter zurücksetzen</button>':'')+'</div>';
+  if(!categories.length){host.innerHTML=html+'<div class="spec-source-filter-note">Für diese Spezialisierung sind keine Fundortdaten verfügbar.</div>';return;}
+  html+='<div class="spec-source-options">'+categories.map(facet=>chip('category',facet)).join('')+'</div>';
+  for(const category of categories.filter(f=>specSourceSelection.category.has(f.key))){
+    const locations=sorted(facets.location,category.key);
+    html+=branch(category.label,'location',locations);
+    for(const location of locations.filter(f=>specSourceSelection.location.has(f.key)))html+=branch(location.label,'target',sorted(facets.target,location.key));
+  }
+  host.innerHTML=html+'<div class="spec-source-filter-note">Mehrfachauswahl · erneuter Klick hebt den Filter auf. Zahlen zeigen eindeutige Items innerhalb der aktuellen WoWSims-Slotauswahl.</div>';
+}
 function specSimContext(specName,specRows,model,faction){
   if(!model)return null;
   const ids=[...new Set(specRows.map(row=>row.specId).filter(Boolean))];
@@ -3360,10 +3530,19 @@ function specItemIcon(name,record,meta={},clickable=false){
   if(clickable)return '<button type="button"'+attrs+' tabindex="-1" data-item="'+esc(name)+'" aria-label="'+esc(name+' öffnen')+'">'+content+'</button>';
   return '<span'+attrs+'>'+content+'</span>';
 }
-function specSimRenderExtra(result,slot,index){
-  if(!result||!result.sim.length)return '';
+function specSimAdditionalItems(result){
+  if(!result||!result.sim.length)return [];
   const shownIds=new Set(result.ranked.filter(row=>row.id).map(row=>row.id));
-  const additional=result.sim.filter(item=>!item.id||!shownIds.has(item.id));
+  return result.sim.filter(item=>!item.id||!shownIds.has(item.id));
+}
+function specSourceMatchMarkup(entry){
+  if(!specSourceSelection.category.size||!entry)return '';
+  const labels=[...new Set(entry.sources.filter(path=>specSourceMatches([path])).map(path=>[SPEC_SOURCE_CATEGORIES[path.category],path.location,path.target].filter(Boolean).join(' · ')))];
+  if(!labels.length)return '';
+  return '<div class="spec-item-source">Passende Quelle: '+esc(labels.slice(0,3).join(' / '))+(labels.length>3?' · +'+(labels.length-3)+' weitere':'')+'</div>';
+}
+function specSimRenderExtra(result,slot,index,sourceByRef){
+  const additional=specSimAdditionalItems(result).filter(item=>specSourceMatches(sourceByRef.get(item)?.sources||[]));
   if(!additional.length)return '';
   return '<div class="spec-sim-extra"><div class="spec-sim-extra-label">Zusätzliches WoWSims-Item</div>'+additional.map(item=>{
     const row=result.comparisons.get(item);
@@ -3373,7 +3552,7 @@ function specSimRenderExtra(result,slot,index){
       '<div class="spec-item-title-row"><div class="itembutton" data-item-tooltip-name="'+esc(item.name)+'" data-item-id="'+esc(item.id)+'"><span>'+esc(item.name)+'</span></div>'+
       (href?'<a class="gearlink" href="'+esc(href)+'" target="_blank" rel="noopener">WoWHead ↗</a>':'')+'</div>'+
       '<div class="spec-item-meta">'+(item.id?specSimRecommendationBadge(slot):specSimBadge('unknown','Nicht aufgelöst'))+
-      (item.id?'<span class="spec-sim-badge unknown">Nicht in BiS-Liste</span>':'')+specSimCompareButton(row,item)+'</div></div></div>';
+      (item.id?'<span class="spec-sim-badge unknown">Nicht in BiS-Liste</span>':'')+specSimCompareButton(row,item)+'</div>'+specSourceMatchMarkup(sourceByRef.get(item))+'</div></div>';
   }).join('')+'</div>';
 }
 function renderSpec(){
@@ -3408,11 +3587,33 @@ function renderSpec(){
     }
   }
   renderSpecSimControls(context,slotComparisons);
-  const visibleGroups=Object.entries(groups).filter(([slot])=>!specSimSlotFilter||slotComparisons.get(slot)?.status===specSimSlotFilter);
+  const sourceContextKey=activeFaction+'|'+spec;
+  if(sourceContextKey!==specSourceFilterContext){specSourceReset();specSourceFilterContext=sourceContextKey;}
+  const sourceEntries=[],sourceByRef=new Map();
+  const addSource=(ref,slot,name,id,row)=>{
+    const record=(row||id)?(index.byId.get(id)||index.byName.get(String(name).trim().toLowerCase())||null):null;
+    const meta=(row||id)?itemMeta(name):{};
+    const entry={ref,slot,itemKey:id||specSourceKey(name),sources:specSourceItemSources(row,record,meta,activeFaction)};
+    sourceEntries.push(entry);sourceByRef.set(ref,entry);
+  };
+  for(const [slot,rr] of Object.entries(groups)){
+    for(const row of rr){
+      const ref=specSimRowRef(row,index);
+      addSource(row,slot,ref.name,ref.id,row);
+    }
+    for(const item of specSimAdditionalItems(slotComparisons.get(slot)))addSource(item,slot,item.name,item.id,null);
+  }
+  const slotAllowed=slot=>!specSimSlotFilter||slotComparisons.get(slot)?.status===specSimSlotFilter;
+  const scopedEntries=sourceEntries.filter(entry=>slotAllowed(entry.slot));
+  renderSpecSourceFilters(sourceEntries,scopedEntries);
+  const sourceAllowed=ref=>specSourceMatches(sourceByRef.get(ref)?.sources||[]);
+  const visibleGroups=Object.entries(groups).filter(([slot,rr])=>slotAllowed(slot)&&
+    (rr.some(sourceAllowed)||specSimAdditionalItems(slotComparisons.get(slot)).some(sourceAllowed)));
   const groupHtml=visibleGroups.map(([slot,rr])=>{
     const result=slotComparisons.get(slot);
     const badge=result?specSimBadge(result.status,({match:'Gleich',diff:'Abweichung',unknown:'Keine vollständigen Daten'})[result.status]):'';
     const rowsHtml=rr.map((r,i)=>{
+      if(!sourceAllowed(r))return '';
       const ref=result?.ranked[i];
       const match=ref?.id?result.sim.find(item=>item.id===ref.id):null;
       const comparison=match?result.comparisons.get(match):null;
@@ -3421,10 +3622,10 @@ function renderSpec(){
       const record=index.byId.get(iconRef.id)||index.byName.get(String(r.item).trim().toLowerCase())||null;
       return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">BiS #'+esc(r.rank)+'</div>'+specItemIcon(r.item,record,itemMeta(r.item),true)+'<div class="gearname"><div class="spec-item-title-row"><button class="itembutton" data-item="'+esc(r.item)+'" data-item-id="'+esc(record?.id||'')+'"><span>'+esc(r.item)+'</span></button>'+
         '<a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a></div>'+meta+
-        (r.dropSource?'<div class="spec-item-source">'+esc(r.dropSource)+'</div>':'')+'</div></div>';
+        (specSourceMatchMarkup(sourceByRef.get(r))||(r.dropSource?'<div class="spec-item-source">'+esc(r.dropSource)+'</div>':''))+'</div></div>';
     }).join('');
     return '<section class="slotgroup"><h4 class="spec-sim-slot-head"><span>'+esc(slot)+'</span>'+badge+'</h4>'+
-      (rowsHtml||'<div class="spec-sim-extra-label">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result,slot,index)+'</section>';
+      (rowsHtml||(rr.length?'<div class="spec-sim-extra-label">Keine BiS-Items für diesen Fundortfilter.</div>':'<div class="spec-sim-extra-label">Keine BiS-Liste für diesen Slot.</div>'))+specSimRenderExtra(result,slot,index,sourceByRef)+'</section>';
   }).join('');
   $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml||'<div class="empty-state" style="grid-column:1/-1">Keine Slots für diese Auswahl.</div>'}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
   $('specDetail').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openItem(b.dataset.item)));
@@ -4975,6 +5176,16 @@ document.addEventListener('keydown',event=>{
 });
 $('specClassSelect').addEventListener('change',()=>{populateSpecOptions('specClassSelect','specSelect',legacyClassSpecEntries());renderSpec();});
 $('specSelect').addEventListener('change',renderSpec);
+$('specSourceFilter').addEventListener('click',event=>{
+  const reset=event.target.closest('[data-spec-source-reset]');
+  if(reset){specSourceReset();renderSpec();$('specSourceFilter').querySelector('[data-spec-source-level="category"]')?.focus({preventScroll:true});return;}
+  const button=event.target.closest('[data-spec-source-level]');
+  if(!button)return;
+  const {specSourceLevel:level,specSourceKey:key}=button.dataset;
+  specSourceToggle(level,key);
+  renderSpec();
+  [...$('specSourceFilter').querySelectorAll('[data-spec-source-level]')].find(el=>el.dataset.specSourceLevel===level&&el.dataset.specSourceKey===key)?.focus({preventScroll:true});
+});
 $('specSimStatus').addEventListener('click',event=>{
   const button=event.target.closest('[data-spec-slot-filter]');
   if(!button)return;
