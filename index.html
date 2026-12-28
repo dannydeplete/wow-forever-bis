@@ -1366,6 +1366,19 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 @media(max-width:1050px){.enchant-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.5fr)}.enchant-row .enchant-badge{grid-column:2/-1}}
 @media(max-width:650px){.enchant-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.enchant-row{grid-template-columns:1fr 1fr}.enchant-row-slot{grid-column:1/-1}.enchant-row-target{grid-column:1/-1}.enchant-row .enchant-badge{grid-column:1/-1}}
 
+
+.armory-overlay-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.armory-overlay-toolbar .btn[aria-pressed="true"]{border-color:#bca16b;background:#403219;color:#f5cf7a}
+.armory-paperdoll[data-overlay] .armory-slot .armory-slot-rank{display:none}
+.armory-paperdoll[data-overlay] .armory-slot{border-color:#29394a}
+.armory-paperdoll[data-overlay] .armory-slot .armory-slot-head{background:#1b2734}
+.armory-paperdoll[data-overlay] .armory-slot[data-overlay-status="good"]{border-color:#4b9b76}
+.armory-paperdoll[data-overlay] .armory-slot[data-overlay-status="warn"]{border-color:#a88b4d}
+.armory-overlay-indicator{display:block;width:100%;text-align:left;padding:5px 8px;border:0;border-top:1px solid #29394a;background:#1b2734;color:#aab8c7;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere}
+.armory-overlay-indicator.good{background:#163b2d;color:#8de4bd}
+.armory-overlay-indicator.warn{background:#403219;color:#f5cf7a}
+.armory-overlay-details{margin:8px 0;border:1px solid #29394a;border-radius:8px}
+.armory-overlay-details>summary{cursor:pointer;padding:12px;font-weight:700;color:inherit}
 </style>
 </head>
 <body>
@@ -5068,11 +5081,59 @@ function armoryArmorClassLabel(def,item){
  const labels={cloth:'Stoff',leather:'Leder',mail:'Kette',plate:'Platte'};
  return labels[subclass]||'';
 }
+
+const ARMORY_OVERLAY_MODES={standard:'Standard',bis:'BiS-Abgleich',personal:'Persönliche BiS',enchant:'Enchants',upgrade:'Upgrades'};
+let armoryOverlayMode='bis';
+try{const saved=localStorage.getItem('wowForeverBis.armoryOverlay.v1');if(Object.hasOwn(ARMORY_OVERLAY_MODES,saved))armoryOverlayMode=saved;}catch{}
+function armoryOverlayToolbar(){
+ return '<div class="armory-overlay-toolbar" role="group" aria-label="Charakteranalyse">'+Object.entries(ARMORY_OVERLAY_MODES).map(([key,label])=>'<button type="button" class="btn" data-armory-overlay="'+key+'" aria-pressed="'+(key===armoryOverlayMode)+'">'+label+'</button>').join('')+'</div>';
+}
+function armoryOverlayData(profile,entries){
+ const map=new Map(),mode=armoryOverlayMode,defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
+ if(mode==='personal'){
+  const list=armoryMyBisAvailable(profile,myBisRead()).find(l=>l.id===armoryMyBisLink(profile).id);
+  if(list)for(const row of armoryMyBisCompare(profile,list)){
+   const id=row.current?defs.find(d=>armorySlotGear(profile,d.id)===row.current)?.id:ARMORY_MY_BIS_SLOT_MAP[row.slot.key];
+   if(id)map.set(id,{label:row.status==='done'?'Ziel erreicht':row.status==='missing'?'Ziel offen':'Nicht prüfbar',kind:row.status==='done'?'good':row.status==='missing'?'warn':'neutral',target:row.target.name,section:'armoryMyBisSection'});
+  }
+ }else if(mode==='enchant'&&normalizedModel){
+  const context=enchantContext(profile),state=enchantRead(profile,context),presets=context.specId?myBisPresets(context):[];
+  const selected=state.presetId==='none'?null:presets.find(p=>p.id===state.presetId)||presets.find(p=>p.tier==='raid')||presets[0]||null;
+  for(const row of enchantRows(profile,selected,state))map.set(row.def.id,{label:row.unresolved||row.invalid?'Nicht eindeutig':({match:'Passend',open:'Enchant offen',unknown:'Nicht eindeutig',none:'Ohne Ziel'}[row.status]),kind:row.status==='match'?'good':row.status==='open'?'warn':'neutral',target:row.target?.name,section:'armoryEnchantSection'});
+ }else if(mode==='bis'||mode==='upgrade'){
+  for(const def of defs){
+   const slot=ARMORY_BIS_SLOT_BY_ARMORY_SLOT[def.id],gear=armorySlotGear(profile,def.id),rank=gear?armoryRankForItem(gear,entries,def.id):null;
+   const candidates=entries.filter(e=>e.slotId===slot&&Number(e.rank)<=3).sort((a,b)=>a.rank-b.rank);
+   if(!candidates.length)continue;
+   if(mode==='bis'){map.set(def.id,{label:rank?'BiS '+rank:gear?'Nicht Top 3':'Leer',kind:rank===1?'good':rank?'warn':'neutral',section:'armoryStandardBisDetails'});continue;}
+   const equipped=new Set(defs.filter(d=>ARMORY_BIS_SLOT_BY_ARMORY_SLOT[d.id]===slot).map(d=>{const g=armorySlotGear(profile,d.id);return g?armoryFindModelItem(g)?.id:null;}));
+   const next=candidates.find(e=>!equipped.has(e.itemId)&&(!rank||e.rank<rank));
+   const target=next&&normalizedModel?.items.find(i=>i.id===next.itemId);
+   map.set(def.id,{label:target?'Upgrade verfügbar':rank===1?'BiS erreicht':'Kein Vorschlag',kind:target?'warn':rank===1?'good':'neutral',target:target?.name,section:'armoryStandardBisDetails'});
+  }
+ }
+ return map;
+}
+function armoryApplyOverlay(){
+ const host=$('armoryCharacterSheet'),profile=armoryGetActiveProfile();if(!host||!profile)return;
+ const doll=host.querySelector('.armory-paperdoll');if(!doll)return;
+ const mode=armoryOverlayMode,map=armoryOverlayData(profile,armoryGetBisEntries(profile));
+ doll.dataset.overlay=mode;
+ host.querySelectorAll('[data-armory-overlay]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.armoryOverlay===mode)));
+ doll.querySelectorAll('[data-overlay-slot]').forEach(card=>{
+  card.querySelector('.armory-overlay-indicator')?.remove();delete card.dataset.overlayStatus;
+  if(mode==='standard')return;
+  const row=map.get(card.dataset.overlaySlot);if(!row)return;
+  card.dataset.overlayStatus=row.kind;
+  const button=document.createElement('button');button.type='button';button.className='armory-overlay-indicator '+row.kind;button.dataset.overlayDetail=row.section;button.textContent=row.label+(row.target?' · '+row.target:'');card.append(button);
+ });
+}
+
 function armorySlotMarkup(def,profile,entries){
  const item=armorySlotGear(profile,def.id);
  const slotLabel=armorySlotDisplayLabel(def,profile);
  if(!item){
-  return '<article class="armory-slot">'+
+  return '<article class="armory-slot" data-overlay-slot="'+esc(def.id)+'">'+
    '<header class="armory-slot-head"><span class="armory-slot-label">'+esc(slotLabel)+'</span></header>'+
    '<div class="armory-slot-empty-row"><div class="armory-slot-empty"><span class="armory-slot-empty-icon">◇</span><span>Nicht belegt</span></div><span class="armory-slot-rank none">Leer</span></div>'+
   '</article>';
@@ -5100,7 +5161,7 @@ function armorySlotMarkup(def,profile,entries){
  const itemButton='<button type="button" class="catalog-item-button q'+displayQuality+'" data-item-id="'+esc(itemId)+'" data-item-token="'+esc(name)+'" aria-label="Itemdetails öffnen: '+esc(name)+'">'+
   iconMarkup+'<span class="armory-slot-text"><span class="catalog-item-label">'+esc(name)+'</span>'+enchantMarkup+'</span></button>';
  const bisShadeClass=rank&&rank<=3?' bis-r'+rank:' bis-none';
- return '<article class="armory-slot'+bisShadeClass+'">'+
+ return '<article class="armory-slot'+bisShadeClass+'" data-overlay-slot="'+esc(def.id)+'">'+
   '<header class="armory-slot-head"><span class="armory-slot-label">'+esc(slotLabel)+'</span>'+
    (armorClass?'<span class="armory-slot-armor-class">'+esc(armorClass)+'</span>':'')+
   '</header>'+
@@ -5296,6 +5357,7 @@ function armoryMyBisRender(profile){
 }
 function armoryMyBisRefreshSection(profile){
  const section=$('armoryMyBisSection');if(section&&profile)section.outerHTML=armoryMyBisRender(profile);
+ armoryApplyOverlay();
 }
 function armoryMyBisOpen(){
  const profile=armoryGetActiveProfile(),id=profile?armoryMyBisLink(profile).id:'';
@@ -5462,6 +5524,7 @@ function enchantRender(profile,message=''){
 function enchantRefresh(message=''){
  const section=$('armoryEnchantSection'),profile=armoryGetActiveProfile();
  if(section&&profile)section.outerHTML=enchantRender(profile,message);
+ armoryApplyOverlay();
 }
 function enchantHandleChange(e){
  const current=enchantCurrent;if(!current||current.state.error)return;
@@ -5536,22 +5599,23 @@ function armoryRenderCurrentSheet(){
      '<div class="armory-hero-meta">'+esc(updated)+' · Importiert '+esc(armoryDateLabel(profile.importedAt))+pvpLine+'</div>'+
     '</div></header>'+
    '<section class="armory-sheet-section"><div class="armory-section-head"><div><h3>Ausrüstung</h3><p>Aktuell angelegte Items · Mouseover zeigt den verfügbaren Item-Tooltip</p></div>'+bisControls+'</div>'+
-    '<div class="armory-paperdoll"><div class="armory-slot-column">'+leftSlots+'</div>'+
+    armoryOverlayToolbar()+'<div class="armory-paperdoll"><div class="armory-slot-column">'+leftSlots+'</div>'+
      '<div class="armory-character-stage">'+(foreground?'<img src="'+esc(foreground)+'" alt="">':'<div class="stage-empty">⚔</div>')+
       '<span class="stage-caption">'+esc(profile.name)+' · '+esc(classInfo)+'</span></div>'+
      '<div class="armory-slot-column">'+rightSlots+'</div></div>'+
    '</section>'+
-   armoryMyBisRender(profile)+
-   enchantRender(profile)+
+   '<details class="armory-overlay-details"><summary>Meine BiS-Ziele · Details</summary>'+armoryMyBisRender(profile)+'</details>'+
+   '<details class="armory-overlay-details"><summary>Enchant-Planer · Details</summary>'+enchantRender(profile)+'</details>'+
    '<section class="armory-sheet-section"><div class="armory-sheet-grid">'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Attribute & Kampfwerte</strong></header><div class="armory-info-card-body">'+armoryRenderStats(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Talente · '+esc(profile.activeTalentTree||'Talentbäume')+'</strong></header><div class="armory-info-card-body">'+armoryRenderTalents(profile)+'</div></article>'+
     '<article class="armory-info-card"><header class="armory-info-card-head"><strong>Berufe & Fertigkeiten</strong></header><div class="armory-info-card-body">'+armoryRenderProfessions(profile)+'</div></article>'+
-    '<article class="armory-info-card"><header class="armory-info-card-head"><strong>BiS-Abgleich</strong></header><div class="armory-info-card-body">'+
+    '<details class="armory-info-card armory-overlay-details" id="armoryStandardBisDetails"><summary>BiS-Abgleich · Details</summary><div class="armory-info-card-body">'+
      '<div class="armory-bis-coverage-note">'+esc(armoryBisFactionCoverageMessage(profile,modelSpecById(profile.bisSpecId)))+'</div>'+
-     bisComparison+'</div></article>'+
+     bisComparison+'</div></details>'+
    '</div></section>'+
   '</div>';
+ armoryApplyOverlay();
 }
 function armoryPersistActiveProfile(){
  const profile=armoryGetActiveProfile();
@@ -6231,6 +6295,11 @@ $('armoryCharacterList').addEventListener('click',event=>{
  if(select)armorySelectCharacter(select.dataset.armorySelect);
 });
 $('armoryCharacterSheet').addEventListener('click',event=>{
+ const overlay=event.target.closest('[data-armory-overlay]');
+ if(overlay){const mode=overlay.dataset.armoryOverlay;if(Object.hasOwn(ARMORY_OVERLAY_MODES,mode)){armoryOverlayMode=mode;try{localStorage.setItem('wowForeverBis.armoryOverlay.v1',mode);}catch{}armoryApplyOverlay();}return;}
+ const detail=event.target.closest('[data-overlay-detail]');
+ if(detail){const section=$(detail.dataset.overlayDetail);if(section){const wrapper=section.closest('details');if(wrapper)wrapper.open=true;section.scrollIntoView({block:'start',behavior:'smooth'});}return;}
+
  if(event.target.closest('#armoryEnchantSection')){enchantHandleClick(event);return;}
  if(event.target.closest('[data-armory-refresh]'))armoryRefreshCurrent();
  const filter=event.target.closest('[data-armory-my-bis-filter]');
