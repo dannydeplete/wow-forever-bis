@@ -1767,10 +1767,19 @@ function rebuildFactionData(){
     specClass[r.spec] = r.class;
   }
 }
-function itemMeta(item){ const rr=itemMap.get(item)||[]; const first=rr[0]||{}; const catalog=itemCatalogByName.get(String(item).toLowerCase())||{}; return {...catalog,...first,quality:catalog.quality??first.quality,quality_name:catalog.quality_name||first.quality_name,item_level:catalog.item_level??first.item_level,item_class:catalog.item_class||first.item_class,subclass:catalog.subclass||first.subclass,classes:catalog.classes||first.classes,icon:rr.find(r=>r.icon)?.icon||catalog.icon||'',dropSource:rr.find(r=>r.dropSource)?.dropSource||catalog.source_summary||'',dropDetails:rr.find(r=>r.dropDetails)?.dropDetails||'',itemUrl:rr.find(r=>r.itemUrl)?.itemUrl||catalog.wowhead||''}; }
+function itemMeta(item){ const rr=itemMap.get(item)||[]; const first=rr[0]||{}; const catalog=itemCatalogByName.get(String(item).toLowerCase())||{}; return {...catalog,...first,quality:catalog.quality??first.quality,quality_name:catalog.quality_name||first.quality_name,item_level:catalog.item_level??first.item_level,item_class:catalog.item_class||first.item_class,subclass:catalog.subclass||first.subclass,classes:catalog.classes||first.classes,icon:resolvedItemIcon(catalog,item)||resolvedItemIcon(first,item)||rr.find(r=>r.icon)?.icon||catalog.icon||'',dropSource:rr.find(r=>r.dropSource)?.dropSource||catalog.source_summary||'',dropDetails:rr.find(r=>r.dropDetails)?.dropDetails||'',itemUrl:rr.find(r=>r.itemUrl)?.itemUrl||catalog.wowhead||''}; }
 function itemQuality(item){const q=Number(itemMeta(item).quality??2);return Number.isFinite(q)?Math.max(0,Math.min(7,q)):2;}
 function itemIcon(item){const meta=itemMeta(item);const src=meta.icon;return src ? `<img class="mini-icon" src="${esc(src)}" alt="" loading="lazy">` : `<span class="item-quality-mark q${itemQuality(item)}" aria-hidden="true">◆</span>`;}
 function itemMetaLine(meta){const parts=[];if(meta.item_class||meta.subclass)parts.push([meta.item_class,meta.subclass].filter(Boolean).join(' · '));if(meta.item_level)parts.push('Item-Level '+meta.item_level);if(meta.slot)parts.push(meta.slot);if(Array.isArray(meta.classes)&&meta.classes.length)parts.push(meta.classes.join(', '));return parts.join(' · ')||'WoW-Forever-Gegenstand';}
+let persistentItemIcons={};
+function resolvedItemIcon(record,name){
+ const id=String(record?.itemId||record?.tooltip?.itemId||record?.id||'');
+ const entry=persistentItemIcons[id];
+ return entry&&String(entry.name).toLowerCase()===String(name||record?.name||'').toLowerCase()?iconUrlFromName(entry.icon):'';
+}
+async function loadPersistentItemIcons(){
+ try{const response=await fetch('./data/item-icons.json');if(!response.ok)throw Error('HTTP '+response.status);persistentItemIcons=await response.json();buildItemPool();const active=document.querySelector('.view.active')?.id;if(active)setView(active,false);if(active==='itemView')renderItem();}catch(e){console.warn('Item icon registry unavailable',e);}
+}
 function iconUrlFromName(value){if(!value)return '';if(String(value).startsWith('http'))return value;return 'https://wow.zamimg.com/images/wow/icons/large/'+encodeURIComponent(value)+'.jpg';}
 function buildItemPool(){
   const pool=[];
@@ -1782,7 +1791,7 @@ function buildItemPool(){
     const hits=itemMap.get(name)||[];
     const entry={
       ...sim,...meta,name,
-      icon:meta.icon||iconUrlFromName(sim.icon||''),
+      icon:resolvedItemIcon(meta,name)||resolvedItemIcon(sim,name)||resolvedItemIcon(hits[0],name)||meta.icon||iconUrlFromName(sim.icon||''),
       quality:meta.quality??sim.quality??2,
       item_level:meta.item_level??sim.scalingOptions?.['0']?.ilvl??0,
       popularity:new Set(hits.map(r=>r.spec)).size,
@@ -3997,7 +4006,7 @@ function catalogItemRecord(itemId,rawName){
     itemId:merged.itemId||tooltip.itemId||itemId||null,
     itemLevel:merged.itemLevel??merged.item_level??tooltip.itemLevel??null,
     quality:merged.quality??tooltip.quality??2,
-    icon:merged.icon||'',
+    icon:resolvedItemIcon({...merged,tooltip},merged.name||requestedName)||merged.icon||'',
     catalogSlot:merged.catalogSlot||merged.slot||tooltip.slot||'',
     classRestrictions:merged.classRestrictions||tooltip.classes||[],
     tooltip
@@ -6534,6 +6543,7 @@ $('adminContent').addEventListener('input',e=>{if(e.target.id!=='qualitySearch')
 $('adminLink').addEventListener('click',e=>{e.preventDefault();setView('adminView');window.scrollTo(0,0);});
 $('adminRefresh').addEventListener('click',async()=>{const b=$('adminRefresh');b.disabled=true;try{await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
 loadLatestData();
+loadPersistentItemIcons();
 const initialNavigationView=location.hash.startsWith('#matrix-item=')?'matrixView':navigationViewFromUrl();
 const initialNavigationState={view:initialNavigationView};
 history.replaceState(initialNavigationState,'',location.href);
