@@ -999,6 +999,24 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 .matrix .itembutton .mini-icon{flex:0 0 22px}
 .matrix .matrix-item-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Spec view: compare the existing ranked list with one explicitly identified raid preset. */
+.spec-sim-controls{display:grid;grid-template-columns:repeat(2,minmax(0,440px));gap:12px;margin-bottom:10px}
+.spec-sim-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#aab8c7;margin:0 0 15px}
+.spec-sim-status a{white-space:nowrap}
+.spec-sim-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid #3b4d60;border-radius:5px;background:#1a2938;color:#b1bfce;font-size:10px;font-weight:750;line-height:1.2}
+.spec-sim-badge.match{background:#123a2a;border-color:#286b4b;color:#9be2b8}
+.spec-sim-badge.diff{background:#3d301b;border-color:#826634;color:#f2ce84}
+.spec-sim-badge.unknown{background:#1b2634;border-color:#405064;color:#aab8c7}
+.spec-sim-slot-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.spec-sim-slot-head .spec-sim-badge{font-size:9px}
+.spec-sim-row-match{grid-column:2/-1;justify-self:start;margin-top:-3px}
+.spec-sim-extra{padding:7px 10px 9px;border-top:1px solid #344558;background:#13202c}
+.spec-sim-extra-label{font-size:10px;font-weight:750;color:#aab9ca;margin-bottom:5px}
+.spec-sim-piece{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;min-width:0;font-size:11px}
+.spec-sim-piece-name{flex:1;min-width:0;overflow-wrap:anywhere;color:#dce7f3}
+.spec-sim-piece button{flex:0 0 auto;background:#302818;border:1px solid #756037;border-radius:5px;padding:4px 7px;color:#f1d08b;font-size:10px;font-weight:750;cursor:pointer}
+.spec-sim-piece button:hover{background:#4b3b20}
+@media(max-width:680px){.spec-sim-controls{grid-template-columns:1fr;gap:8px}.spec-sim-status{font-size:11px}}
 /* Matrix comparison selection stays independent of filtering and sorting. */
 .matrix-item-cell-actions{display:flex;align-items:center;gap:6px;min-width:0}
 .matrix .matrix-item-cell-actions .itembutton{flex:1;min-width:0}
@@ -1267,7 +1285,11 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>BiS-Liste nach Spec</h2><p>Alle aufgenommenen Items einer Spezialisierung, nach Ausrüstungsslot und Rang sortiert.</p></div>
   <div class="panel-body">
-   <div class="field" style="max-width:440px;margin-bottom:15px"><label for="specSelect">Spezialisierung</label><select id="specSelect"></select></div>
+   <div class="spec-sim-controls">
+     <div class="field"><label for="specSelect">Spezialisierung</label><select id="specSelect"></select></div>
+     <div class="field"><label for="specSimPreset">WoWSims · Raid-Preset</label><select id="specSimPreset" disabled><option value="">Wird geladen …</option></select></div>
+    </div>
+    <div class="spec-sim-status" id="specSimStatus" role="status"></div>
    <div id="specDetail"></div>
   </div>
  </div>
@@ -1515,6 +1537,8 @@ function openItem(item){
 let lastMatrixItemTrigger=null;
 let matrixCompareItems=[null,null];
 let matrixCompareRequest=0;
+let itemCompareDialogItems=[];
+let itemCompareDialogSource='matrix';
 let matrixCompareReturnFocus=null;
 function renderMatrixCompareSelection(){
   const [left,right]=matrixCompareItems;
@@ -1566,15 +1590,18 @@ function matrixCompareHasNumericData(item){
     (['wow-forever-kb','wowsims'].includes(detail.dataSource)&&!detail.estimated));
 }
 function renderMatrixComparison(){
-  const [leftName,rightName]=matrixCompareItems;
-  if(!leftName||!rightName)return;
-  const left=catalogItemRecord('',leftName),right=catalogItemRecord('',rightName);
+  const [leftRef,rightRef]=itemCompareDialogItems;
+  if(!leftRef||!rightRef)return;
+  const leftName=leftRef.name,rightName=rightRef.name;
+  const left=catalogItemRecord(leftRef.id||'',leftName),right=catalogItemRecord(rightRef.id||'',rightName);
+  const leftLabel=itemCompareDialogSource==='spec'?(leftRef.source||'Links'):'Links';
+  const rightLabel=itemCompareDialogSource==='spec'?(rightRef.source||'Rechts'):'Rechts';
   const known=matrixCompareHasNumericData(left)&&matrixCompareHasNumericData(right);
   const comparison=known?catalogRenderStatComparison(left,right):
     '<div class="matrix-compare-notice" role="status">Für mindestens eines der Items fehlen verlässliche numerische Attributdaten. Deshalb wird kein möglicherweise irreführender Statunterschied berechnet.</div>';
   $('matrixCompareDialogBody').innerHTML=comparison+
-    '<div class="matrix-compare-tooltips"><section><div class="matrix-compare-side-label">Links</div>'+catalogRenderGameTooltip(left,leftName,true)+'</section>'+
-    '<section><div class="matrix-compare-side-label">Rechts</div>'+catalogRenderGameTooltip(right,rightName,true)+'</section></div>';
+    '<div class="matrix-compare-tooltips"><section><div class="matrix-compare-side-label">'+esc(leftLabel)+'</div>'+catalogRenderGameTooltip(left,leftName,true)+'</section>'+
+    '<section><div class="matrix-compare-side-label">'+esc(rightLabel)+'</div>'+catalogRenderGameTooltip(right,rightName,true)+'</section></div>';
 }
 async function refreshMatrixComparison(){
   const request=++matrixCompareRequest;
@@ -1583,20 +1610,30 @@ async function refreshMatrixComparison(){
   await Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]);
   if(request===matrixCompareRequest&&dialog.open)renderMatrixComparison();
 }
-function openMatrixCompare(trigger=null){
-  if(!matrixCompareItems.every(Boolean))return;
+function openItemComparison(pair,source,trigger){
+  if(pair.length!==2||pair.some(item=>!item?.name))return;
+  itemCompareDialogItems=pair.map(item=>({...item}));
+  itemCompareDialogSource=source;
+  $('matrixCompareTitle').textContent=source==='spec'?'Itemvergleich · BiS vs. WoWSims':'Itemvergleich · Loot-Matrix';
   hideCatalogTooltip();
   const dialog=$('matrixCompareDialog');
   if(!dialog.open){
-    matrixCompareReturnFocus=trigger||$('matrixCompareOpen');
+    matrixCompareReturnFocus=trigger;
     dialog.showModal();
   }
   refreshMatrixComparison();
 }
-function swapMatrixCompare(){
+function openMatrixCompare(trigger=null){
   if(!matrixCompareItems.every(Boolean))return;
-  matrixCompareItems.reverse();
-  renderMatrixCompareSelection();
+  openItemComparison(matrixCompareItems.map(name=>({name})),'matrix',trigger||$('matrixCompareOpen'));
+}
+function swapMatrixCompare(){
+  if(itemCompareDialogItems.length!==2)return;
+  itemCompareDialogItems.reverse();
+  if(itemCompareDialogSource==='matrix'){
+    matrixCompareItems.reverse();
+    renderMatrixCompareSelection();
+  }
   refreshMatrixComparison();
 }
 function renderMatrixItemDrawerContent(item){
@@ -3125,6 +3162,120 @@ function renderMatrix(){
   $('matrixTable').querySelectorAll('[data-item]').forEach(button=>button.addEventListener('click',()=>openMatrixItem(button.dataset.item,button)));
   renderMatrixCompareSelection();
 }
+// Explicitly verified build-to-preset mappings where the importer stores a build under its parent spec.
+const SPEC_SIM_PARENT_PRESETS={
+  'melee-hunter':['survival-hunter','Melee','BiS'],
+  'survival-melee-weave-hunter':['survival-hunter','Weave','BiS'],
+  'combat-daggers-rogue':['combat-rogue','Backstab','BiS'],
+  'shockadin-paladin':['retribution-paladin','Holy Shock','P1 BiS'],
+  'demonology-fire-warlock':['demonology-warlock','Demo (Fire Brand)','P1 Demonology (Fire Brand)'],
+  'demonology-shadow-warlock':['demonology-warlock','Demo (Shadow Brand)','P1 Demonology (Shadow Brand)']
+};
+const specSimPresetSelections=new Map();
+let specSimModelError=false;
+function specSimContext(specName,specRows,model,faction){
+  if(!model)return null;
+  const ids=[...new Set(specRows.map(row=>row.specId).filter(Boolean))];
+  if(ids.length>1)return null;
+  const spec=ids.length?model.specs.find(s=>s.id===ids[0]):model.specs.find(s=>s.name===specName);
+  if(!spec)return null;
+  const track=({healer:'healing',tank:'tank',dps:'damage'})[spec.role];
+  if(!track||specRows.some(row=>row.role&&row.role!==spec.role))return null;
+  const normalizedFaction=String(faction||'').toLowerCase();
+  const mapping=SPEC_SIM_PARENT_PRESETS[spec.id];
+  const presets=model.simPresets.filter(p=>{
+    if(p.sourceId!=='wowsims'||p.tier!=='raid'||String(p.phase).toLowerCase()!=='phase 1'||p.gearTrackId!==track)return false;
+    if(p.factionId&&String(p.factionId).toLowerCase()!==normalizedFaction)return false;
+    if(p.factionRestriction&&String(p.factionRestriction).toLowerCase()!==normalizedFaction)return false;
+    if(p.specId===spec.id)return true;
+    return Boolean(mapping&&spec.parentSpecId===mapping[0]&&p.specId===mapping[0]&&p.group===mapping[1]&&p.name===mapping[2]);
+  });
+  const selected=specSimPresetSelections.get(spec.id);
+  const preset=presets.find(p=>p.id===selected)||(presets.length===1?presets[0]:null);
+  return {spec,track,presets,preset};
+}
+function specSimItemIndex(model){
+  const byId=new Map(),byName=new Map();
+  for(const item of model?.items||[]){
+    if(item.id)byId.set(String(item.id),item);
+    const key=String(item.name||'').trim().toLowerCase();
+    if(!key)continue;
+    if(!byName.has(key))byName.set(key,item);
+    else if(byName.get(key)?.id!==item.id)byName.set(key,null);
+  }
+  return {byId,byName};
+}
+function specSimRowRef(row,index){
+  const numeric=String(row.itemId||'').trim();
+  const id=numeric&&numeric!=='0'?(/^\d+$/.test(numeric)?'item:'+numeric:numeric):
+    index.byName.get(String(row.item||'').trim().toLowerCase())?.id||'';
+  return {id,name:row.item,rank:Number(row.rank),source:'BiS-Liste · Rang '+row.rank};
+}
+function specSimPieceRef(piece,index){
+  const item=index.byId.get(String(piece.itemId||''));
+  const name=item?.name||piece.itemName||piece.rawItemToken||'Unbekanntes Item';
+  const id=piece.resolved!==false&&piece.itemId?String(piece.itemId):'';
+  return {id,name,source:'WoWSims · Raid-Preset'};
+}
+function specSimSlotComparison(slotId,rows,pieces,index){
+  const expected=['finger','trinket'].includes(slotId)?2:1;
+  const ranked=rows.map(row=>specSimRowRef(row,index));
+  const top=ranked.filter(row=>row.rank>=1&&row.rank<=expected).sort((a,b)=>a.rank-b.rank);
+  const sim=pieces.map(piece=>specSimPieceRef(piece,index));
+  const unmatchedTop=top.slice();
+  const unmatchedSim=[];
+  for(const item of sim){
+    const match=item.id?unmatchedTop.findIndex(row=>row.id&&row.id===item.id):-1;
+    if(match>=0)unmatchedTop.splice(match,1);
+    else if(item.id)unmatchedSim.push(item);
+  }
+  const complete=top.length===expected&&new Set(top.map(row=>row.rank)).size===expected&&top.every(row=>row.id)&&sim.length===expected&&sim.every(item=>item.id);
+  const status=complete?(unmatchedTop.length?'diff':'match'):'unknown';
+  const comparisons=new Map();
+  // Pair the unmatched items only after removing shared ring/trinket choices (order does not matter).
+  unmatchedSim.forEach((item,i)=>{
+    const row=unmatchedTop[i];
+    if(row?.id&&row.id!==item.id)comparisons.set(item,row);
+  });
+  const matches=new Set(sim.filter(item=>item.id).map(item=>item.id));
+  return {status,sim,matches,comparisons,ranked};
+}
+function specSimBadge(status,text){
+  return '<span class="spec-sim-badge '+status+'">'+esc(text)+'</span>';
+}
+function renderSpecSimControls(context,slotComparisons){
+  const select=$('specSimPreset'),status=$('specSimStatus');
+  select.dataset.specId=context?.spec.id||'';
+  if(!context||!context.presets.length){
+    select.innerHTML='<option value="">'+(normalizedModel?'Kein passendes Raid-Preset':specSimModelError?'Nicht verfügbar':'Wird geladen …')+'</option>';
+    select.disabled=true;
+    const variant=context?({damage:'DPS',healing:'Heilung',tank:'Tank'})[context.track]:'';
+    status.innerHTML=specSimBadge('unknown','Keine Vergleichsdaten')+'<span>'+esc(!normalizedModel?(specSimModelError?'WoWSims-Daten konnten nicht geladen werden. Die BiS-Liste bleibt verfügbar.':'WoWSims-Daten werden geladen …'):context?'Für diese '+variant+'-Variante ist kein passendes Phase-1-Raid-Preset importiert.':'Keine eindeutige Zuordnung dieser Spezialisierung.')+'</span>';
+    return;
+  }
+  select.disabled=false;
+  const label=p=>p.name+(p.group&&p.group!==p.name?' · '+p.group:'');
+  select.innerHTML=(context.presets.length>1?'<option value="">Raid-Preset auswählen …</option>':'')+context.presets.map(p=>'<option value="'+esc(p.id)+'">'+esc(label(p))+'</option>').join('');
+  select.value=context.preset?.id||'';
+  if(!context.preset){
+    status.innerHTML=specSimBadge('unknown','Preset auswählen')+'<span>Mehrere Raid-Builds verfügbar. Wähle die passende Variante aus.</span>';
+    return;
+  }
+  const counts={match:0,diff:0,unknown:0};
+  for(const result of slotComparisons.values())counts[result.status]++;
+  const source=context.preset.sourceUrl;
+  status.innerHTML=specSimBadge('match',counts.match+' gleiche Slots')+specSimBadge('diff',counts.diff+' abweichende Slots')+specSimBadge('unknown',counts.unknown+' nicht vergleichbar')+
+    '<span>Statisches Gear-Preset · kein gemessenes Max-DPS-Ergebnis. '+esc(context.preset.factionId||context.preset.factionRestriction?'Fraktionsbezogenes Preset.':'Keine Fraktionszuordnung im Preset.')+'</span>'+
+    (typeof source==='string'&&/^https:\/\//i.test(source)?'<a href="'+esc(source)+'" target="_blank" rel="noopener">WoWSims-Quelle ↗</a>':'');
+}
+function specSimRenderExtra(result){
+  if(!result||!result.sim.length||result.status==='match')return '';
+  return '<div class="spec-sim-extra"><div class="spec-sim-extra-label">WoWSims · Raid-Preset</div>'+result.sim.map(item=>{
+    const row=result.comparisons.get(item);
+    const compare=row?'<button type="button" data-spec-compare-left="'+esc(row.name)+'" data-spec-compare-left-id="'+esc(row.id)+'" data-spec-compare-rank="'+esc(row.rank)+'" data-spec-compare-right="'+esc(item.name)+'" data-spec-compare-right-id="'+esc(item.id)+'" title="'+esc('Mit BiS-Rang '+row.rank+': '+row.name+' vergleichen')+'">Vergleichen</button>':'';
+    return '<div class="spec-sim-piece"><span class="spec-sim-piece-name">'+esc(item.name)+(item.id?'':' · nicht aufgelöst')+'</span>'+compare+'</div>';
+  }).join('')+'</div>';
+}
 function renderSpec(){
   const spec=$('specSelect').value;
   const specRows=rows.filter(r=>r.spec===spec).sort((a,b)=>{
@@ -3134,7 +3285,41 @@ function renderSpec(){
   });
   const groups={};
   for(const r of specRows){(groups[r.slot]??=[]).push(r);}
-  const groupHtml=Object.entries(groups).map(([slot,rr])=>`<section class="slotgroup"><h4>${esc(slot)}</h4>${rr.map(r=>`<div class="gearrow"><div class="gearrank ${rankClass(r.rank)}">${r.rank}.</div><div class="gearname"><button class="itembutton" data-item="${esc(r.item)}">${itemIcon(r.item)}${esc(r.item)}</button></div><a class="gearlink" href="${esc(itemUrl(r.item))}" target="_blank" rel="noopener">WoWHead ↗</a>${r.dropSource?`<span class="source-mini">${esc(r.dropSource)}</span>`:''}</div>`).join('')}</section>`).join('');
+  const context=specSimContext(spec,specRows,normalizedModel,activeFaction);
+  const index=specSimItemIndex(normalizedModel);
+  const slotNames=new Map((normalizedModel?.slots||[]).map(slot=>[slot.name,slot.id]));
+  const namesBySlot=new Map((normalizedModel?.slots||[]).map(slot=>[slot.id,slot.name]));
+  const piecesBySlot=new Map();
+  for(const piece of context?.preset?.gear||[]){
+    if(!piece.slotId)continue;
+    if(!piecesBySlot.has(piece.slotId))piecesBySlot.set(piece.slotId,[]);
+    piecesBySlot.get(piece.slotId).push(piece);
+  }
+  // Also surface preset-only slots without inventing a BiS recommendation for them.
+  for(const [slotId] of piecesBySlot){
+    const name=namesBySlot.get(slotId)||slotId;
+    if(!Object.prototype.hasOwnProperty.call(groups,name))groups[name]=[];
+  }
+  const slotComparisons=new Map();
+  if(context?.preset){
+    for(const [slot,rr] of Object.entries(groups)){
+      const slotId=slotNames.get(slot)||slot;
+      slotComparisons.set(slot,specSimSlotComparison(slotId,rr,piecesBySlot.get(slotId)||[],index));
+    }
+  }
+  renderSpecSimControls(context,slotComparisons);
+  const groupHtml=Object.entries(groups).map(([slot,rr])=>{
+    const result=slotComparisons.get(slot);
+    const badge=result?specSimBadge(result.status,({match:'Gleich',diff:'Abweichung',unknown:'Keine vollständigen Daten'})[result.status]):'';
+    const rowsHtml=rr.map((r,i)=>{
+      const match=result?.matches.has(result.ranked[i]?.id);
+      return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">'+esc(r.rank)+'.</div><div class="gearname"><button class="itembutton" data-item="'+esc(r.item)+'">'+itemIcon(r.item)+esc(r.item)+'</button></div><a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a>'+
+        (match?'<span class="spec-sim-row-match">'+specSimBadge('match','Im WoWSims-Preset')+'</span>':'')+
+        (r.dropSource?'<span class="source-mini">'+esc(r.dropSource)+'</span>':'')+'</div>';
+    }).join('');
+    return '<section class="slotgroup"><h4 class="spec-sim-slot-head"><span>'+esc(slot)+'</span>'+badge+'</h4>'+
+      (rowsHtml||'<div class="spec-sim-extra">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result)+'</section>';
+  }).join('');
   $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
   $('specDetail').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openItem(b.dataset.item)));
 }
@@ -3774,6 +3959,8 @@ async function loadNormalizedModel(){
       const model=await response.json();
       if(!Array.isArray(model.classes)||!Array.isArray(model.specs)||!Array.isArray(model.items)||!Array.isArray(model.bisEntries)||!Array.isArray(model.simPresets))throw new Error('Unerwartetes Datenmodell');
       normalizedModel=model;
+      specSimModelError=false;
+      renderSpec();
       loadCatalogControls();
       loadGearPlannerControls();
       renderGearPlanner();
@@ -3781,6 +3968,8 @@ async function loadNormalizedModel(){
       return model;
     }catch(error){
       console.warn('Normalized class/spec model unavailable:',error);
+      specSimModelError=true;
+      renderSpec();
       $('catalogDetail').innerHTML='<div class="catalog-empty">Der Klassenkatalog konnte nicht geladen werden. Die bisherige Item-Suche bleibt davon unabhängig nutzbar.</div>';
       return null;
     }finally{normalizedModelPromise=null;}
@@ -4547,7 +4736,7 @@ function setView(id){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   if(id==='matrixView')renderMatrix();
-  if(id==='specView')renderSpec();
+  if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
   if(id==='catalogView')loadNormalizedModel();
   if(id==='gearView')loadNormalizedModel().then(()=>renderGearPlanner());
   if(id==='characterView')loadNormalizedModel().then(()=>armoryRenderCurrentSheet());
@@ -4672,8 +4861,9 @@ $('matrixCompareDialog').addEventListener('click',event=>{
 });
 $('matrixCompareDialog').addEventListener('close',()=>{
   matrixCompareRequest++;
-  const target=matrixCompareReturnFocus?.isConnected?matrixCompareReturnFocus:$('matrixCompareOpen');
-  if($('matrixView').classList.contains('active')&&!target.disabled)target.focus({preventScroll:true});
+  const fromSpec=itemCompareDialogSource==='spec';
+  const target=matrixCompareReturnFocus?.isConnected?matrixCompareReturnFocus:$(fromSpec?'specSelect':'matrixCompareOpen');
+  if($(fromSpec?'specView':'matrixView').classList.contains('active')&&!target.disabled)target.focus({preventScroll:true});
   matrixCompareReturnFocus=null;
 });
 $('matrixItemDrawerBack').addEventListener('click',closeMatrixItemDrawer);
@@ -4683,6 +4873,18 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&$('matrixItemOverlay').classList.contains('is-open'))closeMatrixItemDrawer();
 });
 $('specSelect').addEventListener('change',renderSpec);
+$('specSimPreset').addEventListener('change',event=>{
+  if(event.target.dataset.specId)specSimPresetSelections.set(event.target.dataset.specId,event.target.value);
+  renderSpec();
+});
+$('specDetail').addEventListener('click',event=>{
+  const button=event.target.closest('[data-spec-compare-left]');
+  if(!button)return;
+  openItemComparison([
+    {name:button.dataset.specCompareLeft,id:button.dataset.specCompareLeftId,source:'BiS-Liste · Rang '+button.dataset.specCompareRank},
+    {name:button.dataset.specCompareRight,id:button.dataset.specCompareRightId,source:'WoWSims · Raid-Preset'}
+  ],'spec',button);
+});
 $('catalogSpecSelect').addEventListener('change',updateCatalogTrackControls);
 $('catalogTrackSelect').addEventListener('change',renderCatalogView);
 rebuildFactionData();
