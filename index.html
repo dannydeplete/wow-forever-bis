@@ -1319,6 +1319,21 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 @media(max-width:900px){.farm-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.farm-actions{grid-column:1/-1}}
 @media(max-width:600px){.farm-controls,.farm-filter-controls{grid-template-columns:1fr}.farm-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.farm-loot-row{grid-template-columns:1fr}.farm-owned-label,.farm-reached{margin-left:52px}.farm-view-mode button{padding:8px 10px}.farm-location-head,.farm-boss{padding:10px}}
 
+
+/* Item-level stat differences in personal and standard character comparisons. */
+.armory-upgrade-details{grid-column:1/-1;min-width:0;border-top:1px solid #35495b;padding-top:7px;align-self:stretch}
+.armory-upgrade-details summary{cursor:pointer;list-style-position:inside;color:#c6d9eb;font-weight:750;font-size:12px;padding:5px 0}
+.armory-upgrade-details summary:hover{color:#f3d48f}
+.armory-upgrade-deltas{display:grid;gap:3px;margin:6px 0}
+.armory-upgrade-delta{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(40px,.65fr) minmax(40px,.65fr) minmax(56px,.7fr);align-items:center;gap:5px;padding:6px 8px;border-radius:4px;background:#172534;font-size:11px;font-variant-numeric:tabular-nums}
+.armory-upgrade-delta>span:not(:first-child),.armory-upgrade-delta>strong{text-align:right}
+.armory-upgrade-delta.head{font-size:10px;font-weight:750;background:#213345;color:#c3d4e4}
+.armory-upgrade-delta .gain{color:#9ce3b3}.armory-upgrade-delta .loss{color:#f2a4a4}.armory-upgrade-delta .neutral{color:#a7bacb}
+.armory-upgrade-note{font-size:11px;color:#a6b8c9;line-height:1.45;margin:6px 0}
+.armory-upgrade-note.warning{color:#f3ce88}
+.armory-upgrade-unavailable{grid-column:1/-1;font-size:11px;color:#a6b8c9;padding-top:6px}
+@media(max-width:600px){.armory-upgrade-delta{font-size:10px;gap:3px;padding:5px}.armory-upgrade-details summary{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -4820,6 +4835,54 @@ function armoryRankForItem(gearItem,entries,armorySlotId){
  ).sort((a,b)=>a.rank-b.rank);
  return matches[0]?.rank||null;
 }
+
+/* Prefer unmodified base-item values. Never match different numeric IDs by name. */
+function armoryUpgradeModelItem(id,name){
+ const numeric=armoryMyBisNumericId(id),items=normalizedModel?.items||[];
+ if(numeric)return items.find(i=>armoryMyBisNumericId(i.id)===numeric||armoryMyBisNumericId(i.itemId)===numeric)||null;
+ const exact=items.find(i=>i.id===id);if(exact)return exact;
+ const matches=items.filter(i=>String(i.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
+ return matches.length===1?matches[0]:null;
+}
+function armoryUpgradeHasData(item){
+ const d=item?.tooltip;
+ return Boolean(d&&((d.stats&&typeof d.stats==='object'&&Object.keys(d.stats).length)||Number(d.armor)>0||Number(d.dps)>0||(Array.isArray(d.effects)&&d.effects.length)));
+}
+function armoryUpgradeCurrent(gear){
+ if(!gear)return null;
+ const model=armoryUpgradeModelItem(gear.itemId,gear.name);
+ if(armoryUpgradeHasData(model))return {item:model,reported:false};
+ const item={name:gear.name,tooltip:{slot:gear.slotName||gear.slot,stats:gear.stats||{},armor:gear.armor,dps:parseFloat(String(gear.dps||'').replace(',','.'))||null,effects:gear.effects||[]}};
+ return armoryUpgradeHasData(item)?{item,reported:true}:null;
+}
+function armoryUpgradeTarget(target){
+ if(!target)return null;
+ const model=armoryUpgradeModelItem(target.id||target.itemId,target.name);
+ if(armoryUpgradeHasData(model))return model;
+ return armoryUpgradeHasData(target)?target:null;
+}
+function armoryUpgradeDeltas(left,right){
+ const a=catalogCompareStatValues(left),b=catalogCompareStatValues(right);
+ return [...new Set([...Object.keys(a),...Object.keys(b)])].map(key=>{
+  const av=a[key]?.value??0,bv=b[key]?.value??0;
+  return {key,label:a[key]?.label||b[key]?.label||key,kind:a[key]?.kind||b[key]?.kind||'number',from:av,to:bv,delta:bv-av};
+ }).filter(x=>Math.abs(x.delta)>0.0001);
+}
+function armoryUpgradeMarkup(currentGear,target){
+ if(!currentGear||!target)return '';
+ const current=armoryUpgradeCurrent(currentGear),wish=armoryUpgradeTarget(target);
+ if(!current||!wish)return '<div class="armory-upgrade-unavailable">Attributvergleich nicht verfügbar – Itemwerte fehlen.</div>';
+ const rows=armoryUpgradeDeltas(current.item,wish);
+ const fmt=(n,kind)=>catalogCompareNumber(n,kind);
+ const delta=(n,kind)=>(n>0?'+':'')+(kind==='percent'?Number(n).toFixed(1)+' PP':fmt(n,kind));
+ const main='<div class="armory-upgrade-deltas"><div class="armory-upgrade-delta head"><span>Attribut</span><span>Aktuell</span><span>Ziel</span><strong>Δ</strong></div>'+rows.map(r=>'<div class="armory-upgrade-delta"><span>'+esc(r.label)+'</span><span>'+esc(fmt(r.from,r.kind))+'</span><span>'+esc(fmt(r.to,r.kind))+'</span><strong class="'+(r.delta>0?'gain':'loss')+'">'+esc(delta(r.delta,r.kind))+'</strong></div>').join('')+'</div>';
+ const isTwoHand=item=>/two[-_ ]?hand|zweihand/i.test(String(item?.tooltip?.slot||item?.catalogSlot||''));
+ const warning=isTwoHand(current.item)!==isTwoHand(wish)?'<div class="armory-upgrade-note warning">Waffenwechsel: Die Nebenhand ist in diesem Einzelitem-Vergleich nicht berücksichtigt.</div>':'';
+ const reported=current.reported?'<div class="armory-upgrade-note warning">Aktuelle Werte stammen aus dem Armory und können Verzauberungen beinhalten.</div>':'<div class="armory-upgrade-note">Basiswerte der Items, ohne zusätzliche Verzauberungen.</div>';
+ const estimated=current.item.estimated||current.item.tooltip?.estimated||wish.estimated||wish.tooltip?.estimated;
+ return '<details class="armory-upgrade-details"><summary>Attribute vergleichen · '+rows.length+' Unterschied'+(rows.length===1?'':'e')+'</summary>'+(rows.length?main:'<div class="armory-upgrade-note">Keine Unterschiede in den erfassten numerischen Attributen.</div>')+warning+reported+(estimated?'<div class="armory-upgrade-note warning">Mindestens ein Item enthält geschätzte Werte.</div>':'')+'<div class="armory-upgrade-note">Δ = Ziel minus aktuell. Prozentwerte: Differenz in Prozentpunkten (PP). Effekte, Setboni und tatsächliche DPS-/HPS-Auswirkungen können abweichen; siehe Tooltips.</div></details>';
+}
+
 function armoryRenderBisComparison(profile,entries){
  if(!normalizedModel||!profile.bisSpecId){
   return '<div class="armory-empty">Der BiS-Abgleich ist noch nicht verfügbar.</div>';
@@ -4886,6 +4949,7 @@ function armoryRenderBisComparison(profile,entries){
      '<div class="armory-bis-upgrade-arrow" aria-hidden="true">→</div>'+
      '<div class="armory-bis-upgrade-target"><small>Empfehlung</small><strong>'+esc(target.item.name)+'</strong></div>'+
      '<span class="armory-slot-rank r'+target.rank+'">BiS '+target.rank+'</span>'+
+     armoryUpgradeMarkup(slot.currentItem,target.item)+
     '</div>';
    }).join('')+'</div>'
   :'<div class="armory-bis-no-upgrades">'+
@@ -5194,7 +5258,7 @@ function armoryMyBisRender(profile){
   const sources=row.status!=='done'?'<ul class="armory-my-bis-sources">'+armoryMyBisSourceLabels(row.target,chosen.faction).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'';
   const state={done:'Ausgerüstet',missing:'Noch offen',unknown:'Nicht prüfbar'}[row.status];
   const priority=['high','normal','low'].includes(row.target.priority)?row.target.priority:'normal';
-  return '<article class="armory-my-bis-row '+row.status+'"><div class="armory-my-bis-slot">'+esc(row.slot.label)+'</div><div class="armory-my-bis-item"><small>Aktuell</small>'+current+'</div><div class="armory-my-bis-item"><small>Wunschitem</small>'+catalogItemNameButton(row.target.id,row.target.name)+sources+'</div><div class="armory-my-bis-state"><strong>'+state+'</strong><span class="priority-'+priority+'">'+({high:'Hohe Priorität',normal:'Normale Priorität',low:'Niedrige Priorität'})[priority]+'</span></div></article>';
+  return '<article class="armory-my-bis-row '+row.status+'"><div class="armory-my-bis-slot">'+esc(row.slot.label)+'</div><div class="armory-my-bis-item"><small>Aktuell</small>'+current+'</div><div class="armory-my-bis-item"><small>Wunschitem</small>'+catalogItemNameButton(row.target.id,row.target.name)+sources+'</div><div class="armory-my-bis-state"><strong>'+state+'</strong><span class="priority-'+priority+'">'+({high:'Hohe Priorität',normal:'Normale Priorität',low:'Niedrige Priorität'})[priority]+'</span></div>'+(row.status!=='done'?armoryUpgradeMarkup(cur,row.target):'')+'</article>';
  }).join('');
  return start+header+controls+note+'<div><button type="button" class="btn" data-farm-open>Farming-Plan öffnen</button></div><div class="armory-my-bis-context">Vergleich basiert ausschließlich auf dem zuletzt importierten Armory-Stand. Items in Taschen oder auf der Bank sind nicht sichtbar.</div>'+progress+'<div class="armory-my-bis-list">'+(body||'<div class="armory-empty">'+(rows.length?'Keine Ziele mit diesem Filter.':'In dieser Liste sind noch keine Wunschitems hinterlegt.')+'</div>')+'</div></section>';
 }
