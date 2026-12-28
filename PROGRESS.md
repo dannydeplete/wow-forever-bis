@@ -33,7 +33,8 @@ Stand: 28.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
 - a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test. Pages-Deployment 52336393623 und Armory-/Character-Test 52336393540 erfolgreich.
 - 6231a81d3aea0b32c30329387d8e2573e3d17610 · Dokumentationsnachtrag zur Veröffentlichung.
 - b924276e6ba1a0ff96504aa61f729191dda387de · FORGE-Dokumentation, Statusseite und Cloud-Regressionstests; beide Actions erfolgreich.
-- Neuer Arbeitslauf: Veröffentlichung über GitHub Actions nach Commit prüfen.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
