@@ -1400,7 +1400,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .quality-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.quality-filter,.quality-row{cursor:pointer;text-align:left;color:inherit}.quality-active{border-color:#e4b85e!important;background:#40351f!important}.quality-list{display:grid;gap:5px}.quality-row{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #344456;background:#172332;border-radius:6px}.quality-row small{color:#aab8c7}.quality-inspector{min-width:0}.quality-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}@media(max-width:750px){.quality-layout{grid-template-columns:1fr}}
 .quality-diagnosis{margin:14px 0;padding:14px;border:1px solid #526075;border-radius:8px;background:#172332}.quality-reason{border-left:3px solid #d6a64f;padding:8px 12px;margin:8px 0;background:#202b39}.quality-reason p{margin:5px 0;color:#c1cbd7}.quality-source-status{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #344456;flex-wrap:wrap}.quality-source-status span:last-child{color:#aab8c7}.quality-layout{align-items:start}.quality-list{max-height:clamp(320px,65vh,850px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;align-content:start;padding-right:6px}.quality-inspector{align-self:start;max-height:clamp(320px,65vh,850px);overflow-y:auto;overscroll-behavior-y:contain}.quality-row{min-height:48px}@media(max-width:750px){.quality-inspector{max-height:none;overflow:visible}}.quality-reconcile-list{max-height:300px;overflow:auto;overscroll-behavior:contain}.quality-editor{display:grid;gap:10px;margin-top:12px}.quality-editor label{display:grid;gap:5px;font-weight:600}.quality-editor input,.quality-editor select,.quality-editor textarea{width:100%;box-sizing:border-box;background:#172332;color:#e5edf7;border:1px solid #405268;border-radius:6px;padding:8px;font:inherit}.quality-editor [hidden]{display:none!important}.quality-editor p{margin:0}
 /* Account controls keep the public tools available without a login. */
-[data-account-only][hidden],#accountDialog [hidden]{display:none!important}
+[data-account-only][hidden],[data-admin-only][hidden],#accountDialog [hidden]{display:none!important}
 .account-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .account-tools .account-state{font-size:12px;color:var(--muted);white-space:nowrap;max-width:175px;overflow:hidden;text-overflow:ellipsis}
 .account-tools .account-state.signed-in{color:var(--green)}
@@ -1444,6 +1444,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <button class="tab" data-view="catalogView">Klassen & Gear</button>
   <button class="tab" data-view="characterView" data-account-only hidden>Charakterbogen</button>
   <button class="tab" data-view="gearView" data-account-only hidden>Gear-Fortschritt</button>
+  <button class="tab admin-tab" data-view="adminView" data-admin-only hidden>Admin</button>
 </nav>
 <section id="itemView" class="view active">
  <div class="panel">
@@ -1700,7 +1701,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view"><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Öffentliche, rein lesende Datenprüfung. Keine administrativen Schreibrechte.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten erneut prüfen</button><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink">Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten erneut prüfen</button><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -1753,7 +1754,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </form>
   <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
   <div class="account-links" id="accountLinks"><button class="account-link" id="accountRegister" type="button">Konto erstellen</button><button class="account-link" id="accountForgot" type="button">Passwort vergessen?</button><button class="account-link" id="accountLogin" type="button" hidden>Zur Anmeldung</button></div>
-  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p>Persönliche Listen und Charakterdaten werden vorerst kontogetrennt in diesem Browser gespeichert. Eine Cloud-Synchronisierung folgt.</p></div>
+  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel"></p><p>Persönliche Listen und Charakterdaten werden vorerst kontogetrennt in diesem Browser gespeichert. Eine Cloud-Synchronisierung folgt.</p></div>
   <button class="btn" type="button" id="accountLogout" hidden>Abmelden</button>
   <button class="account-link" type="button" id="accountGuest">Als Gast weitermachen</button>
  </div>
@@ -1766,7 +1767,10 @@ const accountCallback=new URLSearchParams(location.hash.slice(1));
 const accountRecoveryKey='wowForeverBis.passwordRecovery.v1';
 const accountViews=new Set(['dashboardView','myBisView','characterView','gearView']);
 let accountClient=null,accountUser=null,accountMode='login',accountBusy=false,accountRecovery=false,accountReady=false;
-let accountSessionId=null,accountReloading=false;
+let accountSessionId=null,accountReloading=false,accountRole=null,accountRoleCheckFailed=false;
+function accountIsAdmin(){return !!accountUser&&(accountRole==='owner'||accountRole==='admin');}
+function accountCanView(id){return id==='adminView'?accountIsAdmin():!accountViews.has(id)||!!accountUser;}
+function accountRoleLabel(){return accountRole==='owner'?'Owner · Projektinhaber':accountRole==='admin'?'Administrator':accountRoleCheckFailed?'Rolle konnte nicht geprüft werden. Lade die Seite bei Bedarf neu.':'Benutzer';}
 let accountNotice='';
 const accountDialog=accountGet('accountDialog');
 function accountMessage(message='',tone=''){
@@ -1788,7 +1792,7 @@ function accountSetMode(mode){
  accountGet('accountSubmit').textContent=({login:'Anmelden',register:'Registrieren',forgot:'Link senden',recovery:'Passwort speichern',profile:''})[mode];
  accountGet('accountLinks').hidden=isProfile||isRecovery;
  accountGet('accountRegister').hidden=mode!=='login';accountGet('accountForgot').hidden=mode!=='login';accountGet('accountLogin').hidden=mode==='login';
- accountGet('accountProfile').hidden=!isProfile;accountGet('accountProfileEmail').textContent=accountUser?.email||'';
+ accountGet('accountProfile').hidden=!isProfile;accountGet('accountProfileEmail').textContent=accountUser?.email||'';accountGet('accountRoleLabel').textContent=accountRoleLabel();
  accountGet('accountLogout').hidden=!isProfile&&!isRecovery;accountGet('accountLogout').textContent=isRecovery?'Abbrechen und abmelden':'Abmelden';
  accountGet('accountGuest').hidden=isProfile||isRecovery;accountGet('accountClose').hidden=isRecovery;
  accountMessage(accountNotice,accountNotice?'error':'');accountNotice='';
@@ -1808,7 +1812,7 @@ function accountCleanCallback(){
 function accountReload(signedOut=false){
  accountReloading=true;
  if(signedOut){
-  const u=new URL(location.href);if(accountViews.has(u.searchParams.get('view')))u.searchParams.set('view','itemView');
+  const u=new URL(location.href);if(accountViews.has(u.searchParams.get('view'))||u.searchParams.get('view')==='adminView')u.searchParams.set('view','itemView');
   if(!u.hash.startsWith('#matrix-item='))u.hash='';history.replaceState(history.state,'',u);
  }
  location.reload();
@@ -1899,7 +1903,14 @@ async function accountBoot(){
     const checked=await accountDeadline(accountClient.auth.getUser());
     if(!checked.error&&checked.data.user?.id===accountSessionId){
      accountRecovery=accountGetRecovery()===accountSessionId||(accountCallback.get('type')==='recovery'&&accountCallback.has('access_token'));
-     if(accountRecovery)accountMarkRecovery(accountSessionId);else accountUser=checked.data.user;
+     if(accountRecovery)accountMarkRecovery(accountSessionId);else{
+      accountUser=checked.data.user;
+      try{
+       const roleResult=await accountDeadline(accountClient.from('admin_roles').select('role').eq('user_id',accountUser.id).maybeSingle());
+       if(roleResult.error)throw roleResult.error;
+       accountRole=['owner','admin'].includes(roleResult.data?.role)?roleResult.data.role:null;
+      }catch{accountRoleCheckFailed=true;accountRole=null;}
+     }
     }else accountNotice='Die Sitzung konnte nicht geprüft werden. Bitte melde dich erneut an.';
    }
   }catch{accountNotice='Die Anmeldung ist gerade nicht erreichbar.';}
@@ -1907,7 +1918,8 @@ async function accountBoot(){
  if(accountCallback.has('error')||accountCallback.has('error_description'))accountNotice='Dieser Anmeldelink ist ungültig oder abgelaufen. Bitte fordere einen neuen an.';
  accountCleanCallback();
  for(const el of document.querySelectorAll('[data-account-only]'))el.hidden=!accountUser;
- accountGet('accountStatus').textContent=accountUser?'Angemeldet':'Gast';
+ for(const el of document.querySelectorAll('[data-admin-only]'))el.hidden=!accountIsAdmin();
+ accountGet('accountStatus').textContent=accountIsAdmin()?(accountRole==='owner'?'Owner':'Admin'):accountUser?'Angemeldet':'Gast';
  accountGet('accountStatus').classList.toggle('signed-in',!!accountUser);
  accountGet('accountOpen').textContent=accountUser?'Mein Konto':'Anmelden';
  accountReady=true;
@@ -6388,6 +6400,7 @@ function dashboardRender(){
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
 $('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
 function adminRender(){
+ if(!accountIsAdmin())return;
  const host=$('adminContent');if(!host)return;
  const pool=itemPool||[],model=normalizedModel;
  const metric=(label,value)=>'<div class="admin-metric"><strong>'+esc(value)+'</strong><span>'+esc(label)+'</span></div>';
@@ -6459,6 +6472,7 @@ function qualityDiagnosis(x){
  return qualityCorrectionMarkup(x)+'<section class="quality-diagnosis"><h4>Diagnose · '+flags.length+' Hinweise</h4>'+(flags.length?flags.map(k=>'<div class="quality-reason"><strong>'+esc(qualityLabels[k])+'</strong><p>'+esc(explanations[k])+'</p></div>').join(''):'<p>Keine Hinweise durch die aktuellen Prüfregeln.</p>')+'<h4>Attributvergleich</h4>'+(!x.validation?'<p>Validierungsdaten noch nicht verfügbar.</p>':x.validation.status==='compared'?(x.validation.conflicts.length?'<div class="quality-source-status"><strong>Attribut</strong><strong>Knowledge Base / WoWSims</strong></div>'+x.validation.conflicts.map(c=>'<div class="quality-source-status"><span>'+esc(c.field)+'</span><span>'+esc(String(c.knowledgeBase))+' / '+esc(String(c.wowSims))+'</span></div>').join(''):'<p>Keine Abweichungen bei gemeinsam vorhandenen numerischen Werten erkannt.</p>'):'<p>Kein belastbarer Vergleich möglich: '+esc(x.validation.status==='identity-mismatch'?'Item-ID nicht identisch':'Zweite Quelle fehlt')+'</p>')+'<h4>Quellenstatus</h4>'+sources.map(([label,records,loaded])=>'<div class="quality-source-status"><span>'+esc(label)+'</span><span>'+esc(!loaded?'Nicht verfügbar / noch nicht geladen':!records.length?'Kein Namenstreffer':records.length+' Treffer · '+(records.some(v=>v.icon||v.tooltip?.icon)?'Icon vorhanden':'kein Icon'))+'</span></div>').join('')+'<p class="admin-note">Namensbasierte Diagnose; fehlende oder nicht geladene Quellen sind kein Nachweis, dass die Daten dort nicht existieren.</p><button class="btn" type="button" id="qualityLoadSources">Weitere Quellen laden</button></section>';
 }
 function qualityRender(){
+ if(!accountIsAdmin())return;
  const host=$('qualityCenter');if(!host)return;
  const data=qualityScan(),hasIssues=x=>Object.values(x.flags).some(Boolean);
  const count=k=>data.filter(x=>k==='all'||(k==='issues'?hasIssues(x):x.flags[k])).length;
@@ -6479,7 +6493,7 @@ function navigationViewFromUrl(){
  return document.querySelectorAll('.tab[data-view]').length&&Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id)?id:'itemView';
 }
 function setView(id,recordHistory=true){
- if(accountViews.has(id)&&!accountUser){if(recordHistory)accountOpen();id='itemView';}
+ if(!accountCanView(id)){if(recordHistory&&!accountUser)accountOpen();id='itemView';}
  if(id!=='adminView'&&!Array.from(document.querySelectorAll('.tab[data-view]')).some(t=>t.dataset.view===id))return;
  const previous=document.querySelector('.view.active')?.id;
  if(recordHistory&&previous!==id){
@@ -6764,14 +6778,14 @@ async function loadLatestData(){
     setDatabase(next,'JSON-Daten geladen');
   }catch(err){syncStatus('Live-Daten nicht erreichbar · Fallback-Daten aktiv','warn');console.warn('WoW Forever data refresh failed:',err);}
 }
-$('adminContent').addEventListener('click',e=>{const f=e.target.closest('[data-quality-filter]'),item=e.target.closest('[data-quality-item]'),page=e.target.closest('[data-quality-page]');if(f){qualityFilter=qualityFilter===f.dataset.qualityFilter?'all':f.dataset.qualityFilter;qualityPage=0;qualityRender();}else if(item){qualitySelected=item.dataset.qualityItem;qualityRender();}else if(page){qualityPage+=Number(page.dataset.qualityPage);qualityRender();}else if(e.target.closest('#qualityCopyCorrection')){const x=qualityScan().find(v=>v.name===qualitySelected);if(x){const id=qualityNumericId(bisItemMetadataByName.get(x.name.toLowerCase())||x.record),field=$('qualityCorrectionField').value,raw=$(field==='slot'?'qualityCorrectionSlot':'qualityCorrectionValue').value,source=$('qualityCorrectionSource').value.trim(),reason=$('qualityCorrectionReason').value.trim(),value=field==='slot'?raw:Number(raw),status=$('qualityCorrectionStatus');if(!id||!raw.trim()||!source||!reason||(field!=='slot'&&(!Number.isFinite(value)||value<0))){status.textContent='Bitte gültigen Wert, Quelle und Begründung eingeben.';}else{navigator.clipboard.writeText(JSON.stringify({[id]:{name:x.name,source,reason,fields:{[field]:value}}},null,2)).then(()=>status.textContent='Korrektur kopiert. Noch nicht gespeichert.').catch(()=>status.textContent='Kopieren nicht möglich.');}}}else if(e.target.closest('#qualityReconcile'))qualityReconcile();else if(e.target.closest('#qualityCheckIcons'))qualityCheckIcons();else if(e.target.closest('#qualityLoadSources')){const btn=e.target.closest('#qualityLoadSources');btn.disabled=true;btn.textContent='Quellen werden geladen …';Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{adminRender();});}});
-$('adminContent').addEventListener('input',e=>{if(e.target.id!=='qualitySearch')return;qualityQuery=e.target.value;const cursor=e.target.selectionStart;qualityPage=0;qualityRender();$('qualitySearch').focus();$('qualitySearch').setSelectionRange(cursor,cursor);});
+$('adminContent').addEventListener('click',e=>{if(!accountIsAdmin())return;const f=e.target.closest('[data-quality-filter]'),item=e.target.closest('[data-quality-item]'),page=e.target.closest('[data-quality-page]');if(f){qualityFilter=qualityFilter===f.dataset.qualityFilter?'all':f.dataset.qualityFilter;qualityPage=0;qualityRender();}else if(item){qualitySelected=item.dataset.qualityItem;qualityRender();}else if(page){qualityPage+=Number(page.dataset.qualityPage);qualityRender();}else if(e.target.closest('#qualityCopyCorrection')){const x=qualityScan().find(v=>v.name===qualitySelected);if(x){const id=qualityNumericId(bisItemMetadataByName.get(x.name.toLowerCase())||x.record),field=$('qualityCorrectionField').value,raw=$(field==='slot'?'qualityCorrectionSlot':'qualityCorrectionValue').value,source=$('qualityCorrectionSource').value.trim(),reason=$('qualityCorrectionReason').value.trim(),value=field==='slot'?raw:Number(raw),status=$('qualityCorrectionStatus');if(!id||!raw.trim()||!source||!reason||(field!=='slot'&&(!Number.isFinite(value)||value<0))){status.textContent='Bitte gültigen Wert, Quelle und Begründung eingeben.';}else{navigator.clipboard.writeText(JSON.stringify({[id]:{name:x.name,source,reason,fields:{[field]:value}}},null,2)).then(()=>status.textContent='Korrektur kopiert. Noch nicht gespeichert.').catch(()=>status.textContent='Kopieren nicht möglich.');}}}else if(e.target.closest('#qualityReconcile'))qualityReconcile();else if(e.target.closest('#qualityCheckIcons'))qualityCheckIcons();else if(e.target.closest('#qualityLoadSources')){const btn=e.target.closest('#qualityLoadSources');btn.disabled=true;btn.textContent='Quellen werden geladen …';Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{adminRender();});}});
+$('adminContent').addEventListener('input',e=>{if(!accountIsAdmin())return;if(e.target.id!=='qualitySearch')return;qualityQuery=e.target.value;const cursor=e.target.selectionStart;qualityPage=0;qualityRender();$('qualitySearch').focus();$('qualitySearch').setSelectionRange(cursor,cursor);});
 $('adminLink').addEventListener('click',e=>{e.preventDefault();setView('adminView');window.scrollTo(0,0);});
-$('adminRefresh').addEventListener('click',async()=>{const b=$('adminRefresh');b.disabled=true;try{await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
+$('adminRefresh').addEventListener('click',async()=>{if(!accountIsAdmin())return;const b=$('adminRefresh');b.disabled=true;try{await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
 loadLatestData();
 loadPersistentItemIcons();
 const initialNavigationView=location.hash.startsWith('#matrix-item=')?'matrixView':navigationViewFromUrl();
-const initialNavigationState={view:accountViews.has(initialNavigationView)&&!accountUser?'itemView':initialNavigationView};
+const initialNavigationState={view:accountCanView(initialNavigationView)?initialNavigationView:'itemView'};
 const initialUrl=new URL(location.href);if(initialNavigationState.view!==initialNavigationView)initialUrl.searchParams.set('view','itemView');
 history.replaceState(initialNavigationState,'',initialUrl);
 setView(initialNavigationView,false);
