@@ -1384,6 +1384,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .armory-overlay-indicator.warn{background:#403219;color:#f5cf7a}
 .armory-overlay-details{margin:8px 0;border:1px solid #29394a;border-radius:8px}
 .armory-overlay-details>summary{cursor:pointer;padding:12px;font-weight:700;color:inherit}
+ .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.dashboard-head p{color:#aab8c7}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.dashboard-metric,.dashboard-lower section{background:#172332;border:1px solid #35485c;border-radius:8px;padding:16px;color:#dce5ef;text-align:left}.dashboard-metric{display:grid;gap:8px;cursor:pointer}.dashboard-metric strong{font-size:30px;color:#8de4bd}.dashboard-metric small{color:#aab8c7}.dashboard-track{height:6px;background:#29394a;border-radius:6px;overflow:hidden}.dashboard-track i{display:block;height:100%;background:#55bc80}.dashboard-lower{margin-top:16px}.dashboard-lower section{display:grid;gap:8px;align-content:start}.dashboard-task{display:flex;justify-content:space-between;gap:8px;background:#1b2734;color:inherit;border:1px solid #35485c;padding:10px;border-radius:5px;cursor:pointer;text-align:left}.dashboard-task span{color:#f5cf7a}.dashboard-metric:hover,.dashboard-task:hover{border-color:#bca16b}
 </style>
 </head>
 <body>
@@ -1398,6 +1399,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
 </header>
 <nav class="tabs" aria-label="Ansichten">
+  <button class="tab" data-view="dashboardView">Dashboard</button>
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
   <button class="tab" data-view="specView">Spec-Ansicht</button>
@@ -1564,6 +1566,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </section>
+<section id="dashboardView" class="view"><div id="personalDashboard"></div></section>
 <section id="gearView" class="view">
  <div class="panel">
   <div class="panel-head"><h2>Gear-Fortschritt</h2><p>Plane deine persönlichen Farming-Ziele oder verfolge deinen Standard-BiS-Fortschritt. Beide Ansichten bleiben lokal gespeichert.</p></div>
@@ -5683,6 +5686,7 @@ async function armoryInitializeCharacterUI(){
    armoryRenderCurrentSheet();
   }
   if($('gearView').classList.contains('active'))farmRender();
+  if($('dashboardView').classList.contains('active'))dashboardRender();
  }catch(error){
   armorySetImportStatus(error.message,'error');
  }
@@ -6095,9 +6099,27 @@ $('farmPersonalPanel').addEventListener('change',e=>{
  else if(e.target.dataset.farmOwned)farmSetOwned(e.target.dataset.farmOwned,e.target.checked);
 });
 
+function dashboardRender(){
+ const host=$('personalDashboard');if(!host)return;
+ const profiles=armoryProfilesCache,profile=armoryGetActiveProfile();
+ const button=(label,action)=>'<button type="button" class="btn" data-dashboard-action="'+action+'">'+esc(label)+'</button>';
+ if(!profile||!normalizedModel){host.innerHTML='<h2>Mein Dashboard</h2><p>'+(!normalizedModel?'Itemdaten werden geladen …':'Importiere zuerst einen Charakter.')+'</p>'+button('Charakterbogen öffnen','standard');return;}
+ const entries=armoryGetBisEntries(profile),defs=[...ARMORY_SLOT_COLUMNS.left,...ARMORY_SLOT_COLUMNS.right];
+ const ranks=defs.filter(d=>entries.some(e=>e.slotId===ARMORY_BIS_SLOT_BY_ARMORY_SLOT[d.id]&&Number(e.rank)<=3)).map(d=>{const g=armorySlotGear(profile,d.id);return g?armoryRankForItem(g,entries,d.id):null;});
+ const list=armoryMyBisAvailable(profile,myBisRead()).find(l=>l.id===armoryMyBisLink(profile).id);
+ const personal=list?armoryMyBisCompare(profile,list):[],owned=list?farmReadOwned(profile,list):null,rows=list?farmProgress(profile,list,owned.counts):[],open=rows.filter(r=>r.status==='open');
+ const context=enchantContext(profile),state=enchantRead(profile,context),presets=context.specId?myBisPresets(context):[],selected=state.presetId==='none'?null:presets.find(p=>p.id===state.presetId)||presets.find(p=>p.tier==='raid')||presets[0]||null;
+ const enchants=enchantRows(profile,selected,state).filter(r=>r.target),upgrades=armoryOverlayData(profile,entries,'upgrade');
+ const metric=(label,n,total,action,note)=>{const pct=total?Math.round(n/total*100):0;return '<button type="button" class="dashboard-metric" data-dashboard-action="'+action+'"><span>'+esc(label)+'</span><strong>'+(total?pct+'%':'—')+'</strong><div class="dashboard-track"><i style="width:'+pct+'%"></i></div><small>'+esc(total?n+' / '+total+' · '+note:note)+'</small></button>';};
+ const locations=farmBuildLocations(open,armoryMyBisFaction(profile)).slice(0,5);
+ host.innerHTML='<div class="dashboard-head"><div><h2>'+esc(profile.name)+'</h2><p>'+esc('Level '+profile.level+' · '+profile.className)+' · '+esc(armoryDateLabel(profile.updatedAt||profile.importedAt))+'</p></div><select id="dashboardCharacter" aria-label="Charakter">'+profiles.map(p=>farmOption(p.key,p.name,p.key===profile.key)).join('')+'</select></div><div class="dashboard-grid">'+metric('Standard BiS #1',ranks.filter(r=>r===1).length,ranks.length,'bis','Erfasste Slots')+metric('Persönliche BiS',personal.filter(r=>r.status==='done').length,personal.length,'personal',list?list.name:'Keine Wunschliste')+metric('Farming-Fortschritt',rows.filter(r=>r.status!=='open').length,rows.length,'farm',owned?.error?'Besitzspeicher nicht lesbar':'Ausgerüstet oder vorhanden')+metric('Verzauberungen',enchants.filter(r=>r.status==='match').length,enchants.length,'enchant',state.error?'Speicher nicht lesbar':'Zielverzauberungen')+'</div><div class="dashboard-grid dashboard-lower"><section><h3>Farming-Ziele</h3>'+(locations.length?locations.map(l=>'<button class="dashboard-task" type="button" data-dashboard-action="farm">'+esc(l.location||'Unbekannte Quelle')+'<span>'+l.rows.size+' offene Ziele</span></button>').join(''):'<p>'+esc(list?'Keine offenen Farming-Ziele.':'Verknüpfe eine persönliche BiS-Liste.')+'</p>')+'</section><section><h3>Offene Aufgaben</h3>'+button(upgrades.size+' mögliche Gear-Upgrades','upgrade')+button(enchants.filter(r=>r.status==='open').length+' offene Enchant-Ziele','enchant')+button('Wunschlisten verwalten','lists')+'</section></div>';
+}
+$('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
+$('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
 function setView(id){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView')renderMatrix();
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
   if(id==='catalogView')loadNormalizedModel();
