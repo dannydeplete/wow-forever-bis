@@ -999,8 +999,37 @@ body.matrix-item-dialog-open{overflow:hidden}
 }
 .matrix .itembutton .mini-icon{flex:0 0 22px}
 .matrix .matrix-item-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Shared class / specialization controls, and compact Spec item cards. */
+#itemView .searchbar{grid-template-columns:minmax(220px,2fr) minmax(125px,1fr) minmax(160px,1.3fr) auto}
+#catalogView .catalog-controls{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px}
+#gearView .gear-setup{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+#specView .specgroups{align-items:start}
+#specView .gearrow{grid-template-columns:50px minmax(0,1fr) auto;gap:4px 9px;align-items:start;padding:9px 10px}
+#specView .gearrank{padding-top:4px;line-height:1.2;font-size:10px;white-space:nowrap}
+#specView .gearrank.r1{color:#f0d18a}
+#specView .gearname .itembutton{display:flex;align-items:flex-start;gap:7px;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35;font-size:13px;font-weight:700}
+#specView .gearname .itembutton>span:last-child{min-width:0;overflow-wrap:anywhere}
+#specView .gearname .mini-icon{flex:0 0 24px;width:24px;height:24px;margin:0}
+#specView .gearname .item-quality-mark{flex:0 0 24px;margin:0}
+#specView .gearlink{padding-top:5px;white-space:nowrap}
+#specView .spec-item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:4px 0 0 31px}
+#specView .spec-item-source{display:block;color:#9eafbf;font-size:11px;line-height:1.35;margin:5px 0 0 31px;overflow-wrap:anywhere}
+#specView .spec-sim-extra{padding:0;background:#13202c}
+#specView .spec-sim-extra-label{padding:7px 10px 0;margin:0}
+#specView .spec-sim-extra .gearrow{grid-template-columns:50px minmax(0,1fr) auto}
+#specView .spec-sim-extra .gearname{overflow-wrap:anywhere}
+#specView .spec-sim-extra .spec-item-meta{margin-left:0}
+#specView .spec-sim-compare{border:1px solid #756037;background:#302818;border-radius:5px;padding:3px 6px;color:#f1d08b;font-size:10px;font-weight:750;cursor:pointer}
+#specView .spec-sim-compare:hover{background:#4b3b20}
+#specView .spec-sim-status button{cursor:pointer;font:inherit;font-size:10px;font-weight:750}
+#specView .spec-sim-status button:hover{filter:brightness(1.25)}
+#specView .spec-sim-status button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+#specView .spec-sim-status button:focus-visible{outline:2px solid #f3d48f;outline-offset:3px}
+@media(max-width:1100px){#gearView .gear-setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#itemView .searchbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#catalogView .catalog-controls,#gearView .gear-setup,#itemView .searchbar{grid-template-columns:1fr}}
 /* Spec view: compare the existing ranked list with one explicitly identified raid preset. */
-.spec-sim-controls{display:grid;grid-template-columns:repeat(2,minmax(0,440px));gap:12px;margin-bottom:10px}
+.spec-sim-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:1120px;gap:12px;margin-bottom:10px}
 .spec-sim-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#aab8c7;margin:0 0 15px}
 .spec-sim-status a{white-space:nowrap}
 .spec-sim-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid #3b4d60;border-radius:5px;background:#1a2938;color:#b1bfce;font-size:10px;font-weight:750;line-height:1.2}
@@ -1187,7 +1216,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div class="panel-body">
    <div class="searchbar">
     <div class="field item-picker-field"><label for="itemSearch">Item suchen</label><div class="item-picker" id="itemPicker"><div class="item-search-row"><input id="itemSearch" type="search" placeholder="Itemname eingeben oder Liste öffnen …" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="itemDropdown"><button class="item-picker-toggle" id="toggleItemDropdown" type="button" aria-label="Itemliste öffnen" title="Itemliste öffnen">⌄</button></div><div class="item-dropdown" id="itemDropdown" hidden><div class="item-dropdown-head"><span id="itemResultCount">BiS-Items werden geladen …</span><span class="item-sort-label">Seltenheit ↓</span></div><div class="item-option-list" id="itemOptionList" role="listbox" aria-label="Items"></div></div></div></div>
-    <div class="field"><label for="itemSpecFilter">Spec filtern</label><select id="itemSpecFilter"><option value="">Alle Specs</option></select></div>
+    <div class="field"><label for="itemClassFilter">Klasse</label><select id="itemClassFilter"><option value="">Alle Klassen</option></select></div>
+     <div class="field"><label for="itemSpecFilter">Spezialisierung</label><select id="itemSpecFilter"><option value="">Alle Specs</option></select></div>
     <button class="btn" id="clearItem">Zurücksetzen</button>
    </div>
    <div id="itemDetail"></div>
@@ -1286,7 +1316,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div class="panel-head"><h2>BiS-Liste nach Spec</h2><p>Alle aufgenommenen Items einer Spezialisierung, nach Ausrüstungsslot und Rang sortiert.</p></div>
   <div class="panel-body">
    <div class="spec-sim-controls">
-     <div class="field"><label for="specSelect">Spezialisierung</label><select id="specSelect"></select></div>
+     <div class="field"><label for="specClassSelect">Klasse</label><select id="specClassSelect"></select></div>
+      <div class="field"><label for="specSelect">Spezialisierung</label><select id="specSelect"></select></div>
      <div class="field"><label for="specSimPreset">WoWSims · Raid-Preset</label><select id="specSimPreset" disabled><option value="">Wird geladen …</option></select></div>
     </div>
     <div class="spec-sim-status" id="specSimStatus" role="status"></div>
@@ -1299,7 +1330,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div class="panel-head"><h2>Klassen, Spezialisierungen & Gearsets</h2><p>Vollständiger Klassenkatalog mit getrennten Datenständen für BiS-Listen und importierte WoWSims-Gearpresets.</p></div>
   <div class="panel-body">
    <div class="catalog-controls">
-    <div class="field"><label for="catalogSpecSelect">Klasse & Spec / Build</label><select id="catalogSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
+    <div class="field"><label for="catalogClassSelect">Klasse</label><select id="catalogClassSelect"><option value="">Wird geladen …</option></select></div>
+     <div class="field"><label for="catalogSpecSelect">Spezialisierung / Build</label><select id="catalogSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
     <div class="field"><label for="catalogTrackSelect">Gear-Variante</label><select id="catalogTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
    </div>
    <div id="catalogDetail"><div class="empty-state">Das normalisierte Datenmodell wird geladen …</div></div>
@@ -1313,7 +1345,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
    <div class="gear-setup">
     <div class="field"><label for="gearProfileSelect">Gespeicherten Charakter laden</label><select id="gearProfileSelect"><option value="">Charakter auswählen …</option></select></div>
     <div class="field"><label for="gearCharacterName">Charaktername</label><input id="gearCharacterName" type="text" maxlength="48" placeholder="z. B. Mein Mage"></div>
-    <div class="field"><label for="gearSpecSelect">Klasse & Spec / Build</label><select id="gearSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
+    <div class="field"><label for="gearClassSelect">Klasse</label><select id="gearClassSelect"><option value="">Wird geladen …</option></select></div>
+     <div class="field"><label for="gearSpecSelect">Spezialisierung / Build</label><select id="gearSpecSelect"><option value="">Klassenkatalog wird geladen …</option></select></div>
     <div class="field"><label for="gearTrackSelect">Gear-Variante</label><select id="gearTrackSelect" disabled><option value="">Wird geladen …</option></select></div>
     <div class="gear-profile-actions"><button class="btn" id="saveGearProfile" type="button">Charakter speichern</button><button class="btn gear-delete" id="deleteGearProfile" type="button" disabled>Löschen</button></div>
    </div>
@@ -2119,16 +2152,10 @@ function renderGearProfileOptions(selectedId=''){
 }
 function loadGearPlannerControls(){
   if(!normalizedModel)return;
-  const select=$('gearSpecSelect'),previous=select.value;
-  const classes=[...normalizedModel.classes].sort((a,b)=>(a.englishName||a.name).localeCompare(b.englishName||b.name));
-  select.innerHTML=classes.map(c=>{
-    const classSpecs=normalizedModel.specs.filter(s=>s.classId===c.id).sort((a,b)=>a.name.localeCompare(b.name));
-    return '<optgroup label="'+esc(c.englishName||c.name)+'">'+classSpecs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup>';
-  }).join('');
+  const previous=$('gearSpecSelect').value;
   const savedSpec=gearPlannerProfiles.find(p=>modelSpecById(p.specId))?.specId||'';
-  const preferred=previous&&modelSpecById(previous)?previous:
-    (savedSpec||normalizedModel.specs.find(s=>(s.gearTracks||[]).some(t=>t.bisCoverage?.entryCount>0))?.id||normalizedModel.specs[0]?.id||'');
-  select.value=preferred;
+  const preferred=previous&&modelSpecById(previous)?previous:savedSpec;
+  configureClassSpecPair('gearClassSelect','gearSpecSelect',modelClassSpecEntries(),false,preferred,$('gearClassSelect').value);
   updateGearTrackOptions();
   renderGearProfileOptions($('gearProfileSelect').value);
 }
@@ -2182,7 +2209,7 @@ function loadGearPlannerProfile(){
     activeFaction=profile.faction;
     rebuildFactionData();fillControls();renderItem();renderMatrix();renderSpec();renderCatalogView();
   }
-  $('gearSpecSelect').value=profile.specId;
+  configureClassSpecPair('gearClassSelect','gearSpecSelect',modelClassSpecEntries(),false,profile.specId);
   updateGearTrackOptions(profile.trackId);
   renderGearProfileOptions(profile.id);
   $('gearProfileStatus').textContent='Profil „'+profile.name+'“ geladen · Änderungen werden lokal gespeichert.';
@@ -2813,12 +2840,38 @@ function handleMatrixSlotFilter(value){
   renderMatrixFilterControls();
   renderMatrix();
 }
+function legacyClassSpecEntries(){
+  return specs.map(value=>({value,label:value,classId:specClass[value],className:matrixClassLabel(specClass[value])})).filter(entry=>entry.classId);
+}
+function modelClassSpecEntries(){
+  const classes=new Map((normalizedModel?.classes||[]).map(c=>[c.id,c.englishName||c.name]));
+  return (normalizedModel?.specs||[]).map(s=>({value:s.id,label:s.name,classId:s.classId,className:classes.get(s.classId)||s.classId}));
+}
+function populateSpecOptions(classSelectId,specSelectId,entries,allowAll=false,preferredSpec=''){
+  const classId=$(classSelectId).value;
+  const select=$(specSelectId);
+  const options=entries.filter(entry=>entry.classId===classId).sort((a,b)=>a.label.localeCompare(b.label,'en'));
+  select.innerHTML=(allowAll?'<option value="">Alle Specs</option>':'')+options.map(entry=>'<option value="'+esc(entry.value)+'">'+esc(entry.label)+'</option>').join('');
+  select.value=options.some(entry=>entry.value===preferredSpec)?preferredSpec:allowAll?'':options[0]?.value||'';
+  select.disabled=!options.length;
+}
+function configureClassSpecPair(classSelectId,specSelectId,entries,allowAll=false,preferredSpec='',preferredClass=''){
+  const classes=[...new Map(entries.map(entry=>[entry.classId,entry.className])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'en'));
+  const select=$(classSelectId);
+  const preferred=entries.find(entry=>entry.value===preferredSpec)?.classId;
+  const classId=preferred|| (classes.some(([id])=>id===preferredClass)?preferredClass:allowAll?'':classes[0]?.[0]||'');
+  select.innerHTML=(allowAll?'<option value="">Alle Klassen</option>':'')+classes.map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join('');
+  select.value=classId;
+  select.disabled=!classes.length;
+  populateSpecOptions(classSelectId,specSelectId,entries,allowAll,preferredSpec);
+}
 function fillControls(){
   updateStats();
   matrixRaidCache.clear();
-  $('itemSpecFilter').innerHTML='<option value="">Alle Specs</option>'+specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  const entries=legacyClassSpecEntries();
+  configureClassSpecPair('itemClassFilter','itemSpecFilter',entries,true,$('itemSpecFilter').value,$('itemClassFilter').value);
   renderMatrixFilterControls();
-  $('specSelect').innerHTML=specs.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  configureClassSpecPair('specClassSelect','specSelect',entries,false,$('specSelect').value,$('specClassSelect').value);
   buildItemPool();
 }
 async function loadBisItemMetadata(){
@@ -2993,19 +3046,21 @@ function renderItemDropdown(reset=true){
 function renderItem(target=$('itemDetail'), itemOverride=null, specOverride=null){
   const query=itemOverride===null?$('itemSearch').value.trim():String(itemOverride);
   const specFilter=specOverride===null?$('itemSpecFilter').value:specOverride;
+  const classFilter=specOverride===null?$('itemClassFilter').value:'';
+  const scopeCount=specFilter?1:classFilter?specs.filter(spec=>specClass[spec]===classFilter).length:specs.length;
   const wrap=target;
   if(!query){wrap.innerHTML='<div class="empty-state" style="margin-top:18px">Öffne die Itemliste oder tippe einen Namen ein. Die Suche findet Treffer am Anfang und innerhalb des Namens.</div>';return;}
   const exact=items.find(i=>i.toLowerCase()===query.toLowerCase());
   const catalog=itemCatalogByName.get(query.toLowerCase());
   const match=exact|| (catalog?catalog.name:null);
   if(!match){wrap.innerHTML='<div class="empty-state" style="margin-top:18px">Wähle ein Item aus der Trefferliste, um BiS-Positionen und Ausrüstungskonkurrenz zu sehen.</div>';return;}
-  const hits=(itemMap.get(match)||[]).filter(r=>!specFilter || r.spec===specFilter).sort((a,b)=>a.spec.localeCompare(b.spec));
+  const hits=(itemMap.get(match)||[]).filter(r=>(!specFilter||r.spec===specFilter)&&(!classFilter||r.class===classFilter)).sort((a,b)=>a.spec.localeCompare(b.spec));
   const specsWithHit=new Set(hits.map(r=>r.spec));
   const meta=itemMeta(match);
   const drop=meta.dropSource ? `<div class="drop-source">Fundort: <b>${esc(meta.dropSource)}</b>${meta.dropDetails?` · ${esc(meta.dropDetails)}`:''}</div>` : (meta.source_summary?`<div class="drop-source">${esc(meta.source_summary)}</div>`:'');
   const icon=meta.icon?`<img class="hero-icon" src="${esc(meta.icon)}" alt="" loading="lazy">`:`<span class="item-quality-mark q${itemQuality(match)}">◆</span>`;
   const detailMeta=itemMetaLine(meta);
-  const hero=`<div class="itemhero"><div class="itemhero-inner">${icon}<div><h3 data-item-tooltip-name="${esc(match)}">${esc(match)}</h3><p>${esc(detailMeta)}</p><p>${specsWithHit.size} von ${specFilter?'1':specs.length} Specs in den Top 3 · ${hits.length} Zuordnung(en)</p>${drop}</div></div><div class="hero-actions"><a class="textlink" href="${esc(itemUrl(match))}" target="_blank" rel="noopener">WoWHead ↗</a></div></div>`;
+  const hero=`<div class="itemhero"><div class="itemhero-inner">${icon}<div><h3 data-item-tooltip-name="${esc(match)}">${esc(match)}</h3><p>${esc(detailMeta)}</p><p>${specsWithHit.size} von ${scopeCount} Specs in den Top 3 · ${hits.length} Zuordnung(en)</p>${drop}</div></div><div class="hero-actions"><a class="textlink" href="${esc(itemUrl(match))}" target="_blank" rel="noopener">WoWHead ↗</a></div></div>`;
   if(!hits.length){wrap.innerHTML=hero+'<div class="empty-state">Dieses Item ist im aktuellen BiS-Datenbestand für keinen ausgewählten Spec in den Top 3 gelistet.</div>';return;}
   const cards=hits.map(r=>`<article class="spec-card"><div class="spec-line"><div><div class="spec-name">${esc(r.spec)}</div><div class="class-name">${esc(r.class)}</div></div><span class="rank ${rankClass(r.rank)}">${r.rank} · ${rankLabel(r.rank)}</span></div><div class="meta"><span>Slot: <b>${esc(slotLabel(r.slot))}</b>${(r.slot==='Finger'||r.slot==='Schmuckstück') && r.rank<=2?' · Teil des empfohlenen Paars':''}</span>${r.source?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">BiS-Quelle ↗</a>':''}</div>${r.dropSource?`<div class="drop-source">Fundort: <b>${esc(r.dropSource)}</b></div>`:''}</article>`).join('');
   wrap.innerHTML=hero+`<div class="results-top"><h3>BiS-Position nach Spezialisierung</h3><span class="smallmuted">Nicht aufgeführte Specs: kein Eintrag in den Top 3</span></div><div class="results-grid">${cards}</div>`;
@@ -3173,6 +3228,8 @@ const SPEC_SIM_PARENT_PRESETS={
 };
 const specSimPresetSelections=new Map();
 let specSimModelError=false;
+let specSimSlotFilter='';
+let specSimFilterContext='';
 function specSimContext(specName,specRows,model,faction){
   if(!model)return null;
   const ids=[...new Set(specRows.map(row=>row.specId).filter(Boolean))];
@@ -3246,6 +3303,8 @@ function specSimBadge(status,text){
 function renderSpecSimControls(context,slotComparisons){
   const select=$('specSimPreset'),status=$('specSimStatus');
   select.dataset.specId=context?.spec.id||'';
+  const filterContext=context?.preset?context.spec.id+'|'+context.preset.id+'|'+activeFaction:'';
+  if(filterContext!==specSimFilterContext){specSimSlotFilter='';specSimFilterContext=filterContext;}
   if(!context||!context.presets.length){
     select.innerHTML='<option value="">'+(normalizedModel?'Kein passendes Raid-Preset':specSimModelError?'Nicht verfügbar':'Wird geladen …')+'</option>';
     select.disabled=true;
@@ -3264,16 +3323,34 @@ function renderSpecSimControls(context,slotComparisons){
   const counts={match:0,diff:0,unknown:0};
   for(const result of slotComparisons.values())counts[result.status]++;
   const source=context.preset.sourceUrl;
-  status.innerHTML=specSimBadge('match',counts.match+' gleiche Slots')+specSimBadge('diff',counts.diff+' abweichende Slots')+specSimBadge('unknown',counts.unknown+' nicht vergleichbar')+
+  const filterButton=(key,label)=>'<button type="button" class="spec-sim-badge '+key+'" data-spec-slot-filter="'+key+'" aria-pressed="'+String(specSimSlotFilter===key)+'" title="Klicken zum Filtern · erneut klicken zum Zurücksetzen">'+esc(label)+'</button>';
+  status.innerHTML=filterButton('match',counts.match+' gleiche Slots')+filterButton('diff',counts.diff+' abweichende Slots')+filterButton('unknown',counts.unknown+' nicht vergleichbar')+
     '<span>Statisches Gear-Preset · kein gemessenes Max-DPS-Ergebnis. '+esc(context.preset.factionId||context.preset.factionRestriction?'Fraktionsbezogenes Preset.':'Keine Fraktionszuordnung im Preset.')+'</span>'+
     (typeof source==='string'&&/^https:\/\//i.test(source)?'<a href="'+esc(source)+'" target="_blank" rel="noopener">WoWSims-Quelle ↗</a>':'');
 }
-function specSimRenderExtra(result){
-  if(!result||!result.sim.length||result.status==='match')return '';
-  return '<div class="spec-sim-extra"><div class="spec-sim-extra-label">WoWSims · Raid-Preset</div>'+result.sim.map(item=>{
+function specSimCompareButton(row,item){
+  if(!row||!item?.id)return '';
+  return '<button type="button" class="spec-sim-compare" data-spec-compare-left="'+esc(row.name)+'" data-spec-compare-left-id="'+esc(row.id)+'" data-spec-compare-rank="'+esc(row.rank)+'" data-spec-compare-right="'+esc(item.name)+'" data-spec-compare-right-id="'+esc(item.id)+'" title="'+esc('Mit BiS-Rang '+row.rank+': '+row.name+' vergleichen')+'">↔ Vergleich mit #'+esc(row.rank)+'</button>';
+}
+function specSimRecommendationBadge(slot){
+  const pair=slot==='Finger'||slot==='Schmuckstück';
+  return '<span class="spec-sim-badge match" title="Für diesen Slot im statischen WoWSims-Raid-Preset ausgewählt; keine gemessene Rangliste">'+(pair?'WoWSims: BiS-Paar':'WoWSims: BiS')+'</span>';
+}
+function specSimRenderExtra(result,slot){
+  if(!result||!result.sim.length)return '';
+  const shownIds=new Set(result.ranked.filter(row=>row.id).map(row=>row.id));
+  const additional=result.sim.filter(item=>!item.id||!shownIds.has(item.id));
+  if(!additional.length)return '';
+  return '<div class="spec-sim-extra"><div class="spec-sim-extra-label">Zusätzliches WoWSims-Item</div>'+additional.map(item=>{
     const row=result.comparisons.get(item);
-    const compare=row?'<button type="button" data-spec-compare-left="'+esc(row.name)+'" data-spec-compare-left-id="'+esc(row.id)+'" data-spec-compare-rank="'+esc(row.rank)+'" data-spec-compare-right="'+esc(item.name)+'" data-spec-compare-right-id="'+esc(item.id)+'" title="'+esc('Mit BiS-Rang '+row.rank+': '+row.name+' vergleichen')+'">Vergleichen</button>':'';
-    return '<div class="spec-sim-piece"><span class="spec-sim-piece-name">'+esc(item.name)+(item.id?'':' · nicht aufgelöst')+'</span>'+compare+'</div>';
+    const itemRecord=item.id?catalogItemRecord(item.id,item.name):null;
+    const icon=itemRecord?catalogItemIcon(itemRecord):'';
+    const href=item.id?catalogItemHref({itemId:item.id,sourceItemId:itemRecord?.itemId,rawItemToken:item.name}):'';
+    return '<div class="gearrow"><div class="gearrank">WoWSims</div><div class="gearname">'+
+      '<div class="itembutton" data-item-tooltip-name="'+esc(item.name)+'" data-item-id="'+esc(item.id)+'">'+(icon?'<img class="mini-icon" src="'+esc(icon)+'" alt="">':'')+'<span>'+esc(item.name)+'</span></div>'+
+      '<div class="spec-item-meta">'+(item.id?specSimRecommendationBadge(slot):specSimBadge('unknown','Nicht aufgelöst'))+
+      (item.id?'<span class="spec-sim-badge unknown">Nicht in BiS-Liste</span>':'')+specSimCompareButton(row,item)+'</div></div>'+
+      (href?'<a class="gearlink" href="'+esc(href)+'" target="_blank" rel="noopener">WoWHead ↗</a>':'')+'</div>';
   }).join('')+'</div>';
 }
 function renderSpec(){
@@ -3308,19 +3385,22 @@ function renderSpec(){
     }
   }
   renderSpecSimControls(context,slotComparisons);
-  const groupHtml=Object.entries(groups).map(([slot,rr])=>{
+  const visibleGroups=Object.entries(groups).filter(([slot])=>!specSimSlotFilter||slotComparisons.get(slot)?.status===specSimSlotFilter);
+  const groupHtml=visibleGroups.map(([slot,rr])=>{
     const result=slotComparisons.get(slot);
     const badge=result?specSimBadge(result.status,({match:'Gleich',diff:'Abweichung',unknown:'Keine vollständigen Daten'})[result.status]):'';
     const rowsHtml=rr.map((r,i)=>{
-      const match=result?.matches.has(result.ranked[i]?.id);
-      return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">'+esc(r.rank)+'.</div><div class="gearname"><button class="itembutton" data-item="'+esc(r.item)+'">'+itemIcon(r.item)+esc(r.item)+'</button></div><a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a>'+
-        (match?'<span class="spec-sim-row-match">'+specSimBadge('match','Im WoWSims-Preset')+'</span>':'')+
-        (r.dropSource?'<span class="source-mini">'+esc(r.dropSource)+'</span>':'')+'</div>';
+      const ref=result?.ranked[i];
+      const match=ref?.id?result.sim.find(item=>item.id===ref.id):null;
+      const comparison=match?result.comparisons.get(match):null;
+      const meta=match?'<div class="spec-item-meta">'+specSimRecommendationBadge(slot)+specSimCompareButton(comparison,match)+'</div>':'';
+      return '<div class="gearrow"><div class="gearrank '+rankClass(r.rank)+'">BiS #'+esc(r.rank)+'</div><div class="gearname"><button class="itembutton" data-item="'+esc(r.item)+'">'+itemIcon(r.item)+'<span>'+esc(r.item)+'</span></button>'+meta+
+        (r.dropSource?'<div class="spec-item-source">'+esc(r.dropSource)+'</div>':'')+'</div><a class="gearlink" href="'+esc(itemUrl(r.item))+'" target="_blank" rel="noopener">WoWHead ↗</a></div>';
     }).join('');
     return '<section class="slotgroup"><h4 class="spec-sim-slot-head"><span>'+esc(slot)+'</span>'+badge+'</h4>'+
-      (rowsHtml||'<div class="spec-sim-extra">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result)+'</section>';
+      (rowsHtml||'<div class="spec-sim-extra-label">Keine BiS-Liste für diesen Slot.</div>')+specSimRenderExtra(result,slot)+'</section>';
   }).join('');
-  $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
+  $('specDetail').innerHTML=`<div class="itemhero"><div><h3>${esc(spec)}</h3><p>${esc(specClass[spec]||'')} · ${specRows.length} Item-Zuordnungen</p></div>${specSource(spec)?'<div class="hero-actions"><a class="textlink" href="'+esc(specSource(spec))+'" target="_blank" rel="noopener">BiS-Quellseite ↗</a></div>':''}</div><div class="specgroups">${groupHtml||'<div class="empty-state" style="grid-column:1/-1">Keine Slots für diese Auswahl.</div>'}</div><div class="sourcefoot">Position 1–3 entsprechen der Reihenfolge der zugrunde liegenden Raid-BiS-Liste. Bei Ringen und Schmuckstücken bilden Position 1 und 2 das empfohlene Paar.</div>`;
   $('specDetail').querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>openItem(b.dataset.item)));
 }
 
@@ -3346,13 +3426,7 @@ function loadCatalogControls(){
   const select=$('catalogSpecSelect');
   if(!normalizedModel||!select)return;
   const previous=select.value;
-  const classes=[...normalizedModel.classes].sort((a,b)=>a.name.localeCompare(b.name));
-  select.innerHTML=classes.map(c=>{
-    const specs=normalizedModel.specs.filter(s=>s.classId===c.id).sort((a,b)=>a.name.localeCompare(b.name));
-    return '<optgroup label="'+esc(c.name)+'">'+specs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+esc(modelRoleLabel(s.role))+'</option>').join('')+'</optgroup>';
-  }).join('');
-  const preferred=previous&&modelSpecById(previous)?previous:(modelSpecById('balance-druid')?'balance-druid':normalizedModel.specs[0]?.id||'');
-  select.value=preferred;
+  configureClassSpecPair('catalogClassSelect','catalogSpecSelect',modelClassSpecEntries(),false,previous,$('catalogClassSelect').value);
   updateCatalogTrackControls();
 }
 function updateCatalogTrackControls(){
@@ -4774,8 +4848,9 @@ $('itemOptionList').addEventListener('scroll',()=>{
   if(itemDropdownOpen&&el.scrollTop+el.clientHeight>=el.scrollHeight-70&&itemDropdownRendered<itemDropdownResults.length)renderItemDropdown(false);
 });
 document.addEventListener('mousedown',event=>{if(itemDropdownOpen&&!$('itemPicker').contains(event.target))closeItemDropdown();});
-$('itemSpecFilter').addEventListener('change',renderItem);
-$('clearItem').addEventListener('click',()=>{$('itemSearch').value='';$('itemSpecFilter').value='';closeItemDropdown();renderItem();});
+$('itemClassFilter').addEventListener('change',()=>{populateSpecOptions('itemClassFilter','itemSpecFilter',legacyClassSpecEntries(),true);renderItem();});
+$('itemSpecFilter').addEventListener('change',()=>renderItem());
+$('clearItem').addEventListener('click',()=>{$('itemSearch').value='';$('itemClassFilter').value='';populateSpecOptions('itemClassFilter','itemSpecFilter',legacyClassSpecEntries(),true);closeItemDropdown();renderItem();});
 $('matrixSearch').addEventListener('input',()=>{markMatrixPresetDirty();renderMatrix();});
 $('matrixClassFilters').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-class]');
@@ -4872,7 +4947,16 @@ $('matrixItemOverlay').addEventListener('click',event=>{if(event.target===$('mat
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&$('matrixItemOverlay').classList.contains('is-open'))closeMatrixItemDrawer();
 });
+$('specClassSelect').addEventListener('change',()=>{populateSpecOptions('specClassSelect','specSelect',legacyClassSpecEntries());renderSpec();});
 $('specSelect').addEventListener('change',renderSpec);
+$('specSimStatus').addEventListener('click',event=>{
+  const button=event.target.closest('[data-spec-slot-filter]');
+  if(!button)return;
+  const key=button.dataset.specSlotFilter;
+  specSimSlotFilter=specSimSlotFilter===key?'':key;
+  renderSpec();
+  $('specSimStatus').querySelector('[data-spec-slot-filter="'+key+'"]')?.focus({preventScroll:true});
+});
 $('specSimPreset').addEventListener('change',event=>{
   if(event.target.dataset.specId)specSimPresetSelections.set(event.target.dataset.specId,event.target.value);
   renderSpec();
@@ -4885,6 +4969,7 @@ $('specDetail').addEventListener('click',event=>{
     {name:button.dataset.specCompareRight,id:button.dataset.specCompareRightId,source:'WoWSims · Raid-Preset'}
   ],'spec',button);
 });
+$('catalogClassSelect').addEventListener('change',()=>{populateSpecOptions('catalogClassSelect','catalogSpecSelect',modelClassSpecEntries());updateCatalogTrackControls();});
 $('catalogSpecSelect').addEventListener('change',updateCatalogTrackControls);
 $('catalogTrackSelect').addEventListener('change',renderCatalogView);
 rebuildFactionData();
@@ -4927,13 +5012,15 @@ $('armoryCharacterSheet').addEventListener('click',event=>{
 $('armoryCharacterSheet').addEventListener('change',armoryHandleSheetChange);
 armoryInitializeCharacterUI();
 $('gearProfileSelect').addEventListener('change',loadGearPlannerProfile);
-$('gearSpecSelect').addEventListener('change',()=>{
+function handleGearSpecSelection(){
   updateGearTrackOptions();
   $('gearProfileSelect').value='';
   $('deleteGearProfile').disabled=true;
   $('gearProfileStatus').textContent='Neue Auswahl · speichere sie als Charakterprofil.';
   renderGearPlanner();
-});
+}
+$('gearClassSelect').addEventListener('change',()=>{populateSpecOptions('gearClassSelect','gearSpecSelect',modelClassSpecEntries());handleGearSpecSelection();});
+$('gearSpecSelect').addEventListener('change',handleGearSpecSelection);
 $('gearTrackSelect').addEventListener('change',()=>{
   $('gearProfileSelect').value='';
   $('deleteGearProfile').disabled=true;
