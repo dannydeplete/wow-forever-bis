@@ -46,7 +46,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py
 
       - name: Validate 35 class/build BiS source catalog
         run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
@@ -97,6 +97,19 @@ jobs:
       - name: Build enriched shared item tooltips and loot sources
         run: python scripts/build_bis_item_metadata.py --bis data/current.json --wowsims-presets data/wowsims-presets.json --output data/bis-items.json
 
+      - name: Verify and persist item icon mappings
+        run: python scripts/build_item_icons.py
+
+      - name: Commit verified icon registry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/item-icons.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist verified item icons [skip ci]"
+            git push
+          fi
+
       - name: Build normalized data model
         run: python scripts/build_data_model.py --bis data/current.json --items data/bis-items.json --wowsims-presets data/wowsims-presets.json --catalog data/class-spec-catalog.json --output data/model.json
 
@@ -113,6 +126,8 @@ jobs:
           cp data/current.json public/data/current.json
           cp data/bis-items.json public/data/bis-items.json
           cp data/model.json public/data/model.json
+          cp data/item-icons.json public/data/item-icons.json
+          cp data/icon-coverage.json public/data/icon-coverage.json
           cp data/class-spec-catalog.json public/data/class-spec-catalog.json
           touch public/.nojekyll
 
