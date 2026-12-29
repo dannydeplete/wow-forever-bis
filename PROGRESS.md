@@ -20,7 +20,7 @@ Stand: 29.12.2026 · FORGE
 - Vergleich erzwingt identische Item-Identitäten, BiS-Zuordnungen, Presets und alle übrigen Modellbereiche (außer generiertem Zeitstempel); auch am Zielitem sind nur exakt freigegebene Felder und deren Review-Metadaten zugelassen. Abweichung blockiert die Vorschau. Korrekturen verändern bewusst keine BiS-Quellrankings oder WoWSims-Preset-Platzierungen.
 - Normalisierter Modellbuilder prüft jetzt die eindeutige Item-ID und den Namen bei korrigierten Records; blockiert falsche Tooltip-Zuordnung und verlorengegangene Werte. Korrekturen an Slot/Itemlevel werden zusätzlich in catalogSlot/itemLevel übernommen, auch wenn WoWSims einen ursprünglichen Wert lieferte; Review-Quelle und Proposal-ID bleiben je Feld nachvollziehbar.
 - GitHub Actions führt nach Icon-Verifizierung einen synthetischen isolierten Test auf dem frisch gebauten realen Katalog aus. Nur ein geeigneter noch nicht korrigierter Itemlevel wird im temporären Modell verändert. Keine Fixture in Registry, Git oder Pages; kein Testexport. Anschließend normaler Build mit unveränderter echter Registry. Wenn kein passendes Testitem gefunden wird, stoppt der Test bewusst. Fehlende WoWSims-Datei bleibt als vorhandener Fallback erlaubt.
-- Lokal 15 Python-Tests (10 bestehende, 5 neue einschließlich echter Modellskripte mit synthetischen Fixtures) bestanden, vollständige Python-Syntaxprüfung bestanden. Normale Frontend-Tests in CI unverändert. Keine produktiven Itemkorrekturen oder Supabase-Schreiboperationen. GitHub-Deployment noch zu bestätigen.
+- Lokal 15 Python-Tests (10 bestehende, 5 neue einschließlich echter Modellskripte mit synthetischen Fixtures) bestanden, vollständige Python-Syntaxprüfung bestanden. Normale Frontend-Tests in CI unverändert. Keine produktiven Itemkorrekturen oder Supabase-Schreiboperationen. GitHub-Deployment und Armory-/Character-Workflow erfolgreich; 53 Frontend-Tests in CI bestanden. Synthetischer Modelltest auf frischem Katalog erfolgreich.
 - Freigabe-Export und Vorschau sind weiterhin kein kryptografischer Nachweis eines DB-Reviews. Git-Operator gleicht den Status mit der Owner-Liste ab; keine automatische Veröffentlichung oder Statusänderung in Supabase. Keine real angemeldete Browser-Abnahme. Verschiedene spätere Quellsnapshots können andere Ergebnisse liefern, daher erneute CI-Prüfung beim Deployment.
 - Vorherige Ergebnisse bleiben bestehen: sichere Registry v2, zentrale geschützte Vorschläge, Owner-Review und Rollback-SQL-Test; Owner-Rollenverwaltung und Audit; dynamische Admin-Rollenprüfung; private Profile mit Main/Twink, basisgestützte Cloud-Konfliktlösung.
 
@@ -34,6 +34,7 @@ Stand: 29.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 553a0ed24b1dea264d897650a5380627666b27f8 · isolierte Modell-Build-Vorschau und Review-Provenienz; Pages-Deployment 52561635115 und Armory-/Character-Test 52561635305 erfolgreich.
 - 544cf0fbc1ac67b7d73422d6edd085084288631d · sichere Release-Vorschau und Registry-Gate; Pages-Deployment 52559655817 und Armory-/Character-Test 52559655770 erfolgreich.
 - 476cb2fbbbfd8c9f2313bb63e625107d245feab6 · geschützte Item-Korrekturvorschläge und Owner-Review; Pages-Deployment 52546071941 und Armory-/Character-Test 52546071973 erfolgreich.
 - 8b926742b4638e144c33ec32ffd8dfdc5d4eabe3 · sichere Owner-Rollenänderungen und Audit-Historie; Pages-Deployment 52543466668 und Armory-/Character-Test 52543466660 erfolgreich.
@@ -43,4 +44,4 @@ Stand: 29.12.2026 · FORGE
 - f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
 - f3b8139a03d999fda50592d7fc920fe902cf79b3 · Dokumentationsnachtrag zur Veröffentlichung.
 - a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test; beide Actions erfolgreich.
-- Aktueller Arbeitslauf: Veröffentlichung der isolierten Modellvorschau noch zu bestätigen.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
