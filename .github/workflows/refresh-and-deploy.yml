@@ -46,10 +46,10 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py
 
       - name: Test item correction release validation
-        run: python -m unittest discover -s tests -p 'test_item_corrections.py'
+        run: python -m unittest discover -s tests -p 'test_item*.py'
 
       - name: Validate 35 class/build BiS source catalog
         run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
@@ -115,6 +115,9 @@ jobs:
             git commit -m "chore: persist verified item icons [skip ci]"
             git push
           fi
+
+      - name: Test isolated correction model preview (synthetic, never published)
+        run: python scripts/preview_item_release.py --smoke
 
       - name: Apply reviewed item corrections
         run: python scripts/apply_item_corrections.py

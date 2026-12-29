@@ -26,7 +26,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Zentraler serverseitiger Item-Korrekturvorschlag aus vorhandenen BiS-Metadaten: Quelle, Begründung, Ausgangswert und neuer Wert; geschützte Liste und Prüfung durch Owner
 - [x] Freigabe/Ablehnung und unveränderliche Vorschlags-/Prüfmetadaten über RPC; überprüfter Freigabe-Export für freigegebene Vorschläge (keine automatische Veröffentlichung)
 - [x] Konfliktfreier Registry-Merge mit lokaler Änderungsvorschau, separater Kandidatendatei und verbindlicher CI-Ausgangswertprüfung; feldbezogene Quellen und Proposal-ID
-- [ ] Komplettvorschau des normalisierten Modells in separatem Build, Veröffentlichungshistorie mit verifiziertem Deployment, Rücknahme/Ersetzen freigegebener Vorschläge und Rollback
+- [x] Isolierte Komplettvorschau des normalisierten Modells mit identischen Eingaben, Validierung beider Builds, exakter Feld-Differenzprüfung und synthetischem CI-Test; Review-Provenienz im Modell
+- [ ] Veröffentlichungshistorie mit verifiziertem Deployment, Rücknahme/Ersetzen freigegebener Vorschläge und Rollback
 - [ ] Zentrale Verwaltung fehlender Icons und Datenquellen; echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management

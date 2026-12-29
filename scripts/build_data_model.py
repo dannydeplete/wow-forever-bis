@@ -154,6 +154,31 @@ def source_for_url(url: str) -> str:
     return "unknown"
 
 
+def propagate_reviewed_corrections(item_map, corrections):
+    """Preserve reviewed values/provenance on the exact normalized item."""
+    by_id = defaultdict(list)
+    for record in item_map.values():
+        by_id[clean(record.get("itemId"))].append(record)
+    for change in corrections:
+        key, field, value = change["id"], change["field"], change["value"]
+        targets = by_id[key]
+        if len(targets) != 1 or normalize(targets[0]["name"]) != normalize(change["name"]):
+            raise ValueError(f"Reviewed item missing or ambiguous in normalized model: {key}")
+        target = targets[0]
+        tooltip = target.get("tooltip") or {}
+        tooltip_id = clean(tooltip.get("itemId"))
+        if tooltip_id and tooltip_id != key:
+            raise ValueError(f"Reviewed tooltip ID mismatch: {key}")
+        actual = (tooltip.get("stats") or {}).get(field[6:]) if field.startswith("stats.") else tooltip.get(field)
+        if actual != value or isinstance(actual, bool):
+            raise ValueError(f"Reviewed field lost in normalized tooltip: {key}/{field}")
+        model_field = {"itemLevel": "itemLevel", "slot": "catalogSlot"}.get(field)
+        if model_field:
+            target[model_field] = value
+        target.setdefault("fieldSources", {})[model_field or field] = "reviewed-correction"
+        target.setdefault("reviewedCorrections", []).append(change)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bis", default="data/current.json")
@@ -195,9 +220,11 @@ def main() -> int:
 
     item_metadata: dict[str, dict[str, Any]] = {}
     item_stat_display_rules: dict[str, Any] = {}
+    reviewed_corrections: list[dict[str, Any]] = []
     item_file = Path(args.items)
     if item_file.exists():
         payload = json.loads(item_file.read_text(encoding="utf-8"))
+        reviewed_corrections = payload.get("reviewedCorrections", [])
         item_stat_display_rules = payload.get("statDisplayRules", {}) if isinstance(payload.get("statDisplayRules"), dict) else {}
         for item in payload.get("items", []):
             name = clean(item.get("name"))
@@ -537,6 +564,8 @@ def main() -> int:
             canonical_item_id = metadata_item_id
         if isinstance(tooltip, dict) and tooltip:
             if metadata_item_id and canonical_item_id and metadata_item_id != canonical_item_id:
+                if metadata.get("reviewedCorrections"):
+                    raise ValueError(f"Reviewed tooltip would attach to wrong ID: {metadata_item_id} -> {canonical_item_id}")
                 item_record.setdefault("fieldSources", {})["tooltipMatch"] = "exact-name-id-mismatch"
             elif metadata_item_id:
                 item_record.setdefault("fieldSources", {})["tooltipMatch"] = "numeric-id"
@@ -569,6 +598,8 @@ def main() -> int:
         if not item_record.get("classRestrictions") and metadata.get("classes"):
             item_record["classRestrictions"] = metadata["classes"]
             item_record.setdefault("fieldSources", {})["classRestrictions"] = "wow-forever-kb"
+
+    propagate_reviewed_corrections(item_map, reviewed_corrections)
 
     # Expand the class/spec directory independently of current BiS coverage.
     # This lets the site list every supported specialization before every

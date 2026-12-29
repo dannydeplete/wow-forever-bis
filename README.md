@@ -96,3 +96,16 @@ python scripts/apply_item_corrections.py --items data/bis-items.json --preview /
 The preview shows old/new values and the complete v2 registry candidate. It never writes over the catalog or registry and refuses an existing candidate path. Review the diff, run the normal correction and normalized-model build/validation in an isolated checkout with the candidate registry, then commit the reviewed registry only after successful validation. GitHub Actions rechecks every field against a fresh uncorrected source catalog before deployment. An upstream change, missing/duplicate target ID, changed name, already registered field, reused proposal ID, or unsupported value blocks the release. Existing corrections are not automatically replaced or removed. An empty v1 registry can be converted; nonempty v1 requires explicit migration. The existing registry was empty at migration.
 
 The owner approval and successful deployment are separate states. The exported JSON is not authenticated by the build; the trusted Git operator remains responsible for confirming the approved record. Automatic publication history, proposal replacement and deployment reconciliation are future work. No tokens or additional services are required.
+
+
+### Full isolated model release preview
+
+After generating the same **uncorrected** enriched catalog and icon mappings used by the Pages pipeline, run:
+
+```sh
+python scripts/preview_item_release.py --manifest /tmp/approved.json --report /tmp/item-release-review.json
+```
+
+The existing and candidate registries are applied to the same frozen input snapshot, then the actual model builder and validator run for both. The preview rejects changes to unrelated items, BiS entries, profiles, presets or other model fields (except the generated timestamp); within a corrected item only the approved tooltip field, corresponding catalog slot/item level and review provenance may differ. The report includes input SHA-256 hashes, changes and candidate registry, and cannot overwrite an existing report. Keep it private until checked for sensitive source/reason text. The candidate itself is not installed or published. The report is not a signed approval or a guarantee about later upstream snapshots.
+
+CI runs `python scripts/preview_item_release.py --smoke` using an in-memory synthetic correction against a suitable real-catalog item; it cannot write a report, never changes the real registry, and the temporary files are removed before the normal build. The smoke check intentionally fails if no suitable uncorrected item exists. Release history and rollback reconciliation are still future work.
