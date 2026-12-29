@@ -20,7 +20,7 @@ Stand: 29.12.2026 · FORGE
 - scripts/item_correction_history.py ermöglicht Addition oder Rücknahme genau einer aktiven Proposal-ID mit obligatorischer Begründung; beide über zwei isolierte Modell-Builds und Delta-Prüfung. Bei Rücknahme wird der unveränderte Quellwert wieder wirksam; andere Feldkorrekturen bleiben erhalten. Ausgabe enthält Kandidat und neue Historie, optional ausschließlich neue Reportdatei; keine automatische Registry-Änderung. Stale Ausgangswert der bestehenden Registry blockiert die Rücknahmevorschau bewusst, bis eine gesonderte Recovery-Strategie vorliegt.
 - Pages-Artefakt enthält data/item-correction-publication.json (Commit, GitHub-Run, Attempt, minifizierte Ereignisse ohne Quellen-/Begründungstexte). Erzeugung nur nach Übereinstimmung der aktiven Historie mit Item- und Modell-Korrekturreports. Das über die Live-Website geladene Artefakt zeigt den tatsächlich ausgelieferten aktiven Stand, nicht Git-HEAD. Historische Ledger-Ereignisse können in einem nie ausgelieferten Zwischencommit entstanden sein und sind kein Nachweis einzelner früherer erfolgreicher Deployments.
 - Admin-Vorschlagsliste lädt das öffentliche Artefakt ohne Cache-Anforderung bei jedem Abruf erneut; exakte Proposal-/Item-ID, Name, Feld und alte/neue Werte müssen übereinstimmen. Zeigt aktiv, zurückgenommen, Konflikt oder Freigabe ohne nachgewiesene Veröffentlichung; ausgeführte/konfliktbehaftete Exportaktionen werden blockiert. Bei fehlendem/ungültigem Nachweis keine falsche Veröffentlichungsaussage. Das UI ändert keinen DB-Status. Supabase-Freigaben bleiben approved und blockieren bis zum Lifecycle-Ausbau weitere Vorschläge für dasselbe Feld.
-- 20 Python- und 54 Node-Tests lokal bestanden, JS-Syntaxprüfung bestanden. Neue Tests: unveränderlicher Präfix, korrekte isolierte Rücknahme einer von mehreren Korrekturen, aktive/entfernte IDs, Wiederverwendung gesperrt, inkonsistente Reports, stale Baseline und korrekte UI-Zustände. Keine produktive Korrektur oder DB-Schreiboperation; Deployment dieses Arbeitslaufs noch zu bestätigen.
+- 20 Python- und 54 Node-Tests lokal bestanden, JS-Syntaxprüfung bestanden. Neue Tests: unveränderlicher Präfix, korrekte isolierte Rücknahme einer von mehreren Korrekturen, aktive/entfernte IDs, Wiederverwendung gesperrt, inkonsistente Reports, stale Baseline und korrekte UI-Zustände. Keine produktive Korrektur oder DB-Schreiboperation; Pages-Deployment und Armory-/Character-Workflow erfolgreich; Historienprüfung, isolierte Modellvorschau und Paketierung des Release-Nachweises in CI erfolgreich.
 - Vorherige Ergebnisse bleiben bestehen: isolierte Modell-Build-Vorschau, Registry v2, zentrale geschützte Vorschläge, Owner-Review und Rollback-SQL-Test; Owner-Rollenverwaltung und Audit; dynamische Admin-Rollenprüfung; private Profile mit Main/Twink, basisgestützte Cloud-Konfliktlösung.
 
 ## Tests und offene Risiken
@@ -33,6 +33,7 @@ Stand: 29.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 17fc720ca261f2e1f524539963b648d3c4ce7cd1 · Registry-Historie, Rücknahmevorschau und ausgelieferter Release-Nachweis; Pages-Deployment 52563057453 und Armory-/Character-Test 52563057462 erfolgreich.
 - 553a0ed24b1dea264d897650a5380627666b27f8 · isolierte Modell-Build-Vorschau und Review-Provenienz; Pages-Deployment 52561635115 und Armory-/Character-Test 52561635305 erfolgreich.
 - 544cf0fbc1ac67b7d73422d6edd085084288631d · sichere Release-Vorschau und Registry-Gate; Pages-Deployment 52559655817 und Armory-/Character-Test 52559655770 erfolgreich.
 - 476cb2fbbbfd8c9f2313bb63e625107d245feab6 · geschützte Item-Korrekturvorschläge und Owner-Review; Pages-Deployment 52546071941 und Armory-/Character-Test 52546071973 erfolgreich.
@@ -43,4 +44,4 @@ Stand: 29.12.2026 · FORGE
 - f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
 - f3b8139a03d999fda50592d7fc920fe902cf79b3 · Dokumentationsnachtrag zur Veröffentlichung.
 - a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test; beide Actions erfolgreich.
-- Aktueller Arbeitslauf: Veröffentlichung der Historie und des Release-Nachweises noch zu bestätigen.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
