@@ -1,31 +1,36 @@
-"""Persist verified item icons and report unresolved metadata without guessing."""
+"""Preserve registered item icons; allow explicit, identity-checked Git overrides."""
+import argparse
 import json
 import re
+import time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import requests
 
 ROOT = Path("data")
-registry_path = ROOT / "item-icons.json"
-metadata_path = ROOT / "bis-items.json"
-registry = json.loads(registry_path.read_text(encoding="utf-8"))
-payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-items = payload["items"]
+
 
 def icon_name(value):
-    match = re.fullmatch(r"(?:https://wow\.zamimg\.com/images/wow/icons/(?:large|medium|small)/)?([a-zA-Z0-9_]+)(?:\.jpg)?", str(value or ""))
+    match = re.fullmatch(r"(?:https://wow\.zamimg\.com/images/wow/icons/(?:large|medium|small)/)?([a-zA-Z0-9_]{1,128})(?:\.jpg)?", str(value or ""))
     return match.group(1).lower() if match else ""
 
-def item_id(item):
-    value = str(item.get("id") or (item.get("tooltip") or {}).get("itemId") or "")
-    return value if value.isdigit() else ""
+
+def item_id(value):
+    value = str(value or "")
+    return value if re.fullmatch(r"[1-9][0-9]{0,18}", value) else ""
+
+
+def name_key(value):
+    return str(value or "").strip().casefold()
+
 
 def url(icon):
     return f"https://wow.zamimg.com/images/wow/icons/large/{icon}.jpg"
 
+
 def verify(icon):
+    import requests
     try:
-        with requests.get(url(icon), timeout=(4, 8), stream=True) as response:
+        with requests.get(url(icon), timeout=(4, 8), stream=True, allow_redirects=False) as response:
             if response.status_code == 200 and response.headers.get("Content-Type", "").startswith("image/"):
                 return True
             if response.status_code in (404, 410):
@@ -34,87 +39,159 @@ def verify(icon):
         pass
     return None
 
-candidates = {}
-for item in items:
-    key = item_id(item)
-    if not key:
-        continue
-    entry = registry.get(key, {})
-    if entry and entry.get("name", "").casefold() == item["name"].casefold():
-        icon = icon_name(entry.get("icon"))
-    else:
-        icon = icon_name(item.get("icon"))
-    if icon:
-        candidates.setdefault(key, set()).add(icon)
 
-icons = sorted({icon for values in candidates.values() for icon in values})
-with ThreadPoolExecutor(max_workers=8) as executor:
-    checks = dict(zip(icons, executor.map(verify, icons)))
-
-# Query the documented Forever tooltip API only for unresolved items.
-# A name match is mandatory; do not import tooltip HTML or other fields.
-import time
-api_sources = {}
-attempted = set()
-for item in items:
-    key = item_id(item)
-    values = candidates.get(key, set())
-    if not key or key in attempted or len(values) > 1:
-        continue
-    if len(values) == 1 and checks.get(next(iter(values))) is True:
-        continue
-    attempted.add(key)
+def lookup(key, name):
+    import requests
     try:
         response = requests.get(
             f"https://forever.warcraftdb.com/api/v1/tooltip/item/{key}",
-            timeout=(4, 8),
+            timeout=(4, 8), allow_redirects=False,
             headers={"Accept": "application/json", "User-Agent": "WoW-Forever-BiS-Icon-Resolver/1.0"},
         )
         if response.status_code == 429:
-            print("Warcraft DB rate limit reached; remaining items deferred.")
-            break
-        if response.status_code != 200:
-            continue
-        data = response.json()
-        if not isinstance(data, dict) or str(data.get("name", "")).strip().casefold() != item["name"].strip().casefold():
-            continue
-        raw = str(data.get("icon") or "")
-        icon = icon_name(raw) or icon_name(raw.rsplit("/", 1)[-1])
-        if not icon:
-            continue
-        if icon not in checks:
-            checks[icon] = verify(icon)
-        if checks[icon] is True:
-            candidates[key] = {icon}
-            api_sources[key] = "warcraftdb-forever"
+            return "", True
+        if response.status_code == 200:
+            data = response.json()
+            if isinstance(data, dict) and name_key(data.get("name")) == name_key(name):
+                return icon_name(data.get("icon")), False
     except (requests.RequestException, ValueError):
         pass
     finally:
         time.sleep(0.5)
-print(f"Warcraft DB: {len(api_sources)} recovered icons from {len(attempted)} attempted IDs")
+    return "", False
 
-report = []
-for item in items:
-    key = item_id(item)
-    values = candidates.get(key, set())
-    icon = next(iter(values)) if len(values) == 1 else ""
-    existing = registry.get(key, {})
-    if icon and checks.get(icon) is True and (not existing or existing.get("name", "").casefold() == item["name"].casefold()):
-        registry[key] = {"name": item["name"], "icon": icon, "source": api_sources.get(key) or existing.get("source") or (item.get("fieldSources") or {}).get("icon") or "shared-metadata"}
-        item["icon"] = url(icon)
-        item.setdefault("fieldSources", {})["icon"] = registry[key]["source"]
-        status = "verified"
-    elif not key:
-        status = "missing-id"
-    elif len(values) > 1:
-        status = "conflicting-icons"
-    elif not icon:
-        status = "missing-icon"
-    else:
-        status = "unverified"
-    report.append({"id": key, "name": item["name"], "status": status})
-registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
-metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-verified = sum(x["status"] == "verified" for x in report)
-(ROOT / "icon-coverage.json").write_text(json.dumps({"total": len(report), "verified": verified, "items": report}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-print(f"Verified icon coverage: {verified}/{len(report)}")
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def resolve(payload, registry, overrides, check=verify, fetch=lookup):
+    import copy
+    payload, registry = copy.deepcopy(payload), copy.deepcopy(registry)
+    require(isinstance(registry, dict), "Invalid registry")
+    require(isinstance(overrides, dict) and set(overrides) == {"version", "items"}
+            and overrides["version"] == 1 and isinstance(overrides["items"], dict), "Invalid override manifest")
+    overrides = overrides["items"]
+    groups, rows, blocked = {}, [], set()
+    for item in payload["items"]:
+        top = item.get("id")
+        tip = (item.get("tooltip") or {}).get("itemId")
+        a, b = item_id(top), item_id(tip)
+        key = a or b
+        bad = (bool(top) and not a) or (bool(tip) and not b) or (a and b and a != b)
+        row = {"id": key, "name": item["name"], "status": "missing-id"}
+        rows.append(row)
+        if bad:
+            blocked.update(k for k in (a, b) if k)
+            row["status"] = "identity-conflict"
+        if key:
+            groups.setdefault(key, []).append((item, row))
+    for key, group in groups.items():
+        names = {name_key(item["name"]) for item, _ in group}
+        entry = registry.get(key)
+        if len(names) != 1 or not next(iter(names)) or (entry is not None and
+                (not isinstance(entry, dict) or name_key(entry.get("name")) not in names
+                 or not icon_name(entry.get("icon")))):
+            blocked.add(key)
+    # Validate all overrides before network requests or any file writes.
+    for key, record in overrides.items():
+        require(item_id(key) == key and key in groups and key not in blocked and len(groups[key]) == 1,
+                f"Override {key}: missing or ambiguous item identity")
+        require(isinstance(record, dict) and set(record) == {"name", "expected", "icon", "source", "reason"},
+                f"Override {key}: invalid record")
+        require(record["name"] == groups[key][0][0]["name"], f"Override {key}: name changed")
+        require(item_id(groups[key][0][0].get("id")) == key, f"Override {key}: top-level ID required")
+        expected = icon_name(registry[key]["icon"]) if key in registry else None
+        require(record["expected"] == expected, f"Override {key}: registry baseline changed")
+        require(bool(icon_name(record["icon"])) and record["icon"] == icon_name(record["icon"]) and
+                record["icon"] != expected, f"Override {key}: invalid or unchanged icon")
+        for field in ("source", "reason"):
+            require(isinstance(record[field], str) and 1 <= len(record[field].strip()) <= 500,
+                    f"Override {key}: missing or oversized {field}")
+    candidates = {}
+    for key, group in groups.items():
+        if key in blocked:
+            continue
+        if key in overrides:
+            values = {overrides[key]["icon"]}
+        elif key in registry:
+            values = {icon_name(registry[key]["icon"])}
+        else:
+            values = {icon_name(item.get("icon")) for item, _ in group} - {""}
+        candidates[key] = values
+    icons = sorted({icon for values in candidates.values() for icon in values})
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        checks = dict(zip(icons, executor.map(check, icons)))
+    for key, record in overrides.items():
+        require(checks.get(record["icon"]) is True, f"Override {key}: CDN verification failed or unavailable")
+    limited = False
+    for key, group in groups.items():
+        entry = registry.get(key)
+        values = candidates.get(key, set())
+        icon = next(iter(values)) if len(values) == 1 else ""
+        source = ""
+        status = "identity-conflict"
+        override = overrides.get(key)
+        if key not in blocked:
+            if override:
+                source = "reviewed-icon-override"
+            elif entry:
+                source = str(entry.get("source") or "registry")
+            elif len(values) <= 1:
+                if icon and checks.get(icon) is True:
+                    source = str((group[0][0].get("fieldSources") or {}).get("icon") or "shared-metadata")
+                elif not limited and (not icon or checks.get(icon) is False):
+                    found, limited = fetch(key, group[0][0]["name"])
+                    if found:
+                        if found not in checks:
+                            checks[found] = check(found)
+                        if checks[found] is True:
+                            icon, source = found, "warcraftdb-forever"
+            if icon and checks.get(icon) is True:
+                status = "verified"
+                if not entry and not override:
+                    registry[key] = {"name": group[0][0]["name"], "icon": icon, "source": source}
+            elif len(values) > 1:
+                status = "conflicting-icons"
+            elif not icon:
+                status = "missing-icon"
+            else:
+                status = "broken-icon" if checks.get(icon) is False else "check-unavailable"
+        for item, row in group:
+            registered = registry.get(key)
+            row.update(status=status, registryIcon=icon_name(registered.get("icon")) if isinstance(registered, dict) else "",
+                       registeredName=registered.get("name") if isinstance(registered, dict) else None,
+                       icon=icon if key not in blocked else "", source=source,
+                       candidates=sorted(values), override=bool(override))
+            if override:
+                row.update(overrideSource=override["source"], overrideReason=override["reason"])
+            # Retain the last-known mapping during an outage, never replace it automatically.
+            if key not in blocked and (status == "verified" or entry):
+                item["icon"] = url(icon)
+                item.setdefault("fieldSources", {})["icon"] = source
+    counts = {}
+    for row in rows:
+        counts[row["status"]] = counts.get(row["status"], 0) + 1
+    return payload, registry, {"version": 2, "total": len(rows), "verified": counts.get("verified", 0),
+                               "counts": counts, "items": rows}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--overrides", type=Path, default=ROOT / "item-icon-overrides.json")
+    parser.add_argument("--preview", action="store_true", help="Validate and report without modifying any files")
+    args = parser.parse_args()
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+    registry_path, metadata_path = ROOT / "item-icons.json", ROOT / "bis-items.json"
+    payload, registry, report = resolve(read(metadata_path), read(registry_path), read(args.overrides))
+    if not args.preview:
+        registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
+        metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (ROOT / "icon-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print(f"Verified icon coverage: {report['verified']}/{report['total']}; {report['counts']}")
+
+
+if __name__ == "__main__":
+    main()

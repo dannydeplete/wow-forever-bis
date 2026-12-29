@@ -179,6 +179,22 @@ def propagate_reviewed_corrections(item_map, corrections):
         target.setdefault("reviewedCorrections", []).append(change)
 
 
+def propagate_reviewed_icons(item_map, overrides):
+    """Apply the reviewed icon only to a unique, exact numeric model identity."""
+    for entry in overrides:
+        key, name = clean(entry.get("id")), normalize(entry.get("name"))
+        targets = [row for row in item_map.values()
+                   if clean(row.get("itemId")) == key or normalize(row.get("name")) == name]
+        if len(targets) != 1 or clean(targets[0].get("itemId")) != key or normalize(targets[0].get("name")) != name:
+            raise ValueError(f"Reviewed icon missing or ambiguous in normalized model: {key}")
+        target = targets[0]
+        tip_id = clean((target.get("tooltip") or {}).get("itemId"))
+        if tip_id and tip_id != key:
+            raise ValueError(f"Reviewed icon tooltip identity mismatch: {key}")
+        target["icon"] = entry["icon"]
+        target.setdefault("fieldSources", {})["icon"] = "reviewed-icon-override"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bis", default="data/current.json")
@@ -221,15 +237,22 @@ def main() -> int:
     item_metadata: dict[str, dict[str, Any]] = {}
     item_stat_display_rules: dict[str, Any] = {}
     reviewed_corrections: list[dict[str, Any]] = []
+    reviewed_icons: list[dict[str, Any]] = []
     item_file = Path(args.items)
     if item_file.exists():
         payload = json.loads(item_file.read_text(encoding="utf-8"))
         reviewed_corrections = payload.get("reviewedCorrections", [])
         item_stat_display_rules = payload.get("statDisplayRules", {}) if isinstance(payload.get("statDisplayRules"), dict) else {}
         for item in payload.get("items", []):
+            if (item.get("fieldSources") or {}).get("icon") == "reviewed-icon-override":
+                reviewed_icons.append(item)
             name = clean(item.get("name"))
             if name:
                 item_metadata.setdefault(normalize(name), item)
+
+    for entry in reviewed_icons:
+        if sum(normalize(other.get("name")) == normalize(entry.get("name")) for other in payload["items"]) != 1:
+            raise ValueError("Reviewed icon has ambiguous metadata name")
 
     profiles: dict[str, dict[str, Any]] = {}
     classes: dict[str, dict[str, str]] = {}
@@ -328,6 +351,9 @@ def main() -> int:
 
         metadata = item_metadata.get(normalize(name), {})
         source_provenance = metadata.get("fieldSources", {})
+        if (source_provenance.get("icon") == "reviewed-icon-override" and row.get("itemId")
+                and clean(row.get("itemId")) != clean(metadata.get("id"))):
+            raise ValueError("Reviewed icon conflicts with BiS item ID")
         stable_item_id = item_key(name, metadata.get("id") or row.get("itemId"))
         if stable_item_id not in item_map:
             quality = metadata.get("quality")
@@ -599,6 +625,7 @@ def main() -> int:
             item_record["classRestrictions"] = metadata["classes"]
             item_record.setdefault("fieldSources", {})["classRestrictions"] = "wow-forever-kb"
 
+    propagate_reviewed_icons(item_map, reviewed_icons)
     propagate_reviewed_corrections(item_map, reviewed_corrections)
 
     # Expand the class/spec directory independently of current BiS coverage.

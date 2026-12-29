@@ -31,7 +31,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Owner-only Rücknahme einer Freigabe mit Audit, neuer Vorschlag für dasselbe Feld möglich; unabhängiger Live-Release-Status und rückwärtskompatible RPCs; SQL-/Frontend-Tests
 - [x] Nach erfolgreichem Pages-Deploy append-only Archiv pro Run/Attempt mit aktiven Proposal-IDs und Receipt-Hash; explizite Rücknahmevorschau bei veraltetem Quellwert und CI-Nachprüfung bis zur erfassten Veröffentlichung
 - [ ] Historische Deployments ohne Archivbeleg und fehlgeschlagene Archivwrites gezielt nachprüfen; automat. DB-/Deploy-Abgleich bleibt offen (keine Rückwirkung auf alte ungesicherte Historie)
-- [ ] Zentrale Verwaltung fehlender Icons und Datenquellen; echte Browser-Abnahme des Vorschlag-/Review-Workflows
+- [x] Zentrale Icon-Prüfung mit geschützter Registry, expliziten Git-Overrides, Identitäts-/Baseline-Prüfung, Build-Gate und filterbarem Admin-Prüfbericht
+- [ ] Datenquellenverwaltung; Icon-Review/Export im Browser und echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management
 - [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast

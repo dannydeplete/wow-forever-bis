@@ -593,3 +593,12 @@ test("retired proposal keeps independent live publication state and requires com
  assert.throws(()=>h.api.decode([{...row,retired_by:null}],null,"retired"),/retirement/);
  assert.throws(()=>h.api.decode([{...row,status:"approved"}],null,"approved"),/retirement/);
 });
+
+test("icon report validates status totals and fixed-host icon names",()=>{
+ const decode=runInNewContext(extract("const iconReportLabels=", "function iconReportReset(")+"\niconReportDecode");
+ const report={version:2,total:2,verified:1,counts:{verified:1,"check-unavailable":1},items:[
+  {id:"42",name:"Fixture",status:"verified",icon:"inv_test",registryIcon:"inv_test"},
+  {id:"43",name:"Other",status:"check-unavailable",icon:"inv_other"}]};
+ assert.equal(decode(report).verified,1);
+ for(const invalid of [{...report,verified:2},{...report,counts:{verified:1}},{...report,items:[{...report.items[0],icon:"https://bad.example/x"},report.items[1]]},{...report,items:[{...report.items[0],status:"unknown"},report.items[1]]}])assert.throws(()=>decode(invalid),/Invalid|Inconsistent/);
+});

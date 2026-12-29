@@ -1706,7 +1706,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div><div class="quality-proposal-panel" id="iconReportPanel"><h3>Icon-Prüfbericht</h3><div class="owner-directory-controls"><button class="btn" type="button" id="iconReportLoad">Prüfbericht laden</button><input id="iconReportSearch" type="search" placeholder="Itemname oder ID" aria-label="Icon-Bericht durchsuchen"><select id="iconReportFilter" aria-label="Icon-Status"><option value="issues">Offene Prüfungen</option><option value="all">Alle Items</option><option value="override">Freigegebene Overrides</option></select></div><p id="iconReportStatus" class="admin-note" role="status" aria-live="polite"></p><div id="iconReportRows"></div></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -7136,7 +7136,7 @@ function itemProposalControls(){
 }
 function itemProposalReset(){
  itemProposalEpoch++;itemProposalBusy=false;itemProposalCursor=null;itemProposalCache=[];itemProposalPublication=null;
- $('itemProposalPanel').hidden=!itemProposalAllowed();$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='';$('itemProposalActionStatus').textContent='';itemProposalControls();
+ $('itemProposalPanel').hidden=!itemProposalAllowed();$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='';$('itemProposalActionStatus').textContent='';itemProposalControls();if(typeof iconReportReset==='function')iconReportReset();
 }
 function itemProposalDecodePublication(data){
  if(!data||data.version!==1||typeof data.commit!=='string'||!/^[a-f0-9]{40}$/.test(data.commit)||typeof data.run_id!=='string'||!/^[1-9][0-9]{0,18}$/.test(data.run_id)||typeof data.run_attempt!=='string'||!/^[1-9][0-9]{0,9}$/.test(data.run_attempt)||!Array.isArray(data.events))throw new Error('Invalid release receipt');
@@ -7256,6 +7256,55 @@ async function itemProposalExport(id){
  }catch{if(epoch===itemProposalEpoch&&itemProposalAllowed())$('itemProposalActionStatus').textContent='Export nicht möglich: Itemdaten fehlen/geändert oder Zwischenablage nicht verfügbar.';}
 }
 accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};
+
+const iconReportLabels={'verified':'Verifiziert','missing-id':'Keine Item-ID','identity-conflict':'Identitätskonflikt','conflicting-icons':'Widersprüchliche Icons','missing-icon':'Kein Icon','broken-icon':'CDN-Datei fehlt','check-unavailable':'Prüfung nicht verfügbar'};
+function iconReportDecode(data){
+ if(!data||data.version!==2||!Array.isArray(data.items)||data.total!==data.items.length||!Number.isSafeInteger(data.verified)||!data.counts||typeof data.counts!=='object')throw new Error('Invalid icon report');
+ const counts=Object.create(null);
+ for(const row of data.items){
+  if(!row||typeof row.id!=='string'||(row.id!==''&&!/^[1-9][0-9]{0,18}$/.test(row.id))||typeof row.name!=='string'||!Object.hasOwn(iconReportLabels,row.status))throw new Error('Invalid icon row');
+  for(const field of ['registryIcon','icon'])if(row[field]!==undefined&&(typeof row[field]!=='string'||(row[field]!==''&&!/^[a-z0-9_]{1,128}$/.test(row[field]))))throw new Error('Invalid icon name');
+  counts[row.status]=(counts[row.status]||0)+1;
+ }
+ if(data.verified!==(counts.verified||0)||Object.keys(data.counts).length!==Object.keys(counts).length||Object.keys(counts).some(k=>data.counts[k]!==counts[k]))throw new Error('Inconsistent icon counts');
+ return data;
+}
+function iconReportReset(){
+ const panel=$('iconReportPanel');if(!panel)return;
+ panel.iconReportData=null;panel.iconReportRequest=null;
+ $('iconReportRows').replaceChildren();$('iconReportStatus').textContent='';$('iconReportLoad').disabled=false;
+}
+function iconReportRender(){
+ const data=$('iconReportPanel').iconReportData;if(!data||!itemProposalAllowed())return;
+ const query=$('iconReportSearch').value.trim().toLowerCase(),filter=$('iconReportFilter').value;
+ const matches=data.items.filter(row=>(filter==='all'||(filter==='override'?row.override===true:row.status!=='verified'))&&(!query||row.name.toLowerCase().includes(query)||row.id.includes(query)));
+ const totals=Object.entries(data.counts).filter(([k])=>k!=='verified').map(([k,n])=>iconReportLabels[k]+': '+n);
+ $('iconReportStatus').textContent=data.verified+' / '+data.total+' verifiziert · '+(totals.join(' · ')||'Keine offenen Prüfungen')+' · '+matches.length+' Treffer'+(matches.length>100?' (erste 100; Suche eingrenzen)':'');
+ const rows=$('iconReportRows');rows.replaceChildren();
+ for(const row of matches.slice(0,100)){
+  const line=document.createElement('p');line.className='admin-note';
+  const title=document.createElement('strong');title.textContent=row.name+' · '+(row.id||'ohne ID');line.append(title);
+  const detail=document.createElement('span');detail.textContent=' — '+iconReportLabels[row.status]+(row.registryIcon?' · Registry: '+row.registryIcon:'')+(row.icon?' · Geprüft: '+row.icon:'')+(row.source?' · Quelle: '+row.source:'')+(row.override?' · Override: '+row.overrideSource+' — '+row.overrideReason:'')+(row.registeredName&&row.registeredName!==row.name?' · Registry-Name: '+row.registeredName:'')+(Array.isArray(row.candidates)&&row.candidates.length>1?' · Kandidaten: '+row.candidates.join(', '):'');
+  line.append(detail);rows.append(line);
+ }
+}
+async function iconReportLoad(){
+ if(!itemProposalAllowed())return;
+ const epoch=itemProposalEpoch,panel=$('iconReportPanel'),request={};panel.iconReportRequest=request;panel.iconReportData=null;
+ $('iconReportRows').replaceChildren();$('iconReportStatus').textContent='Prüfbericht wird geladen …';$('iconReportLoad').disabled=true;
+ const current=()=>epoch===itemProposalEpoch&&panel.iconReportRequest===request&&itemProposalAllowed();
+ try{
+  const response=await accountDeadline(fetch('data/icon-coverage.json',{cache:'no-store'}));
+  if(!response.ok)throw new Error('Report unavailable');
+  const data=iconReportDecode(await accountDeadline(response.json()));
+  if(!current())return;panel.iconReportData=data;iconReportRender();
+ }catch{if(current())$('iconReportStatus').textContent='Kein kompatibler Prüfbericht verfügbar. Bitte nach dem nächsten erfolgreichen Deployment erneut versuchen.';}
+ finally{if(current())$('iconReportLoad').disabled=false;}
+}
+$('iconReportLoad').addEventListener('click',iconReportLoad);
+$('iconReportSearch').addEventListener('input',iconReportRender);
+$('iconReportFilter').addEventListener('change',iconReportRender);
+
 $('itemProposalRefresh').addEventListener('click',()=>itemProposalLoad());
 $('itemProposalNext').addEventListener('click',()=>itemProposalLoad(true));
 $('itemProposalFilter').addEventListener('change',()=>itemProposalLoad());
