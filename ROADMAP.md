@@ -27,7 +27,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Freigabe/Ablehnung und unveränderliche Vorschlags-/Prüfmetadaten über RPC; überprüfter Freigabe-Export für freigegebene Vorschläge (keine automatische Veröffentlichung)
 - [x] Konfliktfreier Registry-Merge mit lokaler Änderungsvorschau, separater Kandidatendatei und verbindlicher CI-Ausgangswertprüfung; feldbezogene Quellen und Proposal-ID
 - [x] Isolierte Komplettvorschau des normalisierten Modells mit identischen Eingaben, Validierung beider Builds, exakter Feld-Differenzprüfung und synthetischem CI-Test; Review-Provenienz im Modell
-- [ ] Veröffentlichungshistorie mit verifiziertem Deployment, Rücknahme/Ersetzen freigegebener Vorschläge und Rollback
+- [x] Append-only Registry-Ereignishistorie, isolierte Rücknahmevorschau per Proposal-ID und Auslieferungsnachweis im Pages-Artefakt; UI unterscheidet aktiven/zurückgenommenen Release-Stand von Freigabe
+- [ ] Serverseitige Rücknahme-/Ersetzen-Lifecycle-Funktion für Vorschläge, Abgleich tatsächlich erfolgreicher einzelner Deployments (historische Events können übersprungene Deployments enthalten); sichere Wiederherstellung bei veraltetem Quellwert
 - [ ] Zentrale Verwaltung fehlender Icons und Datenquellen; echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management

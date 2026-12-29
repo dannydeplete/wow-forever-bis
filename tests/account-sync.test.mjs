@@ -514,7 +514,7 @@ function proposalHarness(rpc,{role="owner",confirmChange=()=>true,meta={id:42,na
  let accountUser={id:"current-user"},accountRole=initialRole,accountRolePending=null;
  const accountIsAdmin=()=>["owner","admin"].includes(accountRole);
  `+extract("const itemCorrectionSlots=", "accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};")+`
- ({payload:itemCorrectionPayload,load:itemProposalLoad,submit:itemProposalSubmit,review:itemProposalReview,export:itemProposalExport,entry:itemProposalRegistryEntry,decode:itemProposalDecode,role:r=>{accountRole=r;itemProposalReset();}})
+ ({payload:itemCorrectionPayload,load:itemProposalLoad,submit:itemProposalSubmit,review:itemProposalReview,export:itemProposalExport,entry:itemProposalRegistryEntry,decode:itemProposalDecode,decodePublication:itemProposalDecodePublication,publicationState:itemProposalPublicationState,role:r=>{accountRole=r;itemProposalReset();}})
  `,{$:node,accountClient,accountDeadline:p=>p,esc:escape,confirm:confirmChange,initialRole:role,TextEncoder,bisItemMetadataByName:new Map([["fixture item",meta]]),navigator:{clipboard:{writeText:async s=>copies.push(s)}}});
  return {api,node,calls,copies};
 }
@@ -555,4 +555,19 @@ test("approved export yields one release manifest only when live identity and pr
  assert.equal(h.copies.length,1);assert.deepEqual(JSON.parse(h.copies[0]),{version:1,proposals:[{proposal_id:"1",item_id:"42",item_name:"Fixture Item",field:"armor",observed_value:12,proposed_value:14,source:"Fixture source",reason:"Fixture reason",status:"approved"}]});
  assert.throws(()=>h.api.entry(row,{id:42,name:"Fixture Item",tooltip:{armor:13}}),/Itemdaten/);
  assert.throws(()=>h.api.entry(proposalRow(1),{id:42,name:"Fixture Item",tooltip:{armor:12}}),/Itemdaten/);
+});
+
+test("publication receipt distinguishes active, withdrawn, unknown and conflicting proposals",()=>{
+ const h=proposalHarness(async()=>({data:[]}));
+ const row=proposalRow(1,{status:"approved",reviewed_by:directoryId(2),reviewed_at:"2026-12-29T12:30:00Z"});
+ const add={action:"add",proposal_id:"1",item_id:"42",item_name:"Fixture Item",field:"armor",expected:12,value:14};
+ const receipt={version:1,commit:"a".repeat(40),run_id:"123",run_attempt:"1",events:[add]};
+ const active=h.api.decodePublication(receipt);
+ assert.equal(h.api.publicationState(row,active),"active");
+ assert.equal(h.api.publicationState({...row,proposed_value:15},active),"conflict");
+ assert.equal(h.api.publicationState(row,null),"unverified");
+ const withdrawn=h.api.decodePublication({...receipt,events:[add,{action:"withdraw",proposal_id:"1"}]});
+ assert.equal(h.api.publicationState(row,withdrawn),"withdrawn");
+ assert.throws(()=>h.api.decodePublication({...receipt,events:[add,add]}),/Duplicate/);
+ assert.throws(()=>h.api.decodePublication({...receipt,events:[{action:"withdraw",proposal_id:"1"}]}),/withdrawal/);
 });

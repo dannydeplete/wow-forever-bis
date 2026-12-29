@@ -109,3 +109,17 @@ python scripts/preview_item_release.py --manifest /tmp/approved.json --report /t
 The existing and candidate registries are applied to the same frozen input snapshot, then the actual model builder and validator run for both. The preview rejects changes to unrelated items, BiS entries, profiles, presets or other model fields (except the generated timestamp); within a corrected item only the approved tooltip field, corresponding catalog slot/item level and review provenance may differ. The report includes input SHA-256 hashes, changes and candidate registry, and cannot overwrite an existing report. Keep it private until checked for sensitive source/reason text. The candidate itself is not installed or published. The report is not a signed approval or a guarantee about later upstream snapshots.
 
 CI runs `python scripts/preview_item_release.py --smoke` using an in-memory synthetic correction against a suitable real-catalog item; it cannot write a report, never changes the real registry, and the temporary files are removed before the normal build. The smoke check intentionally fails if no suitable uncorrected item exists. Release history and rollback reconciliation are still future work.
+
+
+### Registry history and withdrawal
+
+From now on, use the history-aware preview for releases; commit both `data/item-corrections.json` and `data/item-correction-history.json` together after verifying the live Owner approval and reviewing the isolated model report:
+
+```sh
+python scripts/item_correction_history.py --manifest /tmp/approved.json --report /tmp/release.json
+python scripts/item_correction_history.py --withdraw 123 --reason "Verified source restored" --report /tmp/withdrawal.json
+```
+
+The withdrawal example uses a placeholder proposal ID: select the exact active proposal and confirm the reason with the authorized operator. Both commands return the candidate registry and append-only history in the report without overwriting existing files. Withdrawals preserve other fields and restore the freshly generated source value, but deliberately require a valid existing baseline; source drift needs separate recovery. Do not copy previous registry versions alone: existing history cannot be rewritten and proposal IDs cannot be reused.
+
+CI checks the ledger replay and the previous Git prefix on pushes. After model validation, it packages a public release receipt at `data/item-correction-publication.json` with run/attempt/commit and minimal correction events. The admin list matches this receipt to the DB proposal and labels current delivered active/withdrawn state independently of review status. Reading the live receipt establishes current delivered state; historical events are Git release intent, not proof that every intermediate commit deployed. No DB publication status is changed by the browser or CI; a server-side replacement/retirement lifecycle and per-deployment reconciliation remain open. The repository and build outputs are public: do not put credentials, account IDs, or private information in correction reasons or sources.

@@ -46,10 +46,28 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py scripts/item_correction_history.py
 
       - name: Test item correction release validation
         run: python -m unittest discover -s tests -p 'test_item*.py'
+
+      - name: Validate append-only item correction history
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            git cat-file -e "$BEFORE^{commit}"
+            prior=$(mktemp)
+            if git cat-file -e "$BEFORE:data/item-correction-history.json" 2>/dev/null; then
+              git show "$BEFORE:data/item-correction-history.json" > "$prior"
+            else
+              printf '%s\n' '{"version":1,"events":[]}' > "$prior"
+            fi
+            python scripts/item_correction_history.py --check --previous "$prior"
+            rm -f "$prior"
+          else
+            python scripts/item_correction_history.py --check
+          fi
 
       - name: Validate 35 class/build BiS source catalog
         run: python scripts/update_bis.py --catalog data/class-spec-catalog.json --validate-catalog-only
@@ -142,6 +160,7 @@ jobs:
           cp data/item-icons.json public/data/item-icons.json
           cp data/icon-coverage.json public/data/icon-coverage.json
           cp data/class-spec-catalog.json public/data/class-spec-catalog.json
+          python scripts/item_correction_history.py --emit public/data/item-correction-publication.json --commit "$(git rev-parse HEAD)" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
           touch public/.nojekyll
 
       - name: Upload site artifact

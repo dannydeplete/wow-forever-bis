@@ -7094,7 +7094,7 @@ function qualityReconcileMarkup(){
 const itemCorrectionSlots=['Head','Neck','Shoulder','Back','Chest','Wrist','Hands','Waist','Legs','Feet','Finger','Trinket','Shirt','Tabard','Main Hand','One-Hand','Off-Hand','Two-Hand','Ranged','Relic','Held In Off-hand','Weapon'];
 const itemCorrectionNumericFields=['itemLevel','requiredLevel','armor','speed','minDamage','maxDamage'];
 const itemProposalStates=['pending','approved','rejected','all'];
-let itemProposalEpoch=0,itemProposalBusy=false,itemProposalCursor=null,itemProposalCache=[];
+let itemProposalEpoch=0,itemProposalBusy=false,itemProposalCursor=null,itemProposalCache=[],itemProposalPublication=null;
 function itemProposalAllowed(){return accountIsAdmin()&&!accountRolePending&&!!accountClient&&$('adminView')?.classList.contains('active');}
 function itemCorrectionFieldAllowed(field){return typeof field==='string'&&(field==='slot'||itemCorrectionNumericFields.includes(field)||/^stats\.[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field));}
 function itemCorrectionMetaId(meta){const id=String(meta?.id??'');return /^[1-9][0-9]{0,9}$/.test(id)?id:'';}
@@ -7134,23 +7134,59 @@ function itemProposalControls(){
  const submit=$('qualitySubmitCorrection');if(submit)submit.disabled=!available;
 }
 function itemProposalReset(){
- itemProposalEpoch++;itemProposalBusy=false;itemProposalCursor=null;itemProposalCache=[];
+ itemProposalEpoch++;itemProposalBusy=false;itemProposalCursor=null;itemProposalCache=[];itemProposalPublication=null;
  $('itemProposalPanel').hidden=!itemProposalAllowed();$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='';$('itemProposalActionStatus').textContent='';itemProposalControls();
 }
+function itemProposalDecodePublication(data){
+ if(!data||data.version!==1||typeof data.commit!=='string'||!/^[a-f0-9]{40}$/.test(data.commit)||typeof data.run_id!=='string'||!/^[1-9][0-9]{0,18}$/.test(data.run_id)||typeof data.run_attempt!=='string'||!/^[1-9][0-9]{0,9}$/.test(data.run_attempt)||!Array.isArray(data.events))throw new Error('Invalid release receipt');
+ const entries=new Map(),activeFields=new Set();
+ for(const event of data.events){
+  if(!event||typeof event.proposal_id!=='string'||!/^[1-9][0-9]{0,18}$/.test(event.proposal_id))throw new Error('Invalid release event');
+  const id=event.proposal_id;
+  if(event.action==='add'){
+   itemCorrectionPayload(event.item_id,event.item_name,event.field,event.expected,event.value,'public release','public release');
+   const fieldKey=event.item_id+':'+event.field;
+   if(entries.has(id)||activeFields.has(fieldKey))throw new Error('Duplicate release event');
+   entries.set(id,{event,active:true});activeFields.add(fieldKey);
+  }else if(event.action==='withdraw'){
+   const entry=entries.get(id);
+   if(!entry?.active)throw new Error('Invalid release withdrawal');
+   entry.active=false;activeFields.delete(entry.event.item_id+':'+entry.event.field);
+  }else throw new Error('Unknown release event');
+ }
+ return {commit:data.commit,runId:data.run_id,entries};
+}
+function itemProposalPublicationState(row,publication=itemProposalPublication){
+ const ref=publication?.entries.get(row.proposal_id);
+ if(!ref)return 'unverified';
+ const e=ref.event;
+ if(e.item_id!==row.item_id||e.item_name!==row.item_name||e.field!==row.field||e.expected!==row.observed_value||e.value!==row.proposed_value||row.status!=='approved')return 'conflict';
+ return ref.active?'active':'withdrawn';
+}
+async function itemProposalReadPublication(){
+ try{
+  const response=await accountDeadline(fetch('data/item-correction-publication.json',{cache:'no-store'}));
+  if(!response.ok)return null;
+  return itemProposalDecodePublication(await accountDeadline(response.json()));
+ }catch{return null;}
+}
 function itemProposalMarkup(rows){
- const label={pending:'Offen',approved:'Freigegeben · nicht veröffentlicht',rejected:'Abgelehnt'};
- return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label[r.status])+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Freigabe-Export kopieren</button></div>':'')+'</div>').join('');
+ const labels={active:'Im ausgelieferten Release aktiv',withdrawn:'Im ausgelieferten Release zurückgenommen',conflict:'Release-Konflikt',unverified:'Freigegeben · Veröffentlichung nicht nachgewiesen'};
+ const label=r=>{const state=itemProposalPublicationState(r);return state==='conflict'?labels.conflict:r.status==='approved'?labels[state]:r.status==='pending'?'Offen':'Abgelehnt';};
+ return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label(r))+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'&&itemProposalPublicationState(r)==='unverified'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Freigabe-Export kopieren</button></div>':'')+'</div>').join('');
 }
 async function itemProposalLoad(older=false){
  if(!itemProposalAllowed()||itemProposalBusy||older&&itemProposalCursor===null)return;
  const filter=$('itemProposalFilter').value;if(!itemProposalStates.includes(filter))return;
  const cursor=older?itemProposalCursor:null,epoch=++itemProposalEpoch,userId=accountUser.id;
  const current=()=>epoch===itemProposalEpoch&&itemProposalAllowed()&&accountUser?.id===userId;
- itemProposalBusy=true;itemProposalCursor=null;itemProposalCache=[];$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='Vorschläge werden geladen …';itemProposalControls();
+ itemProposalBusy=true;itemProposalCursor=null;itemProposalCache=[];itemProposalPublication=null;$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='Vorschläge werden geladen …';itemProposalControls();
  try{
   const result=await accountDeadline(accountClient.rpc('list_item_corrections',{p_status:filter,p_before:cursor,p_limit:26}));
   if(!current())return;if(result.error)throw result.error;
-  const decoded=itemProposalDecode(result.data,cursor,filter);itemProposalCache=decoded.rows;itemProposalCursor=decoded.next;
+  const decoded=itemProposalDecode(result.data,cursor,filter);
+  const publication=await itemProposalReadPublication();if(!current())return;itemProposalPublication=publication;
+  itemProposalCache=decoded.rows;itemProposalCursor=decoded.next;
   $('itemProposalRows').innerHTML=itemProposalMarkup(decoded.rows);$('itemProposalStatus').textContent=decoded.rows.length?decoded.rows.length+' Vorschläge':'Keine Vorschläge für diesen Status.';
  }catch{if(current())$('itemProposalStatus').textContent='Vorschläge nicht verfügbar. Bitte erneut laden.';}
  finally{if(current()){itemProposalBusy=false;itemProposalControls();}}
@@ -7191,7 +7227,7 @@ function itemProposalRegistryEntry(row,meta){
 }
 async function itemProposalExport(id){
  if(!itemProposalAllowed()||accountRole!=='owner'||itemProposalBusy)return;
- const row=itemProposalCache.find(r=>r.proposal_id===id);if(!row)return;
+ const row=itemProposalCache.find(r=>r.proposal_id===id);if(!row||itemProposalPublicationState(row)!=='unverified')return;
  const epoch=itemProposalEpoch;
  try{
   const meta=bisItemMetadataByName.get(row.item_name.toLowerCase());

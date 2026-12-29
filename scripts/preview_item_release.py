@@ -60,7 +60,7 @@ def compare_models(before, after, changes):
         # Reconstruct the complete permitted delta so unexpected fields on the
         # corrected item itself cannot slip through.
         permitted = copy.deepcopy(old[key])
-        target = new[key]
+        target = copy.deepcopy(new[key])
         for row in rows:
             field, value = row["field"], row["value"]
             require(normalize(target["name"]) == normalize(row["name"]), f"Normalized name mismatch: {key}")
@@ -76,6 +76,9 @@ def compare_models(before, after, changes):
             permitted.setdefault("reviewedCorrections", []).append(row)
         # Registry insertion order may differ when a new field is added to an
         # earlier item; per-item existing review order is retained.
+        for record in (permitted, target):
+            if "reviewedCorrections" in record:
+                record["reviewedCorrections"].sort(key=lambda row: row.get("proposal_id", ""))
         require(permitted == target, f"Unexpected or missing field delta: {key}")
     return sorted(actual_changed)
 
