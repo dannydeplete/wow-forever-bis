@@ -503,3 +503,56 @@ test("role history paginates descending and blocks unauthorized or malformed rec
  assert.throws(()=>h.api.decodeHistory([auditRow(1),auditRow(2)],null),/Invalid audit/);
  h.api.role("admin");await h.api.history();assert.equal(h.calls.length,2);assert.equal(h.node("ownerHistoryRows").innerHTML,"");
 });
+
+const proposalRow=(n,overrides={})=>({proposal_id:String(n),item_id:"42",item_name:"Fixture Item",field:"armor",observed_value:12,proposed_value:14,source:"Fixture source",reason:"Fixture reason",submitted_by:directoryId(1),created_at:"2026-12-29T12:00:00Z",status:"pending",reviewed_by:null,reviewed_at:null,...overrides});
+function proposalHarness(rpc,{role="owner",confirmChange=()=>true,meta={id:42,name:"Fixture Item",tooltip:{armor:12,stats:{STRENGTH:1}}}}={}){
+ const nodes=new Map(),calls=[],copies=[];
+ const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:"",innerHTML:"",hidden:false,disabled:false,value:id==="itemProposalFilter"?"pending":"",replaceChildren(){this.innerHTML="";},classList:{contains:()=>true}});return nodes.get(id);};
+ const accountClient={rpc:(name,args)=>{calls.push({name,args});return rpc(name,args);}};
+ const escape=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+ const api=runInNewContext(`
+ let accountUser={id:"current-user"},accountRole=initialRole,accountRolePending=null;
+ const accountIsAdmin=()=>["owner","admin"].includes(accountRole);
+ `+extract("const itemCorrectionSlots=", "accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};")+`
+ ({payload:itemCorrectionPayload,load:itemProposalLoad,submit:itemProposalSubmit,review:itemProposalReview,export:itemProposalExport,entry:itemProposalRegistryEntry,decode:itemProposalDecode,role:r=>{accountRole=r;itemProposalReset();}})
+ `,{$:node,accountClient,accountDeadline:p=>p,esc:escape,confirm:confirmChange,initialRole:role,TextEncoder,bisItemMetadataByName:new Map([["fixture item",meta]]),navigator:{clipboard:{writeText:async s=>copies.push(s)}}});
+ return {api,node,calls,copies};
+}
+test("item correction client validates bounds, exact field types, slots and changes",()=>{
+ const h=proposalHarness(async()=>({data:[]}));
+ const f=(field,value,observed=12)=>h.api.payload("42","Fixture Item",field,observed,value,"source","reason");
+ assert.equal(f("armor",14).p_proposed,14);assert.equal(f("slot","Chest","Head").p_proposed,"Chest");assert.equal(f("stats.STRENGTH",2,1).p_proposed,2);
+ for(const [field,value,observed] of [["armor",12,12],["armor",-1,12],["armor",true,12],["stats.__proto__",2,1],["slot","Invalid","Head"],["armor",1e10,12]])assert.throws(()=>f(field,value,observed),/Ungültig/);
+});
+test("item proposals are bounded, safely escaped and restricted to staff",async()=>{
+ const h=proposalHarness(async(name,args)=>({data:args.p_before?[proposalRow(1)]:Array.from({length:26},(_,i)=>proposalRow(26-i,{reason:"<x>"}))}));
+ await h.api.load();assert.equal(h.calls[0].name,"list_item_corrections");assert.match(h.node("itemProposalRows").innerHTML,/&lt;x&gt;/);
+ await h.api.load(true);assert.equal(h.calls[1].args.p_before,"2");
+ h.api.role("user");await h.api.load();assert.equal(h.calls.length,2);assert.equal(h.node("itemProposalRows").innerHTML,"");
+});
+test("staff can submit; admin cannot review; uncertain submission is not retried",async()=>{
+ const h=proposalHarness(async(name)=>{if(name==="submit_item_correction")throw new Error("offline");return {data:[proposalRow(1)]};},{role:"admin"});
+ await h.api.submit(h.api.payload("42","Fixture Item","armor",12,14,"source","reason"));
+ assert.equal(h.calls.filter(c=>c.name==="submit_item_correction").length,1);assert.match(h.node("itemProposalActionStatus").textContent,/Ergebnis unklar/);
+ assert.doesNotMatch(h.node("itemProposalRows").innerHTML,/data-item-review/);await h.api.review("1","approved");assert.equal(h.calls.filter(c=>c.name==="review_item_correction").length,0);
+});
+test("owner review requires confirmation and current item baseline",async()=>{
+ let asked=0;const h=proposalHarness(async()=>({data:[proposalRow(1)]}),{confirmChange:()=>{asked++;return false;}});
+ await h.api.load();await h.api.review("1","approved");assert.equal(asked,1);assert.equal(h.calls.length,1);
+ const stale=proposalHarness(async()=>({data:[proposalRow(1)]}),{meta:{id:42,name:"Fixture Item",tooltip:{armor:13}}});
+ await stale.api.load();await stale.api.review("1","approved");assert.equal(stale.calls.length,1);assert.match(stale.node("itemProposalActionStatus").textContent,/Ausgangswert/);
+});
+test("owner approves pending proposal without publication and ignores late result after role loss",async()=>{
+ let resolve;const h=proposalHarness((name)=>name==="review_item_correction"?new Promise(r=>resolve=r):Promise.resolve({data:[proposalRow(1)]}));
+ await h.api.load();const pending=h.api.review("1","approved");assert.equal(h.calls[1].name,"review_item_correction");assert.equal(h.calls[1].args.p_decision,"approved");
+ h.api.role("user");resolve({data:"approved"});await pending;assert.equal(h.node("itemProposalRows").innerHTML,"");assert.equal(h.node("itemProposalActionStatus").textContent,"");
+ const ok=proposalHarness(async name=>name==="review_item_correction"?{data:"approved"}:{data:[proposalRow(1)]});
+ await ok.api.load();await ok.api.review("1","approved");assert.match(ok.node("itemProposalActionStatus").textContent,/Nicht veröffentlicht/);
+});
+test("approved export yields one registry fragment only when live identity and previous value match",async()=>{
+ const row=proposalRow(1,{status:"approved",reviewed_by:directoryId(2),reviewed_at:"2026-12-29T12:30:00Z"});
+ const h=proposalHarness(async()=>({data:[row]}));h.node("itemProposalFilter").value="approved";await h.api.load();await h.api.export("1");
+ assert.equal(h.copies.length,1);assert.deepEqual(JSON.parse(h.copies[0]),{"42":{name:"Fixture Item",source:"Fixture source",reason:"Fixture reason",fields:{armor:14}}});
+ assert.throws(()=>h.api.entry(row,{id:42,name:"Fixture Item",tooltip:{armor:13}}),/Itemdaten/);
+ assert.throws(()=>h.api.entry(proposalRow(1),{id:42,name:"Fixture Item",tooltip:{armor:12}}),/Itemdaten/);
+});

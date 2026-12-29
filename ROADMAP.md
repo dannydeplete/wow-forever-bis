@@ -23,8 +23,10 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Owner-Rollenänderungen Benutzer ↔ Admin mit expliziter Bestätigung, Live-Autorisierung, Vergleich der erwarteten Rolle, atomarem Audit, Owner-Schutz und SQL-/Logiktests (keine direkten Client-Rollenwrites)
 - [x] Owner-only paginierte Rollen-Änderungshistorie (Wer, wann, welches Konto, alte/neue Rolle)
 - [ ] Browser-Abnahme der Rollenentziehung und erweiterter transaktionaler Owner-/Admin-RLS-Test
-- [ ] Zentrale Verwaltung von Itemdaten, fehlenden Icons und Datenquellen
-- [ ] Prüfung/Freigabe vor Veröffentlichung, Änderungshistorie, Rollback und Audit
+- [x] Zentraler serverseitiger Item-Korrekturvorschlag aus vorhandenen BiS-Metadaten: Quelle, Begründung, Ausgangswert und neuer Wert; geschützte Liste und Prüfung durch Owner
+- [x] Freigabe/Ablehnung und unveränderliche Vorschlags-/Prüfmetadaten über RPC; überprüftes Registry-Fragment für freigegebene Vorschläge (keine automatische Veröffentlichung)
+- [ ] Sicherer konfliktfreier Registry-Merge mit Build-Vorschau, Freigabe zur Veröffentlichung, Veröffentlichungshistorie, Rücknahme/Ersetzen freigegebener Vorschläge und Rollback
+- [ ] Zentrale Verwaltung fehlender Icons und Datenquellen; echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management
 - [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast
