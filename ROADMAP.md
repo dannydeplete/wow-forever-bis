@@ -20,7 +20,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Datenqualitätsansicht, Icon-Registry und Item-Korrektur-Editor als vorhandene Grundlagen
 - [x] Vorhandene Admin-RLS und Grants geprüft; Rollen bei Admin-Einstieg, Rückkehr zum Tab, manuell und bei Sitzungswechsel erneut prüfen bzw. entziehen
 - [x] Serverseitig geschützte, schreibgeschützte Owner-Benutzer-/Rollenübersicht (maskierte E-Mail, UUID, Rolle, Registrierung, Bestätigung; paginiert; serverseitiger Rollen- und Sitzungscheck)
-- [ ] Owner-Rollenänderungen mit expliziter Autorisierung, Audit, Schutz des Owners und Tests (keine direkten Client-Rollenwrites)
+- [x] Owner-Rollenänderungen Benutzer ↔ Admin mit expliziter Bestätigung, Live-Autorisierung, Vergleich der erwarteten Rolle, atomarem Audit, Owner-Schutz und SQL-/Logiktests (keine direkten Client-Rollenwrites)
+- [x] Owner-only paginierte Rollen-Änderungshistorie (Wer, wann, welches Konto, alte/neue Rolle)
 - [ ] Browser-Abnahme der Rollenentziehung und erweiterter transaktionaler Owner-/Admin-RLS-Test
 - [ ] Zentrale Verwaltung von Itemdaten, fehlenden Icons und Datenquellen
 - [ ] Prüfung/Freigabe vor Veröffentlichung, Änderungshistorie, Rollback und Audit

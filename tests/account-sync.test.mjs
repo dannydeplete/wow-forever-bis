@@ -429,20 +429,20 @@ test("transient role failure can be rechecked without page reload",async()=>{
 
 const directoryId=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
 const directoryRow=(n,overrides={})=>({account_id:directoryId(n),email_hint:"f***@example.invalid",account_role:"user",registered_at:"2026-12-29T00:00:00Z",email_confirmed:true,...overrides});
-function directoryHarness(rpc){
+function directoryHarness(rpc,confirmChange=()=>true){
  const nodes=new Map(),calls=[];
  const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:"",innerHTML:"",hidden:false,disabled:false,replaceChildren(){this.innerHTML="";},classList:{contains:()=>true}});return nodes.get(id);};
- const accountClient={rpc:(name,args)=>{calls.push({name,args});return rpc(args);}};
+ const accountClient={rpc:(name,args)=>{calls.push({name,args});return rpc(args,name);}};
  const escape=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  const api=runInNewContext(`
  let accountUser={id:"current-user"},accountRole="owner",accountRolePending=null;
  const accountIsAdmin=()=>["owner","admin"].includes(accountRole);
  `+extract("const ownerDirectoryPageSize=", "accountOwnerRoleChanged=ownerDirectoryReset;")+`
- ({load:ownerDirectoryLoad,reset:ownerDirectoryReset,decode:ownerDirectoryDecode,role:r=>{accountRole=r;ownerDirectoryReset();},pending:()=>{accountRolePending=true;ownerDirectoryReset();}})
- `,{$:node,accountClient,accountDeadline:p=>p,esc:escape});
+ ({load:ownerDirectoryLoad,reset:ownerDirectoryReset,decode:ownerDirectoryDecode,change:ownerDirectoryChangeRole,history:ownerHistoryLoad,decodeHistory:ownerHistoryDecode,role:r=>{accountRole=r;ownerDirectoryReset();},pending:()=>{accountRolePending=true;ownerDirectoryReset();}})
+ `,{$:node,accountClient,accountDeadline:p=>p,esc:escape,confirm:confirmChange});
  return {api,node,calls};
 }
-test("owner directory is read-only, loads bounded pages and escapes email hints",async()=>{
+test("owner directory loads bounded pages and escapes email hints",async()=>{
  const h=directoryHarness(async({p_after})=>({data:p_after?[directoryRow(26)]:Array.from({length:26},(_,i)=>directoryRow(i+1,i===0?{email_hint:"<x>***@example.invalid"}:{}))}));
  h.api.reset();assert.equal(h.node("ownerDirectory").hidden,false);
  await h.api.load("first");assert.equal(h.calls[0].name,"owner_account_directory");assert.equal(h.calls[0].args.p_limit,26);
@@ -468,4 +468,38 @@ test("owner directory clears on denied request and rejects malformed or unordere
  await h.api.load("first");assert.ok(h.node("ownerDirectoryRows").innerHTML.length);
  await h.api.load("first");assert.equal(h.node("ownerDirectoryRows").innerHTML,"");assert.match(h.node("ownerDirectoryStatus").textContent,/nicht verfügbar/);
  for(const rows of [[directoryRow(1,{account_role:"root"})],[directoryRow(2),directoryRow(1)],[directoryRow(1),directoryRow(1)],Array.from({length:27},(_,i)=>directoryRow(i+1))])assert.throws(()=>h.api.decode(rows,null),/Invalid directory/);
+});
+
+test("owner role changes require selected eligible account and explicit confirmation",async()=>{
+ let asked=0;const rows=[directoryRow(1,{account_role:"owner"}),directoryRow(2,{email_confirmed:false}),directoryRow(3),directoryRow(4,{account_role:"admin"})]; 
+ const h=directoryHarness(async()=>({data:rows}),()=>{asked++;return false;});
+ await h.api.load("first");assert.doesNotMatch(h.node("ownerDirectoryRows").innerHTML,new RegExp('data-owner-role-target="'+directoryId(1)));
+ assert.doesNotMatch(h.node("ownerDirectoryRows").innerHTML,new RegExp('data-owner-role-target="'+directoryId(2)));
+ await h.api.change(directoryId(1));await h.api.change(directoryId(2));await h.api.change(directoryId(8));assert.equal(asked,0);
+ await h.api.change(directoryId(3));assert.equal(asked,1);assert.equal(h.calls.length,1);
+});
+test("confirmed role update sends targeted expected-role RPC then refreshes list",async()=>{
+ let role="user",message="";
+ const h=directoryHarness(async(args,name)=>{if(name==="owner_set_account_role"){assert.equal(args.p_target,directoryId(1));assert.equal(args.p_expected_role,role);role=args.p_new_role;return {data:role};}return {data:[directoryRow(1,{account_role:role})]};},m=>{message=m;return true;});
+ await h.api.load("first");await h.api.change(directoryId(1));assert.match(message,/zum Admin ernennen/);assert.ok(message.includes('\n'));
+ assert.equal(role,"admin");assert.match(h.node("ownerRoleActionStatus").textContent,/geändert und protokolliert/);assert.match(h.node("ownerDirectoryRows").innerHTML,/Admin entziehen/);
+ await h.api.change(directoryId(1));assert.equal(role,"user");assert.equal(h.calls.filter(c=>c.name==="owner_set_account_role").length,2);
+});
+test("uncertain mutation cannot retry automatically and displays explicit uncertainty",async()=>{
+ const h=directoryHarness(async(args,name)=>{if(name==="owner_set_account_role")throw new Error("offline");return {data:[directoryRow(1)]};});
+ await h.api.load("first");await h.api.change(directoryId(1));assert.match(h.node("ownerRoleActionStatus").textContent,/nicht sicher bestätigt/);
+ assert.equal(h.calls.filter(c=>c.name==="owner_set_account_role").length,1);
+});
+test("role mutation result is discarded after owner access is lost",async()=>{
+ let resolve;const h=directoryHarness((args,name)=>name==="owner_set_account_role"?new Promise(r=>resolve=r):Promise.resolve({data:[directoryRow(1)]}));
+ await h.api.load("first");const pending=h.api.change(directoryId(1));h.api.role("admin");resolve({data:"admin"});await pending;
+ assert.equal(h.node("ownerDirectoryRows").innerHTML,"");assert.equal(h.node("ownerRoleActionStatus").textContent,"");assert.equal(h.calls.length,2);
+});
+const auditRow=(n)=>({event_id:String(n),changed_at:"2026-12-29T12:00:00Z",actor_id:directoryId(1),target_id:directoryId(2),previous_role:"user",new_role:"admin"});
+test("role history paginates descending and blocks unauthorized or malformed records",async()=>{
+ const h=directoryHarness(async(args,name)=>({data:args.p_before?[auditRow(1)]:Array.from({length:26},(_,i)=>auditRow(26-i))}));
+ await h.api.history();assert.equal(h.calls[0].name,"owner_role_history");assert.match(h.node("ownerHistoryRows").innerHTML,/Benutzer → Admin/);
+ await h.api.history(true);assert.equal(h.calls[1].args.p_before,"2");assert.equal(h.node("ownerHistoryNext").disabled,true);
+ assert.throws(()=>h.api.decodeHistory([auditRow(1),auditRow(2)],null),/Invalid audit/);
+ h.api.role("admin");await h.api.history();assert.equal(h.calls.length,2);assert.equal(h.node("ownerHistoryRows").innerHTML,"");
 });
