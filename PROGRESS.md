@@ -20,7 +20,7 @@ Stand: 29.12.2026 · FORGE
 - Owner-only retire_item_correction RPC mit Live-Rollen-/Sitzungsprüfung, expliziter Begründung (1–1000 Zeichen), atomischem Update nur bislang aktiver approved-Vorschläge und Wiederholungsschutz. Neue list_item_corrections_v2 RPC für Status retired und Auditdaten; alter Listen-RPC bleibt kompatibel und blendet zurückgezogene Freigaben aus. Private SECURITY DEFINER und öffentliche SECURITY INVOKER, leere search_path, keine direkten Client-Tabellenrechte. RLS unverändert.
 - Frontend: separater Filter „Freigabe zurückgezogen“, Owner-Aktion mit Begründung und Bestätigung, Anzeige der Auditdaten. Der öffentliche Releasezustand bleibt unabhängig (kann nach Rücknahme noch aktiv sein). Kein Export zurückgezogener Freigaben; bei unbekanntem RPC-Ergebnis keine automatische Wiederholung. Eine Rücknahme ist endgültig; neue Korrektur ist neuer Vorschlag, separate Prüfung und Veröffentlichung. Bestehende Registry-Korrektur muss ggf. separat zurückgenommen werden; neue Vorschläge nach tatsächlicher Quelländerung gegen aktuellen veröffentlichten Ausgangswert neu prüfen.
 - Live-SQL-Integrationstest erweitert und bestanden: Owner/Admin/User, abgelaufene/anonymous Session, leere/zu lange Begründungen, pending/rejected/mehrfache Rücknahme verboten, ursprüngliche Prüfung und Rücknahme-Audit erhalten, alte/neue Listen, neue Vorschlags-ID und erneute Konfliktsperre. Synthetische Nutzer/Sessions/Rows vollständig zurückgerollt (Sequenzlücken möglich). Security Advisor: unveränderte Hinweise (private RLS-Tabellen ohne Client-Policies, bestehender rls_auto_enable Event-Trigger, deaktivierte Leaked Password Protection), keine neuen Hinweise für die neuen RPCs.
-- 56 Node-Tests lokal bestanden, JS-Syntaxprüfung bestanden; 20 bestehende Python-Tests werden in CI erneut geprüft. Keine produktiven Vorschlags- oder Nutzerdaten geändert. Deployment noch zu bestätigen. Echte angemeldete Browser-Abnahme bleibt offen.
+- 56 Node-Tests lokal bestanden, JS-Syntaxprüfung bestanden; 20 bestehende Python-Tests werden in CI erneut geprüft. Keine produktiven Vorschlags- oder Nutzerdaten geändert. Pages-Deployment und Armory-/Character-Workflow erfolgreich; 20 Python- und 56 Node-Tests in CI bestanden. Echte angemeldete Browser-Abnahme bleibt offen.
 - Autorisierter Git-Operator prüft weiterhin den Live-Owner-Status vor jedem Release; früher kopierte Exporte werden serverseitig nicht automatisch widerrufen, da Git/Pages und Datenbank noch keine gemeinsame autoritative Release-Transaktion haben. Rücknahme in DB ist kein Nachweis einer Rücknahme auf Pages, und ein aktives Item kann bis zum separaten Registry-Release unverändert bleiben.
 - Vorherige Ergebnisse bleiben bestehen: Registry-Historie, isolierter Modell-Build und Rücknahmevorschau, Pages-Release-Nachweis, zentrale geschützte Vorschläge, Owner-Rollenverwaltung und Audit, private Profile mit Main/Twink, basisgestützte Cloud-Konfliktlösung.
 
@@ -34,6 +34,7 @@ Stand: 29.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- e3a7aee6c17263461614947d158057f32d957da0 · Owner-only Rücknahme-Lifecycle; Supabase-Migration 20261229163729 und SQL-Rollback-Test erfolgreich; Pages-Deployment 52566090392 und Armory-/Character-Test 52566090211 erfolgreich.
 - 17fc720ca261f2e1f524539963b648d3c4ce7cd1 · Registry-Historie, Rücknahmevorschau und ausgelieferter Release-Nachweis; Pages-Deployment 52563057453 und Armory-/Character-Test 52563057462 erfolgreich.
 - 553a0ed24b1dea264d897650a5380627666b27f8 · isolierte Modell-Build-Vorschau und Review-Provenienz; Pages-Deployment 52561635115 und Armory-/Character-Test 52561635305 erfolgreich.
 - 544cf0fbc1ac67b7d73422d6edd085084288631d · sichere Release-Vorschau und Registry-Gate; Pages-Deployment 52559655817 und Armory-/Character-Test 52559655770 erfolgreich.
@@ -45,4 +46,4 @@ Stand: 29.12.2026 · FORGE
 - f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
 - f3b8139a03d999fda50592d7fc920fe902cf79b3 · Dokumentationsnachtrag zur Veröffentlichung.
 - a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test; beide Actions erfolgreich.
-- Aktueller Arbeitslauf: Veröffentlichung der Lifecycle-UI noch zu bestätigen.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
