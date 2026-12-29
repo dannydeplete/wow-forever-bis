@@ -7139,7 +7139,7 @@ function itemProposalReset(){
 }
 function itemProposalMarkup(rows){
  const label={pending:'Offen',approved:'Freigegeben · nicht veröffentlicht',rejected:'Abgelehnt'};
- return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label[r.status])+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Registry-Fragment kopieren</button></div>':'')+'</div>').join('');
+ return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label[r.status])+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Freigabe-Export kopieren</button></div>':'')+'</div>').join('');
 }
 async function itemProposalLoad(older=false){
  if(!itemProposalAllowed()||itemProposalBusy||older&&itemProposalCursor===null)return;
@@ -7187,7 +7187,7 @@ function itemProposalBaselineMatches(row,meta){return !!row&&!!meta&&itemCorrect
 function itemProposalRegistryEntry(row,meta){
  if(!row||row.status!=='approved'||!itemProposalBaselineMatches(row,meta))throw new Error('Itemdaten fehlen oder wurden seit dem Vorschlag geändert.');
  itemCorrectionPayload(row.item_id,row.item_name,row.field,row.observed_value,row.proposed_value,row.source,row.reason);
- return {[row.item_id]:{name:row.item_name,source:row.source,reason:row.reason,fields:{[row.field]:row.proposed_value}}};
+ return {version:1,proposals:[{proposal_id:row.proposal_id,item_id:row.item_id,item_name:row.item_name,field:row.field,observed_value:row.observed_value,proposed_value:row.proposed_value,source:row.source,reason:row.reason,status:row.status}]};
 }
 async function itemProposalExport(id){
  if(!itemProposalAllowed()||accountRole!=='owner'||itemProposalBusy)return;
@@ -7197,7 +7197,7 @@ async function itemProposalExport(id){
   const meta=bisItemMetadataByName.get(row.item_name.toLowerCase());
   const entry=itemProposalRegistryEntry(row,meta);
   await navigator.clipboard.writeText(JSON.stringify(entry,null,2));
-  if(epoch===itemProposalEpoch&&itemProposalAllowed())$('itemProposalActionStatus').textContent='Freigegebenes Fragment kopiert. Vor Veröffentlichung bestehende Registry prüfen und konfliktfrei zusammenführen.';
+  if(epoch===itemProposalEpoch&&itemProposalAllowed())$('itemProposalActionStatus').textContent='Freigabe-Export kopiert. Vor Veröffentlichung die Registry-Vorschau prüfen; noch nicht veröffentlicht.';
  }catch{if(epoch===itemProposalEpoch&&itemProposalAllowed())$('itemProposalActionStatus').textContent='Export nicht möglich: Itemdaten fehlen/geändert oder Zwischenablage nicht verfügbar.';}
 }
 accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};

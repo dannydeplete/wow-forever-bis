@@ -80,3 +80,19 @@ Tests: `node --test tests/account-sync.test.mjs` for frontend logic; `tests/acco
 ### Personal profile and main/alt characters
 
 In the account dialog, an optional private display name and one imported character can be selected as the main. The character list also has a star toggle. When a saved main exists, other imported characters are labeled as alts, the main is listed first and preferred on page startup. No character is promoted automatically if the main is absent. Profile data is stored in the account-scoped snapshot; the setting is not a public profile or an authorization field. After this release, reload older open tabs before syncing because older clients do not recognize the new profile setting.
+
+
+### Reviewed item correction release preview
+
+An owner may copy an approved proposal export from the Data Quality Center. The export is not proof of authorization: a trusted Git operator must compare the exact proposal ID, status and values against the live owner list, verify the source, and keep private information out of source/reason (published as item metadata). Combine exports by concatenating their `proposals` arrays in a single version-1 manifest.
+
+Use a freshly generated, **uncorrected** enriched catalog (same inputs and generation steps as refresh-and-deploy; do not use already corrected public data):
+
+```sh
+python scripts/apply_item_corrections.py --items data/bis-items.json --preview /tmp/approved.json
+python scripts/apply_item_corrections.py --items data/bis-items.json --preview /tmp/approved.json --candidate /tmp/item-corrections.candidate.json
+```
+
+The preview shows old/new values and the complete v2 registry candidate. It never writes over the catalog or registry and refuses an existing candidate path. Review the diff, run the normal correction and normalized-model build/validation in an isolated checkout with the candidate registry, then commit the reviewed registry only after successful validation. GitHub Actions rechecks every field against a fresh uncorrected source catalog before deployment. An upstream change, missing/duplicate target ID, changed name, already registered field, reused proposal ID, or unsupported value blocks the release. Existing corrections are not automatically replaced or removed. An empty v1 registry can be converted; nonempty v1 requires explicit migration. The existing registry was empty at migration.
+
+The owner approval and successful deployment are separate states. The exported JSON is not authenticated by the build; the trusted Git operator remains responsible for confirming the approved record. Automatic publication history, proposal replacement and deployment reconciliation are future work. No tokens or additional services are required.

@@ -549,10 +549,10 @@ test("owner approves pending proposal without publication and ignores late resul
  const ok=proposalHarness(async name=>name==="review_item_correction"?{data:"approved"}:{data:[proposalRow(1)]});
  await ok.api.load();await ok.api.review("1","approved");assert.match(ok.node("itemProposalActionStatus").textContent,/Nicht veröffentlicht/);
 });
-test("approved export yields one registry fragment only when live identity and previous value match",async()=>{
+test("approved export yields one release manifest only when live identity and previous value match",async()=>{
  const row=proposalRow(1,{status:"approved",reviewed_by:directoryId(2),reviewed_at:"2026-12-29T12:30:00Z"});
  const h=proposalHarness(async()=>({data:[row]}));h.node("itemProposalFilter").value="approved";await h.api.load();await h.api.export("1");
- assert.equal(h.copies.length,1);assert.deepEqual(JSON.parse(h.copies[0]),{"42":{name:"Fixture Item",source:"Fixture source",reason:"Fixture reason",fields:{armor:14}}});
+ assert.equal(h.copies.length,1);assert.deepEqual(JSON.parse(h.copies[0]),{version:1,proposals:[{proposal_id:"1",item_id:"42",item_name:"Fixture Item",field:"armor",observed_value:12,proposed_value:14,source:"Fixture source",reason:"Fixture reason",status:"approved"}]});
  assert.throws(()=>h.api.entry(row,{id:42,name:"Fixture Item",tooltip:{armor:13}}),/Itemdaten/);
  assert.throws(()=>h.api.entry(proposalRow(1),{id:42,name:"Fixture Item",tooltip:{armor:12}}),/Itemdaten/);
 });
