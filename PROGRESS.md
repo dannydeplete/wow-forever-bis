@@ -20,7 +20,7 @@ Stand: 29.12.2026 · FORGE
 - Leere Registry auf Version 2 aktualisiert. Pro Feld eigene Review-Metadaten; mehrere unabhängige Korrekturen desselben Items können unterschiedliche Quellen besitzen. Nichtleere Legacy-Registry würde bewusst gestoppt; keine produktiven Einträge zu migrieren.
 - scripts/apply_item_corrections.py unterstützt konfliktfreie Vorschau aus unveränderten Rohdaten und Owner-Export. Zeigt alte/neue Werte und vollständigen Kandidaten, schreibt standardmäßig keine Datei; optional ausschließlich eine neue Kandidatendatei. Bestehende Felder/Proposal-IDs werden nicht überschrieben; fehlende oder mehrdeutige Item-IDs, falsche Namen, nicht vorhandene Stats, ungültige Werte, fehlende Review-Metadaten, doppelte JSON-Schlüssel und veraltete Ausgangswerte blockieren die Verarbeitung.
 - Die normale Pages-Pipeline prüft dieselben Regeln nochmals anhand frisch erzeugter Itemdaten vor normalisiertem Modell und Deployment. Itemdatei erst nach vollständiger Prüfung atomar ersetzen. Ein abweichender Quellwert (auch wenn er bereits dem Korrekturziel entspricht) stoppt bewusst das Deployment bis zur Prüfung; bestehende Website wird nicht durch einen teilweise korrigierten Build ersetzt.
-- 10 Python-Tests und 53 Node-Tests sowie JS-Syntaxprüfung lokal bestanden; Python-Test in GitHub Actions integriert. Keine produktiven Korrekturen veröffentlicht, keine Supabase-Daten geändert. Deployment dieses Arbeitslaufs wird anhand GitHub Actions geprüft.
+- 10 Python-Tests und 53 Node-Tests sowie JS-Syntaxprüfung lokal bestanden; Python-Test in GitHub Actions integriert. Keine produktiven Korrekturen veröffentlicht, keine Supabase-Daten geändert. Pages-Deployment und Armory-/Character-Workflow ebenfalls erfolgreich.
 - Freigabe-Export ist kein kryptografischer Nachweis eines DB-Reviews. Autorisierter Git-Operator muss Proposal-ID/Status/Inhalt mit der Owner-Liste abgleichen, Quellen prüfen und vor dem Commit auf vertrauliche Inhalte achten; Registry-Inhalt wird öffentlich ausgeliefert. Vollständiger Modell-Build separat vor echtem Release und automatische DB-/Deploy-Verknüpfung bleiben offen.
 - Vorherige Ergebnisse bleiben bestehen: zentrale geschützte Vorschläge, Owner-Review und Rollback-SQL-Test; Owner-Rollenverwaltung und Audit; dynamische Admin-Rollenprüfung; private Profile mit Main/Twink, basisgestützte Cloud-Konfliktlösung.
 
@@ -34,6 +34,7 @@ Stand: 29.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 544cf0fbc1ac67b7d73422d6edd085084288631d · sichere Release-Vorschau und Registry-Gate; Pages-Deployment 52559655817 und Armory-/Character-Test 52559655770 erfolgreich.
 - 476cb2fbbbfd8c9f2313bb63e625107d245feab6 · geschützte Item-Korrekturvorschläge und Owner-Review; Pages-Deployment 52546071941 und Armory-/Character-Test 52546071973 erfolgreich.
 - 8b926742b4638e144c33ec32ffd8dfdc5d4eabe3 · sichere Owner-Rollenänderungen und Audit-Historie; Pages-Deployment 52543466668 und Armory-/Character-Test 52543466660 erfolgreich.
 - 72e2b7727b53a3001749b3a000152b583471d556 · serverseitig geschützte Owner-Benutzerübersicht; Pages-Deployment 52523697003 und Armory-/Character-Test 52523697045 erfolgreich.
@@ -42,4 +43,4 @@ Stand: 29.12.2026 · FORGE
 - f14f0e103bb9f13e93b7f5064b8332df21f3d0ef · basisgestützte Cloud-Konfliktlösung; Pages-Deployment 52339207776 und Armory-/Character-Test 52339207722 erfolgreich.
 - f3b8139a03d999fda50592d7fc920fe902cf79b3 · Dokumentationsnachtrag zur Veröffentlichung.
 - a7bb8e50ce066003d544cc3bc06f59be6f1ca4d3 · sicherer Altimport und Zwei-Konten-RLS-Test; beide Actions erfolgreich.
-- Aktueller Arbeitslauf: Veröffentlichung der Release-Prüfung noch zu bestätigen; letzte verifizierte Veröffentlichung oben.
+- Veröffentlichungsprüfung abgeschlossen. Dieser reine Dokumentationsnachtrag wird beim nächsten regulären Pages-Build in die Statusseite übernommen.
