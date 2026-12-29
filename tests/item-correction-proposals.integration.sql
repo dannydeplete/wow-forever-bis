@@ -4,11 +4,14 @@ declare
   a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
   sa uuid:=gen_random_uuid(); sb uuid:=gen_random_uuid(); sc uuid:=gen_random_uuid(); sx uuid:=gen_random_uuid();
   item text:=(900000000+floor(random()*99999999)::int)::text;
-  p1 text; p2 text; p3 text; n integer;
+  p1 text; p2 text; p3 text; p4 text; n integer;
 begin
   if has_function_privilege('anon','public.submit_item_correction(text,text,text,jsonb,jsonb,text,text)','execute')
     or has_function_privilege('anon','public.list_item_corrections(text,bigint,integer)','execute')
     or has_function_privilege('anon','public.review_item_correction(bigint,text)','execute')
+    or has_function_privilege('anon','public.retire_item_correction(bigint,text)','execute')
+    or has_function_privilege('anon','public.list_item_corrections_v2(text,bigint,integer)','execute')
+    or has_function_privilege('service_role','public.retire_item_correction(bigint,text)','execute')
     or has_table_privilege('authenticated','forge_private.item_correction_proposals','select')
     or has_table_privilege('authenticated','forge_private.item_correction_proposals','insert')
     or has_table_privilege('authenticated','forge_private.item_correction_proposals','update')
@@ -51,6 +54,33 @@ begin
     if not exists(select 1 from public.list_item_corrections('rejected',null,50) where proposal_id=p2 and reviewed_by=a) then raise exception 'Reject audit failed'; end if;
     select count(*) into n from public.list_item_corrections('all',null,1);
     if n<>1 then raise exception 'Page limit failed'; end if;
+    -- Only a current owner can retire a reviewed approval.
+    begin perform public.retire_item_correction(p3::bigint,'Pending'); raise exception 'Pending retirement accepted'; exception when serialization_failure then null; end;
+    begin perform public.retire_item_correction(p2::bigint,'Rejected'); raise exception 'Rejected retirement accepted'; exception when serialization_failure then null; end;
+    begin perform public.retire_item_correction(p1::bigint,'  '); raise exception 'Empty reason accepted'; exception when invalid_parameter_value then null; end;
+    begin perform public.retire_item_correction(p1::bigint,repeat('x',1001)); raise exception 'Oversize reason accepted'; exception when invalid_parameter_value then null; end;
+    perform set_config('request.jwt.claim.sub',b::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated','session_id',sb,'is_anonymous',false)::text,true);
+    begin perform public.retire_item_correction(p1::bigint,'Admin'); raise exception 'Admin can retire'; exception when insufficient_privilege then null; end;
+    perform set_config('request.jwt.claim.sub',c::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',c,'role','authenticated','session_id',sc,'is_anonymous',false)::text,true);
+    begin perform * from public.list_item_corrections_v2('all',null,1); raise exception 'User can read v2'; exception when insufficient_privilege then null; end;
+    begin perform public.retire_item_correction(p1::bigint,'User'); raise exception 'User can retire'; exception when insufficient_privilege then null; end;
+    perform set_config('request.jwt.claim.sub',a::text,true);
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated','session_id',sx,'is_anonymous',false)::text,true);
+    begin perform public.retire_item_correction(p1::bigint,'Expired'); raise exception 'Expired owner can retire'; exception when insufficient_privilege then null; end;
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated','session_id',sa,'is_anonymous',true)::text,true);
+    begin perform public.retire_item_correction(p1::bigint,'Anonymous'); raise exception 'Anonymous owner can retire'; exception when insufficient_privilege then null; end;
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated','session_id',sa,'is_anonymous',false)::text,true);
+    if public.retire_item_correction(p1::bigint,'  Source rechecked  ') is distinct from 'retired' then raise exception 'Retirement failed'; end if;
+    if not exists(select 1 from public.list_item_corrections_v2('retired',null,50) where proposal_id=p1 and reviewed_by=a and reviewed_at is not null and retired_by=a and retired_at>=reviewed_at and retirement_reason='Source rechecked') then raise exception 'Retirement audit failed'; end if;
+    if exists(select 1 from public.list_item_corrections('all',null,50) where proposal_id=p1) or exists(select 1 from public.list_item_corrections_v2('approved',null,50) where proposal_id=p1) then raise exception 'Retired approval remains actionable'; end if;
+    begin perform public.retire_item_correction(p1::bigint,'Again'); raise exception 'Repeated retirement accepted'; exception when serialization_failure then null; end;
+    begin perform public.review_item_correction(p1::bigint,'approved'); raise exception 'Retired approval can be reapproved'; exception when serialization_failure then null; end;
+    p4:=public.submit_item_correction(item,'Synthetic fixture','armor','12'::jsonb,'15'::jsonb,'test','replacement');
+    if p4=p1 or not exists(select 1 from public.list_item_corrections_v2('pending',null,50) where proposal_id=p4 and retired_at is null) then raise exception 'Replacement failed'; end if;
+    begin perform public.retire_item_correction(p4::bigint,'Pending'); raise exception 'New pending retirement accepted'; exception when serialization_failure then null; end;
+    begin perform public.submit_item_correction(item,'Synthetic fixture','armor','12'::jsonb,'16'::jsonb,'test','duplicate replacement'); raise exception 'Duplicate replacement accepted'; exception when unique_violation then null; end;
     reset role;
     raise sqlstate 'ZF004' using message='fixture rollback';
   exception when sqlstate 'ZF004' then null;
@@ -59,4 +89,4 @@ begin
      or exists(select 1 from public.admin_roles where user_id in(a,b,c)) or exists(select 1 from forge_private.item_correction_proposals where submitted_by in(a,b,c)) then raise exception 'Fixture cleanup failed'; end if;
 end
 $test$;
-select 'PASS: item proposals, validation, owner review, duplicate/stale protection, role denial, rollback' as result;
+select 'PASS: item proposals, validation, owner review, duplicate/stale protection, retirement, replacement, role denial, rollback' as result;

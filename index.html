@@ -1706,7 +1706,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben (nicht veröffentlicht)</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -7093,7 +7093,7 @@ function qualityReconcileMarkup(){
 }
 const itemCorrectionSlots=['Head','Neck','Shoulder','Back','Chest','Wrist','Hands','Waist','Legs','Feet','Finger','Trinket','Shirt','Tabard','Main Hand','One-Hand','Off-Hand','Two-Hand','Ranged','Relic','Held In Off-hand','Weapon'];
 const itemCorrectionNumericFields=['itemLevel','requiredLevel','armor','speed','minDamage','maxDamage'];
-const itemProposalStates=['pending','approved','rejected','all'];
+const itemProposalStates=['pending','approved','rejected','retired','all'];
 let itemProposalEpoch=0,itemProposalBusy=false,itemProposalCursor=null,itemProposalCache=[],itemProposalPublication=null;
 function itemProposalAllowed(){return accountIsAdmin()&&!accountRolePending&&!!accountClient&&$('adminView')?.classList.contains('active');}
 function itemCorrectionFieldAllowed(field){return typeof field==='string'&&(field==='slot'||itemCorrectionNumericFields.includes(field)||/^stats\.[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field));}
@@ -7119,9 +7119,10 @@ function itemProposalDecode(data,cursor,filter){
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  for(const r of data){
   if(!r||typeof r.proposal_id!=='string'||!/^[1-9][0-9]{0,18}$/.test(r.proposal_id)||last!==null&&BigInt(r.proposal_id)>=last
-    ||!['pending','approved','rejected'].includes(r.status)||filter!=='all'&&r.status!==filter
+    ||!['pending','approved','rejected','retired'].includes(r.status)||filter!=='all'&&r.status!==filter
     ||typeof r.submitted_by!=='string'||!uuid.test(r.submitted_by)||typeof r.created_at!=='string'||!Number.isFinite(Date.parse(r.created_at))
     ||(r.status==='pending'?(r.reviewed_by!==null||r.reviewed_at!==null):typeof r.reviewed_by!=='string'||!uuid.test(r.reviewed_by)||typeof r.reviewed_at!=='string'||!Number.isFinite(Date.parse(r.reviewed_at))))throw new Error('Invalid proposal row');
+  if(r.status==='retired'?(typeof r.retired_by!=='string'||!uuid.test(r.retired_by)||typeof r.retired_at!=='string'||!Number.isFinite(Date.parse(r.retired_at))||Date.parse(r.retired_at)<Date.parse(r.reviewed_at)||typeof r.retirement_reason!=='string'||!r.retirement_reason.trim()||r.retirement_reason.length>1000):(r.retired_by!==null||r.retired_at!==null||r.retirement_reason!==null))throw new Error('Invalid retirement data');
   itemCorrectionPayload(r.item_id,r.item_name,r.field,r.observed_value,r.proposed_value,r.source,r.reason);
   last=BigInt(r.proposal_id);
  }
@@ -7160,7 +7161,7 @@ function itemProposalPublicationState(row,publication=itemProposalPublication){
  const ref=publication?.entries.get(row.proposal_id);
  if(!ref)return 'unverified';
  const e=ref.event;
- if(e.item_id!==row.item_id||e.item_name!==row.item_name||e.field!==row.field||e.expected!==row.observed_value||e.value!==row.proposed_value||row.status!=='approved')return 'conflict';
+ if(e.item_id!==row.item_id||e.item_name!==row.item_name||e.field!==row.field||e.expected!==row.observed_value||e.value!==row.proposed_value||!['approved','retired'].includes(row.status))return 'conflict';
  return ref.active?'active':'withdrawn';
 }
 async function itemProposalReadPublication(){
@@ -7172,8 +7173,8 @@ async function itemProposalReadPublication(){
 }
 function itemProposalMarkup(rows){
  const labels={active:'Im ausgelieferten Release aktiv',withdrawn:'Im ausgelieferten Release zurückgenommen',conflict:'Release-Konflikt',unverified:'Freigegeben · Veröffentlichung nicht nachgewiesen'};
- const label=r=>{const state=itemProposalPublicationState(r);return state==='conflict'?labels.conflict:r.status==='approved'?labels[state]:r.status==='pending'?'Offen':'Abgelehnt';};
- return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label(r))+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'&&itemProposalPublicationState(r)==='unverified'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Freigabe-Export kopieren</button></div>':'')+'</div>').join('');
+ const label=r=>{const state=itemProposalPublicationState(r);if(r.status==='retired')return 'Freigabe zurückgezogen · '+(state==='unverified'?'Release nicht nachgewiesen':labels[state]);return state==='conflict'?labels.conflict:r.status==='approved'?labels[state]:r.status==='pending'?'Offen':'Abgelehnt';};
+ return rows.map(r=>'<div class="quality-proposal-row"><strong>'+esc(r.item_name)+' · #'+esc(r.item_id)+'</strong> <span class="owner-directory-role">'+esc(label(r))+'</span><p>'+esc(r.field)+': '+esc(String(r.observed_value??'Unbekannt'))+' → '+esc(String(r.proposed_value))+'</p><p>Quelle: '+esc(r.source)+'</p><p>Begründung: '+esc(r.reason)+'</p><small>Eingereicht: '+esc(new Date(r.created_at).toLocaleString('de-DE'))+' · '+esc(r.submitted_by)+(r.reviewed_at?' · Geprüft: '+esc(new Date(r.reviewed_at).toLocaleString('de-DE'))+' · '+esc(r.reviewed_by):'')+'</small>'+(r.status==='retired'?'<p>Rücknahme: '+esc(r.retirement_reason)+'</p><small>'+esc(new Date(r.retired_at).toLocaleString('de-DE'))+' · '+esc(r.retired_by)+'</small>':'')+(accountRole==='owner'&&r.status==='pending'?'<div class="owner-directory-controls"><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="approved">Freigeben</button><button class="btn" type="button" data-item-review="'+esc(r.proposal_id)+'" data-decision="rejected">Ablehnen</button></div>':accountRole==='owner'&&r.status==='approved'?'<div class="owner-directory-controls">'+(itemProposalPublicationState(r)==='unverified'?'<button class="btn" type="button" data-item-export="'+esc(r.proposal_id)+'">Freigabe-Export kopieren</button>':'')+'<button class="btn" type="button" data-item-retire="'+esc(r.proposal_id)+'">Freigabe zurückziehen</button></div>':'')+'</div>').join('');
 }
 async function itemProposalLoad(older=false){
  if(!itemProposalAllowed()||itemProposalBusy||older&&itemProposalCursor===null)return;
@@ -7182,7 +7183,7 @@ async function itemProposalLoad(older=false){
  const current=()=>epoch===itemProposalEpoch&&itemProposalAllowed()&&accountUser?.id===userId;
  itemProposalBusy=true;itemProposalCursor=null;itemProposalCache=[];itemProposalPublication=null;$('itemProposalRows').replaceChildren();$('itemProposalStatus').textContent='Vorschläge werden geladen …';itemProposalControls();
  try{
-  const result=await accountDeadline(accountClient.rpc('list_item_corrections',{p_status:filter,p_before:cursor,p_limit:26}));
+  const result=await accountDeadline(accountClient.rpc('list_item_corrections_v2',{p_status:filter,p_before:cursor,p_limit:26}));
   if(!current())return;if(result.error)throw result.error;
   const decoded=itemProposalDecode(result.data,cursor,filter);
   const publication=await itemProposalReadPublication();if(!current())return;itemProposalPublication=publication;
@@ -7219,6 +7220,24 @@ async function itemProposalReview(id,decision){
  }catch(e){if(current())$('itemProposalActionStatus').textContent=['42501','40001','22023'].includes(e?.code)?'Entscheidung abgewiesen. Aktuellen Stand prüfen.':'Ergebnis unklar. Bitte Liste prüfen, nicht blind erneut ausführen.';}
  finally{if(current()){itemProposalBusy=false;itemProposalControls();await itemProposalLoad();}}
 }
+async function itemProposalRetire(id){
+ if(!itemProposalAllowed()||accountRole!=='owner'||itemProposalBusy)return;
+ const row=itemProposalCache.find(r=>r.proposal_id===id&&r.status==='approved');if(!row)return;
+ const before=itemProposalEpoch,userId=accountUser.id;
+ const reason=prompt('Begründung für die Rücknahme der Freigabe (max. 1000 Zeichen):','');
+ if(reason===null)return;
+ if(typeof reason!=='string'||!reason.trim()||reason.trim().length>1000){$('itemProposalActionStatus').textContent='Eine gültige Rücknahmebegründung ist erforderlich.';return;}
+ if(!confirm(row.item_name+' · '+row.field+'\n\nFreigabe unwiderruflich zurückziehen? Dies entfernt keine veröffentlichte Korrektur. Ein neuer Vorschlag ist danach möglich; eine aktive Registry-Korrektur muss separat zurückgenommen werden.'))return;
+ if(before!==itemProposalEpoch||!itemProposalAllowed()||accountRole!=='owner'||itemProposalBusy||accountUser?.id!==userId)return;
+ const epoch=++itemProposalEpoch,current=()=>epoch===itemProposalEpoch&&itemProposalAllowed()&&accountRole==='owner'&&accountUser?.id===userId;
+ itemProposalBusy=true;itemProposalCache=[];$('itemProposalRows').replaceChildren();$('itemProposalActionStatus').textContent='Rücknahme wird gespeichert …';itemProposalControls();
+ try{
+  const result=await accountDeadline(accountClient.rpc('retire_item_correction',{p_proposal_id:id,p_reason:reason.trim()}));
+  if(!current())return;if(result.error)throw result.error;if(result.data!=='retired')throw new Error('Unexpected result');
+  $('itemProposalActionStatus').textContent='Freigabe zurückgezogen. Live-Daten unverändert; Registry gegebenenfalls separat zurücknehmen.';
+ }catch(e){if(current())$('itemProposalActionStatus').textContent=['42501','40001','22023'].includes(e?.code)?'Rücknahme abgewiesen. Aktuellen Stand prüfen.':'Ergebnis unklar. Bitte Liste prüfen, nicht blind erneut ausführen.';}
+ finally{if(current()){itemProposalBusy=false;itemProposalControls();await itemProposalLoad();}}
+}
 function itemProposalBaselineMatches(row,meta){return !!row&&!!meta&&itemCorrectionMetaId(meta)===row.item_id&&meta.name===row.item_name&&itemCorrectionObserved(meta,row.field)===row.observed_value&&(!row.field.startsWith('stats.')||Object.hasOwn(meta.tooltip?.stats||{},row.field.slice(6)));}
 function itemProposalRegistryEntry(row,meta){
  if(!row||row.status!=='approved'||!itemProposalBaselineMatches(row,meta))throw new Error('Itemdaten fehlen oder wurden seit dem Vorschlag geändert.');
@@ -7240,7 +7259,7 @@ accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};
 $('itemProposalRefresh').addEventListener('click',()=>itemProposalLoad());
 $('itemProposalNext').addEventListener('click',()=>itemProposalLoad(true));
 $('itemProposalFilter').addEventListener('change',()=>itemProposalLoad());
-$('itemProposalRows').addEventListener('click',e=>{const review=e.target.closest('[data-item-review]'),exp=e.target.closest('[data-item-export]');if(review)itemProposalReview(review.dataset.itemReview,review.dataset.decision);else if(exp)itemProposalExport(exp.dataset.itemExport);});
+$('itemProposalRows').addEventListener('click',e=>{const review=e.target.closest('[data-item-review]'),exp=e.target.closest('[data-item-export]');const retire=e.target.closest('[data-item-retire]');if(review)itemProposalReview(review.dataset.itemReview,review.dataset.decision);else if(exp)itemProposalExport(exp.dataset.itemExport);else if(retire)itemProposalRetire(retire.dataset.itemRetire);});
 function qualityCorrectionMarkup(x){
  const meta=bisItemMetadataByName.get(x.name.toLowerCase()),id=itemCorrectionMetaId(meta),corrections=meta?.reviewedCorrections||[],t=meta?.tooltip||{};
  const fields=['slot',...itemCorrectionNumericFields,...Object.keys(t.stats||{}).map(k=>'stats.'+k).filter(itemCorrectionFieldAllowed)];

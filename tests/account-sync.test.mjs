@@ -504,8 +504,8 @@ test("role history paginates descending and blocks unauthorized or malformed rec
  h.api.role("admin");await h.api.history();assert.equal(h.calls.length,2);assert.equal(h.node("ownerHistoryRows").innerHTML,"");
 });
 
-const proposalRow=(n,overrides={})=>({proposal_id:String(n),item_id:"42",item_name:"Fixture Item",field:"armor",observed_value:12,proposed_value:14,source:"Fixture source",reason:"Fixture reason",submitted_by:directoryId(1),created_at:"2026-12-29T12:00:00Z",status:"pending",reviewed_by:null,reviewed_at:null,...overrides});
-function proposalHarness(rpc,{role="owner",confirmChange=()=>true,meta={id:42,name:"Fixture Item",tooltip:{armor:12,stats:{STRENGTH:1}}}}={}){
+const proposalRow=(n,overrides={})=>({proposal_id:String(n),item_id:"42",item_name:"Fixture Item",field:"armor",observed_value:12,proposed_value:14,source:"Fixture source",reason:"Fixture reason",submitted_by:directoryId(1),created_at:"2026-12-29T12:00:00Z",status:"pending",reviewed_by:null,reviewed_at:null,retired_by:null,retired_at:null,retirement_reason:null,...overrides});
+function proposalHarness(rpc,{role="owner",confirmChange=()=>true,promptChange=()=>"Fixture retirement",meta={id:42,name:"Fixture Item",tooltip:{armor:12,stats:{STRENGTH:1}}}}={}){
  const nodes=new Map(),calls=[],copies=[];
  const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:"",innerHTML:"",hidden:false,disabled:false,value:id==="itemProposalFilter"?"pending":"",replaceChildren(){this.innerHTML="";},classList:{contains:()=>true}});return nodes.get(id);};
  const accountClient={rpc:(name,args)=>{calls.push({name,args});return rpc(name,args);}};
@@ -514,8 +514,8 @@ function proposalHarness(rpc,{role="owner",confirmChange=()=>true,meta={id:42,na
  let accountUser={id:"current-user"},accountRole=initialRole,accountRolePending=null;
  const accountIsAdmin=()=>["owner","admin"].includes(accountRole);
  `+extract("const itemCorrectionSlots=", "accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};")+`
- ({payload:itemCorrectionPayload,load:itemProposalLoad,submit:itemProposalSubmit,review:itemProposalReview,export:itemProposalExport,entry:itemProposalRegistryEntry,decode:itemProposalDecode,decodePublication:itemProposalDecodePublication,publicationState:itemProposalPublicationState,role:r=>{accountRole=r;itemProposalReset();}})
- `,{$:node,accountClient,accountDeadline:p=>p,esc:escape,confirm:confirmChange,initialRole:role,TextEncoder,bisItemMetadataByName:new Map([["fixture item",meta]]),navigator:{clipboard:{writeText:async s=>copies.push(s)}}});
+ ({payload:itemCorrectionPayload,load:itemProposalLoad,submit:itemProposalSubmit,review:itemProposalReview,retire:itemProposalRetire,export:itemProposalExport,entry:itemProposalRegistryEntry,decode:itemProposalDecode,decodePublication:itemProposalDecodePublication,publicationState:itemProposalPublicationState,role:r=>{accountRole=r;itemProposalReset();}})
+ `,{$:node,accountClient,accountDeadline:p=>p,esc:escape,confirm:confirmChange,prompt:promptChange,initialRole:role,TextEncoder,bisItemMetadataByName:new Map([["fixture item",meta]]),navigator:{clipboard:{writeText:async s=>copies.push(s)}}});
  return {api,node,calls,copies};
 }
 test("item correction client validates bounds, exact field types, slots and changes",()=>{
@@ -526,7 +526,7 @@ test("item correction client validates bounds, exact field types, slots and chan
 });
 test("item proposals are bounded, safely escaped and restricted to staff",async()=>{
  const h=proposalHarness(async(name,args)=>({data:args.p_before?[proposalRow(1)]:Array.from({length:26},(_,i)=>proposalRow(26-i,{reason:"<x>"}))}));
- await h.api.load();assert.equal(h.calls[0].name,"list_item_corrections");assert.match(h.node("itemProposalRows").innerHTML,/&lt;x&gt;/);
+ await h.api.load();assert.equal(h.calls[0].name,"list_item_corrections_v2");assert.match(h.node("itemProposalRows").innerHTML,/&lt;x&gt;/);
  await h.api.load(true);assert.equal(h.calls[1].args.p_before,"2");
  h.api.role("user");await h.api.load();assert.equal(h.calls.length,2);assert.equal(h.node("itemProposalRows").innerHTML,"");
 });
@@ -570,4 +570,26 @@ test("publication receipt distinguishes active, withdrawn, unknown and conflicti
  assert.equal(h.api.publicationState(row,withdrawn),"withdrawn");
  assert.throws(()=>h.api.decodePublication({...receipt,events:[add,add]}),/Duplicate/);
  assert.throws(()=>h.api.decodePublication({...receipt,events:[{action:"withdraw",proposal_id:"1"}]}),/withdrawal/);
+});
+
+test("owner retirement requires reason and confirmation; retired row is not exportable",async()=>{
+ const row=proposalRow(1,{status:"approved",reviewed_by:directoryId(2),reviewed_at:"2026-12-29T12:30:00Z"});
+ const retired={...row,status:"retired",retired_at:"2026-12-29T13:00:00Z",retired_by:directoryId(2),retirement_reason:"<test>"};
+ let retiredDone=false;
+ const h=proposalHarness(async(name)=>{if(name==="retire_item_correction"){retiredDone=true;return {data:"retired"};}return {data:retiredDone?[]:[row]};});
+ h.node("itemProposalFilter").value="approved";await h.api.load();assert.match(h.node("itemProposalRows").innerHTML,/data-item-retire/);
+ await h.api.retire("1");assert.equal(h.calls[1].name,"retire_item_correction");assert.equal(h.calls[1].args.p_reason,"Fixture retirement");assert.match(h.node("itemProposalActionStatus").textContent,/Live-Daten unverändert/);
+ const history=proposalHarness(async()=>({data:[retired]}));history.node("itemProposalFilter").value="retired";await history.api.load();assert.match(history.node("itemProposalRows").innerHTML,/&lt;test&gt;/);assert.doesNotMatch(history.node("itemProposalRows").innerHTML,/data-item-export|data-item-retire/);await history.api.export("1");assert.equal(history.copies.length,0);
+ for(const opts of [{role:"admin"},{promptChange:()=>null},{promptChange:()=>"  "},{confirmChange:()=>false}]){
+  const blocked=proposalHarness(async()=>({data:[row]}),opts);blocked.node("itemProposalFilter").value="approved";await blocked.api.load();await blocked.api.retire("1");assert.equal(blocked.calls.length,1);
+ }
+});
+test("retired proposal keeps independent live publication state and requires complete audit metadata",()=>{
+ const h=proposalHarness(async()=>({data:[]}));
+ const row=proposalRow(1,{status:"retired",reviewed_by:directoryId(2),reviewed_at:"2026-12-29T12:30:00Z",retired_at:"2026-12-29T13:00:00Z",retired_by:directoryId(2),retirement_reason:"Reason"});
+ const receipt={version:1,commit:"a".repeat(40),run_id:"123",run_attempt:"1",events:[{action:"add",proposal_id:"1",item_id:"42",item_name:"Fixture Item",field:"armor",expected:12,value:14}]};
+ assert.equal(h.api.publicationState(row,h.api.decodePublication(receipt)),"active");
+ assert.equal(h.api.decode([row],null,"retired").rows.length,1);
+ assert.throws(()=>h.api.decode([{...row,retired_by:null}],null,"retired"),/retirement/);
+ assert.throws(()=>h.api.decode([{...row,status:"approved"}],null,"approved"),/retirement/);
 });
