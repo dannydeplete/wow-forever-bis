@@ -46,7 +46,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py scripts/item_correction_history.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py scripts/item_correction_history.py scripts/item_correction_deployments.py
 
       - name: Test item correction release validation
         run: python -m unittest discover -s tests -p 'test_item*.py'
@@ -67,6 +67,24 @@ jobs:
             rm -f "$prior"
           else
             python scripts/item_correction_history.py --check
+          fi
+
+      - name: Validate append-only successful deployment archive
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            git cat-file -e "$BEFORE^{commit}"
+            prior=$(mktemp)
+            if git cat-file -e "$BEFORE:data/item-correction-deployments.json" 2>/dev/null; then
+              git show "$BEFORE:data/item-correction-deployments.json" > "$prior"
+            else
+              printf '%s\n' '{"version":1,"deployments":[]}' > "$prior"
+            fi
+            python scripts/item_correction_deployments.py --check --previous "$prior"
+            rm -f "$prior"
+          else
+            python scripts/item_correction_deployments.py --check
           fi
 
       - name: Validate 35 class/build BiS source catalog
@@ -137,6 +155,9 @@ jobs:
       - name: Test isolated correction model preview (synthetic, never published)
         run: python scripts/preview_item_release.py --smoke
 
+      - name: Recheck pending source-drift recovery values
+        run: python scripts/item_correction_history.py --check-recoveries
+
       - name: Apply reviewed item corrections
         run: python scripts/apply_item_corrections.py
 
@@ -196,3 +217,28 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+
+      - name: Record successful Pages deployment
+        if: steps.deployment.outcome == 'success' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          # Archive only a confirmed deploy step, not a queued or failed build.
+          # Work on current main in an isolated worktree; never force-push.
+          root="$PWD"
+          temp=$(mktemp -d)
+          trap 'git worktree remove --force "$temp/checkout" 2>/dev/null || true; rm -rf "$temp"' EXIT
+          git fetch origin main
+          git worktree add --detach "$temp/checkout" FETCH_HEAD
+          archive="$temp/checkout/data/item-correction-deployments.json"
+          python "$root/scripts/item_correction_deployments.py" --archive "$archive" --check --previous "$root/data/item-correction-deployments.json"
+          python "$root/scripts/item_correction_deployments.py" --archive "$archive" --receipt "$root/public/data/item-correction-publication.json" --head-sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+          git -C "$temp/checkout" add data/item-correction-deployments.json
+          if git -C "$temp/checkout" diff --cached --quiet; then
+            echo "Successful deployment already recorded."
+          else
+            git -C "$temp/checkout" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: record successful item correction deployment [skip ci]"
+            git -C "$temp/checkout" push origin HEAD:main || {
+              echo "::warning::Website deployment succeeded but archive push failed; verify run and receipt before manual reconciliation."
+              exit 1
+            }
+          fi

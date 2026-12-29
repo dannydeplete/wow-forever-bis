@@ -132,3 +132,16 @@ The owner can permanently retire an approved proposal in the Data Quality Center
 Retiring permission in Supabase does **not** remove an active correction from the Pages registry, cancel a build, or prove that a withdrawal was deployed. The independent public receipt can still show the old correction as active. Use the separate history-aware withdrawal preview and release procedure when applicable. The trusted Git operator must recheck the live Owner list and never publish an export from a retired proposal. A copied export is not a revocable credential; automated server-to-deployment reconciliation and source-drift recovery remain future work.
 
 The new RPCs are `list_item_corrections_v2` and `retire_item_correction`; the original list RPC hides retired records and remains shape-compatible. SQL regression tests in `tests/item-correction-proposals.integration.sql` use rollback-only synthetic fixtures.
+
+
+### Successful deployment archive and explicit stale-source withdrawal
+
+The [deployment archive](data/item-correction-deployments.json) records only individual successful Pages deploy steps on main, with the run/attempt, built commit, workflow head, exact public receipt SHA-256 and active proposal IDs. A Git event may occur without ever being deployed; only a recorded active ID represents that snapshot. The workflow records after deployment with a normal Git fast-forward push from an isolated worktree. A canceled run or concurrent archive push can leave a gap; check the successful deployment step and exact receipt before reconciling, never infer missing history or overwrite prior records. No extra storage service, credentials or separate paid resource required.
+
+To withdraw a registry correction whose source value has changed since review, confirm the exact current **raw** source value and proposal ID, for example:
+
+```sh
+python scripts/item_correction_history.py --withdraw 123 --recover-current 20 --reason "Verified updated source" --report /tmp/recovery.json
+```
+
+For a slot string, use a JSON string (e.g. `--recover-current '"Chest"'`). The report is an isolated hypothetical before/real source after comparison, not a reconstruction of a past deployed model. It rejects missing/ambiguous item IDs, changed names, invalid source values, unexpected model changes or any other stale active correction. Commit the reviewed candidate and history together. The explicit recovered source value is rechecked in CI until a successful archive record includes the event; after that normal future source updates are allowed. A missing or renamed item requires separate manual recovery. Database approval retirement and deployed state remain separate.

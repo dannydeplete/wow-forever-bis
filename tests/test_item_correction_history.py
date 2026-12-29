@@ -3,7 +3,7 @@ import json
 import unittest
 
 from scripts.apply_item_corrections import apply_registry
-from scripts.item_correction_history import make_publication, prepare_transition, preview_transition, validate_history
+from scripts.item_correction_history import check_pending_recoveries, make_publication, prepare_transition, preview_transition, validate_history
 import test_item_release_preview as fixtures
 
 
@@ -75,6 +75,57 @@ class HistoryTests(unittest.TestCase):
         self.paths["items"].write_text(json.dumps(self.raw))
         with self.assertRaisesRegex(ValueError, "Stale baseline"):
             preview_transition(self.paths, withdraw="1", reason="Restore source")
+
+    def test_explicit_recovery_restores_current_source_preserves_other_field(self):
+        row2 = dict(self.row, proposal_id="2", field="armor", observed_value=12, proposed_value=14)
+        registry, history, _ = self.add(self.row, row2)
+        self.paths["registry"].write_text(json.dumps(registry))
+        self.paths["history"].write_text(json.dumps(history))
+        # Upstream now already equals the reviewed value. Recovery drops only
+        # provenance and restores WoWSims' original top-level value if relevant.
+        self.raw["items"][0]["tooltip"]["itemLevel"] = 11
+        self.raw["items"][0]["item_level"] = 11
+        self.paths["items"].write_text(json.dumps(self.raw))
+        originals = {k: v.read_bytes() for k, v in self.paths.items()}
+        rollback = preview_transition(self.paths, withdraw="1", reason="Source drift", recover_current=11)
+        self.assertEqual(rollback["mode"], "recovery-withdrawal")
+        self.assertEqual(rollback["restoredSourceValue"], 11)
+        self.assertEqual(rollback["candidate"]["items"]["42"]["fields"], {"armor": 14})
+        self.assertEqual({k: v.read_bytes() for k, v in self.paths.items()}, originals)
+        with self.assertRaisesRegex(ValueError, "explicit confirmation"):
+            preview_transition(self.paths, withdraw="1", reason="Source drift", recover_current=12)
+        # Another stale correction must still fail closed.
+        self.raw["items"][0]["tooltip"]["armor"] = 13
+        self.paths["items"].write_text(json.dumps(self.raw))
+        with self.assertRaisesRegex(ValueError, "Stale baseline"):
+            preview_transition(self.paths, withdraw="1", reason="Source drift", recover_current=11)
+
+    def test_recovery_rejects_missing_identity_and_no_drift(self):
+        registry, history, _ = self.add(self.row)
+        self.paths["registry"].write_text(json.dumps(registry))
+        self.paths["history"].write_text(json.dumps(history))
+        with self.assertRaisesRegex(ValueError, "Invalid confirmed recovery value"):
+            preview_transition(self.paths, withdraw="1", reason="No drift", recover_current=10)
+        self.raw["items"][0]["name"] = "Changed name"
+        self.paths["items"].write_text(json.dumps(self.raw))
+        with self.assertRaisesRegex(ValueError, "identity"):
+            preview_transition(self.paths, withdraw="1", reason="Mismatch", recover_current=11)
+
+    def test_recovery_confirmation_rechecked_until_recorded_deployment(self):
+        registry, history, _ = self.add(self.row)
+        self.raw["items"][0]["tooltip"]["itemLevel"] = 20
+        next_registry, next_history, _ = prepare_transition(self.raw, registry, history, withdraw="1", reason="Source drift", recover_current=20)
+        archive = {"version":1,"deployments":[]}
+        self.assertEqual(check_pending_recoveries(self.raw,next_registry,next_history,archive),1)
+        self.raw["items"][0]["tooltip"]["itemLevel"] = 21
+        with self.assertRaisesRegex(ValueError, "explicit confirmation"):
+            check_pending_recoveries(self.raw,next_registry,next_history,archive)
+        from scripts.item_correction_deployments import record_deployment
+        receipt = {"version":1,"commit":"a"*40,"run_id":"1","run_attempt":"1","events":[
+            {"action":"add","proposal_id":"1","item_id":"42","item_name":"Fixture","field":"itemLevel","expected":10,"value":11},
+            {"action":"withdraw","proposal_id":"1"}]}
+        archive = record_deployment(archive,receipt,json.dumps(receipt).encode(),"b"*40,"1","1","2026-12-29T12:00:00+00:00")
+        self.assertEqual(check_pending_recoveries(self.raw,next_registry,next_history,archive),0)
 
 
 if __name__ == "__main__":
