@@ -1397,7 +1397,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #raidPlanner[hidden],#raidMatrixPanel[hidden]{display:none!important}
 .raid-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.raid-controls .field{flex:1;min-width:160px}.raid-controls select{width:100%;padding:10px;border:1px solid #405268;border-radius:8px;background:#172332;color:#e5edf7;font:inherit;color-scheme:dark}
 .raid-boss{border:1px solid #344456;border-radius:8px;margin:12px 0;overflow:hidden}.raid-boss header{display:flex;justify-content:space-between;gap:8px;padding:12px;background:#202e40}.raid-boss header span,.raid-summary{color:#aab8c7}.raid-loot{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,120px) minmax(80px,130px);gap:8px;align-items:center;padding:9px 12px;border-top:1px solid #29394a}.raid-loot.reached{opacity:.5}.raid-loot.high{background:#403219}.raid-loot.high>span:last-child{color:#f5cf7a;font-weight:700}
- .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.admin-metric{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #344456;border-radius:8px;background:#172332}.admin-metric strong{font-size:26px;color:#f5cf7a}.admin-metric span,.admin-note{color:#aab8c7}.admin-source{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #344456;flex-wrap:wrap}#adminContent h3{margin-top:24px}#adminContent details{padding:12px;border:1px solid #344456;border-radius:8px;margin:8px 0}#adminContent summary{cursor:pointer}
+ .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.admin-metric{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #344456;border-radius:8px;background:#172332}.admin-metric strong{font-size:26px;color:#f5cf7a}.admin-metric span,.admin-note{color:#aab8c7}.admin-source{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #344456;flex-wrap:wrap}#adminContent h3{margin-top:24px}#adminContent details{padding:12px;border:1px solid #344456;border-radius:8px;margin:8px 0}#adminContent summary{cursor:pointer}#ownerDirectory{margin:16px 0;padding:14px;border:1px solid #344456;border-radius:8px;background:#172332}#ownerDirectory[hidden]{display:none}.owner-directory-controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.owner-directory-table{display:grid;gap:6px}.owner-directory-record{display:grid;grid-template-columns:minmax(180px,2fr) minmax(85px,1fr) minmax(110px,1fr);gap:8px;align-items:start;padding:9px;border-bottom:1px solid #344456}.owner-directory-record strong,.owner-directory-record small{display:block;overflow-wrap:anywhere}.owner-directory-record small{color:#aab8c7;font-size:11px;margin-top:3px}.owner-directory-role{color:#f5cf7a;font-weight:600}@media(max-width:600px){.owner-directory-record{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.owner-directory-record>div:first-child{grid-column:1/-1}}
 .quality-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.quality-filter,.quality-row{cursor:pointer;text-align:left;color:inherit}.quality-active{border-color:#e4b85e!important;background:#40351f!important}.quality-list{display:grid;gap:5px}.quality-row{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #344456;background:#172332;border-radius:6px}.quality-row small{color:#aab8c7}.quality-inspector{min-width:0}.quality-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}@media(max-width:750px){.quality-layout{grid-template-columns:1fr}}
 .quality-diagnosis{margin:14px 0;padding:14px;border:1px solid #526075;border-radius:8px;background:#172332}.quality-reason{border-left:3px solid #d6a64f;padding:8px 12px;margin:8px 0;background:#202b39}.quality-reason p{margin:5px 0;color:#c1cbd7}.quality-source-status{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #344456;flex-wrap:wrap}.quality-source-status span:last-child{color:#aab8c7}.quality-layout{align-items:start}.quality-list{max-height:clamp(320px,65vh,850px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;align-content:start;padding-right:6px}.quality-inspector{align-self:start;max-height:clamp(320px,65vh,850px);overflow-y:auto;overscroll-behavior-y:contain}.quality-row{min-height:48px}@media(max-width:750px){.quality-inspector{max-height:none;overflow:visible}}.quality-reconcile-list{max-height:300px;overflow:auto;overscroll-behavior:contain}.quality-editor{display:grid;gap:10px;margin-top:12px}.quality-editor label{display:grid;gap:5px;font-weight:600}.quality-editor input,.quality-editor select,.quality-editor textarea{width:100%;box-sizing:border-box;background:#172332;color:#e5edf7;border:1px solid #405268;border-radius:6px;padding:8px;font:inherit}.quality-editor [hidden]{display:none!important}.quality-editor p{margin:0}
 /* Account controls keep the public tools available without a login. */
@@ -1706,7 +1706,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · schreibgeschützt · maskierte E-Mail-Adressen</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -1782,7 +1782,7 @@ const accountRecoveryKey='wowForeverBis.passwordRecovery.v1';
 const accountViews=new Set(['dashboardView','myBisView','characterView','gearView']);
 let accountClient=null,accountUser=null,accountMode='login',accountBusy=false,accountRecovery=false,accountReady=false;
 let accountSessionId=null,accountReloading=false,accountRole=null,accountRoleCheckFailed=false;
-let accountRoleEpoch=0,accountRolePending=null,accountRoleCheckedAt=null,accountRoleSessionInvalid=false,accountRoleLost=()=>{};
+let accountRoleEpoch=0,accountRolePending=null,accountRoleCheckedAt=null,accountRoleSessionInvalid=false,accountRoleLost=()=>{},accountOwnerRoleChanged=()=>{};
 let accountProfileRender=()=>{},accountProfileHasDraft=()=>false,playerProfileReady=false,playerProfileLoadFailed=false;
 function accountIsAdmin(){return !!accountUser&&!accountRoleSessionInvalid&&!accountReloading&&(accountRole==='owner'||accountRole==='admin');}
 function accountCanView(id){return id==='adminView'?accountIsAdmin():!accountViews.has(id)||!!accountUser;}
@@ -1804,6 +1804,7 @@ function accountApplyRoleUI(){
  const host=accountGet('adminContent');if(host)host.inert=!!accountRolePending;
  const status=accountGet('adminRoleStatus');
  if(status)status.textContent=accountRolePending?'Berechtigung wird geprüft …':accountIsAdmin()&&accountRoleCheckedAt?'Rolle: '+accountRoleLabel()+' · geprüft '+new Date(accountRoleCheckedAt).toLocaleTimeString('de-DE'):'';
+ accountOwnerRoleChanged();
  if(!accountIsAdmin()){
   if(host)host.replaceChildren();
   accountRoleLost();
@@ -6913,6 +6914,64 @@ function dashboardRender(){
 }
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
 $('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='profile'){accountOpen();return;}if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
+const ownerDirectoryPageSize=25;
+let ownerDirectoryEpoch=0,ownerDirectoryBusy=false,ownerDirectoryCursors=[null],ownerDirectoryPage=0,ownerDirectoryHasNext=false;
+function ownerDirectoryAllowed(){
+ return accountIsAdmin()&&accountRole==='owner'&&!accountRolePending&&!!accountClient&&$('adminView')?.classList.contains('active');
+}
+function ownerDirectoryDecode(data,cursor){
+ if(!Array.isArray(data)||data.length>ownerDirectoryPageSize+1)throw new Error('Invalid directory response');
+ let last=cursor||'';
+ for(const r of data){
+  if(!r||typeof r.account_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(r.account_id)||r.account_id<=last
+    ||!['owner','admin','user'].includes(r.account_role)||typeof r.email_confirmed!=='boolean'
+    ||!(r.email_hint===null||typeof r.email_hint==='string'&&r.email_hint.length<=320)
+    ||!(r.registered_at===null||typeof r.registered_at==='string'&&Number.isFinite(Date.parse(r.registered_at))))throw new Error('Invalid directory row');
+  last=r.account_id;
+ }
+ return {rows:data.slice(0,ownerDirectoryPageSize),hasNext:data.length>ownerDirectoryPageSize};
+}
+function ownerDirectoryControls(){
+ const available=ownerDirectoryAllowed();
+ $('ownerDirectoryRefresh').disabled=!available||ownerDirectoryBusy;
+ $('ownerDirectoryPrev').disabled=!available||ownerDirectoryBusy||ownerDirectoryPage===0;
+ $('ownerDirectoryNext').disabled=!available||ownerDirectoryBusy||!ownerDirectoryHasNext;
+}
+function ownerDirectoryReset(){
+ ownerDirectoryEpoch++;ownerDirectoryBusy=false;ownerDirectoryCursors=[null];ownerDirectoryPage=0;ownerDirectoryHasNext=false;
+ $('ownerDirectory').hidden=!ownerDirectoryAllowed();$('ownerDirectoryRows').replaceChildren();$('ownerDirectoryStatus').textContent='';
+ ownerDirectoryControls();
+}
+function ownerDirectoryMarkup(rows){
+ return '<div class="owner-directory-table">'+rows.map(r=>'<div class="owner-directory-record"><div><strong>'+esc(r.email_hint||'Keine E-Mail')+'</strong><small>'+esc(r.account_id)+(r.account_id===accountUser?.id?' · Du':'')+'</small></div><div><span class="owner-directory-role">'+esc(({owner:'Owner',admin:'Admin',user:'Benutzer'})[r.account_role])+'</span><small>'+esc(r.email_confirmed?'E-Mail bestätigt':'E-Mail nicht bestätigt')+'</small></div><div><small>Registriert</small>'+esc(r.registered_at?new Date(r.registered_at).toLocaleDateString('de-DE'):'Unbekannt')+'</div></div>').join('')+'</div>';
+}
+async function ownerDirectoryLoad(direction){
+ if(!ownerDirectoryAllowed()||ownerDirectoryBusy)return;
+ let page=0,cursors=[null];
+ if(direction==='next'){if(!ownerDirectoryHasNext)return;page=ownerDirectoryPage+1;cursors=ownerDirectoryCursors.slice(0,page+1);}
+ else if(direction==='prev'){if(!ownerDirectoryPage)return;page=ownerDirectoryPage-1;cursors=ownerDirectoryCursors.slice(0,page+1);}
+ const cursor=cursors[page]||null,epoch=++ownerDirectoryEpoch,userId=accountUser.id;
+ const current=()=>epoch===ownerDirectoryEpoch&&ownerDirectoryAllowed()&&accountUser?.id===userId;
+ ownerDirectoryBusy=true;ownerDirectoryHasNext=false;$('ownerDirectoryRows').replaceChildren();$('ownerDirectoryStatus').textContent='Benutzer werden geladen …';ownerDirectoryControls();
+ try{
+  const result=await accountDeadline(accountClient.rpc('owner_account_directory',{p_after:cursor,p_limit:ownerDirectoryPageSize+1}));
+  if(!current())return;
+  if(result.error)throw result.error;
+  const decoded=ownerDirectoryDecode(result.data,cursor);
+  ownerDirectoryPage=page;ownerDirectoryCursors=cursors;ownerDirectoryHasNext=decoded.hasNext;
+  if(decoded.hasNext)ownerDirectoryCursors[page+1]=decoded.rows.at(-1).account_id;
+  $('ownerDirectoryRows').innerHTML=ownerDirectoryMarkup(decoded.rows);
+  $('ownerDirectoryStatus').textContent='Seite '+(page+1)+' · '+decoded.rows.length+' Konten'+(decoded.rows.length?'':' · Keine weiteren Konten');
+ }catch{
+  if(current()){ownerDirectoryPage=0;ownerDirectoryCursors=[null];ownerDirectoryHasNext=false;$('ownerDirectoryRows').replaceChildren();$('ownerDirectoryStatus').textContent='Benutzerübersicht nicht verfügbar. Berechtigung und Verbindung prüfen, dann erneut laden.';}
+ }finally{
+  if(current()){ownerDirectoryBusy=false;ownerDirectoryControls();}
+ }
+}
+accountOwnerRoleChanged=ownerDirectoryReset;
+$('ownerDirectoryRefresh').addEventListener('click',()=>ownerDirectoryLoad('first'));
+$('ownerDirectoryPrev').addEventListener('click',()=>ownerDirectoryLoad('prev'));
+$('ownerDirectoryNext').addEventListener('click',()=>ownerDirectoryLoad('next'));
 function adminRender(){
  if(!accountIsAdmin())return;
  const host=$('adminContent');if(!host)return;
@@ -7018,6 +7077,7 @@ function setView(id,recordHistory=true){
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  if(previous==='adminView'&&id!=='adminView')ownerDirectoryReset();
   if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
