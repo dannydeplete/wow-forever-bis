@@ -32,7 +32,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Nach erfolgreichem Pages-Deploy append-only Archiv pro Run/Attempt mit aktiven Proposal-IDs und Receipt-Hash; explizite Rücknahmevorschau bei veraltetem Quellwert und CI-Nachprüfung bis zur erfassten Veröffentlichung
 - [ ] Historische Deployments ohne Archivbeleg und fehlgeschlagene Archivwrites gezielt nachprüfen; automat. DB-/Deploy-Abgleich bleibt offen (keine Rückwirkung auf alte ungesicherte Historie)
 - [x] Zentrale Icon-Prüfung mit geschützter Registry, expliziten Git-Overrides, Identitäts-/Baseline-Prüfung, Build-Gate und filterbarem Admin-Prüfbericht
-- [ ] Datenquellenverwaltung; Icon-Review/Export im Browser und echte Browser-Abnahme des Vorschlag-/Review-Workflows
+- [x] Datenquellen-Diagnose pro Build mit tatsächlichem Fallback-Endpunkt, Snapshot-Status, Quellenabdeckung, Icon-API-Ergebnis und Identitätskonflikten; Admin-Ansicht
+- [ ] Quellen-Konfiguration und Icon-Review/Export im Browser; echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management
 - [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast

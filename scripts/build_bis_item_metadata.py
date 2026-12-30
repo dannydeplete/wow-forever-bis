@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from source_diagnostics import source_snapshot, list_count, dictionary_count, tooltip_count, icon_evidence
 
 KB_ITEMS_URL = "https://gblaku.github.io/wow-forever-kb/api/items.json"
 KB_SOURCES_URL = "https://gblaku.github.io/wow-forever-kb/api/item_sources.json"
@@ -440,11 +441,13 @@ def main() -> int:
     bis_slots: dict[str, set[str]] = defaultdict(set)
     slot_conflicts = []
     fixed_armor_slots = {"Kopf":"Head", "Hals":"Neck", "Schulter":"Shoulder", "Rücken":"Back", "Brust":"Chest", "Handgelenke":"Wrist", "Hände":"Hands", "Taille":"Waist", "Beine":"Legs", "Füße":"Feet", "Finger":"Finger", "Schmuckstück":"Trinket"}
+    bis_source = (bis.get("meta") or {}).get("sourceId") or "legacy-bis-seed"
     for row in rows:
         name = str(row.get("item") or "").strip()
         if name:
             record = wanted.setdefault(normalize(name), {"name": name, "fallback": {}, "sim": {}})
             record["fallback"] = row
+            record.setdefault("bisIds", set()).add(str(row.get("itemId") or ""))
             if row.get("slot"):
                 bis_slots[normalize(name)].add(row["slot"])
     for item in wowsims_payload.get("items", []):
@@ -452,8 +455,10 @@ def main() -> int:
         if name:
             record = wanted.setdefault(normalize(name), {"name": name, "fallback": {}, "sim": {}})
             record["sim"] = item
+            record.setdefault("presetIds", set()).add(str(item.get("id") or ""))
 
-    kb_data = fetch_json(KB_ITEMS_URL)
+    source_health = {}
+    kb_data, source_health["knowledgeBaseItems"] = source_snapshot(fetch_json, [KB_ITEMS_URL], list_count)
     kb_by_name: dict[str, list[dict[str, Any]]] = defaultdict(list)
     if isinstance(kb_data, list):
         for item in kb_data:
@@ -461,7 +466,7 @@ def main() -> int:
             if name:
                 kb_by_name[normalize(name)].append(item)
 
-    kb_sources = fetch_json(KB_SOURCES_URL)
+    kb_sources, source_health["knowledgeBaseLoot"] = source_snapshot(fetch_json, [KB_SOURCES_URL], list_count)
     sources_by_item: dict[str, list[dict[str, Any]]] = defaultdict(list)
     if isinstance(kb_sources, list):
         for source in kb_sources:
@@ -478,8 +483,11 @@ def main() -> int:
         print("Warning: no current WoWSims preset snapshot; using last verified item-data revision " + source_ref)
     sims_base = f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/assets/database/"
     stat_display_rules = load_stat_display_rules(source_ref)
-    sims_data = fetch_json(sims_base + "db.json") or fetch_json(SIMS_URL)
-    sims_tooltips = fetch_json(sims_base + SIMS_TOOLTIPS_PATH) or fetch_json(LAST_VERIFIED_SIM_TOOLTIPS_URL)
+    sims_data, source_health["wowSimsItems"] = source_snapshot(fetch_json, [sims_base + "db.json", SIMS_URL], lambda value: dictionary_count(value, "items"))
+    sims_tooltips, source_health["wowSimsTooltips"] = source_snapshot(fetch_json, [sims_base + SIMS_TOOLTIPS_PATH, LAST_VERIFIED_SIM_TOOLTIPS_URL], tooltip_count)
+    source_health["wowSimsRatingRules"] = {"status": "available" if stat_display_rules["sourceMode"] == "pinned-upstream-source" else "fallback",
+        "url": f"https://raw.githubusercontent.com/wowsims/forever/{source_ref}/{SIMS_MECHANICS_PATH}" if stat_display_rules["sourceMode"] == "pinned-upstream-source" else None,
+        "records": len(stat_display_rules["ratingPerPercent"]), "sourceMode": stat_display_rules["sourceMode"], "attempts": []}
     if not isinstance(sims_tooltips, dict):
         print("Warning: WoWSims item tooltip index unavailable after retries; KB tooltips remain available.")
 
@@ -600,7 +608,9 @@ def main() -> int:
         classes = class_list((kb or {}).get("classes")) or class_list(fallback.get("classes"))
         sim_source_summary = (sim_tooltip or {}).get("sourceSummary", "")
         source_summary = fallback.get("dropSource") or (kb or {}).get("source_summary", "") or sim_source_summary
-        raw_icon = (sim or {}).get("icon") or (kb or {}).get("icon") or fallback.get("icon") or ""
+        item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
+        raw_icon, evidence = icon_evidence(item_id, kb or {}, sim or {}, fallback,
+            wanted_record.get("bisIds", set()), wanted_record.get("presetIds", set()), bis_source)
         if tooltip:
             if kb_tooltip:
                 kb_tooltip_count += 1
@@ -609,19 +619,18 @@ def main() -> int:
             tooltip_source_count += len(tooltip.get("sources", []))
 
         field_sources = {
-            "id": "wow-forever-kb" if kb_item_id is not None else ("zockify" if fallback.get("itemId") else "wowsims" if sims_item_id is not None else None),
+            "id": "wow-forever-kb" if kb_item_id is not None else (bis_source if fallback.get("itemId") else "wowsims" if sims_item_id is not None else None),
             "quality": "wow-forever-kb" if (kb or {}).get("quality") is not None else ("wowsims" if (sim or {}).get("quality") is not None else None),
             "item_level": "wow-forever-kb" if (kb or {}).get("item_level") is not None else ("wowsims" if default_scale.get("ilvl") is not None else None),
             "item_class": "wow-forever-kb" if (kb or {}).get("item_class") else ("wowsims" if (sim or {}).get("type") is not None else None),
             "subclass": "wow-forever-kb" if (kb or {}).get("subclass") else ("wowsims" if (sim or {}).get("armorType") is not None else None),
             "slot": "wow-forever-kb" if (kb or {}).get("slot") else ("wowsims" if (sim or {}).get("type") is not None else None),
             "classes": "wow-forever-kb" if (kb or {}).get("classes") else None,
-            "icon": "wowsims" if (sim or {}).get("icon") else ("wow-forever-kb" if (kb or {}).get("icon") else "zockify" if fallback.get("icon") else None),
-            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else ("wowsims" if sims_item_id is not None else "zockify" if fallback.get("itemUrl") else None),
+            "icon": evidence["source"],
+            "wowhead": "wow-forever-kb" if (kb or {}).get("wowhead") else (bis_source if fallback.get("itemUrl") else "wowsims" if sims_item_id is not None else None),
             "tooltip": (tooltip or {}).get("dataSource") if tooltip else None,
             "tooltipMatch": "numeric-id" if kb_item_id is not None or sims_item_id is not None else "exact-name",
         }
-        item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
         effective_slot = (kb or {}).get("slot") or (tooltip or {}).get("slot", "")
         observed_slots = bis_slots.get(normalize(name), set())
         if len(observed_slots) == 1:
@@ -644,6 +653,7 @@ def main() -> int:
             "slot": effective_slot,
             "classes": classes,
             "icon": icon_url(raw_icon),
+            "iconEvidence": evidence,
             "wowhead": (kb or {}).get("wowhead") or fallback.get("itemUrl") or ((tooltip or {}).get("wowhead", "")),
             "source_summary": source_summary,
             "estimated": (kb or {}).get("estimated", 0),
@@ -670,11 +680,12 @@ def main() -> int:
         "sourceRowCount": tooltip_source_count,
         "ambiguousItemNames": ambiguous_count,
         "slotCorrections": slot_conflicts,
+        "sourceHealth": source_health,
         "sources": {
-            "items": KB_ITEMS_URL,
-            "itemSources": KB_SOURCES_URL,
-            "icons": sims_base + "db.json",
-            "wowsimsTooltips": sims_base + SIMS_TOOLTIPS_PATH,
+            "items": source_health["knowledgeBaseItems"]["url"],
+            "itemSources": source_health["knowledgeBaseLoot"]["url"],
+            "icons": source_health["wowSimsItems"]["url"],
+            "wowsimsTooltips": source_health["wowSimsTooltips"]["url"],
             "wowsimsPresetCommit": source_ref,
         },
         "items": output,

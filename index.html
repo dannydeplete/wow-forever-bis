@@ -1706,7 +1706,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div><div class="quality-proposal-panel" id="iconReportPanel"><h3>Icon-Prüfbericht</h3><div class="owner-directory-controls"><button class="btn" type="button" id="iconReportLoad">Prüfbericht laden</button><input id="iconReportSearch" type="search" placeholder="Itemname oder ID" aria-label="Icon-Bericht durchsuchen"><select id="iconReportFilter" aria-label="Icon-Status"><option value="issues">Offene Prüfungen</option><option value="all">Alle Items</option><option value="override">Freigegebene Overrides</option></select></div><p id="iconReportStatus" class="admin-note" role="status" aria-live="polite"></p><div id="iconReportRows"></div></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div><div class="quality-proposal-panel" id="iconReportPanel"><h3>Icon-Prüfbericht</h3><div class="owner-directory-controls"><button class="btn" type="button" id="iconReportLoad">Prüfbericht laden</button><input id="iconReportSearch" type="search" placeholder="Itemname oder ID" aria-label="Icon-Bericht durchsuchen"><select id="iconReportFilter" aria-label="Icon-Status"><option value="issues">Offene Prüfungen</option><option value="all">Alle Items</option><option value="override">Freigegebene Overrides</option></select></div><p id="iconReportStatus" class="admin-note" role="status" aria-live="polite"></p><div id="iconReportRows"></div></div><div class="quality-proposal-panel" id="sourceHealthPanel"><h3>Datenquellen</h3><div class="owner-directory-controls"><button class="btn" type="button" id="sourceHealthLoad">Quellenstatus laden</button></div><p id="sourceHealthStatus" class="admin-note" role="status" aria-live="polite"></p><div id="sourceHealthRows"></div></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -7257,6 +7257,64 @@ async function itemProposalExport(id){
 }
 accountOwnerRoleChanged=()=>{ownerDirectoryReset();itemProposalReset();};
 
+const sourceHealthLabels={knowledgeBaseItems:'Knowledge Base · Items',knowledgeBaseLoot:'Knowledge Base · Loot',wowSimsItems:'WoWSims · Items',wowSimsTooltips:'WoWSims · Tooltips',wowSimsRatingRules:'WoWSims · Rating-Regeln'};
+const sourceHealthStatuses={available:'Verfügbar',fallback:'Ersatzquelle',unavailable:'Nicht verfügbar',refreshed:'Aktualisiert',retained:'Vorhandener Snapshot',unknown:'Status unbekannt',invalid:'Ungültige Antwort'};
+const iconLookupLabels={'not-attempted':'Nicht benötigt oder blockiert','rate-limited':'API-Limit','deferred-rate-limit':'Wegen API-Limit zurückgestellt','not-found':'Kein API-Treffer','api-unavailable':'API nicht verfügbar','invalid-response':'Ungültige API-Antwort','name-mismatch':'API-Name abweichend','id-mismatch':'API-ID abweichend','no-icon':'Treffer ohne Icon','unsupported-icon':'Nicht unterstütztes Icon-Format','recovered':'API-Treffer verifiziert','candidate-broken':'Kandidat ohne CDN-Datei','candidate-unavailable':'Kandidat nicht prüfbar','candidate':'Kandidat'};
+function sourceHealthDecode(data){
+ const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ const histogram=x=>object(x)&&Object.values(x).every(count);
+ if(!object(data)||data.version!==1||typeof data.generatedAt!=='string'||!Number.isFinite(Date.parse(data.generatedAt))||!object(data.sources)||!object(data.snapshots)||!object(data.coverage))throw new Error('Invalid source health');
+ if(Object.keys(data.sources).length!==Object.keys(sourceHealthLabels).length)throw new Error('Invalid source catalog');
+ for(const key of Object.keys(sourceHealthLabels)){
+  const row=data.sources[key];
+  if(!object(row)||!['available','fallback','unavailable'].includes(row.status)||!count(row.records)||(row.url!==null&&typeof row.url!=='string')||!Array.isArray(row.attempts)||row.attempts.some(a=>!object(a)||typeof a.url!=='string'||!['available','invalid','unavailable'].includes(a.status)))throw new Error('Invalid source record');
+ }
+ for(const key of ['bis','presets']){
+  const row=data.snapshots[key];
+  if(!object(row)||!['refreshed','retained','unavailable','unknown'].includes(row.status)||!count(row.records)||typeof row.outcome!=='string')throw new Error('Invalid snapshot');
+ }
+ const c=data.coverage;
+ if(!count(c.items)||!count(c.identityConflicts)||c.identityConflicts>c.items||!histogram(c.tooltips)||!histogram(c.icons)||!histogram(c.iconLookups)||[c.tooltips,c.icons,c.iconLookups].some(h=>Object.values(h).reduce((a,b)=>a+b,0)!==c.items))throw new Error('Invalid coverage counts');
+ return data;
+}
+function sourceHealthReset(){
+ const panel=$('sourceHealthPanel');if(!panel)return;
+ panel.sourceHealthRequest=null;$('sourceHealthRows').replaceChildren();$('sourceHealthStatus').textContent='';$('sourceHealthLoad').disabled=false;
+}
+function sourceHealthRender(data){
+ const rows=$('sourceHealthRows');rows.replaceChildren();
+ const append=(heading,detail)=>{
+  const line=document.createElement('p');line.className='admin-note';
+  const strong=document.createElement('strong');strong.textContent=heading;line.append(strong);
+  const span=document.createElement('span');span.textContent=' — '+detail;line.append(span);rows.append(line);
+ };
+ $('sourceHealthStatus').textContent='Build: '+new Date(data.generatedAt).toLocaleString('de-DE')+' · '+data.coverage.items+' Items';
+ for(const [key,row] of Object.entries(data.sources)){
+  const attempts=row.attempts.filter(a=>a.status!=='available').map(a=>sourceHealthStatuses[a.status]+': '+a.url);
+  append(sourceHealthLabels[key],sourceHealthStatuses[row.status]+' · '+row.records+' Datensätze'+(row.url?' · '+row.url:'')+(attempts.length?' · '+attempts.join(' · '):''));
+ }
+ for(const [key,label] of [['bis','BiS-Listen'],['presets','WoWSims · Gear-Presets']]){
+  const row=data.snapshots[key];append(label,sourceHealthStatuses[row.status]+' · '+row.records+' Datensätze · Build-Schritt: '+row.outcome+(row.updatedAt?' · Snapshot: '+row.updatedAt:'')+(row.sourceRef?' · Revision: '+row.sourceRef:''));
+ }
+ append('Tooltip-Quellen',Object.entries(data.coverage.tooltips).map(([k,n])=>k+': '+n).join(' · '));
+ append('Identitätskonflikte zwischen Quellen',String(data.coverage.identityConflicts));
+ append('Icon-API',Object.entries(data.coverage.iconLookups).map(([k,n])=>(iconLookupLabels[k]||k)+': '+n).join(' · '));
+}
+async function sourceHealthLoad(){
+ if(!itemProposalAllowed())return;
+ const epoch=itemProposalEpoch,panel=$('sourceHealthPanel'),request={};panel.sourceHealthRequest=request;
+ $('sourceHealthRows').replaceChildren();$('sourceHealthStatus').textContent='Quellenstatus wird geladen …';$('sourceHealthLoad').disabled=true;
+ const current=()=>epoch===itemProposalEpoch&&panel.sourceHealthRequest===request&&itemProposalAllowed();
+ try{
+  const response=await accountDeadline(fetch('data/source-health.json',{cache:'no-store'}));
+  if(!response.ok)throw new Error('Unavailable');
+  const data=sourceHealthDecode(await accountDeadline(response.json()));
+  if(current())sourceHealthRender(data);
+ }catch{if(current())$('sourceHealthStatus').textContent='Kein kompatibler Quellenbericht verfügbar.';}
+ finally{if(current())$('sourceHealthLoad').disabled=false;}
+}
+$('sourceHealthLoad').addEventListener('click',sourceHealthLoad);
 const iconReportLabels={'verified':'Verifiziert','missing-id':'Keine Item-ID','identity-conflict':'Identitätskonflikt','conflicting-icons':'Widersprüchliche Icons','missing-icon':'Kein Icon','broken-icon':'CDN-Datei fehlt','check-unavailable':'Prüfung nicht verfügbar'};
 function iconReportDecode(data){
  if(!data||data.version!==2||!Array.isArray(data.items)||data.total!==data.items.length||!Number.isSafeInteger(data.verified)||!data.counts||typeof data.counts!=='object')throw new Error('Invalid icon report');
@@ -7271,7 +7329,7 @@ function iconReportDecode(data){
 }
 function iconReportReset(){
  const panel=$('iconReportPanel');if(!panel)return;
- panel.iconReportData=null;panel.iconReportRequest=null;
+ panel.iconReportData=null;panel.iconReportRequest=null;sourceHealthReset();
  $('iconReportRows').replaceChildren();$('iconReportStatus').textContent='';$('iconReportLoad').disabled=false;
 }
 function iconReportRender(){
@@ -7285,7 +7343,10 @@ function iconReportRender(){
   const line=document.createElement('p');line.className='admin-note';
   const title=document.createElement('strong');title.textContent=row.name+' · '+(row.id||'ohne ID');line.append(title);
   const detail=document.createElement('span');detail.textContent=' — '+iconReportLabels[row.status]+(row.registryIcon?' · Registry: '+row.registryIcon:'')+(row.icon?' · Geprüft: '+row.icon:'')+(row.source?' · Quelle: '+row.source:'')+(row.override?' · Override: '+row.overrideSource+' — '+row.overrideReason:'')+(row.registeredName&&row.registeredName!==row.name?' · Registry-Name: '+row.registeredName:'')+(Array.isArray(row.candidates)&&row.candidates.length>1?' · Kandidaten: '+row.candidates.join(', '):'');
-  line.append(detail);rows.append(line);
+  line.append(detail);
+  if(row.lookup&&row.lookup!=='not-attempted'){const lookup=document.createElement('span');lookup.textContent=' · API: '+(iconLookupLabels[row.lookup]||row.lookup);line.append(lookup);}
+  if(row.status==='identity-conflict'){const evidence=document.createElement('span');const ids=Object.entries(row.evidence||{}).filter(([k,v])=>Array.isArray(v)&&v.length).map(([k,v])=>k+': '+v.join(', '));evidence.textContent=' · Item-ID: '+(row.topId||'—')+' · Tooltip-ID: '+(row.tooltipId||'—')+(ids.length?' · '+ids.join(' · '):'');line.append(evidence);}
+  rows.append(line);
  }
 }
 async function iconReportLoad(){

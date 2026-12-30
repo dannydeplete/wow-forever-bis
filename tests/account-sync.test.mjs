@@ -602,3 +602,14 @@ test("icon report validates status totals and fixed-host icon names",()=>{
  assert.equal(decode(report).verified,1);
  for(const invalid of [{...report,verified:2},{...report,counts:{verified:1}},{...report,items:[{...report.items[0],icon:"https://bad.example/x"},report.items[1]]},{...report,items:[{...report.items[0],status:"unknown"},report.items[1]]}])assert.throws(()=>decode(invalid),/Invalid|Inconsistent/);
 });
+
+test("source health report validates coverage and actual source statuses",()=>{
+ const decode=runInNewContext(extract("const sourceHealthLabels=", "function sourceHealthReset(")+"\nsourceHealthDecode");
+ const source={status:"fallback",url:"https://example.test/actual",records:2,attempts:[{url:"https://example.test/primary",status:"unavailable"},{url:"https://example.test/actual",status:"available"}]};
+ const snapshot={status:"retained",outcome:"skipped",records:2};
+ const report={version:1,generatedAt:"2026-12-30T12:00:00Z",sources:Object.fromEntries(["knowledgeBaseItems","knowledgeBaseLoot","wowSimsItems","wowSimsTooltips","wowSimsRatingRules"].map(k=>[k,source])),snapshots:{bis:snapshot,presets:snapshot},coverage:{items:2,identityConflicts:1,tooltips:{missing:2},icons:{verified:1,"missing-icon":1},iconLookups:{"not-attempted":1,"api-unavailable":1}}};
+ assert.equal(decode(report).sources.wowSimsItems.status,"fallback");
+ assert.throws(()=>decode({...report,coverage:{...report.coverage,icons:{verified:3}}}),/Invalid coverage/);
+ assert.throws(()=>decode({...report,sources:{...report.sources,wowSimsItems:{...source,status:"invented"}}}),/Invalid source/);
+ assert.throws(()=>decode({...report,snapshots:{...report.snapshots,bis:{...snapshot,records:-1}}}),/Invalid snapshot/);
+});

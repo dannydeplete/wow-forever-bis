@@ -49,16 +49,31 @@ def lookup(key, name):
             headers={"Accept": "application/json", "User-Agent": "WoW-Forever-BiS-Icon-Resolver/1.0"},
         )
         if response.status_code == 429:
-            return "", True
-        if response.status_code == 200:
-            data = response.json()
-            if isinstance(data, dict) and name_key(data.get("name")) == name_key(name):
-                return icon_name(data.get("icon")), False
-    except (requests.RequestException, ValueError):
-        pass
+            return "", True, "rate-limited"
+        if response.status_code in (404, 410):
+            return "", False, "not-found"
+        if response.status_code != 200:
+            return "", False, "api-unavailable"
+        data = response.json()
+        if not isinstance(data, dict) or not isinstance(data.get("name"), str):
+            return "", False, "invalid-response"
+        if name_key(data["name"]) != name_key(name):
+            return "", False, "name-mismatch"
+        # If the API supplies an explicit item ID it must agree with the request.
+        returned_id = data.get("itemId", data.get("id"))
+        if returned_id is not None and item_id(returned_id) != key:
+            return "", False, "id-mismatch"
+        raw = data.get("icon")
+        if not raw:
+            return "", False, "no-icon"
+        icon = icon_name(raw)
+        return icon, False, "candidate" if icon else "unsupported-icon"
+    except requests.RequestException:
+        return "", False, "api-unavailable"
+    except ValueError:
+        return "", False, "invalid-response"
     finally:
         time.sleep(0.5)
-    return "", False
 
 
 def require(condition, message):
@@ -80,9 +95,11 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
         a, b = item_id(top), item_id(tip)
         key = a or b
         bad = (bool(top) and not a) or (bool(tip) and not b) or (a and b and a != b)
-        row = {"id": key, "name": item["name"], "status": "missing-id"}
+        evidence = item.get("iconEvidence") or {}
+        row = {"id": key, "name": item["name"], "status": "missing-id",
+               "lookup": "not-attempted", "topId": a, "tooltipId": b, "evidence": evidence}
         rows.append(row)
-        if bad:
+        if bad or evidence.get("conflict") is True:
             blocked.update(k for k in (a, b) if k)
             row["status"] = "identity-conflict"
         if key:
@@ -133,6 +150,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
         source = ""
         status = "identity-conflict"
         override = overrides.get(key)
+        lookup_status = "not-attempted"
         if key not in blocked:
             if override:
                 source = "reviewed-icon-override"
@@ -142,12 +160,19 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                 if icon and checks.get(icon) is True:
                     source = str((group[0][0].get("fieldSources") or {}).get("icon") or "shared-metadata")
                 elif not limited and (not icon or checks.get(icon) is False):
-                    found, limited = fetch(key, group[0][0]["name"])
+                    result = fetch(key, group[0][0]["name"])
+                    found, limited = result[:2]
+                    lookup_status = result[2] if len(result) > 2 else ("candidate" if found else "rate-limited" if limited else "no-icon")
                     if found:
                         if found not in checks:
                             checks[found] = check(found)
                         if checks[found] is True:
                             icon, source = found, "warcraftdb-forever"
+                            lookup_status = "recovered"
+                        else:
+                            lookup_status = "candidate-broken" if checks[found] is False else "candidate-unavailable"
+                elif limited and (not icon or checks.get(icon) is False):
+                    lookup_status = "deferred-rate-limit"
             if icon and checks.get(icon) is True:
                 status = "verified"
                 if not entry and not override:
@@ -160,7 +185,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                 status = "broken-icon" if checks.get(icon) is False else "check-unavailable"
         for item, row in group:
             registered = registry.get(key)
-            row.update(status=status, registryIcon=icon_name(registered.get("icon")) if isinstance(registered, dict) else "",
+            row.update(status=status, lookup=lookup_status, registryIcon=icon_name(registered.get("icon")) if isinstance(registered, dict) else "",
                        registeredName=registered.get("name") if isinstance(registered, dict) else None,
                        icon=icon if key not in blocked else "", source=source,
                        candidates=sorted(values), override=bool(override))
@@ -170,6 +195,12 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
             if key not in blocked and (status == "verified" or entry):
                 item["icon"] = url(icon)
                 item.setdefault("fieldSources", {})["icon"] = source
+            elif (status == "identity-conflict" and row["evidence"].get("conflict") is True and
+                  isinstance(entry, dict) and row["topId"] == key and row["tooltipId"] in ("", key) and
+                  name_key(entry.get("name")) == name_key(item["name"]) and icon_name(entry.get("icon"))):
+                # Preserve known artwork; do not mark it newly verified or change the registry.
+                item["icon"] = url(icon_name(entry["icon"]))
+                item.setdefault("fieldSources", {})["icon"] = str(entry.get("source") or "registry")
     counts = {}
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1

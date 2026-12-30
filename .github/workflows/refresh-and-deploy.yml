@@ -46,7 +46,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Validate Python scripts
-        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/apply_item_corrections.py scripts/preview_item_release.py scripts/item_correction_history.py scripts/item_correction_deployments.py
+        run: python -m py_compile scripts/update_bis.py scripts/build_bis_item_metadata.py scripts/build_wowsims_presets.py scripts/build_data_model.py scripts/validate_data_model.py scripts/build_item_icons.py scripts/source_diagnostics.py scripts/apply_item_corrections.py scripts/preview_item_release.py scripts/item_correction_history.py scripts/item_correction_deployments.py
 
       - name: Test item correction release validation
         run: python -m unittest discover -s tests -p 'test_item*.py'
@@ -142,6 +142,12 @@ jobs:
       - name: Verify and persist item icon mappings
         run: python scripts/build_item_icons.py
 
+      - name: Generate build-scoped source health report
+        env:
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
+          PRESET_OUTCOME: ${{ steps.wowsims.outcome }}
+        run: python scripts/source_diagnostics.py --refresh "$REFRESH_OUTCOME" --presets "$PRESET_OUTCOME"
+
       - name: Commit verified icon registry
         run: |
           git config user.name "github-actions[bot]"
@@ -180,6 +186,7 @@ jobs:
           cp data/model.json public/data/model.json
           cp data/item-icons.json public/data/item-icons.json
           cp data/icon-coverage.json public/data/icon-coverage.json
+          cp data/source-health.json public/data/source-health.json
           cp data/class-spec-catalog.json public/data/class-spec-catalog.json
           python scripts/item_correction_history.py --emit public/data/item-correction-publication.json --commit "$(git rev-parse HEAD)" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
           touch public/.nojekyll
