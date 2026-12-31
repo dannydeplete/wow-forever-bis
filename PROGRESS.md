@@ -18,7 +18,7 @@ Stand: 31.12.2026 · FORGE
 ## Dieser Arbeitslauf
 - Demonheart Spaulders nach geprüftem BiS-Beleg auf die Raid-ID 280882 begrenzt. Die Herstellungsversion 273942 bekommt einen separaten Tooltip und eine eigene Icon-Abfrage. Die irreführende KB-Zuordnung 18320 (Demondash Spaulders, Kette) wird für diesen Namen ausgeschlossen. Bei geänderten BiS-IDs stoppt der Build zur Prüfung. Keine Änderung der anderen gleichnamigen Itemgruppen.
 - Belege unter https://www.wowhead.com/forever/item=273942/demonheart-spaulders und https://www.wowhead.com/forever/item=280882/demonheart-spaulders sowie https://www.wowhead.com/forever/item=18320
-- 56 Python- und 60 Frontend-Tests lokal bestanden. Deployment-Prüfung läuft.
+- 56 Python- und 60 Frontend-Tests lokal bestanden. Pages 53009873865 und Armory 53009873877 erfolgreich. Archiv und ausgeliefertes Paket bestätigt. Alle acht BiS-Zeilen verweisen auf 280882 mit Item-Level 70, die Herstellungsversion 273942 hat Item-Level 60. Beide liefern dasselbe geprüfte Icon. 539 eindeutige und 51 gemeinsame Varianten-Icons ergeben 590/590. Die verbleibenden 32 ID-Konflikte und 19 fehlenden IDs bleiben offen, ebenso die visuelle Einzelprüfung und Browser-Abnahme.
 
 ## Vorheriger Arbeitslauf
 - Die 55 offenen Fälle wurden aus dem ausgelieferten Pages-Artefakt untersucht. Bei 28 der 33 ID-Konflikte gab es bereits eine Registry-Zuordnung. Gleiche Namen können unterschiedliche Gegenstände betreffen.
@@ -64,6 +64,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- efa790c95c7a2c02f2c54205f0800f730d0ad9b8 · Demonheart-Varianten getrennt, Release 007ad39c07fc6d9fde1d97eea2ee3f84bc5b88fc, Pages 53009873865 und Armory 53009873877 erfolgreich.
 - fd58c94793db8d37400e5c3db507bf1f99c60bef · Variantenprüfung und Importkorrektur, ausgelieferter Stand 5809399e51406c74c87554def55fa9d367fb4ef5, Pages 53008974491 und Armory 53008974501 erfolgreich.
 - 4248d2217f1b44cfaf2564d5f7fae31546fc7698 · Numerische Datei-IDs, ausgelieferter Registry-Stand 1fed6ce66bf7ce2ee020fe64abfb25e10c5a09ee, Pages 53007133100 und Armory 53007133125 erfolgreich.
 - 4cb32b2e900313afadde3dc7093e705193347f09 · Owner-Icon-Entwurf und sicherer Kandidaten-Merge; Pages 53006383272 und Armory 53006383277 erfolgreich, Archivbeleg verifiziert.
