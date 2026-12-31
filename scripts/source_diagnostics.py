@@ -90,6 +90,8 @@ def make_report(metadata, icons, bis, presets, refresh, preset_refresh):
     return {
         "version": 1,
         "generatedAt": metadata["generatedAt"],
+        "sourcePolicy": metadata.get("sourcePolicy"),
+        "raidMatches": sum(row.get("identityResolution", {}).get("rule") == "raid-drop-vs-craft" for row in rows),
         "sources": sources,
         "snapshots": {
             "bis": {"status": pipeline_state(refresh, bool(bis.get("data"))), "outcome": refresh,

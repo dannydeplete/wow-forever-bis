@@ -4,7 +4,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Preset-IDs gegen ältere KB-Einträge prüfen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,12 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Phase 2 · data/item-source-policy.json steuert die Raid-Zuordnung per Git. Admin zeigt Zonen und Treffer schreibgeschützt. Unbekannte Optionen stoppen den Build.
+- Gleicher Name, genau zwei WoWSims-IDs, eine übereinstimmende Raid-Zone und ein Rezept, keine KB-Kandidaten. Abweichende Preset-ID nur bei explizit bestätigter BiS-ID als getrennte Handwerksvariante. Bossnamen können abgekürzt sein, daher Zonenvergleich bei einheitlichem BiS-Drop.
+- Icons der Alternativen werden gemeinsam geprüft, getrennt von der BiS-Statistik. Lokal 60 Python- und 60 Node-Tests bestanden. Keine Änderungen an Supabase, Rollen oder Kontodaten. Browser- und Live-Rollentests offen.
+- Veröffentlichung und Messwerte ausstehend.
+
+## Vorheriger Arbeitslauf
 - Demonheart Spaulders nach geprüftem BiS-Beleg auf die Raid-ID 280882 begrenzt. Die Herstellungsversion 273942 bekommt einen separaten Tooltip und eine eigene Icon-Abfrage. Die irreführende KB-Zuordnung 18320 (Demondash Spaulders, Kette) wird für diesen Namen ausgeschlossen. Bei geänderten BiS-IDs stoppt der Build zur Prüfung. Keine Änderung der anderen gleichnamigen Itemgruppen.
 - Belege unter https://www.wowhead.com/forever/item=273942/demonheart-spaulders und https://www.wowhead.com/forever/item=280882/demonheart-spaulders sowie https://www.wowhead.com/forever/item=18320
 - 56 Python- und 60 Frontend-Tests lokal bestanden. Pages 53009873865 und Armory 53009873877 erfolgreich. Archiv und ausgeliefertes Paket bestätigt. Alle acht BiS-Zeilen verweisen auf 280882 mit Item-Level 70, die Herstellungsversion 273942 hat Item-Level 60. Beide liefern dasselbe geprüfte Icon. 539 eindeutige und 51 gemeinsame Varianten-Icons ergeben 590/590. Die verbleibenden 32 ID-Konflikte und 19 fehlenden IDs bleiben offen, ebenso die visuelle Einzelprüfung und Browser-Abnahme.

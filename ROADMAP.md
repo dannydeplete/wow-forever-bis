@@ -37,7 +37,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Numerische API-Kandidaten über versionierte Dateiliste mit Kontrollabgleich und CDN-Prüfung auflösen
 - [x] Varianten-Icons separat von der Item-Identität prüfen und die verbleibenden Warnungen beibehalten
 - [x] Demonheart Spaulders nach Raid- und Herstellungs-ID trennen und die falsche Kettenrüstung ausschließen
-- [ ] Quellen-Konfiguration, verbleibende ID-Konflikte, echte Browser-Abnahme des Vorschlag-/Review-Workflows
+- [x] Versionskontrollierte Zuordnungsregel für Raid-Drops und Handwerk, aktive Zonen und Treffer in der Quellenansicht
+- [ ] Weitere Quellenregeln, verbleibende ID-Konflikte, echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management
 - [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast

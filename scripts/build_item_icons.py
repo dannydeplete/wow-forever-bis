@@ -311,15 +311,21 @@ def main():
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
     registry_path, metadata_path = ROOT / "item-icons.json", ROOT / "bis-items.json"
-    payload, registry, report = resolve(read(metadata_path), read(registry_path), read(args.overrides))
+    registry = read(registry_path)
+    file_ids = FileIds(registry, lookup)
+    payload, registry, report = resolve(read(metadata_path), registry, read(args.overrides), file_ids=file_ids)
+    variants = []
     for item in payload["items"]:
         for key, variant in item.get("alternateItems", {}).items():
             require(item_id(variant["id"]) == key and key != item_id(item["id"]), "Invalid alternate identity")
-            # Separate scope keeps BiS coverage and the primary registry unchanged.
-            alternate, _, diagnostic = resolve({"items":[variant]}, registry, {"version":1,"items":{}})
-            item["alternateItems"][key] = alternate["items"][0]
-            print("Alternate icon:", key, diagnostic["items"][0]["status"], diagnostic["items"][0]["icon"],
-                  "primary:", item["id"], item.get("icon"))
+            variants.append((item, key, variant))
+    if variants:
+        # Keep alternate verification outside primary coverage, sharing the listfile and controls.
+        alternate, _, diagnostic = resolve({"items": [v for _, _, v in variants]}, registry,
+                                            {"version":1,"items":{}}, file_ids=file_ids)
+        for (item, key, _), variant in zip(variants, alternate["items"], strict=True):
+            item["alternateItems"][key] = variant
+        print("Alternate icons:", diagnostic["counts"])
     if not args.preview:
         registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
         metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

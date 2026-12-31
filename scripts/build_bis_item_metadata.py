@@ -416,6 +416,48 @@ def tooltip_record(item: dict[str, Any], sources: list[dict[str, Any]]) -> dict[
     }
 
 
+def source_policy(value):
+    if (not isinstance(value, dict) or set(value) != {"version", "enableRaidDropMatch", "raidZones"}
+            or type(value["version"]) is not int or value["version"] != 1
+            or type(value["enableRaidDropMatch"]) is not bool
+            or not isinstance(value["raidZones"], list) or not value["raidZones"]
+            or not all(isinstance(z, str) and re.fullmatch(r"[A-Za-z][A-Za-z '’-]{0,62}[A-Za-z]", z)
+                       for z in value["raidZones"])
+            or len(set(z.casefold() for z in value["raidZones"])) != len(value["raidZones"])):
+        raise ValueError("Invalid item source policy")
+    return value
+
+
+def raid_pair(policy, record, kb, sims, zones, npcs):
+    """Split only a proven raid/craft pair within an exact-name group."""
+    drops = record.get("bisDrops", set())
+    if not policy["enableRaidDropMatch"] or kb or len(drops) != 1 or len(sims) != 2:
+        return
+    match = re.fullmatch(r"Drop: (.+) \(([^()]+)\)", next(iter(drops)))
+    if not match or match[2] not in policy["raidZones"]:
+        return
+    ids = {str(s.get("id")) for s in sims}
+    if len(ids) != 2 or not all(re.fullmatch(r"[1-9][0-9]{0,18}", v) for v in ids):
+        return
+    raid = crafted = None
+    for sim in sims:
+        sources = wowsims_source_records(sim, zones, npcs)
+        if len(sources) != 1 or not sources[0].get("sourceId"):
+            return
+        src = sources[0]
+        if src["kind"] == "drop" and src.get("zone") == match[2]:
+            raid = sim
+        elif src["kind"] == "crafted":
+            crafted = sim
+    if not raid or not crafted:
+        return
+    bis = record.get("bisIds", set()) - {""}
+    presets = record.get("presetIds", set())
+    if bis - {str(raid["id"])} or (presets and (not bis or presets != {str(crafted["id"])})):
+        return
+    return raid, crafted
+
+
 def scoped_shoulders(key, record, candidates, sims):
     # Wowhead Forever 18320 is Demondash (mail), despite a stale KB name.
     # Require explicit BiS evidence before selecting the raid variant.
@@ -461,6 +503,7 @@ def main() -> int:
         if name:
             record = wanted.setdefault(normalize(name), {"name": name, "fallback": {}, "sim": {}})
             record["fallback"] = row
+            record.setdefault("bisDrops", set()).add(str(row.get("dropSource") or "").strip())
             record.setdefault("bisIds", set()).add(str(row.get("itemId") or ""))
             if row.get("slot"):
                 bis_slots[normalize(name)].add(row["slot"])
@@ -538,6 +581,7 @@ def main() -> int:
         if item_id is not None and str(item_id) in sims_by_id:
             record["sim"] = sims_by_id[str(item_id)]
 
+    policy = source_policy(json.loads((Path(__file__).resolve().parents[1] / "data/item-source-policy.json").read_text(encoding="utf-8")))
     output = []
     kb_tooltip_count = 0
     wowsims_tooltip_count = 0
@@ -551,6 +595,9 @@ def main() -> int:
         candidates, sim_candidates, alternates = scoped_shoulders(key, wanted_record, candidates, sim_candidates)
         if key == "demonheart spaulders":
             fallback = dict(fallback, itemId="280882", itemUrl="https://www.wowhead.com/forever/item=280882")
+        pair = raid_pair(policy, wanted_record, candidates, sim_candidates, zones, npcs)
+        if pair:
+            sim_candidates, alternates = [pair[0]], [pair[1]]
         preferred_ids = {
             str(value)
             for value in (
@@ -627,7 +674,7 @@ def main() -> int:
         source_summary = fallback.get("dropSource") or (kb or {}).get("source_summary", "") or sim_source_summary
         item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
         raw_icon, evidence = icon_evidence(item_id, kb or {}, sim or {}, fallback,
-            wanted_record.get("bisIds", set()), wanted_record.get("presetIds", set()), bis_source)
+            wanted_record.get("bisIds", set()), set() if pair else wanted_record.get("presetIds", set()), bis_source)
         if not item_id or evidence["conflict"]:
             # Preserve every same-name variant, including records omitted by name matching.
             evidence["variants"] = [
@@ -686,19 +733,26 @@ def main() -> int:
             "fieldSources": {key: value for key, value in field_sources.items() if value},
             "attributeValidation": {"status": attribute_validation, "conflicts": attribute_conflicts},
         })
-        if key == "demonheart spaulders":
+        if pair:
+            output[-1]["identityResolution"] = {
+                "rule": "raid-drop-vs-craft", "drop": next(iter(wanted_record["bisDrops"])),
+                "alternatePresets": sorted(wanted_record.get("presetIds", set()))}
+        if key == "demonheart spaulders" or pair:
             output[-1]["strictVariant"] = True
-            output[-1]["classes"] = ["Warlock"]
-            if tooltip:
-                tooltip["classes"] = ["Warlock"]
+            if key == "demonheart spaulders":
+                output[-1]["classes"] = ["Warlock"]
+                if tooltip:
+                    tooltip["classes"] = ["Warlock"]
             for other in alternates:
-                other_tip = wowsims_tooltip_record(other, tooltip_items.get("273942", {}), tooltip_spells, zones, npcs)
-                other_tip["classes"] = ["Warlock"]
-                output[-1]["alternateItems"] = {"273942": {
-                    "name": name, "id": 273942, "item_level": other_tip.get("itemLevel"),
-                    "slot": "Shoulder", "quality": other.get("quality"), "classes": ["Warlock"],
+                other_id = str(other["id"])
+                other_tip = wowsims_tooltip_record(other, tooltip_items.get(other_id, {}), tooltip_spells, zones, npcs)
+                if key == "demonheart spaulders":
+                    other_tip["classes"] = ["Warlock"]
+                output[-1].setdefault("alternateItems", {})[other_id] = {
+                    "name": name, "id": int(other_id), "item_level": other_tip.get("itemLevel"),
+                    "slot": effective_slot, "quality": other.get("quality"), "classes": other_tip.get("classes", []),
                     "icon": icon_url(other.get("icon")), "tooltip": other_tip, "wowhead": other_tip.get("wowhead"),
-                    "fieldSources": {"id":"wowsims", "tooltip":"wowsims", "icon":"wowsims"}}}
+                    "fieldSources": {"id":"wowsims", "tooltip":"wowsims", "icon":"wowsims"}}
         if name.casefold() == "idol of the wild court":
             details = tooltip or {}
             print(
@@ -718,6 +772,7 @@ def main() -> int:
         "sourceRowCount": tooltip_source_count,
         "ambiguousItemNames": ambiguous_count,
         "slotCorrections": slot_conflicts,
+        "sourcePolicy": policy,
         "sourceHealth": source_health,
         "sources": {
             "items": source_health["knowledgeBaseItems"]["url"],

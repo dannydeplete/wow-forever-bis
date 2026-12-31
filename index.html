@@ -7307,7 +7307,7 @@ function sourceHealthRender(data){
   const row=data.snapshots[key];append(label,sourceHealthStatuses[row.status]+' · '+row.records+' Datensätze · Build-Schritt: '+row.outcome+(row.updatedAt?' · Snapshot: '+row.updatedAt:'')+(row.sourceRef?' · Revision: '+row.sourceRef:''));
  }
  append('Tooltip-Quellen',Object.entries(data.coverage.tooltips).map(([k,n])=>k+': '+n).join(' · '));
- append('Identitätskonflikte zwischen Quellen',String(data.coverage.identityConflicts));
+ append('Identitätskonflikte zwischen Quellen',String(data.coverage.identityConflicts));if(data.sourcePolicy?.raidZones?.length)append('Raid-Zuordnung · '+data.sourcePolicy.raidZones.join(' / '),data.sourcePolicy.enableRaidDropMatch?String(data.raidMatches||0)+' Varianten getrennt':'Deaktiviert');
  append('Icon-API',Object.entries(data.coverage.iconLookups).map(([k,n])=>(iconLookupLabels[k]||k)+': '+n).join(' · '));
 }
 async function sourceHealthLoad(){
