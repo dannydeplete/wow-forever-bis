@@ -35,3 +35,13 @@ class VariantTests(unittest.TestCase):
 
     def test_safe_hyphenated_filename(self):
         self.assertEqual(parse([b"123;interface/icons/inv_item-01.blp",b"12;interface/icons/../bad.blp"]),{"123":"inv_item-01"})
+
+    def test_conflicting_tooltip_requires_both_variants(self):
+        item={"id":"1","name":"Fixture","tooltip":{"itemId":2},"iconEvidence":{"conflict":True,
+              "variants":[{"id":"1","icon":"inv_plate"},{"id":"2","icon":"inv_plate"}]}}
+        for tip, expected in [(2,1),(3,0)]:
+            item["tooltip"]["itemId"]=tip
+            payload, registry, report=resolve({"items":[item]}, {}, {"version":1,"items":{}},check=lambda _:True)
+            self.assertEqual(report["shared"],expected)
+            self.assertEqual(payload["items"][0]["tooltip"]["itemId"],tip)
+            self.assertEqual(registry,{})

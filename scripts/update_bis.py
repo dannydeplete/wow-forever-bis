@@ -332,6 +332,9 @@ def split_item_metadata(value: str) -> tuple[str, str]:
         name = name[:match.start()].strip()
     name = re.sub(r",\s*\d+(?:\.\d+)?\s*EP\s*$", "", name, flags=re.I).strip()
     details = re.sub(r",\s*\d+(?:\.\d+)?\s*EP\s*$", "", details, flags=re.I).strip()
+    if not details and re.search(r",\s*world drop$", name, re.I):
+        name = name[:name.rfind(",")].strip()
+        details = "World Drop"
     return name, details
 
 

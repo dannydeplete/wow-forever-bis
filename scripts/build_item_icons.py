@@ -95,9 +95,11 @@ def shared_artwork(row, registry, fetch, file_ids, limited):
     """Prove only the image across variants. Never infer a canonical ID."""
     evidence = row["evidence"]
     variants = evidence.get("variants", [])
-    if not variants or (row["topId"] and row["tooltipId"] and row["topId"] != row["tooltipId"]):
+    if not variants:
         return "", limited, "insufficient"
     ids = {v["id"] for v in variants}
+    if any(value and value not in ids for value in (row["topId"], row["tooltipId"])):
+        return "", limited, "insufficient"
     ids.update(value for field in ("knowledgeBase", "wowSims", "biS", "presets")
                for value in evidence.get(field, []))
     if row["id"]:
