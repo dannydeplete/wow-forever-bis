@@ -19,7 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Neue Raids können auf direkte Drops aus Hyjal Summit, Barrow Deeps oder Onyxia’s Lair beschränkt werden. Bestehende und gemischte Raids behalten alle Items. Instanz nach Erstellung fest, als Vorlage änderbar.
 - Supabase 20261231234733 angewendet. Whitelist nach explizitem Drop und Zone im ID-bestätigten Tooltip aus Pages 53054245301. 196 Hyjal, 97 Barrow, 22 Onyxia. Widersprüchliche Freitexte, Rezepte und Questbelohnungen reichen nicht aus. Keine automatische Katalogaktualisierung.
 - BiS & Wünsche für Teilnehmer. Standard ist der beste Top-3-Rang der angemeldeten Spec über Fraktionen und Gear-Tracks. Konten können stattdessen eine persönliche Liste dieser Spec auswählen. Nur clientseitige Markierungen nach Item-ID, keine automatische Reservierung oder Besitzprüfung.
-- SQL-Rollback für Instanzgrenzen und bisherige Reservierungen bestanden. 74 Node- und 64 Python-Tests lokal grün. Browser- und Deploymentprüfung ausstehend.
+- SQL-Rollback für Instanzgrenzen und bisherige Reservierungen bestanden. 74 Node- und 64 Python-Tests lokal grün. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Instanzfilter und persönliche Liste geprüft. Pages-HTML bytegleich zum Teststand, alle 315 Drop-Zuordnungen im ausgelieferten Modell nachgeprüft, 590/590 Icons und Statusseite bestätigt. Zwei reale Benutzersitzungen bleiben offen.
 
 ## Vorheriger Arbeitslauf
 - HR / SR im Raid Manager. Raidleitung bereitet HR vor, öffnet, sperrt und entsperrt Reservierungen. Teilnehmer mit Zusage wählen unterschiedliche Items bis zum SR-Limit. Konkurrenzzahlen für Teilnehmer, Namen nur für Raidleitung. Discord unverändert.
@@ -102,6 +102,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 7006b3c43a27b0823b9a89aa75ba75270a26403a · Instanzwahl und BiS-Wünsche, Release 7006b3c43a27b0823b9a89aa75ba75270a26403a, Pages 53057837927 und Armory 53057837957 erfolgreich.
 - c2a12cd67509c2bc381d9392cbbf0669cb1ccec4 · Hard und Soft Reserves, Release c2a12cd67509c2bc381d9392cbbf0669cb1ccec4, Pages 53054245301 und Armory 53054245373 erfolgreich.
 - 8c0fa82c8ef501a50abe48317269c8517cc05776 · Raid-Anmeldungen und Einplanung, Release 8c0fa82c8ef501a50abe48317269c8517cc05776, Pages 53017823881 und Armory 53017823935 erfolgreich.
 - 8f86fb74ab25c0df986a6d6b92af48843469f0b5 · Raid Manager, Release 8f86fb74ab25c0df986a6d6b92af48843469f0b5, Pages 53015384220 und Armory 53015384238 erfolgreich.
