@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Reservierungskatalog nach Instanz eingrenzen und persönliche BiS-Wünsche markieren. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – HR/SR-Export für Raidleitung und Teilnehmer, anschließend Raidcomp und Ersatzbank verbinden. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,12 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Neue Raids können auf direkte Drops aus Hyjal Summit, Barrow Deeps oder Onyxia’s Lair beschränkt werden. Bestehende und gemischte Raids behalten alle Items. Instanz nach Erstellung fest, als Vorlage änderbar.
+- Supabase 20261231234733 angewendet. Whitelist nach explizitem Drop und Zone im ID-bestätigten Tooltip aus Pages 53054245301. 196 Hyjal, 97 Barrow, 22 Onyxia. Widersprüchliche Freitexte, Rezepte und Questbelohnungen reichen nicht aus. Keine automatische Katalogaktualisierung.
+- BiS & Wünsche für Teilnehmer. Standard ist der beste Top-3-Rang der angemeldeten Spec über Fraktionen und Gear-Tracks. Konten können stattdessen eine persönliche Liste dieser Spec auswählen. Nur clientseitige Markierungen nach Item-ID, keine automatische Reservierung oder Besitzprüfung.
+- SQL-Rollback für Instanzgrenzen und bisherige Reservierungen bestanden. 74 Node- und 64 Python-Tests lokal grün. Browser- und Deploymentprüfung ausstehend.
+
+## Vorheriger Arbeitslauf
 - HR / SR im Raid Manager. Raidleitung bereitet HR vor, öffnet, sperrt und entsperrt Reservierungen. Teilnehmer mit Zusage wählen unterschiedliche Items bis zum SR-Limit. Konkurrenzzahlen für Teilnehmer, Namen nur für Raidleitung. Discord unverändert.
 - Katalog auf 600 IDs aus Pages 53017823881 begrenzt. Suche über Name, ID, Boss und Quelle. Noch keine verbindliche Instanzgrenze. HR gilt für das Item ohne Empfänger. Eine SR pro Anmeldung und Item, auch auf der Ersatzbank. Abmeldung, Unsicherheit, Namens- und Specwechsel beenden SR auch bei Sperre. Keine automatische Wiederherstellung.
 - Supabase 20261231231459 angewendet. Gemeinsame Raid-Sperre und Versionsprüfung gegen veraltete Änderungen. Zeitraum beendeter Reservierungen bleibt erhalten. Rollback vor und nach Migration, 64 Python- und 71 Node-Tests bestanden. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Reservieren und Zurückziehen geprüft. Pages-Paket bytegleich zum getesteten HTML, 600 IDs im ausgelieferten Katalog, 590/590 Icons und Statusseite bestätigt.

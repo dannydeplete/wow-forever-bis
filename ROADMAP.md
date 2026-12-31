@@ -52,8 +52,10 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
 - [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff
-- [ ] Instanzbezogene Lootauswahl, Aktualisierung des Reservierungskatalogs, optionale Mehrfach-SR und verdeckte Konkurrenz
-- [ ] Anbindung persönlicher BiS-Listen und Erkennung relevanter Wunschitems
+- [x] Instanzbezogene HR/SR für drei Raids, freie Auswahl für gemischte Raids
+- [x] Standard-BiS nach angemeldeter Spec und private Wunschmarkierungen nach gewählter BiS-Liste
+- [ ] Katalogaktualisierung mit Versionsschutz, optionale Mehrfach-SR und verdeckte Konkurrenz
+- [ ] Fraktion und Gear-Track für Standard-BiS wählen, vorhandene Ausrüstung berücksichtigen
 - [ ] Exporte für Raidleitung und Teilnehmer, sichere Berechtigungen
 
 ## Phase 4 – Charakter- und Gear-Management

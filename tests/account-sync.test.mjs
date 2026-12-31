@@ -715,3 +715,25 @@ test("reservation controls enforce quota, attendance and lock",()=>{
  assert.equal(loot.rmReserveAction(false,{...d,eligible:false},g),"");
  for(const lead of [false,true])assert.equal(loot.rmReserveAction(lead,{...d,phase:"locked"},g),"");
 });
+
+const rec=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmScopeLoot,rmWishMap})");
+test("raid zone selection keeps legacy events unrestricted and fails closed on missing drop IDs",()=>{
+ const items=[647,812].map(itemId=>({itemId,tooltip:{itemId},name:"Same"}));
+ assert.equal(rec.rmScopeLoot(items,{}).size,2);
+ assert.equal(rec.rmScopeLoot(items,{zone:"all",allowed:null}).size,2);
+ const scoped=rec.rmScopeLoot(items,{zone:"hyjal-summit",allowed:[812]});
+ assert.equal(scoped.size,1);assert(scoped.has(812));
+ assert.throws(()=>rec.rmScopeLoot(items,{zone:"hyjal-summit"}));
+});
+test("standard BiS uses best rank for this spec only, matching numeric IDs",()=>{
+ const entries=[{specId:"a",rank:3,itemId:"item:647"},{specId:"a",rank:2,itemId:"647"},{specId:"b",rank:1,itemId:"item:647"},{specId:"a",rank:1,itemId:"name:Same"}];
+ const map=rec.rmWishMap(entries,"a");
+ assert.equal(map.size,1);assert.equal(map.get(647).label,"BiS #2");
+ assert.equal(rec.rmWishMap(entries,"").size,0);
+});
+test("personal selection replaces standard recommendations and merges duplicate wishes by priority",()=>{
+ const list={specId:"a",slots:{one:{id:"item:812",priority:"low"},two:{id:"812",priority:"high"},three:{id:"name:Same"}}};
+ const map=rec.rmWishMap([{specId:"a",rank:1,itemId:"item:647"}],"a",list);
+ assert.equal(map.size,1);assert.equal(map.get(812).label,"Prio hoch");
+ assert.equal(rec.rmWishMap([],"b",list).size,0);
+});

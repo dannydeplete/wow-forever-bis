@@ -12,7 +12,8 @@ esc = next(line for line in html.splitlines() if line.startswith("const esc = ")
 fixture = """
 const $=id=>document.getElementById(id);
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
-const loadNormalizedModel=async()=>({items:[{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
+const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
+const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let resItems=[];
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
@@ -20,7 +21,7 @@ const accountClient={rpc:async(name,args)=>{
  if(name==='raid_reservations'){
   if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
   if(args.p_action==='remove')resItems=[];
-  return {data:{version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
+  return {data:{zone:'hyjal-summit',allowed:[647],signupSpec:'frost-mage',version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
  }
  if(name==='raid_by_code')return {data:saved};
  if(name==='raid_roster')return {data:[{id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'}]};
@@ -42,6 +43,7 @@ checks = """
   check($('rmPreview').textContent.includes('<Danny>'),'preview');
   $('rmApply').click();
   check($('rmTitle').value==='Hyjal','apply');
+  $('rmZone').value='hyjal-summit';
   await $('rmForm').onsubmit({preventDefault(){}});
   check($('rmList').textContent.includes('Privater Entwurf'),'save');
   check(!$('rmList').querySelector('[data-rm=link]'),'draft sharing');
@@ -61,11 +63,19 @@ checks = """
   check(!$('rmJoin').innerHTML.includes(rmKeys.get(saved.code)),'guest key');
   const box=$('rmPublicRes');
   await rmReservePanel(box,saved.code,false);
+  check(saved.loot_zone==='hyjal-summit'&&box.textContent.includes('BiS #1')&&!box.textContent.includes('Excluded gear'),'loot scope and rank');
+  box.querySelector('.rm-display').value='wish';box.querySelector('.rm-display').onchange();
+  check(box.querySelector('.rm-loot').textContent.includes('Test Gear'),'guest recommendations');
   const tick=()=>new Promise(ok=>setTimeout(ok,10));
   box.querySelector('[data-reserve=add]').click();await tick();
   check(box.textContent.includes('Meine SR · 1 / 1'),'reserve');
   box.querySelector('[data-reserve=remove]').click();await tick();
   check(box.textContent.includes('Meine SR · 0 / 1'),'withdraw');
+  accountUser={id:'fixture'};
+  const extra=document.createElement('article');$('rmPublicRes').append(extra);
+  await rmReservePanel(extra,'AAAA11112222',false);
+  const picks=extra.querySelector('.rm-wishes');picks.value='my-list';picks.onchange();
+  check(extra.textContent.includes('Prio hoch')&&!extra.textContent.includes('BiS #1'),'private preferences');
   check($('raidView').clientWidth>0&&$('raidView').scrollWidth<=$('raidView').clientWidth+1,'layout');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';

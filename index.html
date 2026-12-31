@@ -1426,7 +1426,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .account-message[data-tone="success"]{border-color:#28644a;color:var(--green)}
 .account-email{overflow-wrap:anywhere;color:var(--text);font-weight:700}
 @media(max-width:600px){.account-tools .account-state{display:none}.account-dialog-body{padding:16px}}
-.rm-enable{display:flex;align-items:center;gap:8px}#raidView .rm-enable input{width:18px;height:18px}#rmJoin:empty{display:none}.rm-roster .rm-row{align-items:center;border-top:1px solid var(--line);padding-top:8px}#raidView select{max-width:100%}.rm-reserve{padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.rm-enable{display:flex;align-items:center;gap:8px}#raidView .rm-enable input{width:18px;height:18px}#rmJoin:empty{display:none}.rm-roster .rm-row{align-items:center;border-top:1px solid var(--line);padding-top:8px}#raidView select{max-width:100%}.rm-card .rm-bis{color:var(--green);font-size:12px}.rm-reserve .field select{width:100%;min-width:0}.rm-reserve{padding-top:10px;border-top:1px solid var(--line);min-width:0}
 .rm-loot{max-height:min(55vh,510px);overflow:auto;overscroll-behavior:contain}
 .rm-loot-row{display:flex;align-items:center;gap:8px;padding:8px 3px;border-top:1px solid var(--line);font-size:13px}
 .rm-loot-row>span:first-child{flex:1;min-width:0;font-weight:650}
@@ -1498,7 +1498,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
     </details>
     <div id="rmPreview"></div>
     <form id="rmForm" class="rm-stack">
-     <div class="field"><label for="rmTitle">Raidname / Instanz</label><input id="rmTitle" required maxlength="80" placeholder="Hyjal Summit"></div>
+     <div class="field"><label for="rmTitle">Raidname</label><input id="rmTitle" required maxlength="80" placeholder="Hyjal Summit"></div>
+     <div class="field"><label for="rmZone">Lootauswahl · nach dem Speichern fest</label><select id="rmZone"><option value="all">Alle Items</option><option value="barrow-deeps">Barrow Deeps</option><option value="hyjal-summit">Hyjal Summit</option><option value="onyxias-lair">Onyxia’s Lair</option></select><small>Pro Instanz nur belegte direkte Drops aus dem BiS-Katalog. Für gemischte Raids „Alle Items“ wählen.</small></div>
      <div class="rm-row"><div class="field"><label for="rmTime">Start · Ortszeit</label><input id="rmTime" required type="datetime-local"></div>
      <div class="field"><label for="rmSize">Plätze</label><input id="rmSize" type="number" min="1" max="40" required value="20"></div>
      <div class="field"><label for="rmSR">SR pro Person</label><input id="rmSR" type="number" min="0" max="10" required value="0"></div></div>
@@ -7584,15 +7585,18 @@ function rmReadEvent(data,link){
 function rmLocal(date){
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 }
+function rmZoneName(key){
+ return ({'barrow-deeps':'Barrow Deeps','hyjal-summit':'Hyjal Summit','onyxias-lair':'Onyxia’s Lair'})[key]||'Alle Items';
+}
 function rmInvite(r,url){
  const safe=s=>s.replace(/@/g,'＠').replace(/[<>\x60*_~|\\]/g,'');
- return ['**'+safe(r.title)+'** · <t:'+Math.floor(Date.parse(r.starts_at)/1000)+':F>',r.capacity+' Plätze · '+r.sr_limit+' SR',safe(r.rules),r.discord_message,url].filter(Boolean).join('\n');
+ return ['**'+safe(r.title)+'** · <t:'+Math.floor(Date.parse(r.starts_at)/1000)+':F>',r.capacity+' Plätze · '+r.sr_limit+' SR','Loot · '+rmZoneName(r.loot_zone),safe(r.rules),r.discord_message,url].filter(Boolean).join('\n');
 }
 function rmCard(r,owner){
  const link=rmEventId(r.discord_message)?'<a href="'+esc(r.discord_message)+'" target="_blank" rel="noopener noreferrer">In Discord an- oder abmelden ↗</a>':'';
  const published=!owner||r.published;
  const btn=(k,label)=>'<button class="btn" data-rm="'+k+'">'+label+'</button>';
- return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+ return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR · '+esc(rmZoneName(r.loot_zone))+'</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
 }
 const rmSpecs={"balance-druid":"Balance Druid","feral-bear-druid":"Feral Druid (Bear)","feral-cat-druid":"Feral Druid (Cat)","restoration-druid":"Restoration Druid","beast-mastery-hunter":"Beast Mastery Hunter","marksmanship-hunter":"Marksmanship Hunter","melee-hunter":"Melee Hunter","survival-melee-weave-hunter":"Survival (Melee Weave) Hunter","survival-hunter":"Survival Hunter","arcane-fire-mage":"Arcane Fire Mage","arcane-mage":"Arcane Mage","fire-mage":"Fire Mage","frost-mage":"Frost Mage","frostfire-mage":"Frostfire Mage","holy-paladin":"Holy Paladin","protection-paladin":"Protection Paladin","retribution-paladin":"Retribution Paladin","shockadin-paladin":"Shockadin Paladin","discipline-priest":"Discipline Priest","holy-priest":"Holy Priest","shadow-priest":"Shadow Priest","assassination-rogue":"Assassination Rogue","combat-daggers-rogue":"Combat (Daggers) Rogue","combat-rogue":"Combat Rogue","subtlety-rogue":"Subtlety Rogue","elemental-shaman":"Elemental Shaman","enhancement-shaman":"Enhancement Shaman","restoration-shaman":"Restoration Shaman","affliction-warlock":"Affliction Warlock","demonology-fire-warlock":"Demonology (Fire Brand) Warlock","demonology-shadow-warlock":"Demonology (Shadow Brand) Warlock","demonology-warlock":"Demonology Warlock","destruction-warlock":"Destruction Warlock","arms-warrior":"Arms Warrior","fury-warrior":"Fury Warrior","protection-warrior":"Protection Warrior"};
 const rmPlaces={open:'Offen',confirmed:'Eingeplant',bench:'Ersatzbank'};
@@ -7776,7 +7780,7 @@ $('rmForm').onsubmit=async e=>{
  if(+$('rmSR').value&&!$('rmWeb').checked){msg.textContent='Für SR bitte die Website-Anmeldung aktivieren oder SR auf 0 setzen.';return;}
  $('rmSave').disabled=true;
  try{
-  const payload={title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link,web_signup:$('rmWeb').checked};
+  const payload={loot_zone:$('rmZone').value,title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link,web_signup:$('rmWeb').checked};
   const {error}=await accountDeadline(accountClient.from('raid_events').insert(payload));
   if(error)throw error;
   msg.textContent='Privater Entwurf gespeichert.';await rmList();
@@ -7792,7 +7796,7 @@ $('rmList').onclick=async e=>{
  if(action==='use'||action==='read'){
   if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
   rmResetImport();$('rmTitle').value=r.title;$('rmTime').value=rmLocal(new Date(r.starts_at));$('rmSize').value=r.capacity;$('rmSR').value=r.sr_limit;
-  $('rmWeb').checked=!!r.web_signup;$('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
+  $('rmZone').value=r.loot_zone||'all';$('rmWeb').checked=!!r.web_signup;$('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
   $('rmDiscord').focus();if(action==='read')rmImport(false);return;
  }
  $('rmCopy').hidden=true;$('rmCopy').value='';
@@ -7830,25 +7834,65 @@ function rmReserveAction(lead,d,g){
  if(g?.mine)return '− SR';
  return d.items.filter(i=>i.mine).length<d.limit?'+ SR':'';
 }
+function rmScopeLoot(items,data){
+ const full=rmLootIndex(items);
+ if(!data.zone||data.zone==='all')return full;
+ if(!Array.isArray(data.allowed))throw Error('catalog');
+ const allowed=new Set(data.allowed);
+ return new Map([...full].filter(([id])=>allowed.has(id)));
+}
+function rmWishMap(entries,spec,personal){
+ const result=new Map();
+ function add(raw,rank,label){
+  const match=/^(?:item:)?([1-9]\d*)$/.exec(String(raw||''));
+  if(!match)return;
+  const id=Number(match[1]);
+  if(!result.has(id)||result.get(id).rank>rank)result.set(id,{rank,label});
+ }
+ if(personal){
+  if(personal.specId!==spec)return result;
+  for(const ref of Object.values(personal.slots||{})){
+   if(!ref||!ref.id)continue;
+   const rank=ref.priority==='high'?1:ref.priority==='low'?3:2;
+   add(ref.id,rank,['','Prio hoch','Wunsch','Prio niedrig'][rank]);
+  }
+ }else if(spec){
+  for(const row of entries||[])if(row.specId===spec&&[1,2,3].includes(row.rank))add(row.itemId,row.rank,'BiS #'+row.rank);
+ }
+ return result;
+}
 function rmReservePanel(article,code,lead){
  let host=article.querySelector('.rm-reserve');
  if(host){host.remove();return;}
  host=document.createElement('section');host.className='rm-reserve rm-stack';article.append(host);
- let state,index,query='',mode='all',busy=false;
+ let state,index,model,query='',mode='all',busy=false,choice='',lists=[],wishes=new Map();
  const args={p_code:code,p_lead:lead,p_secret:lead?null:rmSecret(code)};
  function render(){
   const locked=state.phase==='locked',draft=state.phase==='draft';
   const btn=(act,label)=>'<button type="button" class="btn" data-reserve="'+act+'">'+label+'</button>';
   const used=state.items.filter(g=>g.mine).length;
+  const spec=lead?'':state.signupSpec;
+  lists=spec&&accountUser&&!args.p_secret?myBisRead().filter(l=>l.specId===spec).sort((a,b)=>a.name.localeCompare(b.name)):[];
+  if(!lists.some(l=>l.id===choice))choice='';
+  if(!spec&&mode==='wish')mode='all';
+  const options=lists.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name+' · '+l.faction+' · '+l.trackId)+'</option>').join('');
+  const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang über alle Fraktionen und Gear-Tracks</option>'+options+'</select></label></div>':'';
+  wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
     btn('read','Aktualisieren')+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
       (state.eligible?'Meine SR · '+used+' / '+state.limit:state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+' Konkurrenz wird ohne Namen angezeigt.')+'</small>'+
+    '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
     '<div class="rm-row"><div class="field"><label>Item, ID, Boss oder Instanz<input type="search" placeholder="z. B. Hyjal Summit" maxlength="100"></label></div>'+
-    '<div class="field"><label>Anzeige<select><option value="all">Alle Items</option><option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
+    '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(spec?'<option value="wish">BiS & Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
     (lead?'':'<option value="mine">Meine SR</option>')+'<option value="conflict">Mehrere SR</option></select></label></div></div>'+
     '<div role="status"></div><div class="rm-loot"></div>';
-  const search=host.querySelector('input'),filter=host.querySelector('select');
+  const search=host.querySelector('input'),filter=host.querySelector('.rm-display');
+  const picker=host.querySelector('.rm-wishes');
+  if(picker){
+   picker.value=choice;
+   picker.onchange=()=>{choice=picker.value;wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));list();};
+  }
   search.value=query;filter.value=mode;
   search.oninput=()=>{query=search.value;list();};
   filter.onchange=()=>{mode=filter.value;list();};
@@ -7859,15 +7903,15 @@ function rmReservePanel(article,code,lead){
   const results=[...index.values()].filter(x=>{
    const g=groups.get(x.n);
    return x.search.includes(query.trim().toLowerCase())&&
-    (mode==='all'||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&g?.count>1);
-  }).sort((a,b)=>Number(groups.has(b.n))-Number(groups.has(a.n))||a.name.localeCompare(b.name));
+    (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&g?.count>1);
+  }).sort((a,b)=>Number(groups.has(b.n))-Number(groups.has(a.n))||(wishes.get(a.n)?.rank||9)-(wishes.get(b.n)?.rank||9)||a.name.localeCompare(b.name));
   const box=host.querySelector('.rm-loot');
   box.innerHTML=results.map(x=>{
    const g=groups.get(x.n),action=rmReserveAction(lead,state,g);
    const badge=g?.hr?'HR':g?(g.mine?'Meine SR · ':'')+g.count+' SR':'';
    const image=/^https:\/\/wow\.zamimg\.com\//.test(x.icon)?'<img loading="lazy" src="'+esc(x.icon)+'" alt="">':'';
    const tag=g?.names?.length?' · '+esc(g.names.join(', ')):'';
-   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
+   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
     '<span><b>'+badge+'</b>'+tag+'</span>'+(action?'<button type="button" class="btn" data-item="'+x.n+'" data-reserve="'+(action.startsWith('+')?'add':'remove')+'" aria-label="'+action+' '+esc(x.name)+'">'+action+'</button>':'')+'</div>';
   }).join('')||'<small>Keine passenden Items.</small>';
  }
@@ -7880,16 +7924,16 @@ function rmReservePanel(article,code,lead){
    const {data,error}=await accountDeadline(accountClient.rpc('raid_reservations',{...args,p_action:action,p_item:item||null,p_version:state?.version??null,p_signup_revision:state?.signupRevision??null}));
    if(error||!data)throw error;
    if(!lead&&data.phase==='draft'){host.innerHTML='<small>Noch keine Reservierungen freigegeben.</small>';return;}
-   if(!index){
-    const model=await loadNormalizedModel();
+   if(!model){
+    model=await loadNormalizedModel();
     if(!model?.items?.length)throw Error('catalog');
-    index=rmLootIndex(model.items);
    }
+   index=rmScopeLoot(model.items,data);
    for(const g of data.items)if(!index.has(g.item))index.set(g.item,{n:g.item,name:'Item #'+g.item,source:'Keine aktuellen Daten',search:String(g.item)});
    state=data;render();host.querySelector('.rm-loot').scrollTop=offset;
    if(action!=='read')host.querySelector('[role=status]').textContent='Gespeichert.';
   }catch(err){
-   const msg=({stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
+   const msg=({'wrong zone':'Dieses Item gehört nicht zur ausgewählten Instanz.',stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
    if(state)host.querySelector('[role=status]').textContent=msg;
    else{host.textContent=msg+' ';const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.dataset.reserve='read';retry.textContent='Erneut versuchen';host.append(retry);}
   }finally{host.inert=false;busy=false;}
