@@ -16,6 +16,11 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Die 55 offenen Fälle wurden aus dem ausgelieferten Pages-Artefakt untersucht. Bei 28 der 33 ID-Konflikte gab es bereits eine Registry-Zuordnung. Gleiche Namen können unterschiedliche Gegenstände betreffen.
+- Für mehrdeutige Items prüft der Build alle gleichnamigen KB- und WoWSims-Varianten sowie beobachtete BiS- und Preset-IDs. Ein gemeinsames Icon erfordert durchgängige Übereinstimmung und einen erfolgreichen CDN-Test. Die ursprünglichen Identitätswarnungen und die gesperrte Bearbeitung bleiben erhalten. Keine neue ID oder Registry-Zuordnung aus dieser Prüfung. Sichere Bindestriche in Icon-Dateinamen werden unterstützt.
+- 54 Python- und 59 Node-Tests lokal bestanden. Visuelle Einzelprüfung offen. Deployment-Prüfung läuft.
+
+## Vorheriger Arbeitslauf
 - Numerische Icon-Antworten werden anhand der geprüften wowdev-Dateiliste 202612291935 aufgelöst. Die Zuordnung setzt drei verschiedene Treffer bei bekannten WoWSims-Icons, eine eindeutige Icon-Datei und einen erfolgreichen CDN-Test voraus. Der Import bewahrt vorhandene Registry-Einträge. Bei fehlender Bestätigung bleiben Fälle offen.
 - Lokale Tests bestanden (50 Python, 59 Node). Die Bildinhalte wurden nicht einzeln visuell geprüft. Pages 53007133100 und Armory 53007133125 erfolgreich, Archivbeleg bestätigt. CI hat 50 Python- und 59 Node-Tests bestanden. Alle drei Kontrollen erfolgreich. 114 von 116 numerischen Kandidaten neu aufgelöst, 460 bestehende Registry-Einträge unverändert. Abdeckung 536/591 (90,7 %). Zwei Datei-IDs fehlen in der geprüften Zuordnung, 33 Identitätskonflikte und 20 fehlende Item-IDs bleiben offen. Als Nächstes diese zwei IDs und die 33 Konflikte anhand der Quelldaten prüfen.
 

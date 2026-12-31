@@ -16,7 +16,7 @@ ROOT = Path("data")
 
 
 def icon_name(value):
-    match = re.fullmatch(r"(?:https://wow\.zamimg\.com/images/wow/icons/(?:large|medium|small)/)?([a-zA-Z0-9_]{1,128})(?:\.jpg)?", str(value or ""))
+    match = re.fullmatch(r"(?:https://wow\.zamimg\.com/images/wow/icons/(?:large|medium|small)/)?([a-zA-Z0-9_][a-zA-Z0-9_-]{0,127})(?:\.jpg)?", str(value or ""))
     return match.group(1).lower() if match else ""
 
 
@@ -89,6 +89,50 @@ def lookup(key, name):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def shared_artwork(row, registry, fetch, file_ids, limited):
+    """Prove only the image across variants. Never infer a canonical ID."""
+    evidence = row["evidence"]
+    variants = evidence.get("variants", [])
+    if not variants or (row["topId"] and row["tooltipId"] and row["topId"] != row["tooltipId"]):
+        return "", limited, "insufficient"
+    ids = {v["id"] for v in variants}
+    ids.update(value for field in ("knowledgeBase", "wowSims", "biS", "presets")
+               for value in evidence.get(field, []))
+    if row["id"]:
+        ids.add(row["id"])
+    if not 2 <= len(ids) <= 12 or not all(item_id(value) for value in ids):
+        return "", limited, "insufficient"
+    icons = set()
+    for key in sorted(ids):
+        entry = registry.get(key)
+        if entry and model_name_key(entry.get("name")) != model_name_key(row["name"]):
+            return "", limited, "name-conflict"
+        values = {icon_name(v["icon"]) for v in variants if v["id"] == key and v["icon"]}
+        if "" in values:
+            return "", limited, "unsupported"
+        if not values:
+            if limited:
+                return "", limited, "rate-limited"
+            candidate, limited, result = fetch(key, row["name"])
+            if not candidate:
+                return "", limited, result
+            values.add(candidate)
+        for value in values:
+            if value.isdigit():
+                value, result = file_ids.resolve(value)
+                limited = limited or file_ids.limited
+                if not value:
+                    return "", limited, result
+            if not icon_name(value) or value in ("temp", "inv_misc_questionmark"):
+                return "", limited, "unsupported"
+            icons.add(value)
+        if entry:
+            icons.add(icon_name(entry.get("icon")))
+        if len(icons) != 1:
+            return "", limited, "different-icons"
+    return icons.pop(), limited, "agreed"
 
 
 def resolve(payload, registry, overrides, check=verify, fetch=lookup, file_ids=None):
@@ -231,10 +275,29 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup, file_ids=N
                 # Preserve known artwork; do not mark it newly verified or change the registry.
                 item["icon"] = url(icon_name(entry["icon"]))
                 item.setdefault("fieldSources", {})["icon"] = str(entry.get("source") or "registry")
+    for item, row in zip(payload["items"], rows):
+        if row["status"] not in ("missing-id", "identity-conflict"):
+            continue
+        if row["id"] and (len(groups.get(row["id"], [])) != 1 or not row["evidence"].get("conflict")):
+            continue
+        if name_counts[model_name_key(row["name"])] != 1:
+            continue
+        shared, limited, outcome = shared_artwork(row, registry, fetch, file_ids, limited)
+        row["variantCheck"] = outcome
+        if shared:
+            if shared not in checks:
+                checks[shared] = check(shared)
+            if checks[shared] is True:
+                row.update(sharedIcon=shared, source="variant-consensus", icon=shared)
+                item["icon"] = url(shared)
+                item.setdefault("fieldSources", {})["icon"] = "variant-consensus"
+            else:
+                row["variantCheck"] = "cdn-failed"
     counts = {}
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
     return payload, registry, {"version": 2, "total": len(rows), "verified": counts.get("verified", 0),
+                               "shared": sum(bool(row.get("sharedIcon")) for row in rows),
                                "counts": counts, "items": rows, "fileIds": {"version": VERSION, "status": file_ids.status, "matches": file_ids.matches}}
 
 
@@ -252,6 +315,7 @@ def main():
         metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (ROOT / "icon-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(f"Verified icon coverage: {report['verified']}/{report['total']}; {report['counts']}")
+    print("Variant artwork:", report["shared"], dict(Counter(r["variantCheck"] for r in report["items"] if "variantCheck" in r)))
     print("FileDataID controls:", report["fileIds"])
     failed = [row["apiCandidate"] for row in report["items"] if row["lookup"] == "candidate-broken" and row["apiCandidate"]]
     print("Broken API candidate formats:", dict(Counter("numeric" if icon.isdigit() else "basename" for icon in failed)))

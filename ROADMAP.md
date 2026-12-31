@@ -35,6 +35,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Datenquellen-Diagnose pro Build mit tatsächlichem Fallback-Endpunkt, Snapshot-Status, Quellenabdeckung, Icon-API-Ergebnis und Identitätskonflikten; Admin-Ansicht
 - [x] Owner-Icon-Entwurf mit Bildvorschau, expliziter Inhaltsprüfung, erneutem Registry-Basisabgleich, JSON-Export und konfliktfreiem Git-Kandidaten-Merge
 - [x] Numerische API-Kandidaten über versionierte Dateiliste mit Kontrollabgleich und CDN-Prüfung auflösen
+- [x] Varianten-Icons separat von der Item-Identität prüfen und die verbleibenden Warnungen beibehalten
 - [ ] Quellen-Konfiguration, verbleibende ID-Konflikte, echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management

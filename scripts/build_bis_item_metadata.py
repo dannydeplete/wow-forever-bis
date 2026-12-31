@@ -611,6 +611,14 @@ def main() -> int:
         item_id = kb_item_id or as_int(fallback.get("itemId")) or sims_item_id
         raw_icon, evidence = icon_evidence(item_id, kb or {}, sim or {}, fallback,
             wanted_record.get("bisIds", set()), wanted_record.get("presetIds", set()), bis_source)
+        if not item_id or evidence["conflict"]:
+            # Preserve every same-name variant, including records omitted by name matching.
+            evidence["variants"] = [
+                {"id": str(record.get("id") or ""), "icon": str(record.get("icon") or ""),
+                 "source": source}
+                for source, records in (("kb", candidates), ("wowsims", sim_candidates))
+                for record in records if normalize(record.get("name")) == key
+            ]
         if tooltip:
             if kb_tooltip:
                 kb_tooltip_count += 1

@@ -7,13 +7,15 @@ VERSION = "202612291935"
 URL = f"https://github.com/wowdev/wow-listfile/releases/download/{VERSION}/verified-listfile.csv"
 DIGEST = "d3957a2081fc1096693fe653d4f118e1bc639b71dd2bc85433ebe89b16648c73"
 SIZE = 73813399
-ICON = re.compile(rb"([1-9][0-9]{0,9});interface/icons/([a-z0-9_]{1,128})\.blp", re.I)
+ICON = re.compile(rb"([1-9][0-9]{0,9});interface/icons/([a-z0-9_][a-z0-9_-]{0,127})\.blp", re.I)
 
 
 def parse(lines):
     mapping = {}
     for line in lines:
         match = ICON.fullmatch(line.strip().replace(b"\\", b"/"))
+        if not match and line.startswith((b"458247;", b"463485;")):
+            print("Unresolved path:", repr(line[:160]))
         if match:
             key, name = (part.decode("ascii").lower() for part in match.groups())
             if not name.isdigit() and name not in ("temp", "inv_misc_questionmark"):
