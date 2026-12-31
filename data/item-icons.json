@@ -840,14 +840,29 @@
     "name": "Feralheart Sash",
     "source": "wowsims"
   },
+  "226773": {
+    "icon": "inv_helmet_27",
+    "name": "Feralheart Cowl",
+    "source": "wowsims"
+  },
   "226774": {
     "icon": "inv_boots_08",
     "name": "Feralheart Galoshes",
     "source": "wowsims"
   },
+  "226776": {
+    "icon": "inv_chest_plate06",
+    "name": "Feralheart Vest",
+    "source": "wowsims"
+  },
   "226777": {
     "icon": "inv_gauntlets_17",
     "name": "Feralheart Hands",
+    "source": "wowsims"
+  },
+  "226778": {
+    "icon": "inv_shoulder_01",
+    "name": "Feralheart Spaulders",
     "source": "wowsims"
   },
   "226792": {
@@ -880,6 +895,21 @@
     "name": "Feralheart Armor",
     "source": "wowsims"
   },
+  "226827": {
+    "icon": "inv_pants_02",
+    "name": "Darkmantle Pants",
+    "source": "wowsims"
+  },
+  "226829": {
+    "icon": "inv_helmet_41",
+    "name": "Darkmantle Cap",
+    "source": "wowsims"
+  },
+  "226830": {
+    "icon": "inv_bracer_07",
+    "name": "Darkmantle Bracers",
+    "source": "wowsims"
+  },
   "226831": {
     "icon": "inv_boots_08",
     "name": "Darkmantle Footpads",
@@ -895,6 +925,21 @@
     "name": "Beastmaster's Treads",
     "source": "wowsims"
   },
+  "226885": {
+    "icon": "inv_bracer_17",
+    "name": "Beastmaster's Bindings",
+    "source": "wowsims"
+  },
+  "226910": {
+    "icon": "inv_pants_08",
+    "name": "Deathmist Leggings",
+    "source": "wowsims"
+  },
+  "226929": {
+    "icon": "inv_jewelry_ring_23",
+    "name": "Sorcerer's Bindings",
+    "source": "wowsims"
+  },
   "226930": {
     "icon": "inv_gauntlets_17",
     "name": "Sorcerer's Gauntlets",
@@ -905,9 +950,39 @@
     "name": "Sorcerer's Sandals",
     "source": "wowsims"
   },
+  "226933": {
+    "icon": "inv_pants_06",
+    "name": "Sorcerer's Leggings",
+    "source": "wowsims"
+  },
+  "226935": {
+    "icon": "inv_crown_02",
+    "name": "Sorcerer's Crown",
+    "source": "wowsims"
+  },
+  "226936": {
+    "icon": "inv_shoulder_23",
+    "name": "Sorcerer's Mantle",
+    "source": "wowsims"
+  },
+  "226947": {
+    "icon": "inv_crown_01",
+    "name": "Virtuous Crown",
+    "source": "wowsims"
+  },
+  "226949": {
+    "icon": "inv_belt_31",
+    "name": "Virtuous Bracers",
+    "source": "wowsims"
+  },
   "226950": {
     "icon": "inv_gauntlets_14",
     "name": "Virtuous Mitts",
+    "source": "wowsims"
+  },
+  "226952": {
+    "icon": "inv_boots_05",
+    "name": "Virtuous Sandals",
     "source": "wowsims"
   },
   "226953": {
@@ -935,9 +1010,34 @@
     "name": "Virtuous Slippers",
     "source": "wowsims"
   },
+  "226969": {
+    "icon": "inv_shoulder_10",
+    "name": "Soulforge Spaulders",
+    "source": "wowsims"
+  },
+  "226970": {
+    "icon": "inv_bracer_14",
+    "name": "Soulforge Bracers",
+    "source": "wowsims"
+  },
+  "226971": {
+    "icon": "inv_belt_11",
+    "name": "Soulforge Belt",
+    "source": "wowsims"
+  },
+  "226973": {
+    "icon": "inv_chest_plate03",
+    "name": "Soulforge Breastplate",
+    "source": "wowsims"
+  },
   "226974": {
     "icon": "inv_boots_plate_03",
     "name": "Soulforge Warboots",
+    "source": "wowsims"
+  },
+  "226975": {
+    "icon": "inv_gauntlets_19",
+    "name": "Soulforge Gauntlets",
     "source": "wowsims"
   },
   "226976": {
@@ -955,9 +1055,34 @@
     "name": "Soulforge Sabatons",
     "source": "wowsims"
   },
+  "227001": {
+    "icon": "inv_bracer_02",
+    "name": "Bindings of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227002": {
+    "icon": "inv_helmet_04",
+    "name": "Coif of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227003": {
+    "icon": "inv_shoulder_29",
+    "name": "Pauldrons of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227006": {
+    "icon": "inv_gauntlets_11",
+    "name": "Gauntlets of The Five Thunders",
+    "source": "wowsims"
+  },
   "227007": {
     "icon": "inv_boots_wolf",
     "name": "Slippers of The Five Thunders",
+    "source": "wowsims"
+  },
+  "227008": {
+    "icon": "inv_belt_16",
+    "name": "Cord of The Five Thunders",
     "source": "wowsims"
   },
   "227017": {
