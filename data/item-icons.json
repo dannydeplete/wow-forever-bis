@@ -2846,6 +2846,13 @@
     "name": "Grimstitch Chestpiece",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280882": {
+    "fileDataId": "7583603",
+    "icon": "inv_shoulder_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Spaulders",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280883": {
     "fileDataId": "7583599",
     "icon": "inv_chest_cloth_raidwarlockhyjalc60_d_01",
