@@ -99,6 +99,13 @@
     "name": "Riphook",
     "source": "wowsims"
   },
+  "12654": {
+    "fileDataId": "132169",
+    "icon": "ability_hunter_criticalshot",
+    "listfileVersion": "202612291935",
+    "name": "Doomshot",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "12784": {
     "icon": "inv_axe_09",
     "name": "Arcanite Reaper",
@@ -349,6 +356,13 @@
     "name": "Mark of the Chosen",
     "source": "wowsims"
   },
+  "18042": {
+    "fileDataId": "132382",
+    "icon": "inv_ammo_arrow_02",
+    "listfileVersion": "202612291935",
+    "name": "Thorium Headed Arrow",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "18202": {
     "icon": "inv_misc_monsterclaw_04",
     "name": "Eskhandar's Left Claw",
@@ -373,6 +387,13 @@
     "icon": "inv_weapon_bow_03",
     "name": "Satyr's Bow",
     "source": "wowsims"
+  },
+  "18330": {
+    "fileDataId": "134072",
+    "icon": "inv_misc_gem_02",
+    "listfileVersion": "202612291935",
+    "name": "Arcanum of Focus",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "18348": {
     "icon": "inv_sword_01",
@@ -1009,6 +1030,69 @@
     "name": "Dormant Heart of the Mountain",
     "source": "wowsims"
   },
+  "250599": {
+    "fileDataId": "133124",
+    "icon": "inv_helmet_22",
+    "listfileVersion": "202612291935",
+    "name": "Stalwart Helm",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "250619": {
+    "fileDataId": "135128",
+    "icon": "inv_spear_05",
+    "listfileVersion": "202612291935",
+    "name": "Legionite Glaive",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252483": {
+    "fileDataId": "132723",
+    "icon": "inv_chest_leather_08",
+    "listfileVersion": "202612291935",
+    "name": "Dawn Armor",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252484": {
+    "fileDataId": "132715",
+    "icon": "inv_chest_fur",
+    "listfileVersion": "202612291935",
+    "name": "Timbermaw Tunic",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252486": {
+    "fileDataId": "134651",
+    "icon": "inv_pants_leather_26",
+    "listfileVersion": "202612291935",
+    "name": "Ironfeather Leggings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252487": {
+    "fileDataId": "133604",
+    "icon": "inv_misc_armorkit_09",
+    "listfileVersion": "202612291935",
+    "name": "Mystic Rugged Armor Kit",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252561": {
+    "fileDataId": "133134",
+    "icon": "inv_helmet_32",
+    "listfileVersion": "202612291935",
+    "name": "Living Crown",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252605": {
+    "fileDataId": "133077",
+    "icon": "inv_helmet_09",
+    "listfileVersion": "202612291935",
+    "name": "Black Dragonscale Helm",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "252606": {
+    "fileDataId": "367075",
+    "icon": "inv_pants_mail_36",
+    "listfileVersion": "202612291935",
+    "name": "Pristine Scorpid Leggings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "260205": {
     "icon": "inv_misc_stonetablet_10",
     "name": "Highborne Research Tablet",
@@ -1023,6 +1107,13 @@
     "icon": "inv_jewelry_ring_zulgurub_01",
     "name": "Eagle's Head Signet",
     "source": "wowsims"
+  },
+  "2662": {
+    "fileDataId": "134406",
+    "icon": "inv_misc_quiver_06",
+    "listfileVersion": "202612291935",
+    "name": "Ribbly's Quiver",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "270125": {
     "icon": "inv_bracer_18",
@@ -1159,6 +1250,69 @@
     "name": "Premier Chain Shoulders",
     "source": "wowsims"
   },
+  "273560": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant Chest - Major Intellect",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273575": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant Bracer - Healing Power",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273577": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant Weapon - Mighty Intellect",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273598": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant Off-Hand - Superior Intellect",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273622": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant 2H Weapon - Mighty Healing Power",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273632": {
+    "fileDataId": "463531",
+    "icon": "inv_misc_enchantedscroll",
+    "listfileVersion": "202612291935",
+    "name": "Enchant Necklace - Healing Power",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273932": {
+    "fileDataId": "7672673",
+    "icon": "inv_pant_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Leggings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "273933": {
+    "fileDataId": "7672671",
+    "icon": "inv_glove_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Grips",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "274387": {
+    "fileDataId": "249173",
+    "icon": "inv_ammo_arrow_06",
+    "listfileVersion": "202612291935",
+    "name": "Swiftfeather Arrow",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "275977": {
     "icon": "inv_jewelry_ring_09",
     "name": "Watcher's Signet of Brilliance",
@@ -1188,6 +1342,13 @@
     "icon": "inv_jewelry_ring_10",
     "name": "Warden's Signet of Vigilance",
     "source": "wowsims"
+  },
+  "276541": {
+    "fileDataId": "7672667",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Boots",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "276786": {
     "icon": "inv_sword_1h_raidbarrowc60_d_01",
@@ -1259,6 +1420,13 @@
     "name": "Featherstorm Longbow",
     "source": "wowsims"
   },
+  "278220": {
+    "fileDataId": "7816732",
+    "icon": "inv_hand_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Stormwraith's Talon",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278224": {
     "icon": "inv_sword_1h_raidhyjalc60_d_01",
     "name": "Yjn'raathma, Sword of the Still Wind",
@@ -1319,10 +1487,24 @@
     "name": "Echoesworn Brigandine",
     "source": "wowsims"
   },
+  "278256": {
+    "fileDataId": "7699432",
+    "icon": "inv_belt_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Belt of Endless Marches",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278257": {
     "icon": "inv_bracer_06",
     "name": "Spiritbound Wristguards",
     "source": "wowsims"
+  },
+  "278259": {
+    "fileDataId": "7583589",
+    "icon": "inv_cape_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Phantom Commander Cloak",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278260": {
     "icon": "inv_throwingknife_04",
@@ -1344,10 +1526,24 @@
     "name": "Basaltus' Seal",
     "source": "wowsims"
   },
+  "278270": {
+    "fileDataId": "7583598",
+    "icon": "inv_cape_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Decayer's Drape",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278271": {
     "icon": "inv_jewelry_necklace_01",
     "name": "Seed of Unreason",
     "source": "wowsims"
+  },
+  "278272": {
+    "fileDataId": "7699040",
+    "icon": "inv_belt_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Belt of Restorative Gales",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278273": {
     "icon": "inv_helmet_17",
@@ -1444,6 +1640,13 @@
     "name": "Starshaper Vestments",
     "source": "wowsims"
   },
+  "278308": {
+    "fileDataId": "7583586",
+    "icon": "inv_belt_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Moonsplitter Cord",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278311": {
     "icon": "inv_jewelry_ring_34",
     "name": "Ring of Last Light",
@@ -1459,6 +1662,13 @@
     "name": "Helm of the Unbreakable",
     "source": "wowsims"
   },
+  "278317": {
+    "fileDataId": "7699544",
+    "icon": "inv_cape_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Shroud of Vitality",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278318": {
     "icon": "inv_helmet_23",
     "name": "Headdress of Enduring Faith",
@@ -1473,6 +1683,13 @@
     "icon": "inv_bracer_18",
     "name": "Snowdrift Bindings",
     "source": "wowsims"
+  },
+  "278322": {
+    "fileDataId": "7699246",
+    "icon": "inv_bracer_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Bearclaw Bracers",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278323": {
     "icon": "inv_jewelry_necklace_04",
@@ -1519,6 +1736,13 @@
     "name": "Spaulders of the King's Hunt",
     "source": "wowsims"
   },
+  "278412": {
+    "fileDataId": "7699247",
+    "icon": "inv_cape_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Cloak of the Unerring",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278413": {
     "icon": "inv_gauntlets_16",
     "name": "Mirewoven Mitts",
@@ -1528,6 +1752,13 @@
     "icon": "inv_pants_05",
     "name": "Miststalker Leggings",
     "source": "wowsims"
+  },
+  "278416": {
+    "fileDataId": "7672666",
+    "icon": "inv_belt_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Belt of Faded Steps",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278418": {
     "icon": "inv_gauntlets_29",
@@ -1554,6 +1785,20 @@
     "name": "Gloomrunner's Ring",
     "source": "wowsims"
   },
+  "278427": {
+    "fileDataId": "7957559",
+    "icon": "inv_mace_2h_raidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Worldspine Maul",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278428": {
+    "fileDataId": "7672591",
+    "icon": "inv_belt_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Cincture of Possession",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278429": {
     "icon": "inv_chest_leather_06",
     "name": "Dreambound Husk",
@@ -1573,6 +1818,20 @@
     "icon": "inv_jewelry_ring_39",
     "name": "Loop of Lingering Echoes",
     "source": "wowsims"
+  },
+  "278434": {
+    "fileDataId": "7699042",
+    "icon": "inv_bracer_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Specterskin Bracers",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278435": {
+    "fileDataId": "7583588",
+    "icon": "inv_bracer_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Bands of the Abyss",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278436": {
     "icon": "inv_pants_03",
@@ -1679,6 +1938,20 @@
     "name": "Gorget of Remorse",
     "source": "wowsims"
   },
+  "278477": {
+    "fileDataId": "7957678",
+    "icon": "inv_staff_2h_raidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Sorlandris, Branch of a Thousand Shapes",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278478": {
+    "fileDataId": "7957677",
+    "icon": "inv_sword_2h_raidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Temerabor, Greatsword of Reckoning",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278480": {
     "icon": "inv_boots_cloth_02",
     "name": "Foreststalker Treads",
@@ -1694,6 +1967,13 @@
     "name": "Mortal King Legguards",
     "source": "wowsims"
   },
+  "278488": {
+    "fileDataId": "7813852",
+    "icon": "inv_helm_armor_wildkingc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Thaloruun, Crown of the Wild King",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278495": {
     "icon": "inv_jewelry_amulet_02",
     "name": "King's Covenant",
@@ -1704,10 +1984,24 @@
     "name": "Starbreaker Gauntlets",
     "source": "wowsims"
   },
+  "278497": {
+    "fileDataId": "7699527",
+    "icon": "inv_belt_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Cord of Ancient Burden",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278498": {
     "icon": "inv_jewelry_ring_31",
     "name": "Astraea's Promise",
     "source": "wowsims"
+  },
+  "278499": {
+    "fileDataId": "7672668",
+    "icon": "inv_bracer_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Kindred Bands",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278500": {
     "icon": "inv_chest_plate10",
@@ -1814,10 +2108,38 @@
     "name": "Bracers of Royal Authority",
     "source": "wowsims"
   },
+  "278550": {
+    "fileDataId": "7699053",
+    "icon": "inv_cape_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Regent's Veil",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278551": {
+    "fileDataId": "133483",
+    "icon": "inv_mace_08",
+    "listfileVersion": "202612291935",
+    "name": "Matron's Call",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278552": {
+    "fileDataId": "7734215",
+    "icon": "inv_glove_leather_skybornec60_b_02",
+    "listfileVersion": "202612291935",
+    "name": "Grips of Influence",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278556": {
     "icon": "inv_boots_cloth_13",
     "name": "Sayaadstep Sandals",
     "source": "wowsims"
+  },
+  "278607": {
+    "fileDataId": "135036",
+    "icon": "inv_shoulder_05",
+    "listfileVersion": "202612291935",
+    "name": "Auroral Epaulets",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278608": {
     "icon": "inv_chest_leather_05",
@@ -1829,6 +2151,13 @@
     "name": "Pit Lord Pauldrons",
     "source": "wowsims"
   },
+  "278614": {
+    "fileDataId": "7816731",
+    "icon": "inv_polearm_2h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Strataspike",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278615": {
     "icon": "inv_helmet_27",
     "name": "Crown of the Hollow Queen",
@@ -1838,6 +2167,13 @@
     "icon": "inv_belt_03",
     "name": "Winterhide Cinch",
     "source": "wowsims"
+  },
+  "278658": {
+    "fileDataId": "7869438",
+    "icon": "inv_shield_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Crystalline Rampart",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278659": {
     "icon": "inv_belt_07",
@@ -1849,15 +2185,64 @@
     "name": "Twin Fang Mantle",
     "source": "wowsims"
   },
+  "278661": {
+    "fileDataId": "7816780",
+    "icon": "inv_sword_2h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Hexcalibur",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278663": {
     "icon": "inv_pants_leather_21",
     "name": "Cabochon-Stitched Leggings",
     "source": "wowsims"
   },
+  "278664": {
+    "fileDataId": "7816758",
+    "icon": "inv_staff_2h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Gallowsbough",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278666": {
+    "fileDataId": "7816779",
+    "icon": "inv_bow_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Crystalstring Hornbow",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278667": {
+    "fileDataId": "7816757",
+    "icon": "inv_wand_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Sorrow's Reflection",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278669": {
+    "fileDataId": "7816778",
+    "icon": "inv_axe_2h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Blackmaw Chopper",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "278670": {
+    "fileDataId": "7869437",
+    "icon": "inv_knife_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Edge of Obsession",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278671": {
     "icon": "inv_staff_04",
     "name": "Parallax",
     "source": "wowsims"
+  },
+  "278678": {
+    "fileDataId": "135126",
+    "icon": "inv_spear_03",
+    "listfileVersion": "202612291935",
+    "name": "Drazhuul, Harvester of Empires",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278685": {
     "icon": "inv_bracer_17",
@@ -1868,6 +2253,13 @@
     "icon": "inv_misc_organ_01",
     "name": "Umbrinoth's Heart",
     "source": "wowsims"
+  },
+  "278914": {
+    "fileDataId": "133116",
+    "icon": "inv_helmet_14",
+    "listfileVersion": "202612291935",
+    "name": "Crystalheart Skullcap",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278915": {
     "icon": "inv_shoulder_27",
@@ -1949,6 +2341,13 @@
     "name": "Dreadspun Legwraps",
     "source": "wowsims"
   },
+  "278935": {
+    "fileDataId": "132715",
+    "icon": "inv_chest_fur",
+    "listfileVersion": "202612291935",
+    "name": "Scarletfang Vest",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278936": {
     "icon": "inv_misc_bandana_03",
     "name": "Mask of the Dreadmother",
@@ -1999,6 +2398,13 @@
     "name": "Darklash Girdle",
     "source": "wowsims"
   },
+  "278957": {
+    "fileDataId": "7826351",
+    "icon": "inv_bow_2h_skybornec60_b_01",
+    "listfileVersion": "202612291935",
+    "name": "Buriza-Do Kyanon",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278958": {
     "icon": "inv_pants_14",
     "name": "Greatbear Legguards",
@@ -2013,6 +2419,13 @@
     "icon": "inv_boots_plate_04",
     "name": "Earthshaker Sabatons",
     "source": "wowsims"
+  },
+  "278962": {
+    "fileDataId": "7699435",
+    "icon": "inv_cape_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Omenfur Pelt",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "278964": {
     "icon": "inv_chest_cloth_17",
@@ -2064,6 +2477,13 @@
     "name": "Footpads of Final Judgment",
     "source": "wowsims"
   },
+  "278977": {
+    "fileDataId": "7699543",
+    "icon": "inv_bracer_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Nightwarden Bindings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278978": {
     "icon": "inv_bracer_10",
     "name": "Bracers of Unending Watch",
@@ -2079,6 +2499,13 @@
     "name": "Signet of Darkhallow",
     "source": "wowsims"
   },
+  "278985": {
+    "fileDataId": "135341",
+    "icon": "inv_sword_31",
+    "listfileVersion": "202612291935",
+    "name": "Felbrand",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278986": {
     "icon": "inv_belt_29",
     "name": "Defiance Waistcord",
@@ -2089,6 +2516,13 @@
     "name": "Doomwarden Spaulders",
     "source": "wowsims"
   },
+  "278988": {
+    "fileDataId": "7731375",
+    "icon": "inv_glove_leather_skybornec60_b_01",
+    "listfileVersion": "202612291935",
+    "name": "Legionmaster's Handgrips",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "278989": {
     "icon": "inv_belt_39",
     "name": "Worldbreaker Belt",
@@ -2098,6 +2532,20 @@
     "icon": "inv_misc_horn_05",
     "name": "Left Tusk of Umbrinoth",
     "source": "wowsims"
+  },
+  "278992": {
+    "fileDataId": "7869438",
+    "icon": "inv_shield_1h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Barrow Bastion",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "279047": {
+    "fileDataId": "7583597",
+    "icon": "inv_bracer_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Black Court Bindings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "279246": {
     "icon": "inv_torch_lit",
@@ -2234,6 +2682,27 @@
     "name": "Nordrassil's Ward",
     "source": "wowsims"
   },
+  "279910": {
+    "fileDataId": "135127",
+    "icon": "inv_spear_04",
+    "listfileVersion": "202612291935",
+    "name": "Beastslayer's Trident",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280020": {
+    "fileDataId": "135613",
+    "icon": "inv_weapon_rifle_04",
+    "listfileVersion": "202612291935",
+    "name": "Deep Jungle Rifle",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280057": {
+    "fileDataId": "132666",
+    "icon": "inv_chest_cloth_25",
+    "listfileVersion": "202612291935",
+    "name": "Robes of Dark Summons",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280065": {
     "icon": "inv_misc_bone_01",
     "name": "Behemoth Bones",
@@ -2244,10 +2713,24 @@
     "name": "Cloak of Wild Majesty",
     "source": "wowsims"
   },
+  "280206": {
+    "fileDataId": "7816733",
+    "icon": "inv_mace_2h_raidbarrowc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Abysswalker Greathammer",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280207": {
     "icon": "spell_fire_enchantweapon",
     "name": "Amalgamation Splitter",
     "source": "wowsims"
+  },
+  "280208": {
+    "fileDataId": "7672593",
+    "icon": "inv_bracer_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Bracers of the Unmade King",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280209": {
     "icon": "inv_gauntlets_25",
@@ -2269,6 +2752,307 @@
     "name": "Darkened Apotheosis Signet",
     "source": "wowsims"
   },
+  "280450": {
+    "fileDataId": "7672595",
+    "icon": "inv_chest_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Robes",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280451": {
+    "fileDataId": "7672596",
+    "icon": "inv_glove_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Gloves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280452": {
+    "fileDataId": "7672592",
+    "icon": "inv_boot_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Boots",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280453": {
+    "fileDataId": "7672598",
+    "icon": "inv_pant_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Pants",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280454": {
+    "fileDataId": "7672599",
+    "icon": "inv_shoulder_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Mantle",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280455": {
+    "fileDataId": "7672597",
+    "icon": "inv_helm_cloth_raidmagehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Manaflare Crown",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280872": {
+    "fileDataId": "7583592",
+    "icon": "inv_pant_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Pants",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280875": {
+    "fileDataId": "7583590",
+    "icon": "inv_glove_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Gloves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280876": {
+    "fileDataId": "7583594",
+    "icon": "inv_shoulder_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Spaulders",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280877": {
+    "fileDataId": "7583591",
+    "icon": "inv_helm_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Mask",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280878": {
+    "fileDataId": "7583587",
+    "icon": "inv_boot_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Boots",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280879": {
+    "fileDataId": "7583593",
+    "icon": "inv_robe_leather_raidroguehyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grimstitch Chestpiece",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280883": {
+    "fileDataId": "7583599",
+    "icon": "inv_chest_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Robes",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280886": {
+    "fileDataId": "7583602",
+    "icon": "inv_pant_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Leggings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280887": {
+    "fileDataId": "7583601",
+    "icon": "inv_helm_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Skullcap",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280889": {
+    "fileDataId": "7583596",
+    "icon": "inv_boot_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Boots",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280893": {
+    "fileDataId": "7699437",
+    "icon": "inv_glove_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Gauntlets",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280896": {
+    "fileDataId": "7699436",
+    "icon": "inv_chest_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Breastplate",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280898": {
+    "fileDataId": "7699438",
+    "icon": "inv_helm_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Helm",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280902": {
+    "fileDataId": "7699248",
+    "icon": "inv_chest_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Breastplate of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280904": {
+    "fileDataId": "7699250",
+    "icon": "inv_helm_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Helm of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280905": {
+    "fileDataId": "7699249",
+    "icon": "inv_glove_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Handguards of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280906": {
+    "fileDataId": "7699245",
+    "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Sabatons of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280908": {
+    "fileDataId": "7699248",
+    "icon": "inv_chest_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Chestguard of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280909": {
+    "fileDataId": "7699252",
+    "icon": "inv_shoulder_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Pauldrons of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280910": {
+    "fileDataId": "7699250",
+    "icon": "inv_helm_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Greathelm of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280912": {
+    "fileDataId": "7699047",
+    "icon": "inv_robe_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Robes of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280913": {
+    "fileDataId": "7699044",
+    "icon": "inv_glove_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Handguards of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280917": {
+    "fileDataId": "7699049",
+    "icon": "inv_shoulder_r_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Pauldrons of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280919": {
+    "fileDataId": "7699047",
+    "icon": "inv_robe_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Garb of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280924": {
+    "fileDataId": "7699045",
+    "icon": "inv_helm_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Crown of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280937": {
+    "fileDataId": "7699056",
+    "icon": "inv_helm_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Greathelm",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280939": {
+    "fileDataId": "7699051",
+    "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Sabatons",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280941": {
+    "fileDataId": "7699054",
+    "icon": "inv_chest_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Chestguard",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280942": {
+    "fileDataId": "7699058",
+    "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Pauldrons",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280955": {
+    "fileDataId": "7672670",
+    "icon": "inv_chest_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Armor",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280963": {
+    "fileDataId": "7672672",
+    "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Headdress",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280987": {
+    "fileDataId": "7699585",
+    "icon": "inv_shoulder_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Spaulders",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280988": {
+    "fileDataId": "7699563",
+    "icon": "inv_robe_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Armor",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280989": {
+    "fileDataId": "7699562",
+    "icon": "inv_pant_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Leggings",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280990": {
+    "fileDataId": "7699542",
+    "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Treads",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280991": {
+    "fileDataId": "7699545",
+    "icon": "inv_glove_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Gauntlets",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "287033": {
+    "fileDataId": "132551",
+    "icon": "inv_boots_chain_08",
+    "listfileVersion": "202612291935",
+    "name": "Furbolg Berserker's Boots",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "647": {
     "icon": "inv_sword_19",
     "name": "Destiny",
@@ -2279,10 +3063,24 @@
     "name": "Sword of Zeal",
     "source": "wowsims"
   },
+  "7371": {
+    "fileDataId": "134402",
+    "icon": "inv_misc_quiver_02",
+    "listfileVersion": "202612291935",
+    "name": "Heavy Quiver",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "812": {
     "icon": "inv_staff_29",
     "name": "Glowing Brightwood Staff",
     "source": "wowsims"
+  },
+  "8217": {
+    "fileDataId": "134407",
+    "icon": "inv_misc_quiver_07",
+    "listfileVersion": "202612291935",
+    "name": "Quickdraw Quiver",
+    "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "871": {
     "icon": "inv_axe_17",
