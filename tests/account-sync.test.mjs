@@ -613,3 +613,16 @@ test("source health report validates coverage and actual source statuses",()=>{
  assert.throws(()=>decode({...report,sources:{...report.sources,wowSimsItems:{...source,status:"invented"}}}),/Invalid source/);
  assert.throws(()=>decode({...report,snapshots:{...report.snapshots,bis:{...snapshot,records:-1}}}),/Invalid snapshot/);
 });
+
+test("icon draft uses exact registry baseline and refuses ambiguous or active override",()=>{
+ const api=runInNewContext(extract("function iconDraftEligible(", "function iconDraftAllowed(")+"\n({eligible:iconDraftEligible,payload:iconDraftPayload,same:iconDraftSame})");
+ const row={id:"42",topId:"42",tooltipId:"42",name:"Fixture",registryIcon:"old_icon",icon:"effective",status:"verified",reviewable:true,override:false,evidence:{conflict:false}};
+ const data={items:[row]};
+ const payload=api.payload(data,row,"new_icon","source","reason");
+ assert.equal(payload.items["42"].expected,"old_icon");assert.equal(payload.items["42"].icon,"new_icon");
+ assert.equal(api.payload({items:[{...row,registryIcon:""}]},{...row,registryIcon:""},"new_icon","source","reason").items["42"].expected,null);
+ for(const wrong of [{...row,override:true},{...row,reviewable:false},{...row,topId:"43"},{...row,status:"identity-conflict"},{...row,evidence:{conflict:true}}])assert.equal(api.eligible({items:[wrong]},wrong),false);
+ assert.equal(api.eligible({items:[row,row]},row),false);
+ for(const icon of ["old_icon","https://bad.example/x","../bad",""])assert.throws(()=>api.payload(data,row,icon,"source","reason"),/Invalid/);
+ assert.equal(api.same(row,{...row,registryIcon:"changed"}),false);
+});

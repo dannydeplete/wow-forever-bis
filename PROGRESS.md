@@ -1,25 +1,31 @@
 # Projektstatus
 
-Stand: 30.12.2026 · FORGE
+Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Icon-Review/Export im Browser und kontrollierte Quellen-Konfiguration, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Analyse der fehlgeschlagenen API-Icon-Kandidaten und kontrollierte Quellen-Konfiguration, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
-- Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Quellen-Konfiguration und Browser-Review offen.
+- Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Owner-Icon-Entwurf und Git-Kandidaten-Merge vorhanden, Quellen-Konfiguration und echte Browser-Abnahme offen.
 - Phase 3 · Geplant: Raid-Management mit HR/SR.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
 - Phase 5 · Grundlagen vorhanden: persönliche Matrixansichten; Farbthemen offen.
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Icon-Prüfbericht enthält jetzt den konkreten API-Kandidaten (nur sicherer Dateiname) auch bei defekter CDN-Datei und explizite Review-Eignung. Eindeutige kanonische Item-ID, Name, keine konkurrierende Identität, kein aktiver Override. CI protokolliert die Formate zurückgewiesener Kandidaten; keine Zuordnung erraten.
+- Owner-Ansicht: Korrektur vorbereiten, festen CDN-Dateinamen eingeben, Bild laden und Inhalt ausdrücklich bestätigen, öffentliche Quelle/Begründung eintragen. JSON-Entwurf prüft Registry-Basis mit erneutem Berichtabruf; bei Rollenverlust, neuer Auswahl oder Änderungen wird Entwurf zurückgesetzt. Zwischenablage oder manuelle Kopie; keine produktive Browser-Schreiboperation, keine serverseitige Freigabe behauptet. CDN-Verfügbarkeit ist kein Nachweis richtiger Grafik.
+- scripts/prepare_icon_override.py: exakt einen Entwurf in separate neue Kandidatendatei übernehmen; vorhandene Overrides nicht überschreiben, keine doppelten JSON-Schlüssel zulassen, bestehende Registry und Metadaten unverändert. Vollständige Identitäts-/Baseline-/CDN-Prüfung mit regulärem Resolver; normalisierter Modell-Build und CI bleiben obligatorisch. Keine echte Icon-Korrektur aktiviert.
+- 47 Python-Tests und 59 Node-Tests lokal bestanden, Syntaxprüfung bestanden. Echte Browser-Abnahme und tatsächliche Icon-Verbesserung offen. Deployment wird nach Commit geprüft.
+
+## Vorheriger Arbeitslauf
 - Zentrale Quellen-Diagnose aus dem Build: data/source-health.json enthält tatsächlich verwendete KB-/WoWSims-Endpunkte, verfügbare/ungültige/nicht verfügbare Abrufe und Fallbacks, Snapshot-Status von BiS und Presets (aktualisiert oder vorhandener Cache), Tooltip-/Icon-Abdeckung und API-Ergebnisse. Keine frischen Daten allein aufgrund eines erfolgreichen Deployments behauptet. Keine neuen Anbieter oder Netzwerkaufrufe für den Bericht.
 - Icon-Evidence je Item: numerische IDs aus BiS-Zeilen, Gear-Presets, KB und WoWSims werden getrennt festgehalten. Bei widersprüchlicher Identität kein neues Registry-Mapping, kein API-Fallback. Vorhandene, zum kanonischen Item passende Registry-Zuordnung bleibt geschützt. Keine geratenen IDs, keine automatische Korrektur fremder Tooltip-Felder. Quellenprovenienz der aktiven BiS-Quelle statt veraltetem Zockify-Label.
 - Icon-API-Diagnose unterscheidet 404, fehlendes Icon, ungültige Antwort, abweichende Namen/IDs, unbekanntes Format, Dienstausfall, Rate-Limit und verschobene Abfragen. Admin-Quellenbericht und Icon-Identitätsdetails verwenden ausschließlich öffentliche Build-Daten. Keine Browser-Schreibrechte. Keine produktiven Nutzerdaten geändert.
-- 44 Python-Tests und 58 Node-Tests lokal bestanden, Syntaxprüfung bestanden. Browser-Abnahme, tatsächliche visuelle Icon-Validierung und kontrollierte Quellen-Konfiguration offen. Deployment wird nach Commit geprüft.
+- 44 Python-Tests und 58 Node-Tests lokal bestanden, Syntaxprüfung bestanden. Browser-Abnahme, tatsächliche visuelle Icon-Validierung und kontrollierte Quellen-Konfiguration offen. Pages-Deployment 52816873982 und Armory-/Character-Workflow 52816874034 erfolgreich; 44 Python-/58 Node-Tests in CI bestanden; Archivbeleg vorhanden. Neue strengere Identitätsprüfung: 421/590 verifiziert, 116 fehlende Icons mit nicht erreichbarem API-Kandidaten, 33 Identitätskonflikte, 20 ohne ID. Alle fünf Quellen verfügbar.
 
 ## Vorheriger Arbeitslauf
 - Neue zentrale Icon-Prüfung: bereits registrierte Zuordnungen werden bei 404 oder Netzwerkproblemen nicht automatisch ersetzt. Numerische Item- und Tooltip-ID, Name, Mehrdeutigkeiten und konkurrierende Kandidaten werden geprüft; fehlende IDs, Konflikte, defekte CDN-Dateien und nicht verfügbare Prüfungen werden separat ausgewiesen. Bekannte Zuordnungen bleiben bei CDN-Ausfall erhalten. Automatischer Fallback nur bei unregistriertem, eindeutigem Item und fehlender/defekter Kandidatendatei, auf fester CDN-Adresse.
@@ -44,6 +50,7 @@ Stand: 30.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 704719d6d824f6d8a1047ac45c86c235edbf377f · Quellen-Diagnose und strengere Identitätsprüfung; Pages 52816873982 und Armory 52816874034 erfolgreich, Archivbeleg verifiziert. Automatischer Refresh 52913927141 ebenfalls archiviert.
 - 1b47aa0f4b5cecf9481de05001de184caa07e351 · geschützte Icon-Registry, explizite Overrides und Admin-Prüfbericht; Pages-Deployment 52570558292 und Armory-/Character-Test 52570558262 erfolgreich; Archiv-Eintrag verifiziert.
 - ef654e6131fa99cfb58a1666bd8026f5476a2e2a · erfolgreiche Deployment-Archivierung und Source-Drift-Rücknahme; Pages-Deployment 52567833856 und Armory-/Character-Test 52567833806 erfolgreich. Erster Archiv-Eintrag verifiziert.
 - e3a7aee6c17263461614947d158057f32d957da0 · Owner-only Rücknahme-Lifecycle; Supabase-Migration 20261229163729 und SQL-Rollback-Test erfolgreich; Pages-Deployment 52566090392 und Armory-/Character-Test 52566090211 erfolgreich.

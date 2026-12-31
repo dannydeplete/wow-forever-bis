@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,6 +22,10 @@ def item_id(value):
 
 def name_key(value):
     return str(value or "").strip().casefold()
+
+
+def model_name_key(value):
+    return re.sub(r"\s+", " ", str(value or "").strip()).casefold().replace("’", "'")
 
 
 def url(icon):
@@ -89,6 +94,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
             and overrides["version"] == 1 and isinstance(overrides["items"], dict), "Invalid override manifest")
     overrides = overrides["items"]
     groups, rows, blocked = {}, [], set()
+    name_counts = Counter(model_name_key(item["name"]) for item in payload["items"])
     for item in payload["items"]:
         top = item.get("id")
         tip = (item.get("tooltip") or {}).get("itemId")
@@ -97,7 +103,8 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
         bad = (bool(top) and not a) or (bool(tip) and not b) or (a and b and a != b)
         evidence = item.get("iconEvidence") or {}
         row = {"id": key, "name": item["name"], "status": "missing-id",
-               "lookup": "not-attempted", "topId": a, "tooltipId": b, "evidence": evidence}
+               "lookup": "not-attempted", "topId": a, "tooltipId": b, "evidence": evidence,
+               "reviewable": False, "apiCandidate": ""}
         rows.append(row)
         if bad or evidence.get("conflict") is True:
             blocked.update(k for k in (a, b) if k)
@@ -118,6 +125,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
         require(isinstance(record, dict) and set(record) == {"name", "expected", "icon", "source", "reason"},
                 f"Override {key}: invalid record")
         require(record["name"] == groups[key][0][0]["name"], f"Override {key}: name changed")
+        require(name_counts[model_name_key(record["name"])] == 1, f"Override {key}: ambiguous normalized name")
         require(item_id(groups[key][0][0].get("id")) == key, f"Override {key}: top-level ID required")
         expected = icon_name(registry[key]["icon"]) if key in registry else None
         require(record["expected"] == expected, f"Override {key}: registry baseline changed")
@@ -151,6 +159,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
         status = "identity-conflict"
         override = overrides.get(key)
         lookup_status = "not-attempted"
+        api_candidate = ""
         if key not in blocked:
             if override:
                 source = "reviewed-icon-override"
@@ -164,6 +173,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                     found, limited = result[:2]
                     lookup_status = result[2] if len(result) > 2 else ("candidate" if found else "rate-limited" if limited else "no-icon")
                     if found:
+                        api_candidate = icon_name(found)
                         if found not in checks:
                             checks[found] = check(found)
                         if checks[found] is True:
@@ -185,7 +195,9 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                 status = "broken-icon" if checks.get(icon) is False else "check-unavailable"
         for item, row in group:
             registered = registry.get(key)
-            row.update(status=status, lookup=lookup_status, registryIcon=icon_name(registered.get("icon")) if isinstance(registered, dict) else "",
+            row.update(status=status, lookup=lookup_status, apiCandidate=api_candidate,
+                       reviewable=(key not in blocked and len(group) == 1 and row["topId"] == key
+                                   and name_counts[model_name_key(item["name"])] == 1 and not override), registryIcon=icon_name(registered.get("icon")) if isinstance(registered, dict) else "",
                        registeredName=registered.get("name") if isinstance(registered, dict) else None,
                        icon=icon if key not in blocked else "", source=source,
                        candidates=sorted(values), override=bool(override))
@@ -222,6 +234,8 @@ def main():
         metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (ROOT / "icon-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(f"Verified icon coverage: {report['verified']}/{report['total']}; {report['counts']}")
+    failed = [row["apiCandidate"] for row in report["items"] if row["lookup"] == "candidate-broken" and row["apiCandidate"]]
+    print("Broken API candidate formats:", dict(Counter("numeric" if icon.isdigit() else "basename" for icon in failed)))
 
 
 if __name__ == "__main__":

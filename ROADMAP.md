@@ -33,7 +33,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Historische Deployments ohne Archivbeleg und fehlgeschlagene Archivwrites gezielt nachprüfen; automat. DB-/Deploy-Abgleich bleibt offen (keine Rückwirkung auf alte ungesicherte Historie)
 - [x] Zentrale Icon-Prüfung mit geschützter Registry, expliziten Git-Overrides, Identitäts-/Baseline-Prüfung, Build-Gate und filterbarem Admin-Prüfbericht
 - [x] Datenquellen-Diagnose pro Build mit tatsächlichem Fallback-Endpunkt, Snapshot-Status, Quellenabdeckung, Icon-API-Ergebnis und Identitätskonflikten; Admin-Ansicht
-- [ ] Quellen-Konfiguration und Icon-Review/Export im Browser; echte Browser-Abnahme des Vorschlag-/Review-Workflows
+- [x] Owner-Icon-Entwurf mit Bildvorschau, expliziter Inhaltsprüfung, erneutem Registry-Basisabgleich, JSON-Export und konfliktfreiem Git-Kandidaten-Merge
+- [ ] Quellen-Konfiguration, Analyse der nicht auflösbaren API-Kandidaten, echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
 ## Phase 3 – HR/SR und Raid Management
 - [ ] Raids und individuelle Raid-Codes; Teilnahme mit Account oder als Gast

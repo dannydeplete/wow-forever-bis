@@ -159,3 +159,16 @@ A trusted Git operator may review a correction in `data/item-icon-overrides.json
 The Pages build publishes `data/source-health.json` with the actual selected source URLs and attempted fallback endpoints, source availability, BiS/preset refresh outcomes and snapshot metadata, tooltip coverage, icon status counts and icon API outcomes. A retained snapshot means existing data was used, not that the source was freshly checked. A successful response proves structural availability, not complete or correct item data. The report is public, contains no account data, and the staff view is read-only.
 
 Shared metadata includes per-item `iconEvidence` with the canonical ID, the selected Knowledge Base/WoWSims IDs and all observed BiS/preset IDs for that name. Conflicting identities block automatic icon persistence and lookup; an existing matching registry mapping can be retained without being newly verified. The icon report records individual lookup outcomes, including rate-limit deferrals and explicit response ID mismatches. Other tooltip fields still follow the existing source policy and require separate review. No new network service or paid resource is used by this report.
+
+
+### Owner icon draft and conflict-free candidate merge
+
+The owner can select an eligible item from the published icon report, preview a replacement CDN basename, confirm the actual artwork and enter public source/reason text. The export is a **single-item draft**, not approval or a live write. A fresh report check rejects changed baselines and active overrides. The existing public data does not require privileged server access; the role check is a UI guard, not a server authorization grant. Never put private information in a Git-bound draft.
+
+Save the draft as a separate JSON file, then on freshly built shared metadata run:
+
+```sh
+python scripts/prepare_icon_override.py --draft /tmp/icon-draft.json --output /tmp/icon-candidate.json
+```
+
+The candidate must not exist; duplicate keys and replacement of active overrides are rejected. The complete candidate is validated with the normal resolver (identity, expected base mapping, CDN reachability). The command writes only the separate file. Review the diff and run the normalized model build/validation on isolated inputs, then commit the reviewed complete manifest to `data/item-icon-overrides.json`; CI rechecks the live baseline and model. No browser write privilege or automatic activation. Existing overrides require a separately reviewed withdrawal before replacement.
