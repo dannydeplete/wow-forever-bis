@@ -2874,6 +2874,13 @@
     "name": "Demonheart Skullcap",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280888": {
+    "fileDataId": "7583600",
+    "icon": "inv_glove_cloth_raidwarlockhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Demonheart Gloves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280889": {
     "fileDataId": "7583596",
     "icon": "inv_boot_cloth_raidwarlockhyjalc60_d_01",
@@ -2893,6 +2900,13 @@
     "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Wildstalker's Greaves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280895": {
+    "fileDataId": "7699439",
+    "icon": "inv_pant_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Legguards",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280896": {
@@ -2916,11 +2930,25 @@
     "name": "Wildstalker's Helm",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280899": {
+    "fileDataId": "7699249",
+    "icon": "inv_glove_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Gauntlets of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280900": {
     "fileDataId": "7699245",
     "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Greaves of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280901": {
+    "fileDataId": "7699251",
+    "icon": "inv_pant_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Legplates of Glory",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280902": {
@@ -2993,6 +3021,13 @@
     "name": "Handguards of Conviction",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280915": {
+    "fileDataId": "7699046",
+    "icon": "inv_pant_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Leggings of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280917": {
     "fileDataId": "7699049",
     "icon": "inv_shoulder_r_cloth_raidpriesthyjalc60_d_01",
@@ -3049,11 +3084,25 @@
     "name": "Justice Greathelm",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280938": {
+    "fileDataId": "7699055",
+    "icon": "inv_glove_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Handguards",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280939": {
     "fileDataId": "7699051",
     "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Justice Sabatons",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280940": {
+    "fileDataId": "7699057",
+    "icon": "inv_pant_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Legguards",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280941": {
@@ -3103,6 +3152,13 @@
     "icon": "inv_helm_mail_raidshamanhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Spiritcaller Headdress",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280971": {
+    "fileDataId": "7699562",
+    "icon": "inv_pant_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Legguards",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280987": {
