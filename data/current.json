@@ -34490,10 +34490,10 @@
       "slot": "Handgelenke",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Nightwarden Bindings",
+      "item": "Stillwind's Bindings",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
+      "dropSource": "Drop: Tracker Stillwind (Hyjal Summit)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -34510,10 +34510,10 @@
       "slot": "Handgelenke",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Stillwind's Bindings",
+      "item": "Nightwarden Bindings",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Tracker Stillwind (Hyjal Summit)",
+      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -35010,10 +35010,10 @@
       "slot": "Nebenhand",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Quel'Shalla, the Perfect Darkness",
+      "item": "Sacred Glade Talwar",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
+      "dropSource": "Drop: Council of Thorns (Hyjal Summit)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -35030,10 +35030,10 @@
       "slot": "Nebenhand",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Sacred Glade Talwar",
+      "item": "Quel'Shalla, the Perfect Darkness",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Council of Thorns (Hyjal Summit)",
+      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -35430,10 +35430,10 @@
       "slot": "Handgelenke",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Nightwarden Bindings",
+      "item": "Stillwind's Bindings",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
+      "dropSource": "Drop: Tracker Stillwind (Hyjal Summit)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -35450,10 +35450,10 @@
       "slot": "Handgelenke",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Stillwind's Bindings",
+      "item": "Nightwarden Bindings",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Tracker Stillwind (Hyjal Summit)",
+      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -35950,26 +35950,6 @@
       "slot": "Nebenhand",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Quel'Shalla, the Perfect Darkness",
-      "note": "",
-      "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
-      "dropDetails": "",
-      "enchant": "",
-      "icon": "",
-      "itemId": "",
-      "itemUrl": ""
-    },
-    {
-      "faction": "Horde",
-      "class": "Schurke",
-      "classSlug": "rogue",
-      "spec": "Combat Rogue",
-      "specId": "combat-rogue",
-      "role": "dps",
-      "slot": "Nebenhand",
-      "slotPosition": 1,
-      "rank": 3,
       "item": "Sacred Glade Talwar",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
@@ -35987,6 +35967,26 @@
       "spec": "Combat Rogue",
       "specId": "combat-rogue",
       "role": "dps",
+      "slot": "Nebenhand",
+      "slotPosition": 1,
+      "rank": 3,
+      "item": "Quel'Shalla, the Perfect Darkness",
+      "note": "",
+      "source": "https://wowforeverbislist.com/raidp1/rogue/combat/",
+      "dropSource": "Drop: Sonya Darkhallow (Barrow Deeps)",
+      "dropDetails": "",
+      "enchant": "",
+      "icon": "",
+      "itemId": "",
+      "itemUrl": ""
+    },
+    {
+      "faction": "Horde",
+      "class": "Schurke",
+      "classSlug": "rogue",
+      "spec": "Combat Rogue",
+      "specId": "combat-rogue",
+      "role": "dps",
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 1,
@@ -38810,10 +38810,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Burning Totem",
+      "item": "Totem of Thunder",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Crafted (Enchanting)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -38830,10 +38830,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Totem of Thunder",
+      "item": "Burning Totem",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-      "dropSource": "Crafted (Enchanting)",
+      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -39730,10 +39730,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Burning Totem",
+      "item": "Totem of Thunder",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Crafted (Enchanting)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -39750,10 +39750,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Totem of Thunder",
+      "item": "Burning Totem",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-      "dropSource": "Crafted (Enchanting)",
+      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -40630,15 +40630,15 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 1,
-      "item": "Burning Totem",
+      "item": "Totem of Rage",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Drop: Magmus (Blackrock Depths)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
-      "itemId": "272433",
-      "itemUrl": "https://www.wowhead.com/forever/item=272433"
+      "itemId": "22395",
+      "itemUrl": "https://www.wowhead.com/forever/item=22395"
     },
     {
       "faction": "Alliance",
@@ -40650,10 +40650,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Totem of the Maelstrom",
+      "item": "Totem of the Storm",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Drop: Skarr the Unbreakable (Feralas)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -40670,10 +40670,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Totem of the Storm",
+      "item": "Burning Totem",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Drop: Skarr the Unbreakable (Feralas)",
+      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -41550,15 +41550,15 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 1,
-      "item": "Burning Totem",
+      "item": "Totem of Rage",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Drop: Magmus (Blackrock Depths)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
-      "itemId": "272433",
-      "itemUrl": "https://www.wowhead.com/forever/item=272433"
+      "itemId": "22395",
+      "itemUrl": "https://www.wowhead.com/forever/item=22395"
     },
     {
       "faction": "Horde",
@@ -41570,10 +41570,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 2,
-      "item": "Totem of the Maelstrom",
+      "item": "Totem of the Storm",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
+      "dropSource": "Drop: Skarr the Unbreakable (Feralas)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -41590,10 +41590,10 @@
       "slot": "Distanz",
       "slotPosition": 1,
       "rank": 3,
-      "item": "Totem of the Storm",
+      "item": "Burning Totem",
       "note": "",
       "source": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-      "dropSource": "Drop: Skarr the Unbreakable (Feralas)",
+      "dropSource": "Vendor: Pix Xizzix (Stranglethorn Vale)",
       "dropDetails": "",
       "enchant": "",
       "icon": "",
@@ -66709,7 +66709,7 @@
     "Tidal Totem",
     "Timbermaw Tunic",
     "Torch of Light",
-    "Totem of the Maelstrom",
+    "Totem of Rage",
     "Totem of the Storm",
     "Totem of Thunder",
     "Totem of Tides",
@@ -67927,15 +67927,15 @@
       "Distanz"
     ]
   },
-  "generated": "30.12.2026",
+  "generated": "31.12.2026",
   "meta": {
     "provider": "WoW Forever BiS List",
     "sourceId": "wow-forever-bis-list",
     "rankingType": "estimated-stat-weights",
     "phase": "Raid Phase 1",
     "scope": "All class/spec Raid BiS builds",
-    "updatedAt": "2026-12-30T06:10:37+00:00",
-    "sourceUpdatedAt": "2026-12-29",
+    "updatedAt": "2026-12-31T06:12:15+00:00",
+    "sourceUpdatedAt": "2026-12-30",
     "factionsAvailable": [
       "Alliance",
       "Horde"
@@ -67961,7 +67961,7 @@
         "spec": "Balance Druid",
         "specId": "balance-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/balance/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -67972,7 +67972,7 @@
         "spec": "Feral Druid (Cat)",
         "specId": "feral-cat-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/feral-dps/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -67983,7 +67983,7 @@
         "spec": "Feral Druid (Bear)",
         "specId": "feral-bear-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/feral-tank/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -67994,7 +67994,7 @@
         "spec": "Restoration Druid",
         "specId": "restoration-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/restoration/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68005,7 +68005,7 @@
         "spec": "Beast Mastery Hunter",
         "specId": "beast-mastery-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/beast-mastery/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68016,7 +68016,7 @@
         "spec": "Marksmanship Hunter",
         "specId": "marksmanship-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/marksmanship/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68027,7 +68027,7 @@
         "spec": "Survival Hunter",
         "specId": "survival-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/survival/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68038,7 +68038,7 @@
         "spec": "Arcane Mage",
         "specId": "arcane-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/arcane/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68049,7 +68049,7 @@
         "spec": "Fire Mage",
         "specId": "fire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/fire/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68060,7 +68060,7 @@
         "spec": "Frost Mage",
         "specId": "frost-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/frost/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68071,7 +68071,7 @@
         "spec": "Frostfire Mage",
         "specId": "frostfire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/frostfire/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68082,7 +68082,7 @@
         "spec": "Holy Paladin",
         "specId": "holy-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/holy/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68093,7 +68093,7 @@
         "spec": "Protection Paladin",
         "specId": "protection-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/protection/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68104,7 +68104,7 @@
         "spec": "Retribution Paladin",
         "specId": "retribution-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/retribution/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68115,7 +68115,7 @@
         "spec": "Discipline Priest",
         "specId": "discipline-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/discipline/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68126,7 +68126,7 @@
         "spec": "Holy Priest",
         "specId": "holy-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/holy/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68137,7 +68137,7 @@
         "spec": "Shadow Priest",
         "specId": "shadow-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/shadow/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68148,7 +68148,7 @@
         "spec": "Assassination Rogue",
         "specId": "assassination-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/assassination/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68159,7 +68159,7 @@
         "spec": "Combat Rogue",
         "specId": "combat-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68170,7 +68170,7 @@
         "spec": "Subtlety Rogue",
         "specId": "subtlety-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/subtlety/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68181,7 +68181,7 @@
         "spec": "Elemental Shaman",
         "specId": "elemental-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68192,7 +68192,7 @@
         "spec": "Enhancement Shaman",
         "specId": "enhancement-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68203,7 +68203,7 @@
         "spec": "Restoration Shaman",
         "specId": "restoration-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/restoration/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68214,7 +68214,7 @@
         "spec": "Affliction Warlock",
         "specId": "affliction-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/affliction/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68225,7 +68225,7 @@
         "spec": "Destruction Warlock",
         "specId": "destruction-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/destruction/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68236,7 +68236,7 @@
         "spec": "Arms Warrior",
         "specId": "arms-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/arms/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68247,7 +68247,7 @@
         "spec": "Fury Warrior",
         "specId": "fury-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/fury/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68258,7 +68258,7 @@
         "spec": "Protection Warrior",
         "specId": "protection-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/protection/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68269,7 +68269,7 @@
         "spec": "Melee Hunter",
         "specId": "melee-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/survival-melee/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68280,7 +68280,7 @@
         "spec": "Shockadin Paladin",
         "specId": "shockadin-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/holy-shock/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68291,7 +68291,7 @@
         "spec": "Survival (Melee Weave) Hunter",
         "specId": "survival-melee-weave-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/sv-weave/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68302,7 +68302,7 @@
         "spec": "Arcane Fire Mage",
         "specId": "arcane-fire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/arcane-fire/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68313,7 +68313,7 @@
         "spec": "Combat (Daggers) Rogue",
         "specId": "combat-daggers-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/combat-daggers/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68324,7 +68324,7 @@
         "spec": "Demonology (Shadow Brand) Warlock",
         "specId": "demonology-shadow-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/demonology-shadow/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
@@ -68335,7 +68335,7 @@
         "spec": "Demonology (Fire Brand) Warlock",
         "specId": "demonology-fire-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/demonology/",
-        "sourceUpdatedAt": "2026-12-29",
+        "sourceUpdatedAt": "2026-12-30",
         "factions": [
           "Alliance",
           "Horde"
