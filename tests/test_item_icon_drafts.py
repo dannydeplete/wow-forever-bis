@@ -3,7 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_item_icons import resolve
+from build_item_icons import resolve, FileIds
 from prepare_icon_override import merge
 
 
@@ -43,9 +43,10 @@ class IconDraftTests(unittest.TestCase):
                            fetch=lambda *_:self.fail("Unexpected lookup"))
         self.assertTrue(report["items"][0]["reviewable"])
         _,_,report=resolve({"items":[{"id":"42","name":"Fixture","icon":""}]},{},self.base,
-                           check=lambda _:False,fetch=lambda *_:("123456",False,"candidate"))
+                           check=lambda _:False,fetch=lambda *_:("123456",False,"candidate"),
+                           file_ids=FileIds({}, None, loader=lambda:{}))
         self.assertEqual(report["items"][0]["apiCandidate"],"123456")
-        self.assertEqual(report["items"][0]["lookup"],"candidate-broken")
+        self.assertEqual(report["items"][0]["lookup"],"file-id-unavailable")
         self.assertTrue(report["items"][0]["reviewable"])
         _,_,report=resolve(self.payload,self.registry,self.draft,check=lambda _:True)
         self.assertFalse(report["items"][0]["reviewable"])

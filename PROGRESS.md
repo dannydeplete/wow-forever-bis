@@ -4,7 +4,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Analyse der fehlgeschlagenen API-Icon-Kandidaten und kontrollierte Quellen-Konfiguration, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Restfälle der Icon-Auflösung prüfen und Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,10 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Numerische Icon-Antworten werden anhand der geprüften wowdev-Dateiliste 202612291935 aufgelöst. Die Zuordnung setzt drei verschiedene Treffer bei bekannten WoWSims-Icons, eine eindeutige Icon-Datei und einen erfolgreichen CDN-Test voraus. Der Import bewahrt vorhandene Registry-Einträge. Bei fehlender Bestätigung bleiben Fälle offen.
+- Lokale Tests bestanden (50 Python, 59 Node). Die Bildinhalte wurden nicht einzeln visuell geprüft. Deployment-Prüfung läuft.
+
+## Vorheriger Arbeitslauf
 - Icon-Prüfbericht enthält jetzt den konkreten API-Kandidaten (nur sicherer Dateiname) auch bei defekter CDN-Datei und explizite Review-Eignung. Eindeutige kanonische Item-ID, Name, keine konkurrierende Identität, kein aktiver Override. CI protokolliert die Formate zurückgewiesener Kandidaten; keine Zuordnung erraten.
 - Owner-Ansicht: Korrektur vorbereiten, festen CDN-Dateinamen eingeben, Bild laden und Inhalt ausdrücklich bestätigen, öffentliche Quelle/Begründung eintragen. JSON-Entwurf prüft Registry-Basis mit erneutem Berichtabruf; bei Rollenverlust, neuer Auswahl oder Änderungen wird Entwurf zurückgesetzt. Zwischenablage oder manuelle Kopie; keine produktive Browser-Schreiboperation, keine serverseitige Freigabe behauptet. CDN-Verfügbarkeit ist kein Nachweis richtiger Grafik.
 - scripts/prepare_icon_override.py: exakt einen Entwurf in separate neue Kandidatendatei übernehmen; vorhandene Overrides nicht überschreiben, keine doppelten JSON-Schlüssel zulassen, bestehende Registry und Metadaten unverändert. Vollständige Identitäts-/Baseline-/CDN-Prüfung mit regulärem Resolver; normalisierter Modell-Build und CI bleiben obligatorisch. Keine echte Icon-Korrektur aktiviert.

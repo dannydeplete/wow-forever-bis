@@ -7,6 +7,11 @@ from collections import Counter
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
+if __package__:
+    from .icon_file_ids import FileIds, VERSION
+else:
+    from icon_file_ids import FileIds, VERSION
+
 ROOT = Path("data")
 
 
@@ -86,7 +91,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def resolve(payload, registry, overrides, check=verify, fetch=lookup):
+def resolve(payload, registry, overrides, check=verify, fetch=lookup, file_ids=None):
     import copy
     payload, registry = copy.deepcopy(payload), copy.deepcopy(registry)
     require(isinstance(registry, dict), "Invalid registry")
@@ -151,6 +156,8 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
     for key, record in overrides.items():
         require(checks.get(record["icon"]) is True, f"Override {key}: CDN verification failed or unavailable")
     limited = False
+    if file_ids is None:
+        file_ids = FileIds(registry, fetch)
     for key, group in groups.items():
         entry = registry.get(key)
         values = candidates.get(key, set())
@@ -174,11 +181,18 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                     lookup_status = result[2] if len(result) > 2 else ("candidate" if found else "rate-limited" if limited else "no-icon")
                     if found:
                         api_candidate = icon_name(found)
+                        if api_candidate.isdigit():
+                            found, lookup_status = file_ids.resolve(api_candidate)
+                            limited = limited or file_ids.limited
+                    if found:
                         if found not in checks:
                             checks[found] = check(found)
                         if checks[found] is True:
                             icon, source = found, "warcraftdb-forever"
                             lookup_status = "recovered"
+                            if api_candidate.isdigit():
+                                source = "warcraftdb-forever+wowdev-" + VERSION
+                                lookup_status = "file-id-recovered"
                         else:
                             lookup_status = "candidate-broken" if checks[found] is False else "candidate-unavailable"
                 elif limited and (not icon or checks.get(icon) is False):
@@ -187,6 +201,8 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                 status = "verified"
                 if not entry and not override:
                     registry[key] = {"name": group[0][0]["name"], "icon": icon, "source": source}
+                    if lookup_status == "file-id-recovered":
+                        registry[key].update(fileDataId=api_candidate, listfileVersion=VERSION)
             elif len(values) > 1:
                 status = "conflicting-icons"
             elif not icon:
@@ -201,6 +217,8 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
                        registeredName=registered.get("name") if isinstance(registered, dict) else None,
                        icon=icon if key not in blocked else "", source=source,
                        candidates=sorted(values), override=bool(override))
+            if isinstance(registered, dict) and registered.get("fileDataId"):
+                row["fileDataId"] = registered["fileDataId"]
             if override:
                 row.update(overrideSource=override["source"], overrideReason=override["reason"])
             # Retain the last-known mapping during an outage, never replace it automatically.
@@ -217,7 +235,7 @@ def resolve(payload, registry, overrides, check=verify, fetch=lookup):
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
     return payload, registry, {"version": 2, "total": len(rows), "verified": counts.get("verified", 0),
-                               "counts": counts, "items": rows}
+                               "counts": counts, "items": rows, "fileIds": {"version": VERSION, "status": file_ids.status, "matches": file_ids.matches}}
 
 
 def main():
@@ -234,6 +252,7 @@ def main():
         metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (ROOT / "icon-coverage.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(f"Verified icon coverage: {report['verified']}/{report['total']}; {report['counts']}")
+    print("FileDataID controls:", report["fileIds"])
     failed = [row["apiCandidate"] for row in report["items"] if row["lookup"] == "candidate-broken" and row["apiCandidate"]]
     print("Broken API candidate formats:", dict(Counter("numeric" if icon.isdigit() else "basename" for icon in failed)))
 

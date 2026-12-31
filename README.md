@@ -172,3 +172,8 @@ python scripts/prepare_icon_override.py --draft /tmp/icon-draft.json --output /t
 ```
 
 The candidate must not exist; duplicate keys and replacement of active overrides are rejected. The complete candidate is validated with the normal resolver (identity, expected base mapping, CDN reachability). The command writes only the separate file. Review the diff and run the normalized model build/validation on isolated inputs, then commit the reviewed complete manifest to `data/item-icon-overrides.json`; CI rechecks the live baseline and model. No browser write privilege or automatic activation. Existing overrides require a separately reviewed withdrawal before replacement.
+
+
+### Numeric icon resolution
+
+Numeric Warcraft DB icon values are checked against the [wowdev verified listfile release](https://github.com/wowdev/wow-listfile/releases/tag/202612291935). The build downloads it only on demand and validates size and SHA-256 before parsing. Only unique Interface/Icons BLP basenames are used. Three distinct matching WoWSims controls must confirm the API convention. Missing evidence, unavailable files and mismatches leave cases unresolved. New mappings carry the source revision and file ID. Existing registry entries remain authoritative. Review the release digest and size in scripts/icon_file_ids.py when updating the source.
