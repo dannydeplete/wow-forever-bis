@@ -637,3 +637,20 @@ test("Demonheart lookup keeps crafted and raid levels separate and rejects stale
  assert.equal(select({...row,tooltip:{itemId:18320}},"280882"),null);
 });
 
+
+test("Armory matches exact IDs before homonyms and refuses ambiguous name-only rewards",()=>{
+ const items=[{id:"item:18467",itemId:"18467",name:"Seal"},{id:"item:18468",itemId:"18468",name:"Seal"}];
+ const find=runInNewContext(extract("function armoryFindModelItem(","const ARMORY_BIS_SLOT_BY_ARMORY_SLOT=")+
+  extract("function armoryUpgradeModelItem(","function armoryUpgradeHasData(")+"\narmoryFindModelItem",
+  {normalizedModel:{items},armoryMyBisNumericId:id=>String(id||"").replace(/^item:/,"")});
+ assert.equal(find({itemId:18468,name:"Seal"}),items[1]);
+ assert.equal(find({itemId:18469,name:"Seal"}),null);
+ assert.equal(find({name:"Seal"}),null);
+});
+test("class-specific rewards never show a default class tooltip by name",()=>{
+ const select=runInNewContext(extract("function strictCatalogVariant(", "function catalogItemRecord(")+"\nstrictCatalogVariant");
+ const row={requiresClass:true,name:"Seal",id:12,tooltip:{itemId:12,stats:{int:5}},alternateItems:{"13":{id:13,tooltip:{itemId:13}}}};
+ assert.equal(select(row,"").tooltip.stats,undefined);
+ assert.equal(select(row,"item:13").itemId,"13");
+ assert.equal(select(row,"14"),null);
+});

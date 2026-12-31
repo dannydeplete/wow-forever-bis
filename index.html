@@ -4659,6 +4659,8 @@ function catalogItemHref(piece){
 }
 function strictCatalogVariant(meta,requested){
   const key=String(requested||'').replace(/^item:/,'');
+  if(meta.requiresClass&&!/^\d+$/.test(key))return {name:meta.name,icon:meta.icon,quality:meta.quality,
+    tooltip:{slot:meta.slot,description:'Klassenabhängige Belohnung · Werte in der BiS-Liste deiner Klasse ansehen.'}};
   const selected=!/^\d+$/.test(key)||key===String(meta.id)?meta:meta.alternateItems?.[key];
   if(!selected||!selected.tooltip||String(selected.tooltip.itemId)!==String(selected.id))return null;
   return {...selected,id:'item:'+selected.id,itemId:String(selected.id),itemLevel:selected.tooltip.itemLevel,
@@ -5638,13 +5640,7 @@ function armoryGetBisEntries(profile){
  });
 }
 function armoryFindModelItem(gearItem){
- if(!normalizedModel)return null;
- const id=String(gearItem.itemId??'');
- const name=String(gearItem.name||'').trim().toLocaleLowerCase();
- return normalizedModel.items.find(item=>
-  (id&&String(item.itemId??'')===id)||
-  (name&&String(item.name||'').trim().toLocaleLowerCase()===name)
- )||null;
+ return armoryUpgradeModelItem(gearItem.itemId,gearItem.name);
 }
 const ARMORY_BIS_SLOT_BY_ARMORY_SLOT={
  HEAD:'head',NECK:'neck',SHOULDER:'shoulder',BACK:'back',CHEST:'chest',
@@ -5928,7 +5924,7 @@ function armorySlotMarkup(def,profile,entries){
   ?'<span class="armory-slot-rank r'+rank+'">BiS '+rank+'</span>'
   :'<span class="armory-slot-rank none">Nicht Top 3</span>';
  const name=String(item.name||'Unbekanntes Item');
- const itemRecord=catalogItemRecord(modelItem?.id||'',name)||{};
+ const itemRecord=catalogItemRecord(modelItem?.id||item.itemId||'',name)||{};
  const itemId=String(modelItem?.id||itemRecord.id||'');
  const displayQuality=Math.max(0,Math.min(7,Number(itemRecord.tooltip?.quality??itemRecord.quality??item.quality??2)));
  const icon=catalogItemIcon(itemRecord);
@@ -7307,7 +7303,7 @@ function sourceHealthRender(data){
   const row=data.snapshots[key];append(label,sourceHealthStatuses[row.status]+' · '+row.records+' Datensätze · Build-Schritt: '+row.outcome+(row.updatedAt?' · Snapshot: '+row.updatedAt:'')+(row.sourceRef?' · Revision: '+row.sourceRef:''));
  }
  append('Tooltip-Quellen',Object.entries(data.coverage.tooltips).map(([k,n])=>k+': '+n).join(' · '));
- append('Identitätskonflikte zwischen Quellen',String(data.coverage.identityConflicts));if(data.sourcePolicy?.raidZones?.length)append('Raid-Zuordnung · '+data.sourcePolicy.raidZones.join(' / '),data.sourcePolicy.enableRaidDropMatch?String(data.raidMatches||0)+' Varianten getrennt':'Deaktiviert');
+ append('Identitätskonflikte zwischen Quellen',String(data.coverage.identityConflicts));if(data.sourcePolicy?.raidZones?.length)append('Raid-Zuordnung · '+data.sourcePolicy.raidZones.join(' / '),data.sourcePolicy.enableRaidDropMatch?String(data.raidMatches||0)+' Varianten getrennt':'Deaktiviert');if(Number.isSafeInteger(data.setMatches))append('Setteile mit getrennten IDs',String(data.setMatches));
  append('Icon-API',Object.entries(data.coverage.iconLookups).map(([k,n])=>(iconLookupLabels[k]||k)+': '+n).join(' · '));
 }
 async function sourceHealthLoad(){

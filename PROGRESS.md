@@ -4,7 +4,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Preset-IDs gegen ältere KB-Einträge prüfen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 HR/SR – bestehendes Raid-Datenmodell und Berechtigungen prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,12 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Phase 2 · Setvarianten nur bei übereinstimmendem Namen, Set und Slot trennen. BiS- oder Preset-ID entscheidet, bei fehlender BiS-ID wird die konkrete Quest bzw. der Händler geprüft. Andere Version als separater Tooltip. Quellenansicht zeigt die Anzahl.
+- Royal Seal of Eldre'Thalas im Modell je Klasse zuordnen und gegen vorhandene IDs prüfen. Bei Mehrdeutigkeit oder Widerspruch stoppt der Build. Namenssuche zeigt einen Klassenhinweis. Armory prüft numerische IDs vor Namen.
+- 64 Python- und 62 Node-Tests lokal erfolgreich. Keine Datenbankänderungen, Live-Rollentest und Browser-Abnahme offen.
+- Veröffentlichung und Paketprüfung ausstehend.
+
+## Vorheriger Arbeitslauf
 - Phase 2 · data/item-source-policy.json steuert die Raid-Zuordnung per Git. Admin zeigt Zonen und Treffer schreibgeschützt. Unbekannte Optionen stoppen den Build.
 - Gleicher Name, genau zwei WoWSims-IDs, eine übereinstimmende Raid-Zone und ein Rezept, keine KB-Kandidaten. Abweichende Preset-ID nur bei explizit bestätigter BiS-ID als getrennte Handwerksvariante. Zone und Boss bzw. Truhe müssen gemeinsam passen. Aliasnamen für Kathris, The Barrow Deeps, Ravus/Darlissa und Cache of the Warden sind im Builder hinterlegt.
 - Icons der Alternativen werden gemeinsam geprüft, getrennt von der BiS-Statistik. Lokal 61 Python- und 60 Node-Tests bestanden. Keine Änderungen an Supabase, Rollen oder Kontodaten. Browser- und Live-Rollentests offen.

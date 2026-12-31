@@ -91,6 +91,7 @@ def make_report(metadata, icons, bis, presets, refresh, preset_refresh):
         "version": 1,
         "generatedAt": metadata["generatedAt"],
         "sourcePolicy": metadata.get("sourcePolicy"),
+        "setMatches": sum(row.get("identityResolution", {}).get("rule") == "equipment-set" for row in rows),
         "raidMatches": sum(row.get("identityResolution", {}).get("rule") == "raid-drop-vs-craft" for row in rows),
         "sources": sources,
         "snapshots": {

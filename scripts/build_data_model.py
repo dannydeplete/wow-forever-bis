@@ -123,6 +123,14 @@ def slug(value: Any) -> str:
     return value or "unknown"
 
 
+def class_variant(metadata, class_id, explicit_id):
+    variants = [metadata, *metadata.get("alternateItems", {}).values()]
+    matches = [v for v in variants if [normalize(c) for c in v.get("classes", [])] == [class_id]]
+    if len(matches) != 1 or (explicit_id and clean(matches[0]["id"]) != clean(explicit_id)):
+        raise ValueError(f"Unresolved class-specific reward for {class_id}: {explicit_id}")
+    return matches[0]
+
+
 def item_key(name: str, item_id: Any) -> str:
     numeric_id = clean(item_id)
     if numeric_id.isdigit():
@@ -350,6 +358,8 @@ def main() -> int:
             profiles[profile_id]["sourceUrls"].append(source_url)
 
         metadata = item_metadata.get(normalize(name), {})
+        if metadata.get("requiresClass"):
+            metadata = class_variant(metadata, class_id, row.get("itemId"))
         source_provenance = metadata.get("fieldSources", {})
         if (source_provenance.get("icon") == "reviewed-icon-override" and row.get("itemId")
                 and clean(row.get("itemId")) != clean(metadata.get("id"))):
