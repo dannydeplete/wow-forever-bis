@@ -677,3 +677,20 @@ test("Discord invitation prevents mentions and uses an absolute timestamp",()=>{
  const invite=rm.rmInvite({title:"@everyone",rules:"<@1234>",capacity:20,sr_limit:2,starts_at:"2027-01-01T00:00:00Z"},"https://example.org/");
  assert(!invite.includes("@"));assert(invite.includes("<t:1798761600:F>"));
 });
+
+const signup=runInNewContext(extract("const rmSpecs=","async function rmJoin(")+"\n({rmClasses,rmSpecOptions,rmEditURL,rmSecret})",
+ {location:{origin:"https://example.org",pathname:"/bis/"},URL,accountUser:null,crypto:globalThis.crypto,esc:x=>x});
+test("raid guest keys are scoped to one raid and never in query parameters",()=>{
+ const a=signup.rmSecret("A");
+ assert.match(a,/^[0-9a-f]{64}$/);assert.equal(signup.rmSecret("A"),a);
+ assert.notEqual(signup.rmSecret("B"),a);
+ const url=new URL(signup.rmEditURL("A",a));
+ assert.equal(url.hash,"#raidEdit="+a);assert(!url.search.includes(a));
+});
+test("signup offers only specs belonging to the selected class in sorted order",()=>{
+ const c=Array.from(signup.rmClasses());
+ assert.equal(c.length,9);assert.deepEqual(c,[...c].sort());
+ const list=signup.rmSpecOptions("mage");
+ assert(list.includes("frost-mage")&&!list.includes("druid"));
+ assert(list.indexOf("arcane-mage")<list.indexOf("frost-mage"));
+});

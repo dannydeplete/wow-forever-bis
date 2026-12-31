@@ -45,7 +45,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Private Raidtermine, Vorlagen, Freigabe per Raidcode, schreibgeschützte Gastansicht und Discord-Text
 - [x] Raid-Helper v4 · manuelle Vorschau per Nachrichtenlink oder JSON. Keine Premium-Abhängigkeit
 - [ ] Echtes Event prüfen, Teilnehmer abgleichen, Abmeldungen und Ersatzbank getrennt von Gruppenzuteilungen führen
-- [ ] Teilnahme mit Account oder als Gast mit privatem Bearbeitungslink, wahlweise ohne Discord
+- [x] Optionale Website-Anmeldung mit Konto oder Gastlink, unabhängig von Discord
+- [x] Eigene Teilnahme ändern und absagen, private Teilnehmerliste, offene Plätze, Einplanung mit Kapazitätsgrenze und Ersatzbank
+- [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
 - [ ] Raidcomp als eigenständiges Werkzeug und pro Raid. Drag & Drop, Kontextmenü, Touch, fixierte Plätze, Buffs und Veröffentlichung
 - [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [ ] HR/SR, einstellbare SR-Anzahl und Raid-Regeln

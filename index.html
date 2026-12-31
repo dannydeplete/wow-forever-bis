@@ -1426,7 +1426,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .account-message[data-tone="success"]{border-color:#28644a;color:var(--green)}
 .account-email{overflow-wrap:anywhere;color:var(--text);font-weight:700}
 @media(max-width:600px){.account-tools .account-state{display:none}.account-dialog-body{padding:16px}}
-.rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.rm-enable{display:flex;align-items:center;gap:8px}#raidView .rm-enable input{width:18px;height:18px}#rmJoin:empty{display:none}.rm-roster .rm-row{align-items:center;border-top:1px solid var(--line);padding-top:8px}#raidView select{max-width:100%}.rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
 .rm-stack{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .rm-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .rm-row .field{flex:1 1 105px;min-width:0}
@@ -1472,7 +1472,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div class="panel-head"><h2>Raid Manager</h2><p>Raidcode eingeben oder einen eigenen Termin vorbereiten.</p></div>
   <div class="panel-body rm-stack">
    <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button></form>
-   <div id="rmGuest" aria-live="polite"></div>
+   <div id="rmGuest" aria-live="polite"></div><div id="rmJoin"></div>
   </div>
  </div>
  <div class="rm-grid">
@@ -1493,7 +1493,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
      <div class="field"><label for="rmSize">Plätze</label><input id="rmSize" type="number" min="1" max="40" required value="20"></div>
      <div class="field"><label for="rmSR">SR pro Person</label><input id="rmSR" type="number" min="0" max="10" required value="0"></div></div>
      <div class="field"><label for="rmRules">Lootregeln & Hard Reserves</label><textarea id="rmRules" maxlength="500" placeholder="z. B. MS vor OS"></textarea></div>
-     <small>SR und HR sind hier Angaben zur Planung. Reservierungen werden noch nicht erfasst.</small>
+     <label class="rm-enable"><input id="rmWeb" type="checkbox"> Website-Anmeldung für Gäste und Konten erlauben</label><small>SR und HR sind hier Angaben zur Planung. Reservierungen werden noch nicht erfasst.</small>
      <div class="rm-row"><button type="submit" class="btn" id="rmSave">Entwurf speichern</button><button type="button" class="btn" id="rmClear">Leeren</button></div>
     </form>
     <div id="rmNotice" role="status"></div>
@@ -1831,6 +1831,8 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 (async function startWowBis(){
 const accountGet=id=>document.getElementById(id);
 const accountSite='https://dannydeplete.github.io/wow-forever-bis/';
+const rmIncoming=/^#raidEdit=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+if(rmIncoming)history.replaceState(null,'',location.pathname+location.search);
 const accountCallback=new URLSearchParams(location.hash.slice(1));
 const accountRecoveryKey='wowForeverBis.passwordRecovery.v1';
 const accountViews=new Set(['dashboardView','myBisView','characterView','gearView']);
@@ -7580,7 +7582,107 @@ function rmCard(r,owner){
  const link=rmEventId(r.discord_message)?'<a href="'+esc(r.discord_message)+'" target="_blank" rel="noopener noreferrer">In Discord an- oder abmelden ↗</a>':'';
  const published=!owner||r.published;
  const btn=(k,label)=>'<button class="btn" data-rm="'+k+'">'+label+'</button>';
- return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+ return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+(r.web_signup?btn('roster','Teilnehmer'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+}
+const rmSpecs={"balance-druid":"Balance Druid","feral-bear-druid":"Feral Druid (Bear)","feral-cat-druid":"Feral Druid (Cat)","restoration-druid":"Restoration Druid","beast-mastery-hunter":"Beast Mastery Hunter","marksmanship-hunter":"Marksmanship Hunter","melee-hunter":"Melee Hunter","survival-melee-weave-hunter":"Survival (Melee Weave) Hunter","survival-hunter":"Survival Hunter","arcane-fire-mage":"Arcane Fire Mage","arcane-mage":"Arcane Mage","fire-mage":"Fire Mage","frost-mage":"Frost Mage","frostfire-mage":"Frostfire Mage","holy-paladin":"Holy Paladin","protection-paladin":"Protection Paladin","retribution-paladin":"Retribution Paladin","shockadin-paladin":"Shockadin Paladin","discipline-priest":"Discipline Priest","holy-priest":"Holy Priest","shadow-priest":"Shadow Priest","assassination-rogue":"Assassination Rogue","combat-daggers-rogue":"Combat (Daggers) Rogue","combat-rogue":"Combat Rogue","subtlety-rogue":"Subtlety Rogue","elemental-shaman":"Elemental Shaman","enhancement-shaman":"Enhancement Shaman","restoration-shaman":"Restoration Shaman","affliction-warlock":"Affliction Warlock","demonology-fire-warlock":"Demonology (Fire Brand) Warlock","demonology-shadow-warlock":"Demonology (Shadow Brand) Warlock","demonology-warlock":"Demonology Warlock","destruction-warlock":"Destruction Warlock","arms-warrior":"Arms Warrior","fury-warrior":"Fury Warrior","protection-warrior":"Protection Warrior"};
+const rmPlaces={open:'Offen',confirmed:'Eingeplant',bench:'Ersatzbank'};
+const rmAnswers={yes:'Dabei',maybe:'Unsicher',no:'Abgemeldet'};
+const rmKeys=new Map();
+function rmSecret(code){
+ if(rmKeys.has(code))return rmKeys.get(code);
+ if(accountUser)return null;
+ const key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+ rmKeys.set(code,key);return key;
+}
+function rmClasses(){
+ return [...new Set(Object.keys(rmSpecs).map(k=>k.split('-').at(-1)))].sort();
+}
+function rmSpecOptions(cls){
+ return Object.entries(rmSpecs).filter(([id])=>id.endsWith('-'+cls)).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+}
+function rmOptions(list){
+ return Object.entries(list).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+}
+function rmEditURL(code,key){
+ const url=new URL(location.pathname,location.origin);
+ url.searchParams.set('view','raidView');url.searchParams.set('raid',code);
+ url.hash='raidEdit='+key;
+ return url.href;
+}
+async function rmJoin(code,seq){
+ const host=$('rmJoin');
+ const secret=rmSecret(code);
+ const base={p_code:code,p_secret:secret};
+ const current=()=>seq===rmLookupEpoch&&!accountReloading;
+ host.textContent='Anmeldung wird geladen …';
+ function draw(row,notice=''){
+  if(!current())return;
+  host.innerHTML='<form class="rm-card"><strong>Website-Anmeldung · '+(secret?'Gast':'Mein Konto')+'</strong>'+
+   (row?'<b>'+rmAnswers[row.attendance]+(row.attendance==='yes'?' · '+rmPlaces[row.placement]:'')+'</b>':'')+
+   '<div class="rm-row"><div class="field"><label for="rmChar">Charakter</label><input id="rmChar" required minlength="2" maxlength="32" autocomplete="off"></div>'+
+   '<div class="field"><label for="rmClass">Klasse</label><select id="rmClass">'+rmClasses().map(k=>'<option value="'+k+'">'+k[0].toUpperCase()+k.slice(1)+'</option>').join('')+'</select></div>'+
+   '<div class="field"><label for="rmSpec">Spec</label><select id="rmSpec"></select></div>'+
+   '<div class="field"><label for="rmAnswer">Teilnahme</label><select id="rmAnswer">'+rmOptions(row?rmAnswers:{yes:"Dabei",maybe:"Unsicher"})+'</select></div></div>'+
+   '<small>Nur die Raidleitung sieht die Liste. Änderungen an Name oder Spec, Unsicherheit und Absagen geben den Platz frei. Discord bleibt separat.</small>'+
+   '<div class="rm-row"><button class="btn" type="submit">'+(row?'Änderung speichern':'Zum Raid anmelden')+'</button><button type="button" class="btn" id="rmReloadJoin">Stand laden</button></div>'+
+   '<div role="status" id="rmJoinNote"></div>'+
+   (secret?'<div id="rmPrivate" '+(row?'':'hidden')+'><small>Privaten Bearbeitungslink sichern. Wer ihn hat, kann deine Anmeldung ändern. Nicht im Raid teilen.</small><div class="rm-row"><button class="btn" type="button" id="rmKeyCopy">Privaten Link kopieren</button><input readonly hidden id="rmKeyText" aria-label="Privater Bearbeitungslink"></div></div>':'')+'</form>';
+  const form=host.querySelector('form'),note=$('rmJoinNote'),cls=$('rmClass'),spec=$('rmSpec');
+  note.textContent=notice;
+  if(row){$('rmChar').value=row.character_name;cls.value=row.spec.split('-').at(-1);$('rmAnswer').value=row.attendance;}
+  cls.onchange=()=>{spec.innerHTML=rmSpecOptions(cls.value);};
+  cls.onchange();if(row)spec.value=row.spec;
+  $('rmReloadJoin').onclick=()=>rmLookup();
+  if(secret)$('rmKeyCopy').onclick=async()=>{
+   const value=rmEditURL(code,secret),field=$('rmKeyText');
+   try{await navigator.clipboard.writeText(value);note.textContent='Privater Bearbeitungslink kopiert.';}
+   catch{field.hidden=false;field.value=value;field.select();}
+  };
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const name=$('rmChar').value.trim(),button=form.querySelector('button[type=submit]');
+   if(!/^[\p{L}][\p{L} '’-]{1,31}$/u.test(name)){note.textContent='Bitte einen gültigen Charakternamen eingeben.';return;}
+   button.disabled=true;note.textContent='Speichere …';
+   if(secret)$('rmPrivate').hidden=false;
+   try{
+    const {data,error}=await accountDeadline(accountClient.rpc('raid_my_signup',{...base,p_revision:row?.revision||0,p_name:name,p_spec:spec.value,p_attendance:$('rmAnswer').value}));
+    if(error||!data)throw error;
+    draw(data,'Teilnahme gespeichert.');
+   }catch(err){
+    note.textContent=err?.code==='23505'?'Dieser Charakter ist bereits angemeldet. Nutze deinen ursprünglichen Zugang.':'Speicherung unbestätigt. Bitte Stand laden und Freigabe prüfen.';
+    button.disabled=false;
+   }
+  };
+ }
+ try{
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_my_signup',base));
+  if(error)throw error;
+  draw(data);
+ }catch{if(current())host.textContent='Anmeldung konnte nicht geladen werden. Bitte Raid erneut öffnen.';}
+}
+async function rmRoster(r,article,change={}){
+ let panel=article.querySelector('.rm-roster');
+ if(!panel){panel=document.createElement('div');panel.className='rm-roster rm-stack';article.append(panel);}
+ if(panel.dataset.busy)return;
+ panel.dataset.busy='1';panel.textContent='Lade Teilnehmer …';
+ try{
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_roster',{p_code:r.code,...change}));
+  if(error||!Array.isArray(data))throw error;
+  const count=place=>data.filter(s=>s.placement===place).length;
+  panel.innerHTML='<b>Website · '+data.filter(s=>s.attendance==='yes').length+' Zusagen · '+count('confirmed')+'/'+r.capacity+' eingeplant · '+count('bench')+' Ersatz</b>';
+  for(const s of data){
+   const line=document.createElement('div');line.className='rm-row';
+   line.innerHTML='<div class="field"><strong>'+esc(s.character_name)+'</strong><br><small>'+esc(rmSpecs[s.spec])+' · '+esc(rmAnswers[s.attendance])+'</small></div>';
+   if(s.attendance==='yes'){
+    const select=document.createElement('select');select.setAttribute('aria-label','Platz für '+s.character_name);
+    select.innerHTML=rmOptions(rmPlaces);select.value=s.placement;
+    select.onchange=()=>rmRoster(r,article,{p_signup:s.id,p_revision:s.revision,p_place:select.value});
+    line.append(select);
+   }
+   panel.append(line);
+  }
+ }catch(err){panel.textContent=err?.message==='raid full'?'Raid voll. Erst einen Platz freigeben. Liste über Teilnehmer neu laden.':'Stand unbestätigt. Über Teilnehmer neu laden.';}
+ finally{delete panel.dataset.busy;}
 }
 let rmEpoch=0,rmData=null,rmEvents=[],rmLoaded=false,rmLookupEpoch=0,rmListEpoch=0;
 function rmResetImport(){
@@ -7624,12 +7726,13 @@ $('rmPreview').onclick=e=>{
 $('rmClear').onclick=()=>{$('rmForm').reset();$('rmDiscord').value='';rmResetImport();$('rmNotice').textContent='';};
 async function rmLookup(){
  const seq=++rmLookupEpoch,code=rmCodeValue($('rmCode').value),host=$('rmGuest');
+ $('rmJoin').replaceChildren();
  if(!code){host.textContent='Der Code hat zwölf Zeichen.';return;}
  host.textContent='Suche Raid …';
  try{
   const {data,error}=await accountDeadline(accountClient.rpc('raid_by_code',{p_code:code}));
   if(error)throw error;
-  if(seq===rmLookupEpoch)host.innerHTML=data?rmCard(data,false):'Code unbekannt oder nicht freigegeben.';
+  if(seq===rmLookupEpoch){host.innerHTML=data?rmCard(data,false):'Code unbekannt oder nicht freigegeben.';if(data?.web_signup)await rmJoin(code,seq);}
  }catch{if(seq===rmLookupEpoch)host.textContent='Abruf fehlgeschlagen. Bitte erneut versuchen.';}
 }
 $('rmLookup').onsubmit=e=>{e.preventDefault();rmLookup();};
@@ -7655,7 +7758,7 @@ $('rmForm').onsubmit=async e=>{
  if(!$('rmTitle').value.trim()){msg.textContent='Bitte einen Namen angeben.';return;}
  $('rmSave').disabled=true;
  try{
-  const payload={title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link};
+  const payload={title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link,web_signup:$('rmWeb').checked};
   const {error}=await accountDeadline(accountClient.from('raid_events').insert(payload));
   if(error)throw error;
   msg.textContent='Privater Entwurf gespeichert.';await rmList();
@@ -7666,10 +7769,11 @@ $('rmList').onclick=async e=>{
  const b=e.target.closest('[data-rm]');if(!b||!accountUser)return;
  const r=rmEvents.find(x=>x.code===b.closest('article').dataset.code);if(!r)return;
  const action=b.dataset.rm,msg=$('rmStatus');
+ if(action==='roster'){await rmRoster(r,b.closest('article'));return;}
  if(action==='use'||action==='read'){
   if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
   rmResetImport();$('rmTitle').value=r.title;$('rmTime').value=rmLocal(new Date(r.starts_at));$('rmSize').value=r.capacity;$('rmSR').value=r.sr_limit;
-  $('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
+  $('rmWeb').checked=!!r.web_signup;$('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
   $('rmDiscord').focus();if(action==='read')rmImport(false);return;
  }
  $('rmCopy').hidden=true;$('rmCopy').value='';
@@ -7689,7 +7793,7 @@ $('rmList').onclick=async e=>{
  catch{$('rmCopy').value=text;$('rmCopy').hidden=false;$('rmCopy').select();msg.textContent='Bitte manuell kopieren.';}
 };
 function rmOpen(){
- if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){$('rmCode').value=code;rmLookup();}}
+ if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){if(rmIncoming&&rmCodeValue(code))rmKeys.set(rmCodeValue(code),rmIncoming);$('rmCode').value=code;rmLookup();}}
 }
 function navigationViewFromUrl(){
  const id=new URL(location.href).searchParams.get('view');
