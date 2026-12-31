@@ -2888,11 +2888,25 @@
     "name": "Wildstalker's Gauntlets",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280894": {
+    "fileDataId": "7699433",
+    "icon": "inv_boot_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Greaves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280896": {
     "fileDataId": "7699436",
     "icon": "inv_chest_mail_raidhunterhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Wildstalker's Breastplate",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280897": {
+    "fileDataId": "7699440",
+    "icon": "inv_shoulder_l_mail_raidhunterhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Wildstalker's Spaulders",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280898": {
@@ -2902,11 +2916,25 @@
     "name": "Wildstalker's Helm",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280900": {
+    "fileDataId": "7699245",
+    "icon": "inv_boot_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Greaves of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280902": {
     "fileDataId": "7699248",
     "icon": "inv_chest_plate_raidwarriorhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Breastplate of Glory",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280903": {
+    "fileDataId": "7699252",
+    "icon": "inv_shoulder_plate_raidwarriorhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Shoulders of Glory",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280904": {
@@ -2979,11 +3007,39 @@
     "name": "Garb of Conviction",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280921": {
+    "fileDataId": "7699041",
+    "icon": "inv_boot_cloth_raidpriesthyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Treads of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280924": {
     "fileDataId": "7699045",
     "icon": "inv_helm_cloth_raidpriesthyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Crown of Conviction",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280926": {
+    "fileDataId": "7699051",
+    "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Greaves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280929": {
+    "fileDataId": "7699058",
+    "icon": "inv_shoulder_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Spaulders",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280932": {
+    "fileDataId": "7699051",
+    "icon": "inv_boot_plate_raidpaladinhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Justice Treads",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280937": {
@@ -3014,11 +3070,32 @@
     "name": "Justice Pauldrons",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
+  "280945": {
+    "fileDataId": "7672667",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Greaves",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280953": {
+    "fileDataId": "7672667",
+    "icon": "inv_boot_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Treads",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
   "280955": {
     "fileDataId": "7672670",
     "icon": "inv_chest_mail_raidshamanhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Spiritcaller Armor",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280956": {
+    "fileDataId": "7672674",
+    "icon": "inv_shoulder_mail_raidshamanhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Spiritcaller Spaulders",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "280963": {
@@ -3061,6 +3138,27 @@
     "icon": "inv_glove_leather_raiddruidhyjalc60_d_01",
     "listfileVersion": "202612291935",
     "name": "Grovekeeper Gauntlets",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280993": {
+    "fileDataId": "7699585",
+    "icon": "inv_shoulder_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Mantle",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "280996": {
+    "fileDataId": "7699542",
+    "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Sandals",
+    "source": "warcraftdb-forever+wowdev-202612291935"
+  },
+  "281002": {
+    "fileDataId": "7699542",
+    "icon": "inv_boot_leather_raiddruidhyjalc60_d_01",
+    "listfileVersion": "202612291935",
+    "name": "Grovekeeper Stompers",
     "source": "warcraftdb-forever+wowdev-202612291935"
   },
   "287033": {
