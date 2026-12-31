@@ -12,9 +12,16 @@ esc = next(line for line in html.splitlines() if line.startswith("const esc = ")
 fixture = """
 const $=id=>document.getElementById(id);
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
+const loadNormalizedModel=async()=>({items:[{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
+let resItems=[];
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
+ if(name==='raid_reservations'){
+  if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
+  if(args.p_action==='remove')resItems=[];
+  return {data:{version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
+ }
  if(name==='raid_by_code')return {data:saved};
  if(name==='raid_roster')return {data:[{id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'}]};
  if(name==='raid_my_signup')return {data:args.p_name?{character_name:args.p_name,spec:args.p_spec,attendance:args.p_attendance,revision:1,placement:'open'}:null};
@@ -52,6 +59,13 @@ checks = """
   await $('rmJoin').querySelector('form').onsubmit({preventDefault(){}});
   check($('rmJoinNote').textContent.includes('gespeichert')&&!$('rmPrivate').hidden,'guest signup');
   check(!$('rmJoin').innerHTML.includes(rmKeys.get(saved.code)),'guest key');
+  const box=$('rmPublicRes');
+  await rmReservePanel(box,saved.code,false);
+  const tick=()=>new Promise(ok=>setTimeout(ok,10));
+  box.querySelector('[data-reserve=add]').click();await tick();
+  check(box.textContent.includes('Meine SR · 1 / 1'),'reserve');
+  box.querySelector('[data-reserve=remove]').click();await tick();
+  check(box.textContent.includes('Meine SR · 0 / 1'),'withdraw');
   check($('raidView').clientWidth>0&&$('raidView').scrollWidth<=$('raidView').clientWidth+1,'layout');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';

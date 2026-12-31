@@ -694,3 +694,24 @@ test("signup offers only specs belonging to the selected class in sorted order",
  assert(list.includes("frost-mage")&&!list.includes("druid"));
  assert(list.indexOf("arcane-mage")<list.indexOf("frost-mage"));
 });
+
+const loot=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmLootIndex,rmReserveAction})");
+test("raid loot catalog requires matching model and tooltip IDs",()=>{
+ const record={name:"Item",itemId:"647",tooltip:{itemId:647}};
+ assert.equal(loot.rmLootIndex([record]).size,1);
+ assert.equal(loot.rmLootIndex([{...record,itemId:"812"},{...record,itemId:"-1",tooltip:{itemId:-1}}]).size,0);
+});
+test("HR cannot replace SR and SR cannot target HR",()=>{
+ const d={phase:"open",eligible:true,items:[],limit:1};
+ assert.equal(loot.rmReserveAction(true,d,{count:1}),"");
+ assert.equal(loot.rmReserveAction(false,d,{hr:true}),"");
+ assert.equal(loot.rmReserveAction(false,d,{count:1}),"+ SR");
+ assert.equal(loot.rmReserveAction(true,d,{hr:true}),"− HR");
+});
+test("reservation controls enforce quota, attendance and lock",()=>{
+ const g={mine:true,count:1},d={phase:"open",eligible:true,items:[g],limit:1};
+ assert.equal(loot.rmReserveAction(false,d),"");
+ assert.equal(loot.rmReserveAction(false,d,g),"− SR");
+ assert.equal(loot.rmReserveAction(false,{...d,eligible:false},g),"");
+ for(const lead of [false,true])assert.equal(loot.rmReserveAction(lead,{...d,phase:"locked"},g),"");
+});

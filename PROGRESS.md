@@ -1,10 +1,10 @@
 # Projektstatus
 
-Stand: 31.12.2026 · FORGE
+Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – HR/SR je Raid und Teilnehmer mit serverseitigen Regeln, Sperre und Konfliktprüfung. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Reservierungskatalog nach Instanz eingrenzen und persönliche BiS-Wünsche markieren. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,12 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- HR / SR im Raid Manager. Raidleitung bereitet HR vor, öffnet, sperrt und entsperrt Reservierungen. Teilnehmer mit Zusage wählen unterschiedliche Items bis zum SR-Limit. Konkurrenzzahlen für Teilnehmer, Namen nur für Raidleitung. Discord unverändert.
+- Katalog auf 600 IDs aus Pages 53017823881 begrenzt. Suche über Name, ID, Boss und Quelle. Noch keine verbindliche Instanzgrenze. HR gilt für das Item ohne Empfänger. Eine SR pro Anmeldung und Item, auch auf der Ersatzbank. Abmeldung, Unsicherheit, Namens- und Specwechsel beenden SR auch bei Sperre. Keine automatische Wiederherstellung.
+- Supabase 20261231231459 angewendet. Gemeinsame Raid-Sperre und Versionsprüfung gegen veraltete Änderungen. Zeitraum beendeter Reservierungen bleibt erhalten. Rollback vor und nach Migration, 64 Python- und 71 Node-Tests bestanden. Browser und Deployment ausstehend.
+- Offen bleiben der Test mit zwei echten Sitzungen, Gastmissbrauchsschutz, Katalogaktualisierung und Raid-Helper-Abgleich.
+
+## Vorheriger Arbeitslauf
 - Website-Anmeldung beim Erstellen optional. Bestehende Termine unverändert. Gäste sichern den persönlichen Bearbeitungslink, Konten öffnen denselben Raidcode erneut. Nur die Raidleitung sieht die Liste. Discord bleibt separat. Keine Änderung der oberen Navigation, Vereinfachung für später vorgemerkt.
 - Ein Eintrag pro Konto bzw. Gastzugang und Raid. Maximal 160 Einträge einschließlich Absagen pro Raid als vorläufige Schutzgrenze. Aktive Charakternamen pro Raid eindeutig. Änderungen an Name oder Spec, Absage und Unsicherheit lösen die Einplanung. Kein automatischer Nachrücker.
 - Supabase 20261231183135 angewendet. Direkte Tabellenrechte entzogen, Versionsprüfung und Sicherung vor Änderungen, Kapazitätsprüfung unter Sperre. Rollback-Test für Konten, Gäste, Fremdzugriff und Platzwechsel erfolgreich. 64 Python- und 68 Node-Tests lokal grün. Chrome mit simulierten Backend-Antworten bei 380 und 1280 Pixeln bestanden. Gastzugriff auch ohne JWT-Benutzer-ID im Rollback bestätigt. Pages-Paket bytegleich zum getesteten HTML, Statusseite und Archivbeleg geprüft, 590/590 Icons.

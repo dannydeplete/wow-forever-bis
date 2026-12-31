@@ -50,8 +50,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
 - [ ] Raidcomp als eigenständiges Werkzeug und pro Raid. Drag & Drop, Kontextmenü, Touch, fixierte Plätze, Buffs und Veröffentlichung
 - [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
-- [ ] HR/SR, einstellbare SR-Anzahl und Raid-Regeln
-- [ ] Teilnehmerübersicht und konkurrierende Reservierungen
+- [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
+- [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff
+- [ ] Instanzbezogene Lootauswahl, Aktualisierung des Reservierungskatalogs, optionale Mehrfach-SR und verdeckte Konkurrenz
 - [ ] Anbindung persönlicher BiS-Listen und Erkennung relevanter Wunschitems
 - [ ] Exporte für Raidleitung und Teilnehmer, sichere Berechtigungen
 
