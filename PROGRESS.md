@@ -18,7 +18,7 @@ Stand: 31.12.2026 · FORGE
 ## Dieser Arbeitslauf
 - Website-Anmeldung beim Erstellen optional. Bestehende Termine unverändert. Gäste sichern den persönlichen Bearbeitungslink, Konten öffnen denselben Raidcode erneut. Nur die Raidleitung sieht die Liste. Discord bleibt separat. Keine Änderung der oberen Navigation, Vereinfachung für später vorgemerkt.
 - Ein Eintrag pro Konto bzw. Gastzugang und Raid. Maximal 160 Einträge einschließlich Absagen pro Raid als vorläufige Schutzgrenze. Aktive Charakternamen pro Raid eindeutig. Änderungen an Name oder Spec, Absage und Unsicherheit lösen die Einplanung. Kein automatischer Nachrücker.
-- Supabase 20261231183135 angewendet. Direkte Tabellenrechte entzogen, Versionsprüfung und Sicherung vor Änderungen, Kapazitätsprüfung unter Sperre. Rollback-Test für Konten, Gäste, Fremdzugriff und Platzwechsel erfolgreich. 64 Python- und 68 Node-Tests lokal grün. Build und Browsercheck ausstehend.
+- Supabase 20261231183135 angewendet. Direkte Tabellenrechte entzogen, Versionsprüfung und Sicherung vor Änderungen, Kapazitätsprüfung unter Sperre. Rollback-Test für Konten, Gäste, Fremdzugriff und Platzwechsel erfolgreich. 64 Python- und 68 Node-Tests lokal grün. Chrome mit simulierten Backend-Antworten bei 380 und 1280 Pixeln bestanden. Gastzugriff auch ohne JWT-Benutzer-ID im Rollback bestätigt. Pages-Paket bytegleich zum getesteten HTML, Statusseite und Archivbeleg geprüft, 590/590 Icons.
 - Offen bleiben Echtbetrieb mit zwei getrennten Browsern, Missbrauchsschutz bei öffentlich geteilten Codes, Wiederherstellung verlorener Gastlinks, Discord-Abgleich und Reservierungen.
 
 ## Vorheriger Arbeitslauf
@@ -90,6 +90,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 8c0fa82c8ef501a50abe48317269c8517cc05776 · Raid-Anmeldungen und Einplanung, Release 8c0fa82c8ef501a50abe48317269c8517cc05776, Pages 53017823881 und Armory 53017823935 erfolgreich.
 - 8f86fb74ab25c0df986a6d6b92af48843469f0b5 · Raid Manager, Release 8f86fb74ab25c0df986a6d6b92af48843469f0b5, Pages 53015384220 und Armory 53015384238 erfolgreich.
 - 41299326dee4adde223236f1daf56be1de685b36 · Setvarianten und Klassenzuordnung, Release c25e99ddaa75653cfb499fd35fe9e735c7cae236, Pages 53012285072 und Armory 53012285052 erfolgreich.
 - 2d382657720eddda75b063243151624f7df5aa2b · Raid- und Herstellungsvarianten, Release ac1b4848b6cf62b3591a05d1f7d6036546706a46, Pages 53011575302 erfolgreich, Archivbeleg geprüft.

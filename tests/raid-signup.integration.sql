@@ -12,6 +12,8 @@ begin
  a:=public.raid_my_signup(c,null,0,'Test Mage','frost-mage','yes');
  if a->>'placement'<>'open' or a ? 'user_id' then raise exception 'account create'; end if;
 end $$;
+select set_config('test.previous_uid',current_setting('request.jwt.claim.sub'),true) is not null;
+select set_config('request.jwt.claim.sub','',true) is not null;
 set local role anon;
 do $$
 declare c text:=current_setting('test.raid_code'); k text:=repeat('a',64); g jsonb;
@@ -22,6 +24,7 @@ begin
  begin perform public.raid_my_signup(c,repeat('c',64),0,'test mage','holy-priest','yes');raise exception 'duplicate';exception when unique_violation then null;end;
  begin perform public.raid_my_signup(c,k,0,'Test Druid','restoration-druid','yes');raise exception 'stale';exception when others then if sqlerrm<>'signup changed' then raise;end if;end;
 end $$;
+select set_config('request.jwt.claim.sub',current_setting('test.previous_uid'),true) is not null;
 set local role authenticated;
 do $$
 declare c text:=current_setting('test.raid_code');r jsonb;g uuid;m uuid;
