@@ -18,7 +18,7 @@ Stand: 01.01.2027 · FORGE
 ## Dieser Arbeitslauf
 - HR / SR im Raid Manager. Raidleitung bereitet HR vor, öffnet, sperrt und entsperrt Reservierungen. Teilnehmer mit Zusage wählen unterschiedliche Items bis zum SR-Limit. Konkurrenzzahlen für Teilnehmer, Namen nur für Raidleitung. Discord unverändert.
 - Katalog auf 600 IDs aus Pages 53017823881 begrenzt. Suche über Name, ID, Boss und Quelle. Noch keine verbindliche Instanzgrenze. HR gilt für das Item ohne Empfänger. Eine SR pro Anmeldung und Item, auch auf der Ersatzbank. Abmeldung, Unsicherheit, Namens- und Specwechsel beenden SR auch bei Sperre. Keine automatische Wiederherstellung.
-- Supabase 20261231231459 angewendet. Gemeinsame Raid-Sperre und Versionsprüfung gegen veraltete Änderungen. Zeitraum beendeter Reservierungen bleibt erhalten. Rollback vor und nach Migration, 64 Python- und 71 Node-Tests bestanden. Browser und Deployment ausstehend.
+- Supabase 20261231231459 angewendet. Gemeinsame Raid-Sperre und Versionsprüfung gegen veraltete Änderungen. Zeitraum beendeter Reservierungen bleibt erhalten. Rollback vor und nach Migration, 64 Python- und 71 Node-Tests bestanden. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Reservieren und Zurückziehen geprüft. Pages-Paket bytegleich zum getesteten HTML, 600 IDs im ausgelieferten Katalog, 590/590 Icons und Statusseite bestätigt.
 - Offen bleiben der Test mit zwei echten Sitzungen, Gastmissbrauchsschutz, Katalogaktualisierung und Raid-Helper-Abgleich.
 
 ## Vorheriger Arbeitslauf
@@ -96,6 +96,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- c2a12cd67509c2bc381d9392cbbf0669cb1ccec4 · Hard und Soft Reserves, Release c2a12cd67509c2bc381d9392cbbf0669cb1ccec4, Pages 53054245301 und Armory 53054245373 erfolgreich.
 - 8c0fa82c8ef501a50abe48317269c8517cc05776 · Raid-Anmeldungen und Einplanung, Release 8c0fa82c8ef501a50abe48317269c8517cc05776, Pages 53017823881 und Armory 53017823935 erfolgreich.
 - 8f86fb74ab25c0df986a6d6b92af48843469f0b5 · Raid Manager, Release 8f86fb74ab25c0df986a6d6b92af48843469f0b5, Pages 53015384220 und Armory 53015384238 erfolgreich.
 - 41299326dee4adde223236f1daf56be1de685b36 · Setvarianten und Klassenzuordnung, Release c25e99ddaa75653cfb499fd35fe9e735c7cae236, Pages 53012285072 und Armory 53012285052 erfolgreich.
