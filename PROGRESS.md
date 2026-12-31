@@ -4,18 +4,24 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Phase 3 HR/SR – bestehendes Raid-Datenmodell und Berechtigungen prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Gast- und Account-Anmeldungen getrennt von Gruppenplätzen umsetzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Owner-Icon-Entwurf und Git-Kandidaten-Merge vorhanden, Quellen-Konfiguration und echte Browser-Abnahme offen.
-- Phase 3 · Geplant: Raid-Management mit HR/SR.
+- Phase 3 · In Arbeit. Raid Manager mit Terminen und privater Raid-Helper-Vorschau.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
 - Phase 5 · Grundlagen vorhanden: persönliche Matrixansichten; Farbthemen offen.
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Raid Manager mit privaten Vorlagen, Freigabe und Rücknahme, Code und Gastansicht. Discord-Text zum Kopieren. Das Speichern einer Vorlage ergibt einen neuen Entwurf. Keine automatischen Posts.
+- Raid-Helper Variante A per Discord-Nachrichtenlink und GET https://raid-helper.xyz/api/v4/events/EVENTID laut https://raid-helper.dev/documentation/api. Aktualisieren per Klick, alternativ JSON einfügen. Teilnehmer bleiben im Tab. Kein Premium-Webhook, kein eigener Bot. Echte Eventverbindung und Browser-CORS noch zu testen.
+- Supabase 20261231181324 angewendet. Eigentümer-RLS, Spaltenrechte, Revision, anonyme Projektion und Fremdzugriff per Rollback geprüft. 64 Python- und 66 Node-Tests lokal grün. Browser- und Deploymentprüfung ausstehend.
+- HR und SR bisher als Regelangaben. Website-Anmeldung zum Raid, Reservierungsabgabe, dauerhafte Zuordnung zu Spielern und Gruppenplanung folgen.
+
+## Vorheriger Arbeitslauf
 - Phase 2 · Setvarianten nur bei übereinstimmendem Namen, Set und Slot trennen. BiS- oder Preset-ID entscheidet, bei fehlender BiS-ID wird die konkrete Quest bzw. der Händler geprüft. Andere Version als separater Tooltip. Quellenansicht zeigt die Anzahl.
 - Royal Seal of Eldre'Thalas im Modell je Klasse zuordnen und gegen vorhandene IDs prüfen. Bei Mehrdeutigkeit oder Widerspruch stoppt der Build. Namenssuche zeigt einen Klassenhinweis. Armory prüft numerische IDs vor Namen.
 - 64 Python- und 62 Node-Tests lokal erfolgreich. Keine Datenbankänderungen, Live-Rollentest und Browser-Abnahme offen.

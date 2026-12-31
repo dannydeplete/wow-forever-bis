@@ -103,6 +103,8 @@ jobs:
 
       - name: Test account synchronization decision logic
         run: node --test tests/account-sync.test.mjs
+      - name: Check raid controls at desktop and mobile widths
+        run: python tests/raid_manager_browser.py
 
       - name: Refresh all class/spec BiS data (keep previous JSON if source parsing fails)
         id: refresh

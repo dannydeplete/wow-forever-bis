@@ -654,3 +654,26 @@ test("class-specific rewards never show a default class tooltip by name",()=>{
  assert.equal(select(row,"item:13").itemId,"13");
  assert.equal(select(row,"14"),null);
 });
+
+const rm=runInNewContext(extract("function rmCodeValue(","let rmEpoch=")+"\n({rmReadEvent,rmCodeValue,rmEventId,rmInvite})");
+const eventId="998707032230203474",discordLink="https://discord.com/channels/"+[eventId,eventId,eventId].join("/");
+const eventFixture={id:eventId,serverId:eventId,channelId:eventId,title:"Test",startTime:1800000000,signUps:[{name:"Player",className:"Mage",specName:"Frost",userId:"private",status:"queued"}]};
+test("raid codes accept grouped hex and reject invalid lengths",()=>{
+ assert.equal(rm.rmCodeValue("abcd-1234-EF56"),"ABCD1234EF56");
+ for(const bad of ["","ABCD1234","abcd1234ef5g","ABCD1234EF567"])assert.equal(rm.rmCodeValue(bad),"");
+});
+test("Raid-Helper links preserve snowflake precision and constrain the host",()=>{
+ assert.equal(rm.rmEventId(discordLink),eventId);
+ for(const bad of [discordLink+"?token=1",discordLink.replace(".com",".com.example"),discordLink+"/","javascript:alert(1)"])assert.equal(rm.rmEventId(bad),"");
+});
+test("v4 preview checks origin, event and rows and excludes user IDs",()=>{
+ const preview=rm.rmReadEvent(eventFixture,discordLink);
+ assert.equal(preview.rows[0],"Player · Mage · Frost · queued");
+ assert.equal(preview.start.getTime(),1800000000000);
+ for(const invalid of [{serverId:"1"},{channelId:"2"},{id:Number(eventId)},{signUps:[{}]},{startTime:0},{signUps:null}])
+  assert.throws(()=>rm.rmReadEvent({...eventFixture,...invalid},discordLink));
+});
+test("Discord invitation prevents mentions and uses an absolute timestamp",()=>{
+ const invite=rm.rmInvite({title:"@everyone",rules:"<@1234>",capacity:20,sr_limit:2,starts_at:"2027-01-01T00:00:00Z"},"https://example.org/");
+ assert(!invite.includes("@"));assert(invite.includes("<t:1798761600:F>"));
+});

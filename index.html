@@ -1426,6 +1426,21 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .account-message[data-tone="success"]{border-color:#28644a;color:var(--green)}
 .account-email{overflow-wrap:anywhere;color:var(--text);font-weight:700}
 @media(max-width:600px){.account-tools .account-state{display:none}.account-dialog-body{padding:16px}}
+.rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.rm-stack{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.rm-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.rm-row .field{flex:1 1 105px;min-width:0}
+#rmTime,#rmDiscord{min-width:0}#rmLookup .field{max-width:320px}
+#raidView .panel{min-width:0;overflow-wrap:anywhere}
+#raidView textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:8px;width:100%;min-height:74px;resize:vertical;font:inherit}
+#raidView small,#raidView [role=status],#raidView details{color:var(--muted);font-size:13px}
+#raidView summary{cursor:pointer}#raidView a{color:var(--blue)}
+#raidView [hidden],#raidView :is(.rm-stack,#rmGuest,#rmPreview,[role=status]):empty{display:none!important}
+.rm-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:9px}
+.rm-card strong{font-size:17px}.rm-card b{color:var(--gold)}.rm-card .btn{font-size:13px;padding:7px 10px;height:auto;white-space:normal}
+.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
+.rm-rules{white-space:pre-wrap}
+@media(max-width:850px){.rm-grid{grid-template-columns:minmax(0,1fr)}#raidView .rm-row .field:first-child{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1444,6 +1459,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <button class="tab" data-view="dashboardView" data-account-only hidden>Dashboard</button>
   <button class="tab active" data-view="itemView">Item-Suche</button>
   <button class="tab" data-view="matrixView">Loot-Matrix</button>
+  <button class="tab" data-view="raidView">Raid Manager</button>
   <button class="tab" data-view="specView">Spec-Ansicht</button>
   <button class="tab" data-view="myBisView" data-account-only hidden>My BiS Lists</button>
   <button class="tab" data-view="catalogView">Klassen & Gear</button>
@@ -1451,6 +1467,44 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <button class="tab" data-view="gearView" data-account-only hidden>Gear-Fortschritt</button>
   <button class="tab admin-tab" data-view="adminView" data-admin-only hidden>Admin</button>
 </nav>
+<section class="view" id="raidView">
+ <div class="panel">
+  <div class="panel-head"><h2>Raid Manager</h2><p>Raidcode eingeben oder einen eigenen Termin vorbereiten.</p></div>
+  <div class="panel-body rm-stack">
+   <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button></form>
+   <div id="rmGuest" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="rm-grid">
+  <div class="panel">
+   <div class="panel-head"><h2>Raid vorbereiten</h2></div>
+   <div class="panel-body rm-stack">
+    <div class="rm-row"><div class="field"><label for="rmDiscord">Raid-Helper · Discord-Nachrichtenlink (optional)</label><input type="url" id="rmDiscord" placeholder="https://discord.com/channels/…"></div><button class="btn" id="rmFetch">Abrufen</button></div>
+    <div id="rmHint" role="status"></div>
+    <details id="rmFallback"><summary>Event-JSON einfügen</summary>
+     <p>Bei blockiertem Direktabruf die Eventdaten öffnen, den Inhalt kopieren und hier einfügen.</p>
+     <a id="rmSource" target="_blank" rel="noopener noreferrer" hidden>Eventdaten öffnen ↗</a>
+     <textarea id="rmJson" aria-label="Raid-Helper JSON" maxlength="1000000"></textarea><button class="btn" id="rmPaste">Vorschau laden</button>
+    </details>
+    <div id="rmPreview"></div>
+    <form id="rmForm" class="rm-stack">
+     <div class="field"><label for="rmTitle">Raidname / Instanz</label><input id="rmTitle" required maxlength="80" placeholder="Hyjal Summit"></div>
+     <div class="rm-row"><div class="field"><label for="rmTime">Start · Ortszeit</label><input id="rmTime" required type="datetime-local"></div>
+     <div class="field"><label for="rmSize">Plätze</label><input id="rmSize" type="number" min="1" max="40" required value="20"></div>
+     <div class="field"><label for="rmSR">SR pro Person</label><input id="rmSR" type="number" min="0" max="10" required value="0"></div></div>
+     <div class="field"><label for="rmRules">Lootregeln & Hard Reserves</label><textarea id="rmRules" maxlength="500" placeholder="z. B. MS vor OS"></textarea></div>
+     <small>SR und HR sind hier Angaben zur Planung. Reservierungen werden noch nicht erfasst.</small>
+     <div class="rm-row"><button type="submit" class="btn" id="rmSave">Entwurf speichern</button><button type="button" class="btn" id="rmClear">Leeren</button></div>
+    </form>
+    <div id="rmNotice" role="status"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>Meine Raids</h2><p>Nur freigegebene Termine sind per Code sichtbar, inklusive Discord-Link und Regeln.</p></div>
+   <div class="panel-body rm-stack"><button class="btn" id="rmLoad">Neu laden</button><div id="rmStatus" role="status"></div><div class="rm-stack" id="rmList"></div><textarea hidden readonly id="rmCopy" aria-label="Text zum Kopieren"></textarea></div>
+  </div>
+ </div>
+</section>
 <section id="itemView" class="view active">
  <div class="panel">
   <div class="panel-head"><h2>Item finden</h2><p>Item eintippen oder aus der Liste auswählen. Die Ergebnisse zeigen nur Specs, in deren Top 3 das Item vorkommt.</p></div>
@@ -7496,6 +7550,147 @@ async function qualityCheckIcons(){
  const urls=[...new Set(qualityScan().map(x=>x.icon).filter(Boolean))];
  try{for(let i=0;i<urls.length;i+=8){await Promise.all(urls.slice(i,i+8).map(url=>new Promise(resolve=>{const img=new Image();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);if(value!==null)qualityIconResults.set(url,value);resolve();};const timer=setTimeout(()=>finish(null),8000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url;})));}}finally{qualityChecking=false;qualityRender();}
 }
+function rmCodeValue(s){
+ const code=s.trim().replace(/[-\s]/g,'').toUpperCase();
+ return /^[0-9A-F]{12}$/.test(code)?code:'';
+}
+function rmEventId(link){
+ return /^https:\/\/discord\.com\/channels\/\d{15,20}\/\d{15,20}\/(\d{15,20})$/.exec(link)?.[1]||'';
+}
+function rmReadEvent(data,link){
+ const parts=link.split('/');
+ if(!rmEventId(link)||data?.id!==rmEventId(link)||data.serverId!==parts[4]||data.channelId!==parts[5]||
+    typeof data.title!=='string'||!data.title.trim()||!Number.isSafeInteger(data.startTime)||data.startTime<1||data.startTime>32503680000||
+    !Array.isArray(data.signUps)||data.signUps.length>1000)throw Error('Event und Link prüfen.');
+ const clean=v=>typeof v==='string'?v.trim().slice(0,80):'';
+ const rows=data.signUps.map(x=>{
+  if(!clean(x?.name))throw Error('Ungültiger Eintrag');
+  return [x.name,x.className,x.specName,x.roleName,x.status].map(clean).filter(Boolean).join(' · ');
+ });
+ return {title:clean(data.title),start:new Date(data.startTime*1000),rows};
+}
+function rmLocal(date){
+ return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function rmInvite(r,url){
+ const safe=s=>s.replace(/@/g,'＠').replace(/[<>\x60*_~|\\]/g,'');
+ return ['**'+safe(r.title)+'** · <t:'+Math.floor(Date.parse(r.starts_at)/1000)+':F>',r.capacity+' Plätze · '+r.sr_limit+' SR',safe(r.rules),r.discord_message,url].filter(Boolean).join('\n');
+}
+function rmCard(r,owner){
+ const link=rmEventId(r.discord_message)?'<a href="'+esc(r.discord_message)+'" target="_blank" rel="noopener noreferrer">In Discord an- oder abmelden ↗</a>':'';
+ const published=!owner||r.published;
+ const btn=(k,label)=>'<button class="btn" data-rm="'+k+'">'+label+'</button>';
+ return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+}
+let rmEpoch=0,rmData=null,rmEvents=[],rmLoaded=false,rmLookupEpoch=0,rmListEpoch=0;
+function rmResetImport(){
+ rmEpoch++;rmData=null;$('rmPreview').replaceChildren();$('rmSource').hidden=true;$('rmSource').removeAttribute('href');
+ $('rmHint').textContent='';$('rmJson').value='';$('rmFetch').disabled=false;$('rmFetch').textContent='Abrufen';
+}
+$('rmDiscord').addEventListener('input',rmResetImport);
+async function rmImport(manual){
+ const link=$('rmDiscord').value.trim(),id=rmEventId(link),seq=++rmEpoch;
+ if(!id){$('rmHint').textContent='Kopiere den Nachrichtenlink des Raid-Helper-Events aus Discord.';return;}
+ const url='https://raid-helper.xyz/api/v4/events/'+id;
+ $('rmFetch').disabled=true;$('rmHint').textContent='Lade Anmeldungen …';$('rmSource').href=url;$('rmSource').hidden=false;
+ try{
+  let raw=$('rmJson').value;
+  if(!manual){
+   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   raw=await response.text();
+  }
+  if(raw.length>1000000)throw Error('Zu groß');
+  const next=rmReadEvent(JSON.parse(raw),link);
+  if(seq!==rmEpoch)return;
+  rmData=next;$('rmJson').value='';$('rmFallback').open=false;
+  $('rmPreview').innerHTML='<div class="rm-card"><strong>'+esc(next.title)+'</strong><span>'+esc(next.start.toLocaleString('de-DE'))+' · '+next.rows.length+' Einträge</span><div class="rm-names">'+next.rows.map(n=>'<div>'+esc(n)+'</div>').join('')+'</div><button class="btn" id="rmApply">Name und Start übernehmen</button></div>';
+  $('rmHint').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · Liste nur in diesem Tab';
+  $('rmFetch').textContent='Aktualisieren';
+ }catch(e){
+  if(seq===rmEpoch){
+   $('rmHint').textContent=(manual?'Eventdaten und Nachrichtenlink stimmen nicht überein oder sind ungültig.':'Abruf fehlgeschlagen. Event-JSON alternativ einfügen.')+(rmData?' Vorherige Vorschau unverändert.':'');
+   $('rmFallback').open=true;
+  }
+ }finally{if(seq===rmEpoch)$('rmFetch').disabled=false;}
+}
+$('rmFetch').onclick=()=>rmImport(false);
+$('rmPaste').onclick=()=>rmImport(true);
+$('rmPreview').onclick=e=>{
+ if(e.target.id!=='rmApply'||!rmData)return;
+ if(($('rmTitle').value||$('rmTime').value)&&!confirm('Name und Zeit im Formular ersetzen?'))return;
+ $('rmTitle').value=rmData.title;$('rmTime').value=rmLocal(rmData.start);
+};
+$('rmClear').onclick=()=>{$('rmForm').reset();$('rmDiscord').value='';rmResetImport();$('rmNotice').textContent='';};
+async function rmLookup(){
+ const seq=++rmLookupEpoch,code=rmCodeValue($('rmCode').value),host=$('rmGuest');
+ if(!code){host.textContent='Der Code hat zwölf Zeichen.';return;}
+ host.textContent='Suche Raid …';
+ try{
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_by_code',{p_code:code}));
+  if(error)throw error;
+  if(seq===rmLookupEpoch)host.innerHTML=data?rmCard(data,false):'Code unbekannt oder nicht freigegeben.';
+ }catch{if(seq===rmLookupEpoch)host.textContent='Abruf fehlgeschlagen. Bitte erneut versuchen.';}
+}
+$('rmLookup').onsubmit=e=>{e.preventDefault();rmLookup();};
+async function rmList(){
+ const seq=++rmListEpoch;
+ $('rmLoad').hidden=!accountUser;
+ if(!accountUser){$('rmStatus').textContent='Zum Speichern eigener Raids bitte anmelden.';return;}
+ $('rmStatus').textContent='Lade …';
+ try{
+  const {data,error}=await accountDeadline(accountClient.from('raid_events').select('*').order('starts_at',{ascending:false}));
+  if(error)throw error;
+  if(seq!==rmListEpoch||accountReloading)return;
+  rmEvents=data;$('rmList').innerHTML=data.map(r=>rmCard(r,true)).join('');
+  $('rmStatus').textContent=data.length?'':'Noch keine eigenen Raids.';
+ }catch{if(seq===rmListEpoch)$('rmStatus').textContent='Raids konnten nicht geladen werden.';}
+}
+$('rmLoad').onclick=rmList;
+$('rmForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!accountUser){accountOpen();return;}
+ const msg=$('rmNotice'),link=$('rmDiscord').value.trim();
+ if(link&&!rmEventId(link)){msg.textContent='Ungültiger Discord-Nachrichtenlink.';return;}
+ if(!$('rmTitle').value.trim()){msg.textContent='Bitte einen Namen angeben.';return;}
+ $('rmSave').disabled=true;
+ try{
+  const payload={title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link};
+  const {error}=await accountDeadline(accountClient.from('raid_events').insert(payload));
+  if(error)throw error;
+  msg.textContent='Privater Entwurf gespeichert.';await rmList();
+ }catch{msg.textContent='Speicherung unbestätigt. Bitte vor erneutem Versuch die Liste neu laden.';}
+ finally{$('rmSave').disabled=false;}
+};
+$('rmList').onclick=async e=>{
+ const b=e.target.closest('[data-rm]');if(!b||!accountUser)return;
+ const r=rmEvents.find(x=>x.code===b.closest('article').dataset.code);if(!r)return;
+ const action=b.dataset.rm,msg=$('rmStatus');
+ if(action==='use'||action==='read'){
+  if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
+  rmResetImport();$('rmTitle').value=r.title;$('rmTime').value=rmLocal(new Date(r.starts_at));$('rmSize').value=r.capacity;$('rmSR').value=r.sr_limit;
+  $('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
+  $('rmDiscord').focus();if(action==='read')rmImport(false);return;
+ }
+ $('rmCopy').hidden=true;$('rmCopy').value='';
+ if(action==='toggle'){
+  b.disabled=true;
+  try{
+   const {data,error}=await accountDeadline(accountClient.from('raid_events').update({published:!r.published}).eq('code',r.code).eq('revision',r.revision).select('code').single());
+   if(error||!data)throw Error();
+   await rmList();if(rmCodeValue($('rmCode').value)===r.code)rmLookup();
+  }catch{msg.textContent='Änderung unbestätigt. Bitte neu laden.';b.disabled=false;}
+  return;
+ }
+ if(!r.published)return;
+ const link=new URL(location.pathname,location.origin);link.searchParams.set('view','raidView');link.searchParams.set('raid',r.code);
+ const text=action==='discord'?rmInvite(r,link.href):link.href;
+ try{await navigator.clipboard.writeText(text);msg.textContent='Kopiert.';}
+ catch{$('rmCopy').value=text;$('rmCopy').hidden=false;$('rmCopy').select();msg.textContent='Bitte manuell kopieren.';}
+};
+function rmOpen(){
+ if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){$('rmCode').value=code;rmLookup();}}
+}
 function navigationViewFromUrl(){
  const id=new URL(location.href).searchParams.get('view');
  if(id==='adminView')return id;
@@ -7515,6 +7710,7 @@ function setView(id,recordHistory=true){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   if(previous==='adminView'&&id!=='adminView'){ownerDirectoryReset();itemProposalReset();}
   if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
+  if(id==='raidView')rmOpen();
   if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
