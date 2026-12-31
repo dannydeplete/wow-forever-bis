@@ -580,6 +580,10 @@ def main() -> int:
         metadata = item_metadata.get(normalize(item_record.get("name")))
         if not metadata:
             continue
+        if metadata.get("strictVariant") and clean(item_record.get("itemId")) != clean(metadata.get("id")):
+            metadata = metadata.get("alternateItems", {}).get(clean(item_record.get("itemId")))
+            if not metadata:
+                continue
         tooltip = metadata.get("tooltip")
         source_name = clean((tooltip or {}).get("dataSource")) or clean(metadata.get("fieldSources", {}).get("tooltip")) or "wow-forever-kb"
         metadata_item_id = clean(metadata.get("id"))

@@ -312,6 +312,14 @@ def main():
         return json.loads(path.read_text(encoding="utf-8"))
     registry_path, metadata_path = ROOT / "item-icons.json", ROOT / "bis-items.json"
     payload, registry, report = resolve(read(metadata_path), read(registry_path), read(args.overrides))
+    for item in payload["items"]:
+        for key, variant in item.get("alternateItems", {}).items():
+            require(item_id(variant["id"]) == key and key != item_id(item["id"]), "Invalid alternate identity")
+            # Separate scope keeps BiS coverage and the primary registry unchanged.
+            alternate, _, diagnostic = resolve({"items":[variant]}, registry, {"version":1,"items":{}})
+            item["alternateItems"][key] = alternate["items"][0]
+            print("Alternate icon:", key, diagnostic["items"][0]["status"], diagnostic["items"][0]["icon"],
+                  "primary:", item["id"], item.get("icon"))
     if not args.preview:
         registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True)+"\n", encoding="utf-8")
         metadata_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

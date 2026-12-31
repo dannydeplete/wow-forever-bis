@@ -4657,9 +4657,18 @@ function catalogItemHref(piece){
   const name=item?.name||piece.rawItemToken||'';
   return name?'https://www.wowhead.com/forever/search?q='+encodeURIComponent(name):'https://www.wowhead.com/forever';
 }
+function strictCatalogVariant(meta,requested){
+  const key=String(requested||'').replace(/^item:/,'');
+  const selected=!/^\d+$/.test(key)||key===String(meta.id)?meta:meta.alternateItems?.[key];
+  if(!selected||!selected.tooltip||String(selected.tooltip.itemId)!==String(selected.id))return null;
+  return {...selected,id:'item:'+selected.id,itemId:String(selected.id),itemLevel:selected.tooltip.itemLevel,
+    catalogSlot:selected.slot,classRestrictions:selected.classes,icon:selected.icon||'',wowheadUrl:selected.wowhead};
+}
 function catalogItemRecord(itemId,rawName){
   const requestedName=String(rawName||'').trim();
   const normalized=requestedName.toLocaleLowerCase();
+  const scoped=bisItemMetadataByName.get(normalized);
+  if(scoped?.strictVariant)return strictCatalogVariant(scoped,itemId);
   const modelItems=normalizedModel?.items||[];
   const modelById=itemId?modelItems.find(item=>String(item.id)===String(itemId)):null;
   const modelByName=normalized

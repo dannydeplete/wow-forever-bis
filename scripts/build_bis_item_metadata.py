@@ -416,6 +416,20 @@ def tooltip_record(item: dict[str, Any], sources: list[dict[str, Any]]) -> dict[
     }
 
 
+def scoped_shoulders(key, record, candidates, sims):
+    # Wowhead Forever 18320 is Demondash (mail), despite a stale KB name.
+    # Require explicit BiS evidence before selecting the raid variant.
+    if key != "demonheart spaulders":
+        return candidates, sims, []
+    if set(record.get("bisIds", [])) - {""} != {"280882"}:
+        raise ValueError("Demonheart raid identity changed; review BiS IDs")
+    raid = [v for v in sims if str(v.get("id")) == "280882"]
+    crafted = [v for v in sims if str(v.get("id")) == "273942"]
+    if len(raid) > 1 or len(crafted) > 1:
+        raise ValueError("Duplicate Demonheart variant")
+    return [v for v in candidates if str(v.get("id")) == "280882"], raid, crafted
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--bis", default="data/current.json")
@@ -534,6 +548,9 @@ def main() -> int:
         fallback = wanted_record.get("fallback") or {}
         candidates = kb_by_name.get(key, [])
         sim_candidates = sims_by_name.get(key, [])
+        candidates, sim_candidates, alternates = scoped_shoulders(key, wanted_record, candidates, sim_candidates)
+        if key == "demonheart spaulders":
+            fallback = dict(fallback, itemId="280882", itemUrl="https://www.wowhead.com/forever/item=280882")
         preferred_ids = {
             str(value)
             for value in (
@@ -669,6 +686,19 @@ def main() -> int:
             "fieldSources": {key: value for key, value in field_sources.items() if value},
             "attributeValidation": {"status": attribute_validation, "conflicts": attribute_conflicts},
         })
+        if key == "demonheart spaulders":
+            output[-1]["strictVariant"] = True
+            output[-1]["classes"] = ["Warlock"]
+            if tooltip:
+                tooltip["classes"] = ["Warlock"]
+            for other in alternates:
+                other_tip = wowsims_tooltip_record(other, tooltip_items.get("273942", {}), tooltip_spells, zones, npcs)
+                other_tip["classes"] = ["Warlock"]
+                output[-1]["alternateItems"] = {"273942": {
+                    "name": name, "id": 273942, "item_level": other_tip.get("itemLevel"),
+                    "slot": "Shoulder", "quality": other.get("quality"), "classes": ["Warlock"],
+                    "icon": icon_url(other.get("icon")), "tooltip": other_tip, "wowhead": other_tip.get("wowhead"),
+                    "fieldSources": {"id":"wowsims", "tooltip":"wowsims", "icon":"wowsims"}}}
         if name.casefold() == "idol of the wild court":
             details = tooltip or {}
             print(

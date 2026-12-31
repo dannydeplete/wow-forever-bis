@@ -4,7 +4,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Demonheart Spaulders anhand der Quellvarianten 18320, 273942 und 280882 klären, danach Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,11 @@ Stand: 31.12.2026 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Demonheart Spaulders nach geprüftem BiS-Beleg auf die Raid-ID 280882 begrenzt. Die Herstellungsversion 273942 bekommt einen separaten Tooltip und eine eigene Icon-Abfrage. Die irreführende KB-Zuordnung 18320 (Demondash Spaulders, Kette) wird für diesen Namen ausgeschlossen. Bei geänderten BiS-IDs stoppt der Build zur Prüfung. Keine Änderung der anderen gleichnamigen Itemgruppen.
+- Belege unter https://www.wowhead.com/forever/item=273942/demonheart-spaulders und https://www.wowhead.com/forever/item=280882/demonheart-spaulders sowie https://www.wowhead.com/forever/item=18320
+- 56 Python- und 60 Frontend-Tests lokal bestanden. Deployment-Prüfung läuft.
+
+## Vorheriger Arbeitslauf
 - Die 55 offenen Fälle wurden aus dem ausgelieferten Pages-Artefakt untersucht. Bei 28 der 33 ID-Konflikte gab es bereits eine Registry-Zuordnung. Gleiche Namen können unterschiedliche Gegenstände betreffen.
 - Für mehrdeutige Items prüft der Build alle gleichnamigen KB- und WoWSims-Varianten sowie beobachtete BiS- und Preset-IDs. Ein gemeinsames Icon erfordert durchgängige Übereinstimmung und einen erfolgreichen CDN-Test. Die ursprünglichen Identitätswarnungen und die gesperrte Bearbeitung bleiben erhalten. Keine neue ID oder Registry-Zuordnung aus dieser Prüfung. Sichere Bindestriche in Icon-Dateinamen werden unterstützt.
 - 55 Python- und 59 Node-Tests bestanden. Pages 53008974491 und Armory 53008974501 erfolgreich. Archiv und ausgeliefertes Artefakt geprüft. Nach Entfernung des doppelten Eintrags „Robes of Insight , World Drop“ aus beiden Fraktionslisten verbleiben 590 Items. Je Fraktion bleibt Rang 1 mit ID 940 erhalten. 538 eindeutige Icons plus 51 gemeinsame Varianten-Icons ergeben 589/590. Die 33 Identitätskonflikte und 19 fehlenden IDs bleiben als Warnungen bestehen. Demonheart Spaulders bleibt ohne Icon wegen abweichendem API-Namen. Visuelle Einzelprüfung offen.

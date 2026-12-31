@@ -626,3 +626,14 @@ test("icon draft uses exact registry baseline and refuses ambiguous or active ov
  for(const icon of ["old_icon","https://bad.example/x","../bad",""])assert.throws(()=>api.payload(data,row,icon,"source","reason"),/Invalid/);
  assert.equal(api.same(row,{...row,registryIcon:"changed"}),false);
 });
+
+test("Demonheart lookup keeps crafted and raid levels separate and rejects stale mail ID",()=>{
+ const select=runInNewContext(extract("function strictCatalogVariant(", "function catalogItemRecord(")+"\nstrictCatalogVariant");
+ const row={id:280882,tooltip:{itemId:280882,itemLevel:70},alternateItems:{"273942":{id:273942,tooltip:{itemId:273942,itemLevel:60}}}};
+ assert.equal(select(row,"").itemLevel,70);
+ assert.equal(select(row,"item:273942").itemLevel,60);
+ assert.equal(select(row,"280882").itemLevel,70);
+ assert.equal(select(row,"18320"),null);
+ assert.equal(select({...row,tooltip:{itemId:18320}},"280882"),null);
+});
+
