@@ -428,6 +428,15 @@ def source_policy(value):
     return value
 
 
+# Observed encounter labels in BiS vs the pinned WoWSims drop records.
+RAID_SOURCES = {
+    ("Hyjal Summit", "Kathris the Haunted"): ("Hyjal Summit", {"Kathris", "Kathris the Haunted"}),
+    ("Hyjal Summit", "Tracker Stillwind"): ("Hyjal Summit", {"Tracker Stillwind"}),
+    ("Barrow Deeps", "Ravus and Darlissa"): ("The Barrow Deeps", {"Ravus", "Darlissa"}),
+    ("Barrow Deeps", "Sonya Darkhallow"): ("The Barrow Deeps", {"Cache of the Warden", "Sonya Darkhallow"}),
+}
+
+
 def raid_pair(policy, record, kb, sims, zones, npcs):
     """Split only a proven raid/craft pair within an exact-name group."""
     drops = record.get("bisDrops", set())
@@ -436,18 +445,21 @@ def raid_pair(policy, record, kb, sims, zones, npcs):
     match = re.fullmatch(r"Drop: (.+) \(([^()]+)\)", next(iter(drops)))
     if not match or match[2] not in policy["raidZones"]:
         return
+    zone, encounters = RAID_SOURCES.get((match[2], match[1]), (match[2], {match[1]}))
     ids = {str(s.get("id")) for s in sims}
     if len(ids) != 2 or not all(re.fullmatch(r"[1-9][0-9]{0,18}", v) for v in ids):
         return
     raid = crafted = None
     for sim in sims:
         sources = wowsims_source_records(sim, zones, npcs)
-        if len(sources) != 1 or not sources[0].get("sourceId"):
+        if len(sources) != 1:
             return
         src = sources[0]
-        if src["kind"] == "drop" and src.get("zone") == match[2]:
+        cache = zone == "The Barrow Deeps" and src.get("name") == "Cache of the Warden"
+        if (src.get("kind") == "drop" and src.get("zone") == zone
+                and src.get("name") in encounters and (src.get("sourceId") or cache)):
             raid = sim
-        elif src["kind"] == "crafted":
+        elif src.get("kind") == "crafted" and src.get("sourceId"):
             crafted = sim
     if not raid or not crafted:
         return

@@ -44,6 +44,21 @@ class RaidPairTests(unittest.TestCase):
             self.assertIsNone(self.choose([self.raid, other]))
         self.assertIsNone(self.choose([self.raid, self.craft, self.craft]))
 
+    def test_exact_encounter_and_named_chest(self):
+        self.assertIsNone(self.choose([dict(self.raid, sources=[{"drop": {
+            "zoneId": 1, "npcId": 99, "npcName": "Other"}}]), self.craft]))
+        self.policy["raidZones"] = ["Barrow Deeps"]
+        self.record["bisDrops"] = {"Drop: Sonya Darkhallow (Barrow Deeps)"}
+        chest = {"id": 42, "sources": [{"drop": {"zoneId": 2, "otherName": "Cache of the Warden"}}]}
+        def choose():
+            return builder.raid_pair(self.policy, self.record, [], [self.craft, chest],
+                                     {2: "The Barrow Deeps"}, {})
+        self.assertEqual(choose(), (chest, self.craft))
+        self.record["bisDrops"] = {"Drop: Ravus and Darlissa (Barrow Deeps)"}
+        self.assertIsNone(choose())
+        chest["sources"] = [{"drop": {"zoneId": 2, "npcName": "Ravus", "npcId": 259905}}]
+        self.assertEqual(choose(), (chest, self.craft))
+
     def test_policy_schema(self):
         self.assertEqual(builder.source_policy(self.policy), self.policy)
         for changes in ({"version": True}, {"enableRaidDropMatch": 1}, {"url": "https://invalid"},
