@@ -17,7 +17,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Dieser Arbeitslauf
 - Numerische Icon-Antworten werden anhand der geprüften wowdev-Dateiliste 202612291935 aufgelöst. Die Zuordnung setzt drei verschiedene Treffer bei bekannten WoWSims-Icons, eine eindeutige Icon-Datei und einen erfolgreichen CDN-Test voraus. Der Import bewahrt vorhandene Registry-Einträge. Bei fehlender Bestätigung bleiben Fälle offen.
-- Lokale Tests bestanden (50 Python, 59 Node). Die Bildinhalte wurden nicht einzeln visuell geprüft. Deployment-Prüfung läuft.
+- Lokale Tests bestanden (50 Python, 59 Node). Die Bildinhalte wurden nicht einzeln visuell geprüft. Pages 53007133100 und Armory 53007133125 erfolgreich, Archivbeleg bestätigt. CI hat 50 Python- und 59 Node-Tests bestanden. Alle drei Kontrollen erfolgreich. 114 von 116 numerischen Kandidaten neu aufgelöst, 460 bestehende Registry-Einträge unverändert. Abdeckung 536/591 (90,7 %). Zwei Datei-IDs fehlen in der geprüften Zuordnung, 33 Identitätskonflikte und 20 fehlende Item-IDs bleiben offen. Als Nächstes diese zwei IDs und die 33 Konflikte anhand der Quelldaten prüfen.
 
 ## Vorheriger Arbeitslauf
 - Icon-Prüfbericht enthält jetzt den konkreten API-Kandidaten (nur sicherer Dateiname) auch bei defekter CDN-Datei und explizite Review-Eignung. Eindeutige kanonische Item-ID, Name, keine konkurrierende Identität, kein aktiver Override. CI protokolliert die Formate zurückgewiesener Kandidaten; keine Zuordnung erraten.
@@ -54,6 +54,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 4248d2217f1b44cfaf2564d5f7fae31546fc7698 · Numerische Datei-IDs, ausgelieferter Registry-Stand 1fed6ce66bf7ce2ee020fe64abfb25e10c5a09ee, Pages 53007133100 und Armory 53007133125 erfolgreich.
 - 4cb32b2e900313afadde3dc7093e705193347f09 · Owner-Icon-Entwurf und sicherer Kandidaten-Merge; Pages 53006383272 und Armory 53006383277 erfolgreich, Archivbeleg verifiziert.
 - 704719d6d824f6d8a1047ac45c86c235edbf377f · Quellen-Diagnose und strengere Identitätsprüfung; Pages 52816873982 und Armory 52816874034 erfolgreich, Archivbeleg verifiziert. Automatischer Refresh 52913927141 ebenfalls archiviert.
 - 1b47aa0f4b5cecf9481de05001de184caa07e351 · geschützte Icon-Registry, explizite Overrides und Admin-Prüfbericht; Pages-Deployment 52570558292 und Armory-/Character-Test 52570558262 erfolgreich; Archiv-Eintrag verifiziert.
