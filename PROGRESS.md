@@ -4,7 +4,7 @@ Stand: 31.12.2026 · FORGE
 
 ## Aktueller Fokus
 - Phase 2: Admin Control Center absichern und ausbauen; Phase 1 Browser-Abnahme bleibt offen.
-- Nächster Schritt: Restfälle der Icon-Auflösung prüfen und Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Demonheart Spaulders anhand der Quellvarianten 18320, 273942 und 280882 klären, danach Quellen-Konfiguration ergänzen, danach Phase 3 HR/SR. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -18,7 +18,7 @@ Stand: 31.12.2026 · FORGE
 ## Dieser Arbeitslauf
 - Die 55 offenen Fälle wurden aus dem ausgelieferten Pages-Artefakt untersucht. Bei 28 der 33 ID-Konflikte gab es bereits eine Registry-Zuordnung. Gleiche Namen können unterschiedliche Gegenstände betreffen.
 - Für mehrdeutige Items prüft der Build alle gleichnamigen KB- und WoWSims-Varianten sowie beobachtete BiS- und Preset-IDs. Ein gemeinsames Icon erfordert durchgängige Übereinstimmung und einen erfolgreichen CDN-Test. Die ursprünglichen Identitätswarnungen und die gesperrte Bearbeitung bleiben erhalten. Keine neue ID oder Registry-Zuordnung aus dieser Prüfung. Sichere Bindestriche in Icon-Dateinamen werden unterstützt.
-- 54 Python- und 59 Node-Tests lokal bestanden. Visuelle Einzelprüfung offen. Deployment-Prüfung läuft.
+- 55 Python- und 59 Node-Tests bestanden. Pages 53008974491 und Armory 53008974501 erfolgreich. Archiv und ausgeliefertes Artefakt geprüft. Nach Entfernung des doppelten Eintrags „Robes of Insight , World Drop“ aus beiden Fraktionslisten verbleiben 590 Items. Je Fraktion bleibt Rang 1 mit ID 940 erhalten. 538 eindeutige Icons plus 51 gemeinsame Varianten-Icons ergeben 589/590. Die 33 Identitätskonflikte und 19 fehlenden IDs bleiben als Warnungen bestehen. Demonheart Spaulders bleibt ohne Icon wegen abweichendem API-Namen. Visuelle Einzelprüfung offen.
 
 ## Vorheriger Arbeitslauf
 - Numerische Icon-Antworten werden anhand der geprüften wowdev-Dateiliste 202612291935 aufgelöst. Die Zuordnung setzt drei verschiedene Treffer bei bekannten WoWSims-Icons, eine eindeutige Icon-Datei und einen erfolgreichen CDN-Test voraus. Der Import bewahrt vorhandene Registry-Einträge. Bei fehlender Bestätigung bleiben Fälle offen.
@@ -59,6 +59,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- fd58c94793db8d37400e5c3db507bf1f99c60bef · Variantenprüfung und Importkorrektur, ausgelieferter Stand 5809399e51406c74c87554def55fa9d367fb4ef5, Pages 53008974491 und Armory 53008974501 erfolgreich.
 - 4248d2217f1b44cfaf2564d5f7fae31546fc7698 · Numerische Datei-IDs, ausgelieferter Registry-Stand 1fed6ce66bf7ce2ee020fe64abfb25e10c5a09ee, Pages 53007133100 und Armory 53007133125 erfolgreich.
 - 4cb32b2e900313afadde3dc7093e705193347f09 · Owner-Icon-Entwurf und sicherer Kandidaten-Merge; Pages 53006383272 und Armory 53006383277 erfolgreich, Archivbeleg verifiziert.
 - 704719d6d824f6d8a1047ac45c86c235edbf377f · Quellen-Diagnose und strengere Identitätsprüfung; Pages 52816873982 und Armory 52816874034 erfolgreich, Archivbeleg verifiziert. Automatischer Refresh 52913927141 ebenfalls archiviert.
