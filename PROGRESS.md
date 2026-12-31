@@ -18,7 +18,7 @@ Stand: 31.12.2026 · FORGE
 ## Dieser Arbeitslauf
 - Raid Manager mit privaten Vorlagen, Freigabe und Rücknahme, Code und Gastansicht. Discord-Text zum Kopieren. Das Speichern einer Vorlage ergibt einen neuen Entwurf. Keine automatischen Posts.
 - Raid-Helper Variante A per Discord-Nachrichtenlink und GET https://raid-helper.xyz/api/v4/events/EVENTID laut https://raid-helper.dev/documentation/api. Aktualisieren per Klick, alternativ JSON einfügen. Teilnehmer bleiben im Tab. Kein Premium-Webhook, kein eigener Bot. Echte Eventverbindung und Browser-CORS noch zu testen.
-- Supabase 20261231181324 angewendet. Eigentümer-RLS, Spaltenrechte, Revision, anonyme Projektion und Fremdzugriff per Rollback geprüft. 64 Python- und 66 Node-Tests lokal grün. Browser- und Deploymentprüfung ausstehend.
+- Supabase 20261231181324 angewendet. Eigentümer-RLS, Spaltenrechte, Revision, anonyme Projektion und Fremdzugriff per Rollback geprüft. 64 Python- und 66 Node-Tests lokal grün. Chrome-Prüfungen mit Testdaten für 380 und 1280 Pixel im GitHub-Build erfolgreich. Pages-Paket, Statusseite und Archivbeleg geprüft, weiterhin 590/590 Icons. Echte Discord-Anmeldung und End-to-End-Test mit einem angemeldeten Raidleader offen.
 - HR und SR bisher als Regelangaben. Website-Anmeldung zum Raid, Reservierungsabgabe, dauerhafte Zuordnung zu Spielern und Gruppenplanung folgen.
 
 ## Vorheriger Arbeitslauf
@@ -84,6 +84,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 8f86fb74ab25c0df986a6d6b92af48843469f0b5 · Raid Manager, Release 8f86fb74ab25c0df986a6d6b92af48843469f0b5, Pages 53015384220 und Armory 53015384238 erfolgreich.
 - 41299326dee4adde223236f1daf56be1de685b36 · Setvarianten und Klassenzuordnung, Release c25e99ddaa75653cfb499fd35fe9e735c7cae236, Pages 53012285072 und Armory 53012285052 erfolgreich.
 - 2d382657720eddda75b063243151624f7df5aa2b · Raid- und Herstellungsvarianten, Release ac1b4848b6cf62b3591a05d1f7d6036546706a46, Pages 53011575302 erfolgreich, Archivbeleg geprüft.
 - efa790c95c7a2c02f2c54205f0800f730d0ad9b8 · Demonheart-Varianten getrennt, Release 007ad39c07fc6d9fde1d97eea2ee3f84bc5b88fc, Pages 53009873865 und Armory 53009873877 erfolgreich.
