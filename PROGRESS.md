@@ -19,7 +19,8 @@ Stand: 31.12.2026 · FORGE
 - Phase 2 · Setvarianten nur bei übereinstimmendem Namen, Set und Slot trennen. BiS- oder Preset-ID entscheidet, bei fehlender BiS-ID wird die konkrete Quest bzw. der Händler geprüft. Andere Version als separater Tooltip. Quellenansicht zeigt die Anzahl.
 - Royal Seal of Eldre'Thalas im Modell je Klasse zuordnen und gegen vorhandene IDs prüfen. Bei Mehrdeutigkeit oder Widerspruch stoppt der Build. Namenssuche zeigt einen Klassenhinweis. Armory prüft numerische IDs vor Namen.
 - 64 Python- und 62 Node-Tests lokal erfolgreich. Keine Datenbankänderungen, Live-Rollentest und Browser-Abnahme offen.
-- Veröffentlichung und Paketprüfung ausstehend.
+- GitHub Pages und Armory erfolgreich. Ausgeliefertes Paket und Archivbeleg geprüft. 27 getrennte Setpaare mit 29 Modell-Einträgen, 36 Raid-Paare erhalten. Alle 18 Royal-Seal-BiS-Zeilen passen zu den fünf verwendeten Klassen, alle neun Klassenvarianten sind per ID abrufbar. Admin-Anzeige und Armory-ID-Abgleich mit ausgeliefertem JavaScript geprüft.
+- 588 direkt bestätigte und 2 gemeinsame Icons (590/590). ID-Konflikte 28 → 1. Royal Seal bleibt auf Namensebene mehrdeutig und für pauschale Änderungen gesperrt. Lesser Arcanum of Voracity bleibt ohne eindeutige ID (fünf Kandidaten).
 
 ## Vorheriger Arbeitslauf
 - Phase 2 · data/item-source-policy.json steuert die Raid-Zuordnung per Git. Admin zeigt Zonen und Treffer schreibgeschützt. Unbekannte Optionen stoppen den Build.
@@ -77,6 +78,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 41299326dee4adde223236f1daf56be1de685b36 · Setvarianten und Klassenzuordnung, Release c25e99ddaa75653cfb499fd35fe9e735c7cae236, Pages 53012285072 und Armory 53012285052 erfolgreich.
 - 2d382657720eddda75b063243151624f7df5aa2b · Raid- und Herstellungsvarianten, Release ac1b4848b6cf62b3591a05d1f7d6036546706a46, Pages 53011575302 erfolgreich, Archivbeleg geprüft.
 - efa790c95c7a2c02f2c54205f0800f730d0ad9b8 · Demonheart-Varianten getrennt, Release 007ad39c07fc6d9fde1d97eea2ee3f84bc5b88fc, Pages 53009873865 und Armory 53009873877 erfolgreich.
 - fd58c94793db8d37400e5c3db507bf1f99c60bef · Variantenprüfung und Importkorrektur, ausgelieferter Stand 5809399e51406c74c87554def55fa9d367fb4ef5, Pages 53008974491 und Armory 53008974501 erfolgreich.
