@@ -1190,6 +1190,11 @@
     "name": "Idol of Synthesis",
     "source": "wowsims"
   },
+  "272430": {
+    "icon": "trade_archaeology_insect-in-amber",
+    "name": "Swarming Idol",
+    "source": "wowsims"
+  },
   "272431": {
     "icon": "ability_shaman_manatidetotem",
     "name": "Tidal Totem",
@@ -1353,6 +1358,11 @@
   "276786": {
     "icon": "inv_sword_1h_raidbarrowc60_d_01",
     "name": "Quel'Shalla, the Perfect Darkness",
+    "source": "wowsims"
+  },
+  "277202": {
+    "icon": "trade_archaeology_pendant-of-the-aqir",
+    "name": "Artifact Seeker's Pendant",
     "source": "wowsims"
   },
   "278204": {
