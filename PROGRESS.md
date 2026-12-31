@@ -17,9 +17,10 @@ Stand: 31.12.2026 · FORGE
 
 ## Dieser Arbeitslauf
 - Phase 2 · data/item-source-policy.json steuert die Raid-Zuordnung per Git. Admin zeigt Zonen und Treffer schreibgeschützt. Unbekannte Optionen stoppen den Build.
-- Gleicher Name, genau zwei WoWSims-IDs, eine übereinstimmende Raid-Zone und ein Rezept, keine KB-Kandidaten. Abweichende Preset-ID nur bei explizit bestätigter BiS-ID als getrennte Handwerksvariante. Bossnamen können abgekürzt sein, daher Zonenvergleich bei einheitlichem BiS-Drop.
-- Icons der Alternativen werden gemeinsam geprüft, getrennt von der BiS-Statistik. Lokal 60 Python- und 60 Node-Tests bestanden. Keine Änderungen an Supabase, Rollen oder Kontodaten. Browser- und Live-Rollentests offen.
-- Veröffentlichung und Messwerte ausstehend.
+- Gleicher Name, genau zwei WoWSims-IDs, eine übereinstimmende Raid-Zone und ein Rezept, keine KB-Kandidaten. Abweichende Preset-ID nur bei explizit bestätigter BiS-ID als getrennte Handwerksvariante. Zone und Boss bzw. Truhe müssen gemeinsam passen. Aliasnamen für Kathris, The Barrow Deeps, Ravus/Darlissa und Cache of the Warden sind im Builder hinterlegt.
+- Icons der Alternativen werden gemeinsam geprüft, getrennt von der BiS-Statistik. Lokal 61 Python- und 60 Node-Tests bestanden. Keine Änderungen an Supabase, Rollen oder Kontodaten. Browser- und Live-Rollentests offen.
+- Erstlauf fbbdd37 (Pages 53011193062, Armory 53011193101 erfolgreich) ergab 22 Paare. Nach Abgleich der Beutequellen 36 Paare über 130 BiS-Einträge. Im Pages-Paket Modell, Tooltip-IDs, Icon-Abdeckung, Quellenanzeige mit simuliertem DOM sowie Aufruf per ID geprüft.
+- 590/590 Icons, davon 561 direkt und 29 per Variantenkonsens. ID-Konflikte 32 → 28, fehlende IDs 19 → 1 (Lesser Arcanum of Voracity, fünf Kandidaten). Vier Spiritcaller-/Wildstalker-Paare mit separaten Raid- und Herstellungs-Tooltips (70/60).
 
 ## Vorheriger Arbeitslauf
 - Demonheart Spaulders nach geprüftem BiS-Beleg auf die Raid-ID 280882 begrenzt. Die Herstellungsversion 273942 bekommt einen separaten Tooltip und eine eigene Icon-Abfrage. Die irreführende KB-Zuordnung 18320 (Demondash Spaulders, Kette) wird für diesen Namen ausgeschlossen. Bei geänderten BiS-IDs stoppt der Build zur Prüfung. Keine Änderung der anderen gleichnamigen Itemgruppen.
@@ -70,6 +71,7 @@ Stand: 31.12.2026 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 2d382657720eddda75b063243151624f7df5aa2b · Raid- und Herstellungsvarianten, Release ac1b4848b6cf62b3591a05d1f7d6036546706a46, Pages 53011575302 erfolgreich, Archivbeleg geprüft.
 - efa790c95c7a2c02f2c54205f0800f730d0ad9b8 · Demonheart-Varianten getrennt, Release 007ad39c07fc6d9fde1d97eea2ee3f84bc5b88fc, Pages 53009873865 und Armory 53009873877 erfolgreich.
 - fd58c94793db8d37400e5c3db507bf1f99c60bef · Variantenprüfung und Importkorrektur, ausgelieferter Stand 5809399e51406c74c87554def55fa9d367fb4ef5, Pages 53008974491 und Armory 53008974501 erfolgreich.
 - 4248d2217f1b44cfaf2564d5f7fae31546fc7698 · Numerische Datei-IDs, ausgelieferter Registry-Stand 1fed6ce66bf7ce2ee020fe64abfb25e10c5a09ee, Pages 53007133100 und Armory 53007133125 erfolgreich.
