@@ -71,6 +71,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] HR/SR-Export nach Berechtigung als CSV und JSON sowie kopierbarer Discord-Text ohne Namen
 - [x] Raidcomp mit Zusagen und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten
 
+- [x] Loot-Prüfung und temporäres Vergabeprotokoll der Raidleitung mit Rücknahme und JSON-Export
+- [ ] Dauerhafte Loot-Historie mit Addon-Import und Zusammenführung
+
 ## Phase 4 – Charakter- und Gear-Management
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets
 - [ ] Charakterverwaltung und Upgrade-Potenzial weiterentwickeln

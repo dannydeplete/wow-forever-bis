@@ -145,6 +145,11 @@ checks = """
   leader.querySelector('[data-file=csv]').click();
   const csv=readExport();
   check(csv.includes('Member A')&&csv.includes('Member B')&&!csv.includes(saved.code),'leader csv');
+  leader.querySelector('[data-reserve=desk]').click();await tick();
+  const desk=leader.querySelector('.rm-desk'),lookup=desk.querySelector('input');
+  lookup.value='item:647';lookup.oninput();
+  check(desk.textContent.includes('Member A')&&!desk.querySelector('form'),'open desk');
+  check(!box.querySelector(':scope > .rm-reserve [data-reserve=desk]'),'guest desk');
   resItems=[];leader.remove();
   check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
   accountUser={id:'fixture'};
@@ -205,6 +210,15 @@ checks = """
   check($('labRes').textContent.includes('Meine SR · 2 / 2')&&!$('labRes').querySelector('[data-reserve=increase]'),'multi full');
   $('labRes').querySelector('[data-reserve=remove]').click();await tick();
   check($('labRes').textContent.includes('Meine SR · 1 / 2'),'remove one');
+  $('labLead').click();await tick();
+  $('labRes').querySelector('[data-reserve=locked]').click();await tick();
+  $('labRes').querySelector('[data-reserve=desk]').click();await tick();
+  const testDesk=$('labRes').querySelector('.rm-desk'),query=testDesk.querySelector('input');
+  query.value='278204';query.oninput();
+  const grant=testDesk.querySelector('form');grant.querySelector('input').value='Test 002';
+  await grant.onsubmit({preventDefault(){}});
+  check(testDesk.querySelector('.rm-records').textContent.includes('Test 002')&&!testDesk.querySelector('[data-save]'),'local record');
+  testDesk.querySelector('[data-back]').click();check(!testDesk.querySelector('[data-back]')&&liveCalls===beforeLab,'undo record');
   $('labScenario').value='blind';await labGenerate();
   $('labPlayer').click();await tick();
   check($('labRes').textContent.includes('Verdeckte SR')&&!$('labRes').textContent.includes('Test 002')&&!$('labRes').querySelector('[value=conflict]'),'concealed');

@@ -938,3 +938,14 @@ test("stacked reserves cost slots and export own versus competing quantities",()
  assert.match(exportsUI.rmDiscordParts(out)[0],/×2 · 1 weitere/);
  assert.throws(()=>exportsUI.rmExportData({...state,perItem:2,items:[{...g,ownCount:3}]},new Map(),false));
 });
+
+test("loot desk matches links by numeric ID and groups repeated names",()=>{
+ const view=runInNewContext(extract('function rmDropMatches','function rmDesk(')+'\n({rmDropMatches,rmDropSummary})');
+ const index=new Map([[647,{n:647,name:'Test Gear',search:'test gear'}]]);
+ for(const q of ['647','item:647','|cff881177|Hitem:647:0|h[Test Gear]|h|r','https://www.wowhead.com/forever/item=647/test','[Test Gear]'])assert.equal(view.rmDropMatches(index,q)[0].n,647);
+ assert.equal(view.rmDropMatches(index,'#64').length,0);
+ const state={items:[{item:647,count:3,names:['B','A','A']}]};
+ assert.equal(view.rmDropSummary(state,647).names[0][1],2);
+ assert.equal(view.rmDropSummary(state,812).kind,'Keine Reservierung');
+ assert.throws(()=>view.rmDropSummary({items:[{item:647,count:2}]},647));
+});

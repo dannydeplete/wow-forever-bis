@@ -1433,7 +1433,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rm-loot-row{display:flex;align-items:center;gap:8px;padding:8px 3px;border-top:1px solid var(--line);font-size:13px}
 .rm-loot-row>span:first-child{flex:1;min-width:0;font-weight:650}
 .rm-loot-row>span:nth-child(2){max-width:33%;overflow-wrap:anywhere}
-.rm-stepper{display:grid;gap:4px}.rm-loot-row .btn{flex-shrink:0;white-space:nowrap}
+.rm-desk{border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere}.rm-drop>*{display:block;margin:4px 0}.rm-drop .rm-row{display:flex}.rm-results .btn{white-space:normal;max-width:100%}.rm-stepper{display:grid;gap:4px}.rm-loot-row .btn{flex-shrink:0;white-space:nowrap}
 .rm-loot-row small{display:block;font-weight:400}
 .rm-loot-row img{width:34px;height:34px;float:left;margin-right:8px;border:1px solid currentColor;border-radius:6px}
 .rm-loot-row .q4{color:#c790ff}.rm-loot-row .q3{color:#78baff}.rm-loot-row .q5{color:#ff9944}.rm-loot-row .q2{color:#6bde65}
@@ -8176,10 +8176,88 @@ function rmExportUI(host,data){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
  };
 }
+function rmDropMatches(index,text){
+ const q=text.trim().toLowerCase();
+ if(!q)return [];
+ const id=q.match(/^(?:#|item:)?(\d+)$/)||q.match(/\|hitem:(\d+)(?:[:|]|$)/)||q.match(/^https:\/\/(?:www\.)?wowhead\.com\/(?:forever\/)?item=(\d+)(?:[/?#]|$)/);
+ if(id)return index.has(+id[1])?[index.get(+id[1])]:[];
+ const name=q.replace(/^\[|\]$/g,'');
+ const all=[...index.values()];
+ const exact=all.filter(x=>x.name.toLowerCase()===name);
+ return exact.length?exact:all.filter(x=>x.search.includes(name)).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function rmDropSummary(state,id){
+ const group=state.items.find(g=>g.item===id);
+ if(!group)return {kind:'Keine Reservierung',names:[]};
+ if(group.hr)return {kind:'Hard Reserve',names:[]};
+ if(!Array.isArray(group.names)||group.names.length!==group.count||!group.count)throw Error('export');
+ const names=new Map();
+ for(const n of group.names)names.set(n,(names.get(n)||0)+1);
+ return {kind:names.size===1?'Ein Interessent':'Mehrere Interessenten',names:[...names].sort(([a],[b])=>a.localeCompare(b))};
+}
+function rmDesk(host,state,index,notes,simulate,refresh){
+ const area=host.querySelector('.rm-desk');
+ area.hidden=false;
+ area.innerHTML='<strong>Loot prüfen · v'+state.version+'</strong><small>'+(state.phase==='locked'?'SR gesperrt':'Vorläufig · Reservierungen noch veränderbar')+' · Protokoll nur in diesem Tab bis zum Neuladen. Keine Vergabe im Spiel.</small>'+
+  '<div class="rm-row"><div class="field"><label>Item, WoW-Link oder ID<input type="search" maxlength="512" placeholder="Item einfügen"></label></div><button class="btn" type="button" data-check>Stand laden</button></div>'+
+  '<div class="rm-results"></div><div class="rm-drop"></div><div class="rm-records"></div>';
+ const find=area.querySelector('input'),out=area.querySelector('.rm-drop'),results=area.querySelector('.rm-results'),history=area.querySelector('.rm-records');
+ find.value=notes.query;
+ function records(){
+  history.innerHTML='<small>Vergaben · '+notes.rows.length+'</small>';
+  if(!notes.rows.length)return;
+  history.innerHTML+='<div class="rm-names">'+notes.rows.slice().reverse().map(r=>'<div>'+esc(r.name)+' → '+esc(r.recipient)+' · v'+r.version+'</div>').join('')+'</div>'+
+   '<button type="button" class="btn" data-back>Letzte zurücknehmen</button>'+(simulate?'':' <button type="button" class="btn" data-save>Protokoll als JSON</button>');
+  history.querySelector('[data-back]').onclick=()=>{notes.rows.pop();records();};
+  if(!simulate)history.querySelector('[data-save]').onclick=()=>{
+   const a=document.createElement('a');a.download='raid-loot.json';
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'raid-loot-v1',rows:notes.rows},null,2)],{type:'application/json'}));
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+ }
+ function show(x){
+  notes.query=find.value=String(x.n);
+  results.replaceChildren();
+  const summary=rmDropSummary(state,x.n);
+  out.innerHTML='<strong>'+esc(x.name)+' · #'+x.n+'</strong><small>'+esc(x.source)+'</small><b>'+summary.kind+'</b>'+
+   summary.names.map(([name,count])=>'<div>'+esc(name)+' · '+count+'× SR</div>').join('')+
+   (state.phase==='locked'?'<form class="rm-row"><div class="field"><label>Empfänger<input required autocomplete="off" maxlength="32" list="rmRecipients'+notes.id+'-'+x.n+'"></label><datalist id="rmRecipients'+notes.id+'-'+x.n+'">'+summary.names.map(([n])=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></div><button class="btn">Protokollieren</button></form><small aria-live="polite"></small>':'<small>Für das Protokoll zuerst SR sperren.</small>');
+  const form=out.querySelector('form');
+  if(form)form.onsubmit=async e=>{
+   e.preventDefault();
+   const name=form.querySelector('input').value.trim(),status=out.lastElementChild;
+   if(!/^[\p{L}][\p{L} '’-]{1,31}$/u.test(name)&&!(simulate&&/^Test \d{3}$/.test(name))){status.textContent='Charaktername prüfen.';return;}
+   if(!confirm(x.name+' → '+name+' protokollieren?'))return;
+   form.inert=true;
+   try{
+    const live=await refresh();
+    if(!form.isConnected)return;
+    if(live?.phase!=='locked'||live.version!==state.version)throw Error();
+    notes.rows.push({itemId:x.n,name:x.name,recipient:name,version:state.version,recordedAt:new Date().toISOString()});
+    form.reset();records();status.textContent='Lokal protokolliert.';
+   }catch{status.textContent='Stand unbestätigt. Bitte neu laden.';}
+   finally{form.inert=false;}
+  };
+ }
+ function search(){
+  notes.query=find.value;out.replaceChildren();results.replaceChildren();
+  const hits=rmDropMatches(index,find.value);
+  if(hits.length===1){const original=find.value;show(hits[0]);notes.query=find.value=original;return;}
+  if(find.value.trim())results.textContent=hits.length?hits.length+' Treffer · Auswahl eingrenzen':'Kein Treffer im Raidkatalog.';
+  for(const x of hits.slice(0,8)){
+   const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=x.name+' · #'+x.n;b.onclick=()=>show(x);results.append(b);
+  }
+ }
+ find.oninput=search;area.querySelector('[data-check]').onclick=()=>host.querySelector('[data-reserve=desk]').click();
+ records();search();find.focus({preventScroll:true});
+}
+const rmNotes=new Map();let rmNoteNumber=0;
 function rmReservePanel(article,code,lead,start,simulate){
  let host=article.querySelector('.rm-reserve');
  if(host){host.remove();return;}
  host=document.createElement('section');host.className='rm-reserve rm-stack';article.append(host);
+ const noteKey=simulate||accountUser?.id+':'+code;
+ if(lead&&!rmNotes.has(noteKey))rmNotes.set(noteKey,{id:++rmNoteNumber,query:'',rows:[]});
  let state,index,model,query='',mode='all',busy=false,choice='',lists=[],wishes=new Map();
  let faction='',track='',gearKey='',equipped=new Set(),lastSpec='';
  const args={p_code:code,p_lead:lead,p_secret:lead||simulate?null:rmSecret(code)};
@@ -8206,8 +8284,8 @@ function rmReservePanel(article,code,lead,start,simulate){
   const recalc=()=>{wishes=rmWishMap(entries,spec,lists.find(l=>l.id===choice),faction,track);};
   recalc();
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
-    (state.blind?'<b>Verdeckte SR</b>':'')+btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
-    '<div class="rm-export rm-stack" hidden></div>'+
+    (state.blind?'<b>Verdeckte SR</b>':'')+btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn('desk','Loot prüfen')+btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
+    '<div class="rm-export rm-stack" hidden></div><div class="rm-desk rm-stack" hidden></div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
       (state.eligible?'Meine SR · '+used+' / '+state.limit+(state.perItem>1?' · max. '+state.perItem+' je Item':''):state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+(state.blind?' Nur eigene SR sichtbar.':' Konkurrenz wird ohne Namen angezeigt.'))+'</small>'+
     '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
@@ -8259,8 +8337,8 @@ function rmReservePanel(article,code,lead,start,simulate){
   busy=true;host.inert=true;
   const previous=host.querySelector('.rm-export');
   if(previous){previous.hidden=true;previous.replaceChildren();previous.onclick=null;}
-  const exporting=action==='export';
-  if(exporting)action='read';
+  const exporting=action==='export',desk=lead&&action==='desk';
+  if(exporting||desk)action='read';
   const offset=host.querySelector('.rm-loot')?.scrollTop||0;
   if(!state)host.textContent='Reservierungen werden geladen …';
   try{
@@ -8274,6 +8352,14 @@ function rmReservePanel(article,code,lead,start,simulate){
    index=rmScopeLoot(model.items,data);
    for(const g of data.items)if(!index.has(g.item))index.set(g.item,{n:g.item,name:'Item #'+g.item,source:'Keine aktuellen Daten',search:String(g.item)});
    state=data;render();host.querySelector('.rm-loot').scrollTop=offset;
+   if(desk&&host.isConnected&&!accountReloading){
+    rmDesk(host,state,index,rmNotes.get(noteKey),simulate,async()=>{
+     if(simulate)return simulate(true,'read');
+     const result=await accountDeadline(accountClient.rpc('raid_reservations',{...args,p_action:'read'}));
+     if(result.error||accountReloading)throw Error();
+     return result.data;
+    });
+   }
    if(exporting&&host.isConnected&&!accountReloading){
     rmExportUI(host,rmExportData(state,index,lead,start));
    }
@@ -8662,6 +8748,7 @@ function labReserves(raid){
 }
 let labEpoch=0,labSession=null;
 function labExit(){
+ if(labSession)rmNotes.delete(labSession.reserves);
  labEpoch++;labSession=null;
  $('raidView').classList.remove('lab-active');
  $('labHost').hidden=true;$('labHost').replaceChildren();$('labStart').disabled=false;
@@ -8690,6 +8777,7 @@ async function labGenerate(){
   if(!valid())return;
   if(error||data?.scenario!==(scenario==='blind'?'reserve':scenario))throw Error();
   const raid=labCreate({...data,scenario});
+  if(labSession)rmNotes.delete(labSession.reserves);
   labSession={raid,reserves:labReserves(raid)};
   const body=$('labBody');
   body.innerHTML='<div id="labBoard"></div><div class="rm-card"><strong>HR/SR simulieren</strong><div class="rm-row"><button type="button" id="labLead" class="btn">Raidleitung</button><button type="button" id="labPlayer" class="btn">Test 001 · Teilnehmer</button></div><div id="labRes"></div></div>';

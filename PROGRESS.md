@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Verteilungsübersicht für die Raidleitung ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 4 – persönliches Dashboard mit Charakterfortschritt einbinden. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Loot prüfen für die Raidleitung mit Namen, ID, WoW- und Wowhead-Link, separater Anzeige von HR, Einzel- und Mehrfachinteresse. Lokales Vergabeprotokoll nach Sperre mit Versionsprüfung, Rücknahme und privatem JSON-Export. Keine automatische Vergabe im Spiel. 95 JS- und 67 Python-Tests lokal bestanden.
 - Vorabgleich mit 719c60c nach automatischer Datenaktualisierung. Frontend unverändert, Datenbankfunktionen vor der Migration mit dem letzten Stand abgeglichen.
 - Mehrfach-SR als Option für neue Raids. Eine SR je Item bleibt Standard. Einzelne SR ergänzen oder zurücknehmen, Konkurrenz nach Spielern statt Anzahl, eigene Mengen im Export und Simulation. Migration 20270101083016, elf SQL-Tests mit Rollback vor und nach Migration bestanden. 94 JS- und 67 Python-Tests lokal erfolgreich.
 
@@ -143,6 +144,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- bed6097c312de43cd18ec171e4b8118c6ac27d0f · Mehrfach-SR. Pages 53113412848 inkl. Browser und Armory 53113412871 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 1c2af05459624eff33f72eb706bcc8d3beaef619 · Verdeckte SR aus b6a7b0f. Pages 53073052662 inkl. Browser und Armory 53072967535 auf b6a7b0f erfolgreich. Desktop-Test zuerst ohne Ergebnis, danach Prüfung der Exportdaten direkt bei der Blob-Erstellung. HTML im Artefakt bytegleich mit Teststand. Archiv 8195344.
 - 7ccb2e3dd94b6a678e6801b619b7a39096d8b449 · Admin-Katalogabgleich und Versionsschutz. Pages 53072665361 inkl. Browser und Armory 53072665380 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - bcbeb05c47635e1ddec2e47796d640aa47a913f0 · BiS-Filter und Ausrüstungsabgleich aus e4310d4. Der erste Browsertest prüfte den falschen Container. Nach Korrektur des Tests erfolgreich. Pages 53072453817 inkl. Browser und Armory 53072322546 auf e4310d4 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
