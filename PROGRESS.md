@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Fünf Pakete bis 7990cda veröffentlicht. Alle fünf Pages-Pakete bytegenau mit den geprüften HTML-Dateien abgeglichen. Der mobile Status enthält alle fünf Arbeitspakete. GitHub-Browsertests bei 380 und 1280 Pixeln mit Testdaten. Lokaler Chromium-Start nicht verfügbar.
+- Schlussprüfung am ausgelieferten Modell bestanden. 600 Item-IDs und 315 Zonenpaare gegen den Admin-Datenbankstand geprüft, 600 synthetische WoW-Links auf die richtige ID aufgelöst und 216 Kombinationen aus Spec, Fraktion und Gear-Track geprüft.
+- Offen bleiben der Test mit zwei echten Kontositzungen und physischen Geräten, ein echtes Raid-Helper-Event und die Abnahme im Spiel. Das lokale Vergabeprotokoll vor Neuladen als JSON sichern. Die Kalenderdatei enthält keinen Bearbeitungsschlüssel und keinen Raidcode.
 - Sechs Akzentfarben, eigener Farbwert, Vorschau, Verwerfen und Standardfarbe unter Mein Konto. Lesbarkeitskorrektur für dunkle Farben. Kontoabhängiger Speicher, Cloud-Prüfung und Konfliktauflösung. 99 JS- und 67 Python-Tests lokal erfolgreich. Echte Zweitgeräte-Abnahme offen.
 - Dashboard mit priorisierter Auswahl von bis zu fünf Bossen und Fundorten. Alternative Quellen zählen pro Slot nur einmal. Direktsprung in den gefilterten Farmplaner und kopierbare Zielliste. Keine Schätzung von Laufwegen oder Dropchancen. 97 JS- und 67 Python-Tests lokal bestanden.
 - Bestehendes Dashboard geprüft und um persönliche Kontotermine, eigene Gruppe, SR-Verbrauch, Statusfilter und private Kalenderdateien erweitert. Gastanmeldungen bleiben getrennt. Kalender exportiert nur den bekannten Startzeitpunkt. Migration 20270101083453 und zwölf SQL-Tests erfolgreich, 96 JS- und 67 Python-Tests lokal bestanden.
@@ -147,6 +150,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 7990cda55f40bf10d3dfb71b8bfee1190b680096 · Akzentfarben. Pages 53114305687 inkl. Browser und Armory 53114305665 erfolgreich, HTML im Artefakt bytegleich mit Teststand. Archiv 004e03f.
 - c3713d69159d52edd33b98d75b534482a25480bf · Priorisierte Farmziele und Boss-Direktsprünge. Pages 53114082351 inkl. Browser und Armory 53114082361 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 642c11033343bb109f0e82b57c6e674523824cd4 · Persönliche Raidtermine und Kalenderdatei. Pages 53113912202 inkl. Browser und Armory 53113912242 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - f83660097d3803604af5eb0f6cd7d72633274ed8 · Loot-Prüfung mit lokalem Protokoll. Pages 53113642824 inkl. Browser und Armory 53113642835 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
