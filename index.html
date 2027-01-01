@@ -7843,6 +7843,36 @@ function rmReadEvent(data,link){
  const players=data.signUps.map(p=>({name:clean(p.name),className:clean(p.className),specName:clean(p.specName),status:clean(p.status)}));
  return {title:clean(data.title),start:new Date(data.startTime*1000),rows,players};
 }
+function rmDelta(before,after){
+ const group=list=>{
+  const result=new Map();
+  for(const p of list){
+   const key=p.name.normalize('NFKC').toLowerCase();
+   if(!result.has(key))result.set(key,[]);
+   result.get(key).push(p);
+  }
+  return result;
+ };
+ const prev=group(before),next=group(after),changes=[];
+ const line=p=>p?[p.className,p.specName,p.status].filter(Boolean).join(' · ')||'ohne Angaben':'—';
+ for(const key of new Set([...next.keys(),...prev.keys()])){
+  const a=prev.get(key)||[],b=next.get(key)||[];
+  const x=a[0],y=b[0],name=(y||x).name;
+  if(a.length>1||b.length>1){changes.push({kind:'Mehrdeutig',name,detail:a.length+' → '+b.length+' Einträge'});continue;}
+  if(x&&y&&['className','specName','status'].every(k=>x[k]===y[k]))continue;
+  const status=y?.status.toLowerCase();
+  const kind=!y?'Nicht mehr gelistet':['absent','declined','cancelled','canceled','no'].includes(status)?'Abgesagt':
+   ['queued','bench','reserve'].includes(status)?'Bank / Warteliste':!x?'Neu':'Geändert';
+  changes.push({kind,name,detail:line(x)+' → '+line(y)});
+ }
+ return changes;
+}
+function rmDeltaView(before,after){
+ if(!before)return '<small>Zum Vergleichen dasselbe Event erneut abrufen oder JSON einfügen.</small>';
+ const diff=after.changes;
+ return '<details open><summary>Seit dem letzten Import · '+diff.length+' Hinweise</summary><small>Vergleich nach Namen. Fehlende Einträge sind keine bestätigten Absagen. Die Aufstellung bleibt unverändert.</small><div class="rm-names">'+diff.map((d,i)=>
+  '<div><strong>'+esc(d.kind)+'</strong> · '+esc(d.name)+' · '+esc(d.detail)+(d.kind==='Mehrdeutig'?'':' <button type="button" class="btn" data-check-player="'+i+'">In freier Planung prüfen</button>')+'</div>').join('')+'</div><small role="status"></small></details>';
+}
 function rmLocal(date){
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 }
@@ -8060,8 +8090,11 @@ async function rmImport(manual){
   if(raw.length>1000000)throw Error('Zu groß');
   const next=rmReadEvent(JSON.parse(raw),link);
   if(seq!==rmEpoch)return;
+  const prior=rmData?.eventLink===link?rmData:null;
+  next.eventLink=link;next.changes=prior?rmDelta(prior.players,next.players):[];
+  const comparison=rmDeltaView(prior,next);
   rmData=next;$('rmJson').value='';$('rmFallback').open=false;
-  $('rmPreview').innerHTML='<div class="rm-card"><strong>'+esc(next.title)+'</strong><span>'+esc(next.start.toLocaleString('de-DE'))+' · '+next.rows.length+' Einträge</span><div class="rm-names">'+next.rows.map(n=>'<div>'+esc(n)+'</div>').join('')+'</div><button class="btn" id="rmApply">Name und Start übernehmen</button><button type="button" class="btn" id="rmCheckComp">Aufstellung prüfen</button><div id="rmReview"></div></div>';
+  $('rmPreview').innerHTML='<div class="rm-card"><strong>'+esc(next.title)+'</strong><span>'+esc(next.start.toLocaleString('de-DE'))+' · '+next.rows.length+' Einträge</span>'+comparison+'<div class="rm-names">'+next.rows.map(n=>'<div>'+esc(n)+'</div>').join('')+'</div><button class="btn" id="rmApply">Name und Start übernehmen</button><button type="button" class="btn" id="rmCheckComp">Aufstellung prüfen</button><div id="rmReview"></div></div>';
   $('rmHint').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · Liste nur in diesem Tab';
   $('rmFetch').textContent='Aktualisieren';
  }catch(e){
@@ -8074,6 +8107,19 @@ async function rmImport(manual){
 $('rmFetch').onclick=()=>rmImport(false);
 $('rmPaste').onclick=()=>rmImport(true);
 $('rmPreview').onclick=e=>{
+ if(e.target.dataset.checkPlayer!==undefined&&rmData){
+  const d=rmData.changes[Number(e.target.dataset.checkPlayer)];
+  if(!d||d.kind==='Mehrdeutig')return;
+  const key=s=>s.trim().normalize('NFKC').toLowerCase();
+  const matches=rcFree.rows.filter(p=>key(p.character_name)===key(d.name));
+  const note=e.target.closest('details').querySelector('[role=status]');
+  if(matches.length!==1){note.textContent='Kein eindeutiger Platz für '+d.name+' in der freien Planung. Neue Spieler über „Aufstellung prüfen“ ergänzen.';return;}
+  note.textContent='Namensvergleich für '+d.name+' · bitte vor einer Änderung prüfen.';
+  const board=$('rcBoard');
+  if(rcActive?.free)rcActive.pick(matches[0].id);
+  else rcOpen(null,null,null,matches[0].id);
+  board.scrollIntoView({block:'start'});return;
+ }
  if(e.target.id==='rmCheckComp'&&rmData)return rcReview(rmData);
  if(e.target.id!=='rmApply'||!rmData)return;
  if(($('rmTitle').value||$('rmTime').value)&&!confirm('Name und Zeit im Formular ersetzen?'))return;
@@ -8923,13 +8969,13 @@ function rcReview(data,panel=$('rmReview')){
   rcOpen(null,null,additions);count();
  };
 }
-function rcOpen(event,fixture,additions){
+function rcOpen(event,fixture,additions,focusId=''){
  const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
  let scope='raid';
  const past=[],future=[];
  const snapshot=()=>({rows:[...rows],capacity:raid.capacity});
  function remember(){past.push(snapshot());if(past.length>50)past.shift();future.length=0;}
- const active={lab:!!fixture,code:event?.code,refresh:()=>sync()};
+ const active={lab:!!fixture,code:event?.code,refresh:()=>sync(),free:local&&!fixture,pick:id=>{selected=id;render();}};
  rcActive=active;
  let rows=local?raid.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
  const btn=(key,text)=>'<button type="button" class="btn" data-cmd="'+key+'">'+text+'</button>';
@@ -9089,6 +9135,7 @@ function rcOpen(event,fixture,additions){
   remember();
   raid.rows=rows=rows.concat(additions.map(p=>({...p,id:'local-'+(++rcNumber)})));
  }
+ if(local&&!fixture&&focusId){active.pick(focusId);return;}
  if(!fixture)host.scrollIntoView({block:'start'});return sync();
 }
 $('rcReadText').onclick=()=>{

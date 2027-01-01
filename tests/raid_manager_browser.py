@@ -207,6 +207,9 @@ checks = """
   check(board.querySelectorAll('.rc-groups .rc-box').length===4,'20 seats');
   const press=selector=>board.querySelector(selector).click();
   press('[data-cmd=add]');press('[data-cmd=add]');
+  press('[data-cmd=suggest]');check(rcFree.rows[1].seat===2,'suggestion is read only');
+  press('[data-cmd=applyPlan]');check(rcFree.rows[1].seat===6,'spread mages');
+  press('[data-cmd=undo]');check(rcFree.rows[1].seat===2,'undo plan');
   board.querySelector('.rc-effects').open=true;
   check(board.querySelector('.rc-coverage').textContent.includes('Mage · Spieler 1'),'coverage');
   $('rcScope').value='2';$('rcScope').dispatchEvent(new Event('change',{bubbles:true}));
@@ -272,6 +275,13 @@ checks = """
   check(rcFree.rows.length===3&&rcFree.rows.at(-1).placement==='bench','import bench');
   check(apply.disabled,'prevent duplicate');
   press('[data-cmd=undo]');check(rcFree.rows.length===2&&!apply.disabled,'undo import');
+  press('[data-cmd=redo]');check(rcFree.rows.length===3&&apply.disabled,'redo import');
+  $('rmJson').value=JSON.stringify({id,serverId:id,channelId:id,title:'Hyjal',startTime:1800000000,signUps:[{name:'<Danny>',className:'Druid',status:'absent'}]});
+  await rmImport(true);
+  check($('rmPreview').textContent.includes('Abgesagt')&&!$('rmPreview').querySelector('danny'),'escaped cancellation');
+  $('rmPreview').querySelector('[data-check-player]').click();
+  check(rcFree.rows.length===3&&$('rcBoard').querySelector('[aria-pressed=true]').textContent.includes('<Danny>'),'manual review without removal');
+  press('[data-cmd=undo]');check(rcFree.rows.length===2,'undo import after refresh');
   $('rcTextImport').open=true;
   $('rcPasteText').value='Gruppe 2 · — | Nova (Frost Mage) | — | — | —';
   $('rcReadText').click();$('rcTextReview').querySelector('button').click();

@@ -655,7 +655,7 @@ test("class-specific rewards never show a default class tooltip by name",()=>{
  assert.equal(select(row,"14"),null);
 });
 
-const rm=runInNewContext(extract("function rmCodeValue(","let rmEpoch=")+"\n({rmReadEvent,rmCodeValue,rmEventId,rmInvite})");
+const rm=runInNewContext(extract("function rmCodeValue(","let rmEpoch=")+"\n({rmDelta,rmReadEvent,rmCodeValue,rmEventId,rmInvite})");
 const eventId="998707032230203474",discordLink="https://discord.com/channels/"+[eventId,eventId,eventId].join("/");
 const eventFixture={id:eventId,serverId:eventId,channelId:eventId,title:"Test",startTime:1800000000,signUps:[{name:"Player",className:"Mage",specName:"Frost",userId:"private",status:"queued"}]};
 test("raid codes accept grouped hex and reject invalid lengths",()=>{
@@ -1031,4 +1031,12 @@ test('Group suggestions keep fixed seats, reserves, absences and confirmed slots
  assert.ok(plan.slice(0,7).every(p=>p.seat));
  assert.notEqual(Math.ceil(plan[0].seat/5),Math.ceil(plan[1].seat/5));
  assert.equal(rows[1].seat,2);
+});
+
+test('Raid-Helper refresh distinguishes missing, cancelled, ambiguous, bench and spec changes',()=>{
+ const p=(name,status='yes',specName='Fire')=>({name,status,specName,className:'Mage'});
+ const a=['A','B','C','D','E','F','F'].map(k=>p(k));
+ const b=[p('a'),p('B','absent'),p('C','queued'),p('D','yes','Frost'),p('F'),p('G')];
+ assert.deepEqual(Array.from(rm.rmDelta(a,b),d=>d.kind),['Abgesagt','Bank / Warteliste','Geändert','Mehrdeutig','Neu','Nicht mehr gelistet']);
+ assert.equal(rm.rmDelta([p('A')],[p('a')]).length,0);
 });
