@@ -974,3 +974,19 @@ test("farm route covers a slot once, prioritizes high targets and keeps duplicat
  assert.equal(view.dashboardRoute(locations,'dungeon')[0].place,'C');
  assert.match(view.dashboardRouteText(plan),/Ring \(hoch\)/);
 });
+
+test("accent accepts only full RGB values and protects text contrast",()=>{
+ const colors=runInNewContext(extract('const ACCENT_KEY=','const PLAYER_PROFILE_KEY=')+'\n({accentValue,accentReadable})');
+ assert.equal(colors.accentValue(null),'#e5b95c');
+ assert.equal(colors.accentReadable('#80D9FF'),'#80d9ff');
+ assert.notEqual(colors.accentReadable('#000000'),'#000000');
+ for(const value of ['#fff','red','#ffffff; color:red','url(foo)','#12345678'])assert.throws(()=>validate(payload({'wowForeverBis.accent.v1':value})));
+});
+test("accent conflicts stay explicit across devices and unrelated edits merge",()=>{
+ const key='wowForeverBis.accent.v1',local=payload({[key]:'#abcdef'}),remote=payload({[key]:'#0099ff'});
+ const plan=threeWay(payload(),local,remote);
+ assert.equal(plan.unresolved,1);
+ assert.equal(threeWay(payload(),local,remote,new Map([[plan.conflicts[0].token,'remote']])).payload.storage[key],'#0099ff');
+ const other=payload({[profileKey]:json(profile('New',''))});
+ assert.equal(threeWay(payload(),local,other).payload.storage[key],'#abcdef');
+});

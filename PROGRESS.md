@@ -3,8 +3,8 @@
 Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
-- Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 5 – persönliche Akzentfarben mit Vorschau und Cloud-Synchronisierung. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Phasen 3–5 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
+- Nächster Schritt: Phase 5 – persönliche Filtervorlagen und geräteübergreifende Einstellungen weiter prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -14,11 +14,12 @@ Stand: 01.01.2027 · FORGE
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Owner-Icon-Entwurf und Git-Kandidaten-Merge vorhanden, Quellen-Konfiguration und echte Browser-Abnahme offen.
 - Phase 3 · In Arbeit. Termine, Gast- und Konto-Anmeldung, Ersatzbank, Einplanung, HR/SR, Testcenter, Platzfixierung, Raid-Helper- und Textübernahme sowie mögliche Buffquellen.
-- Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
-- Phase 5 · Grundlagen vorhanden: persönliche Matrixansichten; Farbthemen offen.
+- Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets, Dashboard mit Raidterminen und priorisierte Farmziele vorhanden. Weitere Ausbaustufen offen.
+- Phase 5 · Persönliche Matrixansichten und Akzentfarben mit Cloud-Anbindung vorhanden.
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Sechs Akzentfarben, eigener Farbwert, Vorschau, Verwerfen und Standardfarbe unter Mein Konto. Lesbarkeitskorrektur für dunkle Farben. Kontoabhängiger Speicher, Cloud-Prüfung und Konfliktauflösung. 99 JS- und 67 Python-Tests lokal erfolgreich. Echte Zweitgeräte-Abnahme offen.
 - Dashboard mit priorisierter Auswahl von bis zu fünf Bossen und Fundorten. Alternative Quellen zählen pro Slot nur einmal. Direktsprung in den gefilterten Farmplaner und kopierbare Zielliste. Keine Schätzung von Laufwegen oder Dropchancen. 97 JS- und 67 Python-Tests lokal bestanden.
 - Bestehendes Dashboard geprüft und um persönliche Kontotermine, eigene Gruppe, SR-Verbrauch, Statusfilter und private Kalenderdateien erweitert. Gastanmeldungen bleiben getrennt. Kalender exportiert nur den bekannten Startzeitpunkt. Migration 20270101083453 und zwölf SQL-Tests erfolgreich, 96 JS- und 67 Python-Tests lokal bestanden.
 - Loot prüfen für die Raidleitung mit Namen, ID, WoW- und Wowhead-Link, separater Anzeige von HR, Einzel- und Mehrfachinteresse. Lokales Vergabeprotokoll nach Sperre mit Versionsprüfung, Rücknahme und privatem JSON-Export. Keine automatische Vergabe im Spiel. 95 JS- und 67 Python-Tests lokal bestanden.
@@ -146,6 +147,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- c3713d69159d52edd33b98d75b534482a25480bf · Priorisierte Farmziele und Boss-Direktsprünge. Pages 53114082351 inkl. Browser und Armory 53114082361 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 642c11033343bb109f0e82b57c6e674523824cd4 · Persönliche Raidtermine und Kalenderdatei. Pages 53113912202 inkl. Browser und Armory 53113912242 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - f83660097d3803604af5eb0f6cd7d72633274ed8 · Loot-Prüfung mit lokalem Protokoll. Pages 53113642824 inkl. Browser und Armory 53113642835 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - bed6097c312de43cd18ec171e4b8118c6ac27d0f · Mehrfach-SR. Pages 53113412848 inkl. Browser und Armory 53113412871 erfolgreich, HTML im Artefakt bytegleich mit Teststand.

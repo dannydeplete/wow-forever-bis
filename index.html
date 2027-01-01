@@ -1407,7 +1407,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .account-tools .account-state.signed-in{color:var(--green)}
 #accountOpen{white-space:nowrap;height:36px}
 #accountDialog{width:min(440px,calc(100vw - 28px));padding:0;border:1px solid var(--line);border-radius:15px;color:var(--text);background:var(--panel);box-shadow:0 24px 80px #000b}
-.cloud-box{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#accentColors{display:flex;flex-wrap:wrap;gap:12px;padding:5px}#accentColors button{width:32px;height:32px;cursor:pointer;border:2px solid var(--panel);border-radius:50%}#accentColors button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:2px}#accentPanel .rm-row{align-items:center}#accentPicker{height:36px;width:62px;padding:2px;vertical-align:middle}#accentSample{color:var(--gold);font-size:13px;overflow-wrap:anywhere}#accentSave{border-color:var(--gold)}.cloud-box{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .cloud-merge-choice{display:grid;gap:6px;border:1px solid var(--line);border-radius:8px;padding:9px;margin:8px 0;overflow-wrap:anywhere}.cloud-merge-choice select{width:100%;background:#172332;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.cloud-merge-choice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#101820;padding:8px;font-size:11px}.cloud-merge-choice summary{cursor:pointer;color:var(--muted);font-size:12px}#cloudMergeReview{margin:10px 0}.cloud-box h3{margin:0;font-size:15px}.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cloud-box .account-link{text-align:left}.cloud-box #cloudConflict p{color:var(--orange);margin-bottom:8px}
 #accountDialog{max-height:calc(100dvh - 28px);overflow:auto}
 #playerProfileForm{display:grid;gap:10px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#playerProfileForm h3{margin:0;font-size:15px}#playerProfileForm select{width:100%;padding:10px;background:#172332;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit;color-scheme:dark}
@@ -1859,7 +1859,13 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </form>
   <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
   <div class="account-links" id="accountLinks"><button class="account-link" id="accountRegister" type="button">Konto erstellen</button><button class="account-link" id="accountForgot" type="button">Passwort vergessen?</button><button class="account-link" id="accountLogin" type="button" hidden>Zur Anmeldung</button></div>
-  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel" role="status"></p><button class="account-link" type="button" id="accountRoleRefresh">Berechtigungen erneut prüfen</button><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><div class="cloud-box">
+  <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel" role="status"></p><button class="account-link" type="button" id="accountRoleRefresh">Berechtigungen erneut prüfen</button><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><section id="accentPanel" class="cloud-box">
+  <h3>Akzentfarbe</h3>
+  <div id="accentColors" role="group" aria-label="Farbpaletten"></div>
+  <div class="rm-row"><label>Eigene Farbe <input type="color" id="accentPicker" value="#e5b95c"></label><strong id="accentSample"></strong></div>
+  <div class="rm-row"><button type="button" class="btn" id="accentSave">Farbe speichern</button><button type="button" class="account-link" id="accentCancel">Verwerfen</button><button type="button" class="account-link" id="accentReset">Standardfarbe</button></div>
+  <small id="accentStatus" role="status"></small>
+ </section><div class="cloud-box">
   <h3>Cloud-Synchronisierung</h3>
   <p>Charaktere, BiS-Listen, Gear-Fortschritt und gespeicherte Ansichten mit deinem Konto verbinden.</p>
   <div id="cloudStatus" class="account-message" role="status" aria-live="polite">Noch nicht geprüft.</div>
@@ -2112,10 +2118,24 @@ const accountStorage={
    prevent a stale device from silently overwriting a newer version. */
 const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
-const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1']);
+const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1']);
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
 let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
+const ACCENT_KEY='wowForeverBis.accent.v1',ACCENT_DEFAULT='#e5b95c';
+function accentValue(raw){
+ if(raw==null)return ACCENT_DEFAULT;
+ if(typeof raw!=='string'||!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Ungültige Akzentfarbe.');
+ return raw.toLowerCase();
+}
+function accentReadable(raw){
+ const rgb=accentValue(raw).slice(1).match(/../g).map(c=>parseInt(c,16));
+ const linear=c=>c<=10?c/3294.6:((c/255+0.055)/1.055)**2.4;
+ const luminance=([r,g,b])=>0.2126*linear(r)+0.7152*linear(g)+0.0722*linear(b);
+ const minimum=(luminance([40,53,69])+0.05)*4.5-0.05;
+ for(let i=0;i<256&&luminance(rgb)<minimum;i++)for(let j=0;j<3;j++)rgb[j]=Math.min(255,rgb[j]+1);
+ return '#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join('');
+}
 const PLAYER_PROFILE_KEY='wowForeverBis.playerProfile.v1';
 function playerProfileDecode(raw){
  if(raw===null||raw===undefined)return {version:1,displayName:'',mainKey:''};
@@ -2194,6 +2214,7 @@ const cloudBackupDb='wowForeverBisCloudBackup.'+accountNamespace;
 function cloudValidate(data){
  if(!data||data.version!==1||!data.storage||typeof data.storage!=='object'||Array.isArray(data.storage)||!Array.isArray(data.characters)||data.characters.length>20)throw new Error('Unbekanntes Cloud-Datenformat.');
  if(Object.entries(data.storage).some(([k,v])=>!cloudAllowed(k)||typeof v!=='string'))throw new Error('Ungültige Cloud-Einstellung.');
+ if(Object.hasOwn(data.storage,ACCENT_KEY))accentValue(data.storage[ACCENT_KEY]);
  if(Object.hasOwn(data.storage,PLAYER_PROFILE_KEY))playerProfileDecode(data.storage[PLAYER_PROFILE_KEY]);
  if(data.characters.some(c=>!c||typeof c!=='object'||Array.isArray(c)||typeof c.key!=='string'||!c.key||typeof c.name!=='string')||new Set(data.characters.map(c=>c.key)).size!==data.characters.length)throw new Error('Ungültige Charakterdaten.');
  if(new TextEncoder().encode(JSON.stringify(data)).length>3900000)throw new Error('Daten sind für die Cloud-Sicherung zu groß.');
@@ -2360,7 +2381,7 @@ function cloudMergeThreeWay(base,local,remote,choices=new Map()){
   if(choice==='remote')return r;
   unresolved++;return l;
  };
- const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil'};
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe'};
  const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
  function combine(b,l,r,key,group,label){
   const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
@@ -2560,7 +2581,59 @@ function playerProfileToggleMain(key){
  }catch(e){armorySetImportStatus(e.message||'Main konnte nicht gespeichert werden.','error');}
 }
 accountProfileRender=playerProfileRender;
+let accentSaved=null,accentPending=false;
+function accentPaint(value){
+ const color=accentReadable(value);
+ document.documentElement.style.setProperty('--gold',color);
+ accountGet('accentSample').textContent=color.toUpperCase()+(color!==value?' · für Lesbarkeit aufgehellt':'');
+ for(const b of accountGet('accentColors').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tint===value));
+}
+function accentLoad(){
+ accentPending=false;
+ const picker=accountGet('accentPicker'),status=accountGet('accentStatus');
+ try{
+  accentSaved=accountUser?accountStorage.getItem(ACCENT_KEY):null;
+  picker.value=accentValue(accentSaved);accentPaint(picker.value);
+  accountGet('accentSave').disabled=false;status.textContent='';
+ }catch{
+  picker.value=ACCENT_DEFAULT;accentPaint(ACCENT_DEFAULT);
+  accountGet('accentSave').disabled=true;status.textContent='Gespeicherte Farbe nicht lesbar.';
+ }
+}
+function accentPreview(value){
+ const color=accentValue(value);
+ accountGet('accentPicker').value=color;
+ accentPending=color!==accentValue(accentSaved);
+ accentPaint(color);accountGet('accentStatus').textContent=accentPending?'Vorschau · zum Übernehmen speichern.':'';
+}
+function accentCommit(){
+ const status=accountGet('accentStatus');
+ if(!accountUser||cloudBusy||accountReloading||!cloudAppReady){status.textContent='Bitte warte, bis die Synchronisierung bereit ist.';return;}
+ try{
+  if(accountStorage.getItem(ACCENT_KEY)!==accentSaved){accentLoad();status.textContent='Andere Änderung geladen. Bitte erneut auswählen.';return;}
+  const value=accentValue(accountGet('accentPicker').value);
+  if(value===ACCENT_DEFAULT)accountStorage.removeItem(ACCENT_KEY);
+  else accountStorage.setItem(ACCENT_KEY,value);
+  accentSaved=value===ACCENT_DEFAULT?null:value;accentPending=false;
+  status.textContent='Lokal gespeichert. Cloud-Status siehe unten.';
+ }catch{status.textContent='Farbe konnte nicht gespeichert werden.';}
+}
+function accentSetup(){
+ const palette={Gold:ACCENT_DEFAULT,Eisblau:'#80d9ff',Minze:'#72e3b2',Lavendel:'#c5a6ff',Rose:'#ff92c9',Koralle:'#ff9d88'};
+ const colors=accountGet('accentColors');
+ for(const [label,color] of Object.entries(palette)){
+  const b=document.createElement('button');b.type='button';b.dataset.tint=color;b.style.backgroundColor=color;
+  b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>accentPreview(color);colors.append(b);
+ }
+ accountGet('accentPicker').oninput=e=>accentPreview(e.target.value);
+ accountGet('accentReset').onclick=()=>accentPreview(ACCENT_DEFAULT);
+ accountGet('accentCancel').onclick=accentLoad;accountGet('accentSave').onclick=accentCommit;
+ accountDialog.addEventListener('close',accentLoad);
+ window.addEventListener('storage',e=>{if(e.key===cloudPrefix+ACCENT_KEY&&!accentPending)accentLoad();});
+ accentLoad();
+}
 accountProfileHasDraft=()=>{
+ if(accentPending&&accountDialog.open)return true;
  if(!accountDialog.open||accountMode!=='profile'||!playerProfileReady||accountGet('playerDisplayName').disabled)return false;
  try{const before=playerProfileDecode(playerProfileDraftRaw);return accountGet('playerDisplayName').value.trim()!==before.displayName||accountGet('playerMainSelect').value!==before.mainKey;}catch{return false;}
 };
@@ -9274,6 +9347,7 @@ window.addEventListener('popstate',event=>{
 });
 if(['http:','https:'].includes(location.protocol)) setInterval(loadLatestData, 60*60*1000);
 cloudAppReady=true;
+accentSetup();
 
 })().catch(error=>console.error('WoW Forever startup failed:',error));
 </script>

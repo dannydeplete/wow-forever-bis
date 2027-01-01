@@ -10,9 +10,15 @@ markup = html[html.index('<section class="view" id="raidView"'):html.index('<sec
 logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")]
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
+markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
+logic += html[html.index("const ACCENT_KEY="):html.index("const PLAYER_PROFILE_KEY=")]
+logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=()=>{")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
 fixture = """
 const $=id=>document.getElementById(id);
+const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',accountDialog=new EventTarget();
+let tint=null;
+const accountStorage={getItem:()=>tint,setItem:(key,v)=>{tint=v},removeItem:()=>{tint=null}};
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
@@ -252,6 +258,13 @@ checks = """
   dashboardFarm(targets,[{category:'raid',location:'Hyjal Summit',locationKey:'hyjal',bosses:[{key:'test',label:'Boss',rows:new Map([['head',target]])}]}],{key:'hero'},{id:'test'});
   targets.querySelector('[data-source=raid]').click();
   check(targets.textContent.includes('<Wish>')&&!targets.querySelector('wish')&&targets.querySelector('[data-step-index="0"]'),'dashboard targets');
+  accentSetup();
+  const ice=$('accentColors').querySelector('[aria-label=Eisblau]');
+  ice.click();check(!tint&&$('accentPicker').value==='#80d9ff','preview');
+  accountDialog.dispatchEvent(new Event('close'));check($('accentPicker').value==='#e5b95c','cancel');
+  ice.click();$('accentSave').click();check(tint==='#80d9ff','accent save');
+  $('accentReset').click();tint='#abcdef';$('accentSave').click();check(tint==='#abcdef'&&$('accentPicker').value===tint,'accent stale');
+  $('accentReset').click();$('accentSave').click();check(tint===null,'accent reset');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();
