@@ -1,0 +1,52 @@
+begin;
+select set_config('request.jwt.claim.sub',(select id::text from auth.users limit 1),true) is not null;
+set local role authenticated;
+do $$
+declare c text; a uuid; p jsonb; view_data jsonb; me text:=auth.uid()::text;
+begin
+ if has_table_privilege('authenticated','public.raid_lineup_log','select') or has_table_privilege('anon','public.raid_lineup_log','select') then raise exception 'grant';end if;
+ insert into public.raid_events(title,starts_at,capacity,web_signup) values('Preview smoke',now(),20,true) returning code into c;
+ update public.raid_events set published=true where code=c;
+ perform public.raid_my_signup(c,null,0,'Alice','frost-mage','yes');
+ perform public.raid_my_signup(c,repeat('b',64),0,'Bob','holy-priest','yes');
+ a:=(public.raid_roster(c)->0->>'id')::uuid;
+ perform public.raid_move_seat(c,a,1,'confirmed',2);
+ p:=public.raid_lineup(c,'preview');
+ if public.raid_lineup(c) is not null or jsonb_array_length(p->'rows')<>1 then raise exception 'default';end if;
+ p:=public.raid_lineup(c,'specs',0,(p->>'event')::int,p->'lineup');
+ view_data:=public.raid_lineup(c);
+ if view_data->'rows' is distinct from '[{"seat":2,"spec":"frost-mage"}]'::jsonb or view_data ? 'lineup' then raise exception 'privacy';end if;
+ begin perform public.raid_lineup(c,'names',0,(p->>'event')::int,p->'lineup');raise exception 'stale version';
+ exception when others then if sqlerrm<>'stale' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.raid_lineup(c,'preview');raise exception 'foreign';
+ exception when others then if sqlerrm<>'not available' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',me,true);
+ p:=public.raid_lineup(c,'names',1,(p->>'event')::int,p->'lineup');
+ if public.raid_lineup(c)#>>'{rows,0,name}' is distinct from 'Alice' or public.raid_lineup(c)::text like '%Bob%' then raise exception 'names';end if;
+ p:=public.raid_lineup(c,'hidden',2,(p->>'event')::int);
+ if public.raid_lineup(c) is not null then raise exception 'revoke';end if;
+ p:=public.raid_lineup(c,'names',3,(p->>'event')::int,p->'lineup');
+ perform public.raid_move_seat(c,a,2,'confirmed',3);
+ if public.raid_lineup(c) is not null then raise exception 'seat change';end if;
+ begin perform public.raid_lineup(c,'names',4,(p->>'event')::int,p->'lineup');raise exception 'stale roster';
+ exception when others then if sqlerrm<>'stale' then raise;end if;end;
+ p:=public.raid_lineup(c,'preview');
+ p:=public.raid_lineup(c,'specs',5,(p->>'event')::int,p->'lineup');
+ update public.raid_events set published=false where code=c;
+ update public.raid_events set published=true where code=c;
+ if public.raid_lineup(c) is not null then raise exception 'republish';end if;
+ p:=public.raid_lineup(c,'preview');
+ perform public.raid_lineup(c,'specs',6,(p->>'event')::int,p->'lineup');
+ perform set_config('test.raid_code',c,true);
+end $$;
+select set_config('request.jwt.claim.sub','',true) is null;
+set local role anon;
+do $$
+declare c text:=current_setting('test.raid_code');
+begin
+ if public.raid_lineup(c)->>'mode' is distinct from 'specs' then raise exception 'anon read';end if;
+ begin perform public.raid_lineup(c,'names');raise exception 'anon change';
+ exception when others then if sqlerrm<>'not available' then raise;end if;end;
+end $$;
+rollback;

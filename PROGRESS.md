@@ -4,15 +4,11 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – zuerst Nachtstand mit GitHub, Pages, Tests und Supabase abgleichen. Danach Freigabe der Aufstellung vorbereiten. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Freigabe mit Gruppensuche und Discord-Export ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
-## Morgenabgleich vor der nächsten Entwicklung
-- Ausgangspunkt 3d662fd. Fünf Funktionsstände mit dem aktuellen main vergleichen. Nachträgliche Archiv- und Dokumentationscommits getrennt von Veröffentlichungen zählen.
-- Für jeden Stand beide Actions-Ergebnisse und den Eintrag in data/item-correction-deployments.json abgleichen. Neueste Pages-Datei mit der geprüften index.html vergleichen. Falls es neuere Updates gibt, zuerst deren Änderungen und Status prüfen.
-- Supabase-Versionen 20270101011810 und 20270101012301 sowie die Rollenrechte prüfen. Bei Abweichungen erst klären, was bereits ausgeführt wurde.
-- Nach dem Vergleich zuerst Lennart den Iststand und die offenen Punkte zeigen. Nächster Entwicklungsschritt ist die gezielte Freigabe einer Aufstellung mit Vorschau für die Raidleitung. Keine automatische Veröffentlichung persönlicher Teilnehmerlisten.
-- Ausstehend sind ein echtes Raid-Helper-Event, zwei parallele Kontositzungen, Admin-Test auf einem physischen Smartphone sowie die Prüfung der Effektquellen im Spiel. Addon, Screenshot-Import und direkter Discord-Versand bleiben offen.
+## Morgenabgleich abgeschlossen
+- Start 9122f87. Nachtstand mit fünf Funktionscommits, zehn erfolgreichen Actions-Läufen und fünf Archivbelegen abgeglichen. Die ausgelieferte index.html stimmt bytegenau mit der geprüften Datei überein. Beide Supabase-Migrationen und Gastrechte geprüft.
 
 ## Fortschritt je Phase
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
@@ -23,6 +19,10 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Raidleitung kann für veröffentlichte Website-Raids eine Aufstellung prüfen, nur Specs oder ausdrücklich auch Charakternamen zeigen und die Freigabe widerrufen. Gruppenlink ohne Bearbeitungsschlüssel. Änderungen an besetzten Plätzen beenden die Freigabe automatisch.
+- Migration 20270101015024. Acht SQL-Integrationstests mit Rollback vor und nach Migration erfolgreich, 88 JS- und 64 Python-Tests lokal bestanden. Echte parallele Sitzungen und Discord-Event offen.
+
+## Vorheriger Arbeitslauf
 - NACHTFORGE abgeschlossen bis 271ed47. Alle fünf Pages-Pakete bytegleich mit der jeweiligen getesteten index.html. Browserläufe mit Testdaten bei 380 und 1280 Pixeln bestanden. Alle 36 Spec-IDs mit dem letzten Modell abgeglichen. Der mobile Status enthält alle fünf Arbeitspakete.
 - Sieben SQL-Integrationstests nach beiden Migrationen mit Rollback bestanden. Geprüft wurden Raidzugriff, Anmeldung, Reservierungen, Lootzonen, Plätze, Fixierung und Testcenter. Funktionsrechte für Gäste und angemeldete Benutzer erneut geprüft.
 - Buffanalyse für acht Raidbuffs, fünf Gruppeneffekte und acht Debuffs mit möglichen Quellen und fehlenden Klassen. Quelle und Grenzen in docs/raid-effects.md. 87 JS- und 64 Python-Tests lokal erfolgreich. Echte Spielabnahme offen.

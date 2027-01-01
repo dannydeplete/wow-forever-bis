@@ -867,3 +867,12 @@ test("coverage separates raid, party and debuffs and ignores bench and cancellat
  assert.equal(has('1','Devotion Aura'),0);assert.equal(has('debuff','Sunder Armor'),0);
  assert.equal(has('debuff','Expose Armor'),1);
 });
+
+test("lineup projection drops all private fields and share URL starts clean",()=>{
+ const view=runInNewContext(extract('function rcProjection','async function rcPublic(')+'\n({rcProjection,rcPublicURL})',{URL,location:{origin:'https://example.test',pathname:'/raid/',hash:'#key=private',search:'?secret=private'}});
+ const input={rows:[{spec:'fire-mage',seat:6,name:'Hidden',user_id:'private',id:'private'}]};
+ const safe=JSON.stringify(view.rcProjection(input,false));
+ assert.doesNotMatch(safe,/Hidden|private/);
+ assert.equal(view.rcProjection(input,true)[0].character_name,'Hidden');
+ assert.equal(view.rcPublicURL('ABCD12345678'),'https://example.test/raid/?view=raidView&raid=ABCD12345678&groups=1');
+});

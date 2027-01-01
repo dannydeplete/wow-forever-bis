@@ -20,6 +20,7 @@ const files=[];
 URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
 HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
 let allowed=false,labCalls=0;const accountIsAdmin=()=>allowed,accountRefreshRole=async()=>allowed;
+let approval='hidden',approvalVer=0;
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
@@ -29,6 +30,15 @@ const accountClient={rpc:async(name,args)=>{
   if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
   if(args.p_action==='remove')resItems=[];
   return {data:{zone:'hyjal-summit',allowed:[647],signupSpec:'frost-mage',version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
+ }
+ if(name==='raid_lineup'){
+  const row={seat:3,spec:'frost-mage'},full={...row,name:'<Secret>'};
+  if(!args.p_action)return {data:approval==='hidden'?null:{mode:approval,rows:[approval==='names'?full:row],capacity:20,changed:'2027-01-01'}};
+  if(args.p_action!=='preview'){
+   if(args.p_version!==approvalVer)return {error:{message:'stale'}};
+   approval=args.p_action;approvalVer++;
+  }
+  return {data:{mode:approval,version:approvalVer,event:1,published:true,rows:[full],capacity:20,lineup:[[3,'id',1]]}};
  }
  if(name==='raid_by_code')return {data:saved};
  if(name==='raid_move_seat'||name==='raid_pin_seat'){
@@ -66,6 +76,20 @@ checks = """
   check($('rmGuest').querySelector('a').href===link,'Discord link');
   check(!$('rmGuest').querySelector('button'),'guest actions');
   saved.web_signup=true;await rmList();
+  const tick=()=>new Promise(ok=>setTimeout(ok,10));
+  await rcPublish($('rmList').querySelector('article'),saved);
+  const share=$('rmList').querySelector('.rc-share');
+  check(!share.textContent.includes('<Secret>'),'private preview');
+  const publish=async k=>{share.querySelector('[data-share='+k+']').click();await tick()};
+  await publish('release');
+  check(approval==='specs'&&$('rmShared').textContent.includes('Frost Mage')&&!$('rmShared').textContent.includes('<Secret>'),'public specs');
+  share.querySelector('.rc-names').click();
+  check(share.textContent.includes('<Secret>')&&!share.querySelector('secret'),'name escaped');
+  window.confirm=()=>false;await publish('release');check(approval==='specs','name cancel');
+  window.confirm=()=>true;await publish('release');check($('rmShared').textContent.includes('<Secret>'),'explicit names');
+  await publish('hidden');check(!$('rmShared').textContent,'withdraw');
+  approvalVer++;await publish('release');check(share.textContent.includes('Stand geändert'),'stale publish');
+  share.remove();
   await rmRoster(saved,$('rmList').querySelector('article'));
   check($('rmList').innerText.includes('<Test>'),'roster');
   accountUser=null;
@@ -79,7 +103,7 @@ checks = """
   check(saved.loot_zone==='hyjal-summit'&&box.textContent.includes('BiS #1')&&!box.textContent.includes('Excluded gear'),'loot scope and rank');
   box.querySelector('.rm-display').value='wish';box.querySelector('.rm-display').onchange();
   check(box.querySelector('.rm-loot').textContent.includes('Test Gear'),'guest recommendations');
-  const tick=()=>new Promise(ok=>setTimeout(ok,10));
+
   box.querySelector('[data-reserve=add]').click();await tick();
   check(box.textContent.includes('Meine SR · 1 / 1'),'reserve');
   box.querySelector('[data-reserve=export]').click();await tick();
