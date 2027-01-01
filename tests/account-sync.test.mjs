@@ -869,10 +869,22 @@ test("coverage separates raid, party and debuffs and ignores bench and cancellat
 });
 
 test("lineup projection drops all private fields and share URL starts clean",()=>{
- const view=runInNewContext(extract('function rcProjection','async function rcPublic(')+'\n({rcProjection,rcPublicURL})',{URL,location:{origin:'https://example.test',pathname:'/raid/',hash:'#key=private',search:'?secret=private'}});
+ const view=runInNewContext(extract('function rcProjection','async function rcPublic(')+'\n({rcProjection,rcPublicURL})',{URL,location:{href:'https://example.test/raid/?secret=private#key=private',origin:'https://example.test',pathname:'/raid/',hash:'#key=private',search:'?secret=private'}});
  const input={rows:[{spec:'fire-mage',seat:6,name:'Hidden',user_id:'private',id:'private'}]};
  const safe=JSON.stringify(view.rcProjection(input,false));
  assert.doesNotMatch(safe,/Hidden|private/);
  assert.equal(view.rcProjection(input,true)[0].character_name,'Hidden');
  assert.equal(view.rcPublicURL('ABCD12345678'),'https://example.test/raid/?view=raidView&raid=ABCD12345678&groups=1');
+});
+
+test("Discord lineup respects publication, neutralizes mentions and keeps groups intact",()=>{
+ const render=runInNewContext(extract('function rcGroups(','function rcText(')+extract('function rcProjection','function rcPublishedGrid')+extract('function rcDiscordGroups','async function rcDiscordPreview')+'\nrcDiscordGroups',{rmSpecs:{mage:'Frost Mage'}});
+ const rows=Array.from({length:40},(_,i)=>({name:'Secret'+String(i).padStart(2,'0')+'x'.repeat(23),spec:'mage',seat:i+1}));
+ const url='https://example.test/groups';
+ const safe=render({mode:'specs',rows,capacity:40},'@everyone <@123>',url);
+ assert.doesNotMatch(safe.join(''),/Secret|@|</);
+ const full=render({mode:'names',rows,capacity:40},'Raid',url);
+ assert.ok(full.length>1&&full.every(p=>p.length<=1900&&p.includes(url)));
+ assert.equal((full.join('').match(/Secret/g)||[]).length,40);
+ assert.equal((full.join('').match(/Gruppe /g)||[]).length,8);
 });

@@ -1454,7 +1454,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rc-effects{padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0}.rc-effects summary{cursor:pointer;font-weight:650}.rc-effects select{margin:8px 8px 8px 0}.rc-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:8px 0}.rc-effect{display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.rc-effect small{display:block;color:var(--muted)}.rc-badge{float:left;width:28px;height:28px;margin:2px 6px 1px 0;color:var(--rc-color)}.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
 .rc-seat[data-player]{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color);cursor:grab;font-weight:700}
 .rc-seat small{display:block;font-weight:400}
-.rc-static{cursor:default}.rc-static[style]{border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color)}.rc-share,.rc-preview,#rmShared{min-width:0}#rmShared{scroll-margin-top:100px}.rc-seat:not(.rc-static):hover,.rc-seat:focus-visible,.rc-seat[aria-pressed=true],.rc-over{outline:2px solid var(--gold);outline-offset:-2px}
+.rc-match{outline:2px solid var(--gold);outline-offset:-2px}.rc-static{cursor:default}.rc-static[style]{border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color)}.rc-share,.rc-preview,#rmShared{min-width:0}#rmShared{scroll-margin-top:100px}.rc-seat:not(.rc-static):hover,.rc-seat:focus-visible,.rc-seat[aria-pressed=true],.rc-over{outline:2px solid var(--gold);outline-offset:-2px}
 .rc-pool{display:grid;gap:6px;max-height:370px;overflow:auto;min-width:0}
 .rc-shell .btn{font-size:13px;height:auto;padding:8px 11px}
 .rc-shell .field{min-width:0}.rc-shell select{max-width:100%}
@@ -7697,7 +7697,10 @@ async function rmJoin(code,seq){
     const {data,error}=await accountDeadline(accountClient.rpc('raid_my_signup',{...base,p_revision:row?.revision||0,p_name:name,p_spec:spec.value,p_attendance:$('rmAnswer').value}));
     if(error||!data)throw error;
     draw(data,'Teilnahme gespeichert.');
-    if(current())$('rmPublicRes').querySelector('.rm-reserve')?.remove();
+    if(current()){
+     $('rmPublicRes').querySelector('.rm-reserve')?.remove();
+     if(row?.seat)rcPublic(code,seq);
+    }
    }catch(err){
     note.textContent=err?.code==='23505'?'Dieser Charakter ist bereits angemeldet. Nutze deinen ursprünglichen Zugang.':'Speicherung unbestätigt. Bitte Stand laden und Freigabe prüfen.';
     button.disabled=false;
@@ -7732,7 +7735,10 @@ async function rmRoster(r,article,change={}){
    if(s.seat)line.querySelector('small').textContent+=' · Gruppe '+Math.ceil(s.seat/5)+(s.seat_locked?' · Fixiert':'');
    panel.append(line);
   }
-  if(change.p_signup)article.querySelector('.rc-share')?.remove();
+  if(change.p_signup){
+   article.querySelector('.rc-share')?.remove();
+   if(rmCodeValue($('rmCode').value)===r.code)rcPublic(r.code,rmLookupEpoch);
+  }
   if(change.p_signup&&rcActive?.code===r.code)rcActive.refresh();
  }catch(err){panel.textContent=err?.message==='raid full'?'Raid voll. Erst einen Platz freigeben. Liste über Teilnehmer neu laden.':'Stand unbestätigt. Über Teilnehmer neu laden.';}
  finally{delete panel.dataset.busy;}
@@ -7788,9 +7794,72 @@ function rcPublishedGrid(data,showNames){
   g.map(({seat,player:p})=>p?'<div class="rc-seat rc-static" style="--rc-color:'+rcColors[p.spec.split('-').at(-1)]+'">'+rcBadge(p.spec)+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></div>':'<div class="rc-seat rc-static">Platz '+((seat-1)%5+1)+' · frei</div>').join('')+'</div>').join('')+'</div>';
 }
 function rcPublicURL(code){
- const url=new URL(location.pathname,location.origin);
+ const url=new URL(location.href);url.search='';url.hash='';
  url.searchParams.set('view','raidView');url.searchParams.set('raid',code);url.searchParams.set('groups','1');
  return url.href;
+}
+function rcDiscordGroups(data,title,url){
+ const safe=value=>String(value).replace(/[\x00-\x1f<>@*_~|\x60\\#\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
+ const label='**'+safe(title)+'** · '+data.rows.length+'/'+data.capacity+' Plätze\n'+url;
+ const pages=[];let page=label;
+ for(const [i,group] of rcGroups(rcProjection(data,data.mode==='names'),data.capacity).entries()){
+  if(!group.some(s=>s.player))continue;
+  const line='\n**Gruppe '+(i+1)+'**\n'+group.map(({player:p},j)=>(j+1)+'. '+(p?(data.mode==='names'?safe(p.character_name)+' · ':'')+rmSpecs[p.spec]:'frei')).join('\n');
+  if(page.length+line.length>1900){pages.push(page);page=label;}
+  page+=line;
+ }
+ if(data.rows.length)pages.push(page);
+ return pages;
+}
+async function rcDiscordPreview(area,raid){
+ area.hidden=false;area.textContent='Aktuelle Freigabe prüfen …';
+ try{
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_lineup',{p_code:raid.code}));
+  if(!area.isConnected)return;
+  if(error)throw error;
+  if(!data){area.textContent='Keine aktuelle Freigabe. Bitte neu laden.';return;}
+  const parts=rcDiscordGroups(data,raid.title,rcPublicURL(raid.code));
+  area.innerHTML='<small>'+(data.mode==='names'?'Enthält freigegebene Charakternamen.':'Nur Specs, keine Namen.')+' Kopierte Texte bleiben nach Widerruf bestehen.</small>'+
+   '<textarea readonly rows="7" aria-label="Discord-Aufstellung"></textarea><div class="rm-row"><button type="button" class="btn">Zurück</button><button type="button" class="btn">Teil kopieren</button><button type="button" class="btn">Weiter</button></div><small role="status"></small>';
+  const [prev,copy,next]=area.querySelectorAll('button'),field=area.querySelector('textarea'),status=area.querySelector('[role=status]');
+  let i=0;
+  function show(){
+   field.value=parts[i];status.textContent='Teil '+(i+1)+' / '+parts.length;
+   prev.disabled=i===0;next.disabled=i===parts.length-1;prev.hidden=next.hidden=parts.length===1;
+  }
+  prev.onclick=()=>{i--;show();};next.onclick=()=>{i++;show();};show();
+  copy.onclick=async()=>{
+   copy.disabled=true;const page=i;
+   try{
+    const fresh=await accountDeadline(accountClient.rpc('raid_lineup',{p_code:raid.code}));
+    if(!area.isConnected||page!==i)return;
+    if(fresh.error||!fresh.data||fresh.data.changed!==data.changed){area.textContent='Freigabe erneut prüfen. Bitte Vorschau neu laden.';return;}
+    try{await navigator.clipboard.writeText(parts[i]);if(page===i)status.textContent='Teil '+(i+1)+' kopiert.';}
+    catch{field.select();status.textContent='Bitte markierten Text kopieren.';}
+   }catch{status.textContent='Freigabe nicht bestätigt. Bitte erneut versuchen.';}
+   finally{copy.disabled=false;}
+  };
+ }catch{area.textContent='Freigabe nicht abrufbar.';}
+}
+function rcFindGroup(host,data){
+ const search=host.querySelector('input'),filter=host.querySelector('select'),note=host.querySelector('[role=status]');
+ const boxes=[...host.querySelectorAll('.rc-box')];
+ function update(){
+  const q=search.value.toLocaleLowerCase('de-DE').trim();let count=0;
+  boxes.forEach((box,i)=>{
+   const chosen=!filter.value||Number(filter.value)===i+1;
+   let hits=0;
+   for(const cell of box.querySelectorAll('.rc-static[style]')){
+    const match=chosen&&cell.textContent.toLocaleLowerCase('de-DE').includes(q);
+    cell.classList.toggle('rc-match',!!q&&match);
+    if(match)hits++;
+   }
+   count+=hits;box.hidden=!chosen||!!q&&!hits;
+  });
+  note.textContent=q||filter.value?count+' Treffer · '+data.rows.length+' belegte Plätze':'';
+ }
+ search.oninput=filter.onchange=update;
+ host.querySelector('[data-reset-groups]').onclick=()=>{search.value=filter.value='';update();};
 }
 async function rcPublic(code,seq,focus=false){
  const host=$('rmShared'),read=++rcReadEpoch;
@@ -7802,8 +7871,11 @@ async function rcPublic(code,seq,focus=false){
   if(error)throw error;
   if(!data&&!focus)return;
   host.innerHTML='<section class="rm-card"><div class="rm-row"><strong>Aufstellung</strong><button type="button" class="btn">Aktualisieren</button></div>'+
-   (data?'<small>'+esc(new Date(data.changed).toLocaleString('de-DE'))+' · '+data.rows.length+' / '+data.capacity+' Plätze</small>'+rcPublishedGrid(data,data.mode==='names'):'Keine Aufstellung freigegeben.')+'</section>';
+   (data?'<small>'+esc(new Date(data.changed).toLocaleString('de-DE'))+' · '+data.rows.length+' / '+data.capacity+' Plätze</small>'+
+    '<div class="rm-row"><div class="field"><label>Suche<input type="search" placeholder="'+(data.mode==='names'?'Name oder Spec':'Spec')+'"></label></div>'+
+    '<div class="field"><label>Gruppe<select><option value="">Alle Gruppen</option>'+Array.from({length:Math.ceil(data.capacity/5)},(_,i)=>'<option value="'+(i+1)+'">Gruppe '+(i+1)+'</option>').join('')+'</select></label></div><button type="button" class="btn" data-reset-groups>Zurücksetzen</button></div><small role="status"></small>'+rcPublishedGrid(data,data.mode==='names'):'Keine Aufstellung freigegeben.')+'</section>';
   host.querySelector('button').onclick=()=>rcPublic(code,seq,true);
+  if(data)rcFindGroup(host,data);
   if(focus)host.scrollIntoView({block:'start'});
  }catch{if(seq===rmLookupEpoch&&read===rcReadEpoch)host.textContent='Aufstellung nicht abrufbar. Raid erneut öffnen.';}
 }
@@ -7818,8 +7890,8 @@ async function rcPublish(article,raid){
   const live=state.mode!=='hidden',can=state.published&&state.rows.length;
   box.innerHTML='<strong>Aufstellung · '+(!live?'Privat':state.mode==='names'?'Mit Namen freigegeben':'Nur Specs freigegeben')+'</strong>'+
    '<small>Alle mit Raidcode können die freigegebene Aufstellung lesen. Ersatzbank, offene Anmeldungen und Reservierungen bleiben hier verborgen. Änderungen an besetzten Plätzen stoppen die Freigabe. Bereits kopierte Inhalte bleiben erhalten.</small>'+
-   '<div class="rm-row">'+btn('preview','Neu laden')+(live?btn('hidden','Aufstellung zurückziehen')+btn('link','Gruppenlink kopieren'):'')+'</div>'+
-   '<div role="status">'+esc(note)+'</div><textarea hidden readonly aria-label="Gruppenlink"></textarea>'+
+   '<div class="rm-row">'+btn('preview','Neu laden')+(live?btn('hidden','Aufstellung zurückziehen')+btn('link','Gruppenlink kopieren')+btn('discord','Discord-Vorschau'):'')+'</div>'+
+   '<div role="status">'+esc(note)+'</div><textarea hidden readonly aria-label="Gruppenlink"></textarea><div class="rc-discord" hidden></div>'+
    (can?'<label><input type="checkbox" class="rc-names"> Charakternamen in die Freigabe aufnehmen</label><b>Vorschau</b><div class="rc-preview"></div>'+btn('release','Nur Specs freigeben'):'<small>'+(state.published?'Erst Spieler in Gruppen setzen.':'Zuerst den Raid per Code freigeben.')+'</small>');
   if(can){
    const check=box.querySelector('.rc-names');
@@ -7848,6 +7920,11 @@ async function rcPublish(article,raid){
  box.onclick=async e=>{
   const action=e.target.closest('[data-share]')?.dataset.share;
   if(busy||!action)return;
+  if(action==='discord'){
+   const area=box.querySelector('.rc-discord');
+   if(!area.hidden){area.hidden=true;area.replaceChildren();return;}
+   return rcDiscordPreview(area,raid);
+  }
   if(action==='link'){
    const url=rcPublicURL(raid.code);
    try{await navigator.clipboard.writeText(url);box.querySelector('[role=status]').textContent='Gruppenlink kopiert.';}

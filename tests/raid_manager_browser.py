@@ -83,6 +83,15 @@ checks = """
   const publish=async k=>{share.querySelector('[data-share='+k+']').click();await tick()};
   await publish('release');
   check(approval==='specs'&&$('rmShared').textContent.includes('Frost Mage')&&!$('rmShared').textContent.includes('<Secret>'),'public specs');
+  const finder=$('rmShared').querySelector('input');
+  finder.value='frost';finder.oninput();
+  check($('rmShared').querySelectorAll('.rc-match').length===1,'group search');
+  finder.value='absent';finder.oninput();check(!$('rmShared').querySelector('.rc-box:not([hidden])'),'group hidden');
+  $('rmShared').querySelector('[data-reset-groups]').click();
+  check($('rmShared').querySelectorAll('.rc-box:not([hidden])').length===4,'reset groups');
+  await publish('discord');
+  const message=share.querySelector('.rc-discord textarea').value;
+  check(message.includes('Frost Mage')&&!message.includes('Secret')&&message.includes('groups=1'),'discord projection');
   share.querySelector('.rc-names').click();
   check(share.textContent.includes('<Secret>')&&!share.querySelector('secret'),'name escaped');
   window.confirm=()=>false;await publish('release');check(approval==='specs','name cancel');

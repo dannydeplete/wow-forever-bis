@@ -58,6 +58,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Im Spiel abgleichen und um Talent- und Begleiterinformationen ergänzen
 - [x] Freigabe mit Raidcode, Vorschau, optionalen Namen, Gruppenlink und Widerruf. Änderungen besetzter Plätze stoppen die Freigabe.
 - [x] Textimport aus Tabellen und kopierten Gruppen mit Vorschau, Zielkorrektur und Rücknahme
+- [x] Gruppensuche und Discord-Text auf Basis der freigegebenen Ansicht mit Gruppenlink
 - [ ] Addon- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
 - [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff

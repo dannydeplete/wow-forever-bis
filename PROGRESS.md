@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Freigabe mit Gruppensuche und Discord-Export ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Loot-Katalog und Versionsschutz abgleichen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Freigegebene Gruppen nach Spec oder sichtbarem Namen durchsuchen. Discord-Vorschau liest die öffentliche Freigabe und prüft vor dem Kopieren erneut den Stand. Kein Bot-Versand. Lange Texte werden nach Gruppen geteilt. Lokal 89 JS- und 64 Python-Tests erfolgreich.
 - Raidleitung kann für veröffentlichte Website-Raids eine Aufstellung prüfen, nur Specs oder ausdrücklich auch Charakternamen zeigen und die Freigabe widerrufen. Gruppenlink ohne Bearbeitungsschlüssel. Änderungen an besetzten Plätzen beenden die Freigabe automatisch.
 - Migration 20270101015024. Acht SQL-Integrationstests mit Rollback vor und nach Migration erfolgreich, 88 JS- und 64 Python-Tests lokal bestanden. Echte parallele Sitzungen und Discord-Event offen.
 
@@ -133,6 +134,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 49b554c64dac892f792063698d7a22f9d7954e35 · Aufstellungsfreigabe. Pages 53071806349 inkl. Browser und Armory 53071806286 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 271ed47a7500eafb4b5dcc1ab2bf2827edf8a10b · Effektquellen, Pages 53069697864 inkl. Browser und Armory 53069697857 erfolgreich. HTML im Artefakt bytegleich mit Teststand. Archivcommit a817d15.
 - ac7f8a03dc858e7bfbba5e3f0f8f1b8f50f71e09 · Textimport, Pages 53069386765 inkl. Browser und Armory 53069386796 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - f8c4f4975322e09fa7c644e55d9b3bf5ff6f31e1 · Raid-Helper-Übernahme, Pages 53069170329 inkl. Browser und Armory 53069170335 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
