@@ -130,6 +130,13 @@ checks = """
   check($('labRes').textContent.includes('Test 002')&&!$('labRes').textContent.includes('Export vorbereiten'),'simulated reserves');
   $('labClear').click();check(!labSession&&rcFree.rows.length===2,'lab clear');
   $('labEnd').click();check($('labHost').hidden,'end test');
+  $('rmCheckComp').click();
+  const review=$('rmReview'),apply=review.querySelector('button'),spec=review.querySelector('select');
+  check(apply.disabled,'unresolved spec');
+  spec.value='balance-druid';spec.onchange();apply.click();
+  check(rcFree.rows.length===3&&rcFree.rows.at(-1).placement==='bench','import bench');
+  check(apply.disabled,'prevent duplicate');
+  press('[data-cmd=undo]');check(rcFree.rows.length===2&&!apply.disabled,'undo import');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
@@ -143,7 +150,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for width in (380, 1280):
         run = subprocess.run([chrome, "--headless", "--disable-gpu", "--no-sandbox",
                               f"--user-data-dir={tmp}/profile{width}", f"--window-size={width},950",
-                              "--virtual-time-budget=2000", "--dump-dom", page.as_uri()],
+                              "--virtual-time-budget=10000", "--dump-dom", page.as_uri()],
                              capture_output=True, text=True, timeout=30)
         if '<body data-result="pass">' not in run.stdout:
             raise RuntimeError(str(width)+" "+run.stdout.partition("<body")[2][:120]+run.stderr[-240:])

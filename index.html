@@ -1473,7 +1473,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #raidView [hidden],#raidView :is(.rm-stack,#rmGuest,#rmPreview,[role=status]):empty{display:none!important}
 .rm-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:9px}
 .rm-card strong{font-size:17px}.rm-card b{color:var(--gold)}.rm-card .btn{font-size:13px;padding:7px 10px;height:auto;white-space:normal}
-.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
+#rmReview .rm-row span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}#rmReview select{min-width:0;flex:1 1 140px}#rmReview .rm-names{max-height:340px}.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
 .rm-rules{white-space:pre-wrap}
 @media(max-width:850px){.rm-grid{grid-template-columns:minmax(0,1fr)}#raidView .rm-row .field:first-child{flex-basis:100%}}
 </style>
@@ -7607,7 +7607,8 @@ function rmReadEvent(data,link){
   if(!clean(x?.name))throw Error('Ungültiger Eintrag');
   return [x.name,x.className,x.specName,x.roleName,x.status].map(clean).filter(Boolean).join(' · ');
  });
- return {title:clean(data.title),start:new Date(data.startTime*1000),rows};
+ const players=data.signUps.map(p=>({name:clean(p.name),className:clean(p.className),specName:clean(p.specName),status:clean(p.status)}));
+ return {title:clean(data.title),start:new Date(data.startTime*1000),rows,players};
 }
 function rmLocal(date){
  return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -7751,7 +7752,7 @@ async function rmImport(manual){
   const next=rmReadEvent(JSON.parse(raw),link);
   if(seq!==rmEpoch)return;
   rmData=next;$('rmJson').value='';$('rmFallback').open=false;
-  $('rmPreview').innerHTML='<div class="rm-card"><strong>'+esc(next.title)+'</strong><span>'+esc(next.start.toLocaleString('de-DE'))+' · '+next.rows.length+' Einträge</span><div class="rm-names">'+next.rows.map(n=>'<div>'+esc(n)+'</div>').join('')+'</div><button class="btn" id="rmApply">Name und Start übernehmen</button></div>';
+  $('rmPreview').innerHTML='<div class="rm-card"><strong>'+esc(next.title)+'</strong><span>'+esc(next.start.toLocaleString('de-DE'))+' · '+next.rows.length+' Einträge</span><div class="rm-names">'+next.rows.map(n=>'<div>'+esc(n)+'</div>').join('')+'</div><button class="btn" id="rmApply">Name und Start übernehmen</button><button type="button" class="btn" id="rmCheckComp">Aufstellung prüfen</button><div id="rmReview"></div></div>';
   $('rmHint').textContent='Stand '+new Date().toLocaleTimeString('de-DE')+' · Liste nur in diesem Tab';
   $('rmFetch').textContent='Aktualisieren';
  }catch(e){
@@ -7764,6 +7765,7 @@ async function rmImport(manual){
 $('rmFetch').onclick=()=>rmImport(false);
 $('rmPaste').onclick=()=>rmImport(true);
 $('rmPreview').onclick=e=>{
+ if(e.target.id==='rmCheckComp'&&rmData)return rcReview(rmData);
  if(e.target.id!=='rmApply'||!rmData)return;
  if(($('rmTitle').value||$('rmTime').value)&&!confirm('Name und Zeit im Formular ersetzen?'))return;
  $('rmTitle').value=rmData.title;$('rmTime').value=rmLocal(rmData.start);
@@ -8122,7 +8124,72 @@ function rcText(rows,capacity){
 }
 const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
 let rcActive=null,rcNumber=0;
-function rcOpen(event,fixture){
+function rcMatchSignup(x){
+ const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const cls=key(x.className),spec=key(x.specName),status=x.status.toLowerCase();
+ const found=Object.entries(rmSpecs).filter(([id,label])=>{
+  if(!cls||!spec||id.split('-').at(-1)!==cls)return false;
+  return [key(id),key(label),key(id.split('-').slice(0,-1).join('-'))].includes(spec);
+ });
+ const target=['queued','bench','reserve'].includes(status)?'bench':['confirmed','accepted','yes'].includes(status)?'seat':'';
+ return {spec:found.length===1?found[0][0]:'',target};
+}
+function rcMergePreview(players,existing,capacity){
+ const key=s=>s.trim().normalize('NFKC').toLowerCase();
+ const names=new Set(existing.map(p=>key(p.character_name))),occupied=new Set(existing.map(p=>p.seat));
+ const additions=[];let skipped=0,next=1;
+ for(const {name,spec,target} of players){
+  if(!['seat','bench'].includes(target))continue;
+  if(!Object.hasOwn(rmSpecs,spec)||!key(name)||names.has(key(name))||existing.length+additions.length>=160){skipped++;continue;}
+  names.add(key(name));
+  while(next<=capacity&&occupied.has(next))next++;
+  const seat=target==='seat'&&next<=capacity?next++:null;
+  additions.push({character_name:name,spec,revision:1,attendance:'yes',seat,placement:seat?'confirmed':'bench'});
+ }
+ return {additions,skipped};
+}
+function rcReview(data){
+ const panel=$('rmReview');
+ if(panel.childElementCount){panel.hidden=!panel.hidden;return;}
+ const options=Object.entries(rmSpecs).sort((a,b)=>a[1].localeCompare(b[1]));
+ const players=data.players.map(p=>({name:p.name,...rcMatchSignup(p)}));
+ panel.innerHTML='<small>Nur freie Planung in diesem Tab. Bitte Status und Spec prüfen. Unklare Anmeldungen bleiben zunächst außen vor. Volle Gruppen leiten weitere Zusagen auf die Bank.</small><div class="rm-names"></div><div role="status"></div><button class="btn" type="button">Freie Raidcomp ergänzen</button>';
+ const list=panel.querySelector('.rm-names'),note=panel.querySelector('[role=status]'),apply=panel.querySelector('button');
+ const preview=()=>rcMergePreview(players,rcFree.rows,rcFree.capacity);
+ function count(){
+  const {additions,skipped}=preview(),n=additions.filter(p=>p.seat).length;
+  note.textContent=n+' in Gruppen · '+(additions.length-n)+' auf die Bank · '+skipped+' ausgelassen (Spec, Doppelung oder Limit)';
+  apply.disabled=!additions.length;
+ }
+ const specs='<option value="">Spec prüfen</option>'+rmOptions(Object.fromEntries(options));
+ let offset=0;
+ function page(){
+  list.replaceChildren();
+  for(let i=offset;i<Math.min(offset+25,players.length);i++){
+   const p=players[i],line=document.createElement('div');line.className='rm-row';
+   line.innerHTML='<span>'+esc(data.rows[i])+'</span><select aria-label="Spec für '+esc(p.name)+'">'+specs+'</select><select aria-label="Ziel für '+esc(p.name)+'"><option value="">Auslassen</option><option value="seat">Gruppe</option><option value="bench">Bank</option></select>';
+   const [spec,dest]=line.querySelectorAll('select');
+   spec.value=p.spec;dest.value=p.target;
+   spec.onchange=()=>{p.spec=spec.value;count();};dest.onchange=()=>{p.target=dest.value;count();};
+   list.append(line);
+  }
+  list.scrollTop=0;prev.disabled=!offset;next.disabled=offset+25>=players.length;
+  label.textContent=(players.length?offset+1:0)+'–'+Math.min(offset+25,players.length)+' / '+players.length;
+ }
+ const bar=document.createElement('div');bar.className='rm-row';
+ bar.innerHTML='<button type="button" class="btn">Zurück</button><span></span><button type="button" class="btn">Weiter</button>';
+ const [prev,label,next]=bar.children;
+ prev.onclick=()=>{offset-=25;page();};next.onclick=()=>{offset+=25;page();};
+ if(players.length>25)list.after(bar);
+ panel.addEventListener('compchange',count);
+ page();count();
+ apply.onclick=()=>{
+  const {additions}=preview();
+  if(!additions.length){count();return;}
+  rcOpen(null,null,additions);count();
+ };
+}
+function rcOpen(event,fixture,additions){
  const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
  const past=[],future=[];
  const snapshot=()=>({rows:[...rows],capacity:raid.capacity});
@@ -8138,6 +8205,7 @@ function rcOpen(event,fixture){
   return '<button type="button" draggable="'+(!p.seat_locked)+'" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+rcBadge(p.spec)+(p.seat_locked?'🔒 ':'')+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
  }
  function render(message=''){
+  if(local&&!fixture)$('rmReview')?.dispatchEvent(new Event('compchange'));
   const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
   const groups=rcGroups(yes,raid.capacity);
   const pool=(label,list,action)=>'<div class="rc-box"><header>'+label+'<span>'+list.length+'</span></header><div class="rc-pool">'+list.map(p=>player(p,null)).join('')+'</div>'+
@@ -8256,6 +8324,10 @@ function rcOpen(event,fixture){
   const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
   e.preventDefault();const from=drag;host.ondragend();move(b.dataset.seat||b.dataset.dest,from);
  };
+ if(local&&!fixture&&additions?.length){
+  remember();
+  raid.rows=rows=rows.concat(additions.map(p=>({...p,id:'local-'+(++rcNumber)})));
+ }
  if(!fixture)host.scrollIntoView({block:'start'});return sync();
 }
 $('rcStart').onclick=()=>rcOpen();

@@ -830,3 +830,19 @@ test("undo swaps back displaced player with both current revisions",()=>{
  assert.equal(restored[0].seat,1);assert.equal(restored[1].placement,'bench');
  assert.equal(rc.rcInverse(team,team,op,20),null);
 });
+
+test("Raid-Helper preview only imports checked specs and never displaces a seat",()=>{
+ const specs={'frost-mage':'Frost Mage','holy-priest':'Holy Priest','holy-paladin':'Holy Paladin'};
+ const {rcMatchSignup,rcMergePreview}=runInNewContext(extract('function rcMatchSignup','function rcReview')+'\n({rcMatchSignup,rcMergePreview})',{rmSpecs:specs});
+ const p=rm.rmReadEvent(eventFixture,discordLink).players[0];
+ assert.equal(JSON.stringify(p).includes('private'),false);
+ assert.equal(rcMatchSignup(p).target,'bench');
+ assert.equal(rcMatchSignup(p).spec,'frost-mage');
+ assert.equal(rcMatchSignup({...p,className:'Priest',specName:'Holy',status:'absent'}).target,'');
+ assert.equal(rcMatchSignup({...p,className:'',specName:'Holy'}).spec,'');
+ const entry={name:'A',spec:'frost-mage',target:'seat'};
+ const list=[entry,{...entry,name:' a '},{...entry,name:'B'},{...entry,name:'C',target:''},{...entry,name:'D',spec:''}];
+ const plan=rcMergePreview(list,[{character_name:'Z',seat:1,seat_locked:true}],2);
+ assert.equal(plan.additions.length,2);assert.equal(plan.skipped,2);
+ assert.equal(plan.additions[0].seat,2);assert.equal(plan.additions[1].placement,'bench');
+});
