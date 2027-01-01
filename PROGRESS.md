@@ -177,6 +177,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 2f5d0e49209733ab0fd7e0cc0984a781d54d7d31 · PNG-Schriftkorrektur. Pages 53198605044 inkl. Browser bei 380, 768 und 1280 px und Armory 53198604947 erfolgreich. Archiv 604a25b. HTML bytegleich, Statusseite geprüft, PNG für alle acht Raidgrößen gerendert. Ohne Namen bytegleich nach Namenswechsel. Echte Geräte- und Kontoprüfung ausstehend.
 - 2c464319a0b7f9b30c29a598655f3cf2feb17373 · FORGE IX. Pages 53198394544 inkl. Browser bei 380, 768 und 1280 px und Armory 53198394565 erfolgreich. Archiv bf275f3. HTML bytegleich und Statusseite geprüft.
 - 38208199bb3e2583df5011c21f7939201c333b3e · FORGE VIII inklusive Feedback und Effekticons. Pages 53196954396 inkl. Browser bei 380, 768 und 1280 px und Armory 53196954402 erfolgreich. Archiv cd8d354. HTML bytegleich und Statusseite geprüft. 115 JS-Tests lokal einschließlich 150 Kontrastkombinationen. Zusätzlicher SQL-Test mit temporärem Standardkonto für Versand, Limit und Adminzugriff mit Rollback bestanden.
 - 9a7fe21e2ed1dabc4c415fa6813052a4d3cb1e78 · Freie Raidcomp. Pages 53194671911 inkl. Browser bei 380, 768 und 1280 px mit isolierten Bildquellen und Armory 53194671907 erfolgreich. Archiv bf1ec43. HTML bytegleich, Statusseite geprüft, 45 verschiedene Icon-URLs. Echte Touch-Geräte offen.
