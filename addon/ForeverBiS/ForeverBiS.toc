@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: Forever BiS
+## Notes: Local raid, gear and loot companion. /fbis
+## Version: 0.1.0
+## SavedVariablesPerCharacter: ForeverBiSDB
+ForeverBiS.lua

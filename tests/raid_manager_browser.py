@@ -25,7 +25,7 @@ const accountStorage={getItem:()=>tint,setItem:(key,v)=>{tint=v},removeItem:()=>
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
-const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
+const normalizedModel=null;const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let sharedItems={};const ledger=[];let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
 // Headless --dump-dom can finish while Blob.text() still waits for file IO.
@@ -97,6 +97,15 @@ checks = """
  function check(v,msg){if(!v)throw Error(msg)}
  try{
   $('raidView').classList.add('active');
+  $('fbPanel').open=true;await new Promise(ok=>setTimeout(ok,20));
+  $('fbList').value='my-list';$('fbOut').click();
+  check($('fbCode').value==='FB1;B;647:1;END','personal addon code');
+  $('fbList').value='';
+  $('fbInput').value='FB1;C,Danny,MAGE;G,1,647;R,2,<Danny>,MAGE;L,1800000000,647,Alice,Test;END,4';
+  $('fbRead').click();
+  check($('fbData').textContent.includes('Alice')&&$('fbReview').textContent.includes('<Danny>')&&!$('fbReview').querySelector('danny'),'snapshot preview');
+  check($('fbReview').querySelector('button').disabled,'require spec');
+  $('fbReset').click();$('fbPanel').open=false;
   $('rmDiscord').value=link;
   await rmImport(false);
   check($('rmPreview').textContent.includes('<Danny>'),'preview');
@@ -164,6 +173,7 @@ checks = """
   await rmReservePanel(leader,saved.code,true,saved.starts_at);
   leader.querySelector('[data-reserve=export]').click();await tick();
   const preview=leader.querySelector('.rm-export textarea').value;
+  check(leader.querySelector('.rm-export details:last-child textarea').value==='FB1;R;647:1;END','anonymous addon reserve');
   check(preview.includes('2× SR')&&!preview.includes('Member'),'anonymous Discord text');
   leader.querySelector('[data-file=csv]').click();
   const csv=readExport();

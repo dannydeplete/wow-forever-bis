@@ -94,7 +94,10 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Gerätesynchronisierung mit zwei echten Sitzungen abnehmen
 
 ## Phase 6 – Eigenes WoW Forever Addon
-- [ ] Charakter- und Ausrüstungsimport
+- [x] Beta mit ZIP im Raid Manager, Snapshots, lokaler Gear-Vorschau, Gruppenprüfung und begrenztem Lootprotokoll
+- [x] Persönliche Prioritäten und HR/SR-Markierungen per manuellem Code ins Addon
+- [ ] Spieltest mit Interface 16001, echten Tooltip- und Loot-Ereignissen und zwei Sprachen
+- [ ] Bestätigte Übernahme des Snapshots in ein dauerhaftes Charakterprofil
 - [ ] Import/Export persönlicher BiS-Listen
 - [ ] HR/SR-Integration und BiS-Indikatoren in Tooltips
 - [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen

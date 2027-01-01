@@ -3,8 +3,8 @@
 Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
-- Phasen 3–5 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
+- Nächster Schritt: Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -16,9 +16,12 @@ Stand: 01.01.2027 · FORGE
 - Phase 3 · In Arbeit. Termine, Gast- und Konto-Anmeldung, Ersatzbank, Einplanung, HR/SR, Testcenter, Platzfixierung, Raid-Helper- und Textübernahme sowie mögliche Buffquellen.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets, Dashboard mit Raidterminen und priorisierte Farmziele vorhanden. Weitere Ausbaustufen offen.
 - Phase 5 · Persönliche Matrixansichten und Akzentfarben mit Cloud-Anbindung vorhanden.
-- Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
+- Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE V ab 3057dae · Forever BiS 0.1.0 im Raid Manager. ZIP mit Interface 16001, Ausrüstungsabgleich mit gespeicherter Liste, Gruppenimport nach Spec-Prüfung, lokale Lootvorschau und Tooltip-Codes für BiS und HR/SR. Keine automatische Vergabe oder Cloud-Übertragung. 108 JS- und 67 Python-Tests sowie Lua-Test mit simulierten Ereignissen bestanden. Boss und Empfänger sind Hinweise. Reale Client-APIs, Tooltip-Hooks, Zwischenablage und Lootformate offen.
+
+## FORGE IV
 - Abschluss FORGE IV · Alle fünf Auslieferungen anhand der Pages-Artefakte geprüft. Der mobile Status enthält alle fünf Pakete. Letzter Test mit Konto und Gast bestätigt den Schutz vor fremden Gruppenänderungen und den Erhalt der Wünsche bei Platztausch. 15 SQL-Suiten mit Rollback bestanden. Desktop- und Mobilbreite über Browser-Fixtures, echte externe Abläufe noch offen.
 - FORGE IV · Alle fünf Pakete umgesetzt. Raid-Helper zeigt bei erneuter Abfrage oder erneutem JSON-Import Änderungen nach Namen. Absagen, Bank, fehlende und doppelte Namen getrennt. Manuelle Auswahl in der freien Planung, keine automatische Änderung von Anmeldungen. 105 JS- und 67 Python-Tests lokal, Katalog mit 216 Kombinationen und 600 IDs geprüft. Echte Discord-Anmeldung, Gerätesync und Loot am Spielclient offen.
 - Gruppenvorschläge mit Rollen-, Klassen- und Buffvorschau, freie Planung mit Undo und atomare Speicherung durch Raidleitung. Migration 20270101085358 aktiv, 15 SQL-Suiten vor und nach Migration in Rollback-Transaktionen geprüft.

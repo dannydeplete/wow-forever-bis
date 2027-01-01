@@ -1473,9 +1473,12 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #raidView [hidden],#raidView :is(.rm-stack,#rmGuest,#rmPreview,[role=status]):empty{display:none!important}
 .rm-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:9px}
 .rm-card strong{font-size:17px}.rm-card b{color:var(--gold)}.rm-card .btn{font-size:13px;padding:7px 10px;height:auto;white-space:normal}
-:is(#rmReview,#rcTextReview) .rm-row span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}:is(#rmReview,#rcTextReview) select{min-width:0;flex:1 1 140px}:is(#rmReview,#rcTextReview) .rm-names{max-height:340px}.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
+:is(#rmReview,#rcTextReview,#fbReview) .rm-row span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}:is(#rmReview,#rcTextReview,#fbReview) select{min-width:0;flex:1 1 140px}:is(#rmReview,#rcTextReview,#fbReview) .rm-names{max-height:340px}.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
 .rm-rules{white-space:pre-wrap}
 @media(max-width:850px){.rm-grid{grid-template-columns:minmax(0,1fr)}#raidView .rm-row .field:first-child{flex-basis:100%}}
+#fbPanel textarea,#fbPanel select,#fbReview select,.rm-export textarea{width:100%;max-width:100%;min-width:0}
+#fbPanel,#fbReview,#fbData{overflow-wrap:anywhere;min-width:0}
+#fbPanel summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1511,6 +1514,17 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
    <div id="rmGuest" aria-live="polite"></div><div id="rmShared"></div><div id="rmJoin"></div><div id="rmPublicRes"></div>
   </div>
  </div>
+<details class="rm-card" id="fbPanel"><summary>Forever BiS · Companion-Addon (Beta)</summary>
+ <div class="rm-stack">
+ <a class="btn" id="fbZip" download="ForeverBiS-0.1.0.zip" href="data:application/zip;base64,UEsDBBQAAAAAAAAAIQDmp60PrAAAAKwAAAAZAAAARm9yZXZlckJpUy9Gb3JldmVyQmlTLnRvYyMjIEludGVyZmFjZTogMTYwMDEKIyMgVGl0bGU6IEZvcmV2ZXIgQmlTCiMjIE5vdGVzOiBMb2NhbCByYWlkLCBnZWFyIGFuZCBsb290IGNvbXBhbmlvbi4gL2ZiaXMKIyMgVmVyc2lvbjogMC4xLjAKIyMgU2F2ZWRWYXJpYWJsZXNQZXJDaGFyYWN0ZXI6IEZvcmV2ZXJCaVNEQgpGb3JldmVyQmlTLmx1YQpQSwMEFAAAAAAAAAAhAPnpUg/ZEgAA2RIAABkAAABGb3JldmVyQmlTL0ZvcmV2ZXJCaVMubHVhbG9jYWwgZXZlbnRzPUNyZWF0ZUZyYW1lKCJGcmFtZSIpCmxvY2FsIGRiLGJveCxwYW5lbCxsYXN0Qm9zcyxib3NzQXQKbG9jYWwgZnVuY3Rpb24gY2xlYW4ocykKIHJldHVybiAodG9zdHJpbmcocyBvciAiIik6Z3N1YigiWyw7fCVjXSIsIiAiKSkKZW5kCmxvY2FsIGZ1bmN0aW9uIGl0ZW0obGluaykKIHJldHVybiBsaW5rIGFuZCBsaW5rOm1hdGNoKCJpdGVtOiglZCspIikKZW5kCmxvY2FsIGZ1bmN0aW9uIHNuYXBzaG90KCkKIGxvY2FsIG91dD17IkZCMSIsICJDLCIuLmNsZWFuKFVuaXROYW1lKCJwbGF5ZXIiKSkuLiIsIi4uc2VsZWN0KDIsVW5pdENsYXNzKCJwbGF5ZXIiKSl9CiBmb3IgaT0xLDE4IGRvCiAgbG9jYWwgaWQ9R2V0SW52ZW50b3J5SXRlbUlEKCJwbGF5ZXIiLGkpCiAgaWYgaWQgYW5kIGlkPjAgdGhlbiBvdXRbI291dCsxXT0iRywiLi5pLi4iLCIuLmlkIGVuZAogZW5kCiBpZiBJc0luUmFpZCgpIHRoZW4KICBmb3IgaT0xLEdldE51bUdyb3VwTWVtYmVycygpIGRvCiAgIGxvY2FsIG5hbWUsXyxncm91cCxfLF8sY2xhc3M9R2V0UmFpZFJvc3RlckluZm8oaSkKICAgaWYgbm90IG5hbWUgb3Igbm90IGNsYXNzIG9yIG5vdCBncm91cCB0aGVuIHJldHVybiBuaWwgZW5kCiAgIG91dFsjb3V0KzFdPSJSLCIuLmdyb3VwLi4iLCIuLmNsZWFuKG5hbWUpLi4iLCIuLmNsYXNzCiAgZW5kCiBlbmQKIGZvciBfLHJvdyBpbiBpcGFpcnMoZGIubG9vdCkgZG8gb3V0WyNvdXQrMV09cm93IGVuZAogcmV0dXJuIHRhYmxlLmNvbmNhdChvdXQsIjsiKS4uIjtFTkQsIi4uKCNvdXQtMSkKZW5kCmxvY2FsIGZ1bmN0aW9uIHJlY2VpdmUocykKIGxvY2FsIGtpbmQsYm9keT1zOm1hdGNoKCJeJXMqRkIxOyhbQlJdKTsoWyVkLDpdKik7RU5EJXMqJCIpCiBpZiBub3Qga2luZCBvciAjcz4xMjAwMCB0aGVuIHJldHVybiBmYWxzZSBlbmQKIGxvY2FsIG5leHRTZXQ9e30KIGlmIGJvZHl+PSIiIHRoZW4KICBmb3IgZW50cnkgaW4gKGJvZHkuLiIsIik6Z21hdGNoKCIoLi0pLCIpIGRvCiAgIGxvY2FsIGlkLHJhbms9ZW50cnk6bWF0Y2goIl4oWzEtOV0lZCopOiglZCkkIikKICAgaWYgbm90IGlkIG9yICNpZD45IG9yIG5leHRTZXRbaWRdIG9yIChraW5kPT0iQiIgYW5kIG5vdCByYW5rOm1hdGNoKCJeWzEyM10kIikpIG9yIChraW5kPT0iUiIgYW5kIG5vdCByYW5rOm1hdGNoKCJeWzAxXSQiKSkgdGhlbiByZXR1cm4gZmFsc2UgZW5kCiAgIG5leHRTZXRbaWRdPXJhbmsKICBlbmQKIGVuZAogZGJba2luZF09bmV4dFNldAogcmV0dXJuIHRydWUKZW5kCmxvY2FsIGZ1bmN0aW9uIHRvb2x0aXAodCkKIGlmIG5vdCBkYiBvciBub3QgdC5HZXRJdGVtIHRoZW4gcmV0dXJuIGVuZAogbG9jYWwgXyxsaW5rPXQ6R2V0SXRlbSgpCiBsb2NhbCBpZD1pdGVtKGxpbmspCiBpZiBub3QgaWQgdGhlbiByZXR1cm4gZW5kCiBsb2NhbCByYW5rPWRiLkJbaWRdCiBpZiByYW5rIHRoZW4gdDpBZGRMaW5lKCJGb3JldmVyIEJpUyAtIFByaW8gIi4ucmFuaywwLjMsMSwwLjYpIGVuZAogaWYgZGIuUltpZF0gdGhlbiB0OkFkZExpbmUoZGIuUltpZF09PSIwIiBhbmQgIkhhcmQgUmVzZXJ2ZSIgb3IgIlNvZnQgUmVzZXJ2ZSIsMSwwLjgsMC4yKSBlbmQKZW5kCmxvY2FsIGZ1bmN0aW9uIG9wZW4oKQogaWYgbm90IHBhbmVsIHRoZW4KICBwYW5lbD1DcmVhdGVGcmFtZSgiRnJhbWUiLCJGb3JldmVyQmlTV2luZG93IixVSVBhcmVudCkKICBwYW5lbDpTZXRTaXplKDQ5MCwxNDYpCiAgcGFuZWw6U2V0UG9pbnQoIkNFTlRFUiIpCiAgcGFuZWw6U2V0RnJhbWVTdHJhdGEoIkRJQUxPRyIpCiAgbG9jYWwgYmc9cGFuZWw6Q3JlYXRlVGV4dHVyZShuaWwsIkJBQ0tHUk9VTkQiKQogIGJnOlNldEFsbFBvaW50cygpCiAgYmc6U2V0Q29sb3JUZXh0dXJlKDAuMDYsMC4wOCwwLjEyLDAuOTgpCiAgbG9jYWwgdGl0bGU9cGFuZWw6Q3JlYXRlRm9udFN0cmluZyhuaWwsIk9WRVJMQVkiLCJHYW1lRm9udE5vcm1hbCIpCiAgdGl0bGU6U2V0UG9pbnQoIlRPUCIsMCwtMTQpCiAgdGl0bGU6U2V0VGV4dCgiRm9yZXZlciBCaVMgIHwgIFN0cmcrQyB6dW0gS29waWVyZW4gIC8gIFdlYnNpdGUtQ29kZSBtaXQgU3RyZytWIikKICBib3g9Q3JlYXRlRnJhbWUoIkVkaXRCb3giLG5pbCxwYW5lbCwiSW5wdXRCb3hUZW1wbGF0ZSIpCiAgYm94OlNldFNpemUoNDQwLDMwKQogIGJveDpTZXRQb2ludCgiQ0VOVEVSIiwwLDEwKQogIGJveDpTZXRNYXhMZXR0ZXJzKDMyMDAwKQogIGJveDpTZXRBdXRvRm9jdXMoZmFsc2UpCiAgYm94OlNldFNjcmlwdCgiT25Fc2NhcGVQcmVzc2VkIixmdW5jdGlvbigpIHBhbmVsOkhpZGUoKSBlbmQpCiAgbG9jYWwgZnVuY3Rpb24gYnV0dG9uKHgsbGFiZWwsZm4pCiAgIGxvY2FsIGI9Q3JlYXRlRnJhbWUoIkJ1dHRvbiIsbmlsLHBhbmVsLCJVSVBhbmVsQnV0dG9uVGVtcGxhdGUiKQogICBiOlNldFBvaW50KCJCT1RUT00iLHgsMTYpCiAgIGI6U2V0U2l6ZSgxNDYsMjgpCiAgIGI6U2V0VGV4dChsYWJlbCkKICAgYjpTZXRTY3JpcHQoIk9uQ2xpY2siLGZuKQogIGVuZAogIGJ1dHRvbigtMTUyLCJTbmFwc2hvdCIsZnVuY3Rpb24oKSBvcGVuKCkgZW5kKQogIGJ1dHRvbigwLCJDb2RlIGFud2VuZGVuIixmdW5jdGlvbigpCiAgIGlmIHJlY2VpdmUoYm94OkdldFRleHQoKSkgdGhlbiBwcmludCgiRm9yZXZlciBCaVMgLSBlbnRzcHJlY2hlbmRlIE1hcmtpZXJ1bmdlbiBlcnNldHp0LiIpIHBhbmVsOkhpZGUoKQogICBlbHNlIHByaW50KCJGb3JldmVyIEJpUyAtIENvZGUgdW5ndWVsdGlnLiBLZWluZSBBZW5kZXJ1bmcuIikgZW5kCiAgZW5kKQogIGJ1dHRvbigxNTIsIlNjaGxpZXNzZW4iLGZ1bmN0aW9uKCkgcGFuZWw6SGlkZSgpIGVuZCkKICB0YWJsZS5pbnNlcnQoVUlTcGVjaWFsRnJhbWVzLCJGb3JldmVyQmlTV2luZG93IikKIGVuZAogcGFuZWw6U2hvdygpCiBib3g6U2V0VGV4dChzbmFwc2hvdCgpIG9yICJSYWlkIG5vY2ggbmljaHQgZ2VsYWRlbi4gU25hcHNob3QgZXJuZXV0IHZlcnN1Y2hlbi4iKQogYm94OlNldEZvY3VzKCkKIGJveDpIaWdobGlnaHRUZXh0KCkKZW5kCmxvY2FsIGZ1bmN0aW9uIHJlY2lwaWVudChtc2cpCiBsb2NhbCBwbGFpbj1tc2c6Z3N1YigifGMleCV4JXgleCV4JXgleCV4IiwiIik6Z3N1YigifHIiLCIiKTpnc3ViKCJ8SHBsYXllcjouLXxoJVsoLi0pJV18aCIsIiUxIikKIGlmIHBsYWluOm1hdGNoKCJeWW91IHJlY2VpdmUgIikgb3IgcGxhaW46bWF0Y2goIl5JaHIgZXJoYWx0ZXQgIikgb3IgcGxhaW46bWF0Y2goIl5EdSBlcmjDpGx0c3QgIikgdGhlbiByZXR1cm4gVW5pdE5hbWUoInBsYXllciIpIGVuZAogcmV0dXJuIHBsYWluOm1hdGNoKCJeKCVTKykgcmVjZWl2ZXMgIikgb3IgcGxhaW46bWF0Y2goIl4oJVMrKSBlcmjDpGx0ICIpIG9yICIiCmVuZApldmVudHM6UmVnaXN0ZXJFdmVudCgiUExBWUVSX0xPR0lOIikKZXZlbnRzOlNldFNjcmlwdCgiT25FdmVudCIsZnVuY3Rpb24oXyxldmVudCxhLGIsYyxkLGUpCiBpZiBldmVudD09IlBMQVlFUl9MT0dJTiIgdGhlbgogIEZvcmV2ZXJCaVNEQj1Gb3JldmVyQmlTREIgb3Ige0I9e30sUj17fSxsb290PXt9fQogIGRiPUZvcmV2ZXJCaVNEQgogIFNMQVNIX0ZPUkVWRVJCSVMxPSIvZmJpcyIKICBTbGFzaENtZExpc3QuRk9SRVZFUkJJUz1mdW5jdGlvbihjbWQpCiAgIGlmIGNtZD09InN0YXJ0IiB0aGVuIGRiLnJlY29yZD10cnVlIGxhc3RCb3NzPW5pbCBwcmludCgiRm9yZXZlciBCaVMgLSBSYWlkbG9vdCBha3Rpdi4iKQogICBlbHNlaWYgY21kPT0ic3RvcCIgdGhlbiBkYi5yZWNvcmQ9ZmFsc2UgcHJpbnQoIkZvcmV2ZXIgQmlTIC0gUmFpZGxvb3QgcGF1c2llcnQuIikKICAgZWxzZWlmIGNtZD09ImNsZWFyIiB0aGVuIGRiLlI9e30gcHJpbnQoIkZvcmV2ZXIgQmlTIC0gUmVzZXJ2aWVydW5nZW4gZW50ZmVybnQuIikKICAgZWxzZSBvcGVuKCkgZW5kCiAgZW5kCiAgaWYgVG9vbHRpcERhdGFQcm9jZXNzb3IgYW5kIEVudW0gYW5kIEVudW0uVG9vbHRpcERhdGFUeXBlIHRoZW4KICAgVG9vbHRpcERhdGFQcm9jZXNzb3IuQWRkVG9vbHRpcFBvc3RDYWxsKEVudW0uVG9vbHRpcERhdGFUeXBlLkl0ZW0sdG9vbHRpcCkKICBlbHNlCiAgIGZvciBfLHQgaW4gaXBhaXJzKHtHYW1lVG9vbHRpcCxJdGVtUmVmVG9vbHRpcH0pIGRvCiAgICBpZiB0Okhhc1NjcmlwdCgiT25Ub29sdGlwU2V0SXRlbSIpIHRoZW4gdDpIb29rU2NyaXB0KCJPblRvb2x0aXBTZXRJdGVtIix0b29sdGlwKSBlbmQKICAgZW5kCiAgZW5kCiAgZXZlbnRzOlJlZ2lzdGVyRXZlbnQoIkNIQVRfTVNHX0xPT1QiKQogIGV2ZW50czpSZWdpc3RlckV2ZW50KCJFTkNPVU5URVJfRU5EIikKICBldmVudHM6UmVnaXN0ZXJFdmVudCgiUExBWUVSX0xFQVZJTkdfV09STEQiKQogZWxzZWlmIGV2ZW50PT0iUExBWUVSX0xFQVZJTkdfV09STEQiIHRoZW4gbGFzdEJvc3M9bmlsCiBlbHNlaWYgZXZlbnQ9PSJFTkNPVU5URVJfRU5EIiB0aGVuCiAgbGFzdEJvc3M9ZT09MSBhbmQgYiBvciBuaWwKICBib3NzQXQ9dGltZSgpCiBlbHNlaWYgZXZlbnQ9PSJDSEFUX01TR19MT09UIiBhbmQgZGIucmVjb3JkIGFuZCBJc0luUmFpZCgpIHRoZW4KICBsb2NhbCBpZD1pdGVtKGEpCiAgaWYgbm90IGlkIHRoZW4gcmV0dXJuIGVuZAogIGxvY2FsIG5vdz10aW1lKCkKICBsb2NhbCBib3NzPWxhc3RCb3NzIGFuZCBub3ctYm9zc0F0PDMwMCBhbmQgbGFzdEJvc3Mgb3IgIiIKICB0YWJsZS5pbnNlcnQoZGIubG9vdCx0YWJsZS5jb25jYXQoeyJMIixub3csaWQsY2xlYW4ocmVjaXBpZW50KGEpKSxjbGVhbihib3NzKX0sIiwiKSkKICBpZiAjZGIubG9vdD4xMDAgdGhlbiB0YWJsZS5yZW1vdmUoZGIubG9vdCwxKSBlbmQKIGVuZAplbmQpClBLAQIUAxQAAAAAAAAAIQDmp60PrAAAAKwAAAAZAAAAAAAAAAAAAACAAQAAAABGb3JldmVyQmlTL0ZvcmV2ZXJCaVMudG9jUEsBAhQDFAAAAAAAAAAhAPnpUg/ZEgAA2RIAABkAAAAAAAAAAAAAAIAB4wAAAEZvcmV2ZXJCaVMvRm9yZXZlckJpUy5sdWFQSwUGAAAAAAIAAgCOAAAA8xMAAAAA">Addon herunterladen</a>
+ <small>Ordner ForeverBiS nach _forever_/Interface/AddOns entpacken und Spiel neu starten. Mit /fbis öffnen und Strg+C drücken. Der Snapshot enthält auch Spielernamen und bleibt in diesem Tab. Zum Teilen die Daten vorher prüfen.</small>
+ <details><summary>Loot und Tooltip-Markierungen</summary><small>/fbis start aktiviert die Aufzeichnung im Raid, /fbis stop pausiert sie. Die letzten 100 Meldungen bleiben pro Charakter gespeichert. Bosszuordnung bis fünf Minuten nach einem Sieg ist ein Hinweis. Website-Code in /fbis einfügen und „Code anwenden“ wählen. BiS und Reservierungen werden getrennt ersetzt. Vor einem Raidwechsel /fbis clear für Reservierungen nutzen.</small></details>
+ <div class="rm-row"><div class="field"><label for="fbList">Persönliche BiS-Liste</label><select id="fbList"></select></div><button class="btn" id="fbOut" type="button">BiS-Code anzeigen</button></div>
+ <textarea readonly hidden aria-label="BiS-Code für das Addon" id="fbCode"></textarea>
+ <label for="fbInput">Snapshot aus /fbis</label><textarea maxlength="32000" autocomplete="off" id="fbInput" placeholder="FB1;C,…"></textarea>
+ <div class="rm-row"><button type="button" class="btn" id="fbRead">Snapshot prüfen</button><button type="button" class="btn" id="fbReset">Vorschau leeren</button></div>
+ <small id="fbStatus" role="status"></small><div class="rm-stack" id="fbData"></div><div id="fbReview"></div>
+ </div></details>
  <details class="rm-card" id="rcTextImport"><summary>Aufstellung aus Text oder Tabelle</summary>
   <small>„Gruppen kopieren“ oder eine Zeile pro Spieler. Spalten mit Tab oder Semikolon trennen. Klasse und Spec auf Englisch. Ohne Status gilt die Zeile als Zusage. Unklare Specs bitte in der Vorschau wählen.</small>
   <textarea id="rcPasteText" aria-label="Spielerliste" rows="4" maxlength="50000" placeholder="Name;Klasse;Spec;Status&#10;Luna;Mage;Frost;Gruppe&#10;Sol;Priest;Holy;Bank"></textarea>
@@ -8501,6 +8515,11 @@ function rmExportUI(host,data){
   }
  }
  show();
+ const addon=document.createElement('details');
+ addon.innerHTML='<summary>Forever BiS · Reservierungen für /fbis</summary><small>Ersetzt bisherige Reservierungen im Addon. Nur Item-IDs und HR/SR, keine Namen. '+(lead?'Alle sichtbaren Reservierungen.':'HR und eigene SR.')+'</small><textarea readonly aria-label="Reservierungen für das Addon"></textarea>';
+ const code=addon.querySelector('textarea');
+ code.value=fbEncode('R',data.rows.map(r=>[r.itemId,r.type==='HR'?0:1]));
+ code.onclick=()=>code.select();area.append(addon);
  area.onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.step){page+=Number(b.dataset.step);show();return;}
@@ -8986,7 +9005,7 @@ function rcOpen(event,fixture,additions,focusId=''){
   return '<button type="button" draggable="'+(!p.seat_locked)+'" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+rcBadge(p.spec)+(p.seat_locked?'🔒 ':'')+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
  }
  function render(message=''){
-  if(local&&!fixture)for(const id of ['rmReview','rcTextReview'])$(id)?.dispatchEvent(new Event('compchange'));
+  if(local&&!fixture)for(const id of ['rmReview','rcTextReview','fbReview'])$(id)?.dispatchEvent(new Event('compchange'));
   const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
   const groups=rcGroups(yes,raid.capacity);
   if(Number(scope)>groups.length)scope='raid';
@@ -9239,6 +9258,89 @@ $('labStart').onclick=labLaunch;
 function rmOpen(){
  if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){if(rmIncoming&&rmCodeValue(code))rmKeys.set(rmCodeValue(code),rmIncoming);$('rmCode').value=code;rmLookup();}}
 }
+function fbSnapshot(input){
+ const fail=()=>{throw Error('Ungültiger oder unvollständiger Snapshot. In /fbis erneut kopieren.');};
+ const parts=input.trim().split(';');
+ if(input.length>32000||parts.shift()!=='FB1'||parts.length>160||parts.pop()!=='END,'+parts.length)fail();
+ const valid=x=>/^[1-9]\d{0,8}$/.test(x);
+ const label=x=>x&&x.length<=100&&!/[|\x00-\x1f]/.test(x);
+ const slots='- HEAD NECK SHOULDER SHIRT CHEST WAIST LEGS FEET WRIST HANDS FINGER_1 FINGER_2 TRINKET_1 TRINKET_2 BACK MAIN_HAND OFF_HAND RANGED'.split(' ');
+ const head=(parts.shift()||'').split(',');
+ if(head.length!==3||head[0]!=='C'||!label(head[1])||!rmClasses().includes(head[2].toLowerCase()))fail();
+ const data={name:head[1],cls:head[2].toLowerCase(),gear:[],players:[],rows:[],loot:[]},groups={},names=new Set();
+ for(const part of parts){
+  const row=part.split(','),[type,a,b,c,d]=row;
+  if(type==='G'&&row.length===3&&valid(a)&&slots[a]&&valid(b)&&!data.gear.some(x=>x.slot===slots[a])){
+   data.gear.push({slot:slots[a],itemId:+b});
+  }else if(type==='R'&&row.length===4&&/^[1-8]$/.test(a)&&label(b)&&rmClasses().includes(c.toLowerCase())){
+   const key=b.normalize('NFKC').toLowerCase();
+   if(names.has(key)||(groups[a]||0)>=5)fail();
+   names.add(key);groups[a]=(groups[a]||0)+1;
+   data.players.push({name:b,className:c,specName:'',status:'yes',seat:(a-1)*5+groups[a]});
+   data.rows.push('G'+a+' · '+b+' · '+c);
+  }else if(type==='L'&&row.length===5&&/^[1-9]\d{9}$/.test(a)&&valid(b)&&(!c||label(c))&&(!d||label(d))&&data.loot.length<100){
+   data.loot.push({at:+a,id:+b,who:c,boss:d});
+  }else fail();
+ }
+ return data;
+}
+function fbEncode(kind,rows){
+ const ids=new Map();
+ for(const [id,n] of rows){
+  if(!/^[1-9]\d{0,8}$/.test(String(id))||!(kind==='B'?[1,2,3]:[0,1]).includes(n))throw Error('Ungültige Markierung.');
+  ids.set(id,Math.min(ids.get(id)??n,n));
+ }
+ const result='FB1;'+kind+';'+[...ids].map(x=>x.join(':')).join(',')+';END';
+ if(result.length>12000)throw Error('Zu viele Items für einen Code.');
+ return result;
+}
+function fbInitialize(){
+ const panel=$('fbPanel'),select=$('fbList'),out=$('fbData'),status=$('fbStatus'),field=$('fbCode');
+ if(!panel)return;
+ let current=null;
+ function lists(){
+  const old=select.value;
+  select.replaceChildren(new Option('Liste wählen',''));
+  for(const l of myBisRead().filter(l=>!current||l.specId.endsWith('-'+current.cls)))select.add(new Option(l.name+' · '+(rmSpecs[l.specId]||l.specId),l.id));
+  select.value=old;
+ }
+ const list=()=>myBisRead().find(l=>l.id===select.value);
+ function render(){
+  field.hidden=true;field.value='';out.replaceChildren();
+  if(!current)return;
+  const {name,cls,gear,players,loot}=current;
+  const index=new Map((normalizedModel?.items||[]).map(x=>[Number(x.itemId),x.name]));
+  const item=id=>esc(index.get(id)||'Item #'+id);
+  const comparison=list()?armoryMyBisCompare(current,list()):[];
+  out.innerHTML='<strong>'+esc(name)+' · '+esc(cls)+' · '+gear.length+' Slots · '+players.length+' Raider</strong>'+
+    (comparison.length?'<div class="rm-names">'+comparison.map(r=>'<div>'+({done:'✓ Angelegt',missing:'Fehlt',unknown:'Unklar'})[r.status]+' · '+esc(r.target.name)+'</div>').join('')+'</div>':'')+
+    '<details><summary>Ausrüstung</summary><div class="rm-names">'+gear.map(g=>'<div>'+g.slot+' · '+item(g.itemId)+'</div>').join('')+'</div></details>'+
+    '<details><summary>Lootmeldungen · '+loot.length+'</summary><small>Zum Prüfen die ID in „Loot prüfen“ einsetzen. Keine automatische Vergabe.</small><div class="rm-names">'+loot.slice().reverse().map(r=>'<div>'+esc(new Date(r.at*1000).toLocaleString('de-DE'))+' · '+item(r.id)+' (#'+r.id+') → '+esc(r.who||'unbekannt')+(r.boss?' · evtl. '+esc(r.boss):'')+'</div>').join('')+'</div></details>'+
+    (players.length?'<small>Specs bitte auswählen. Bei belegten Plätzen oder zu kleiner Raidgröße wird ein anderer Platz oder die Bank vorgeschlagen.</small>':'');
+ }
+ panel.ontoggle=()=>{if(panel.open){lists();render();if(!normalizedModel)loadNormalizedModel().then(()=>{if(current&&field.hidden)render();});}};
+ select.onchange=()=>{status.textContent='';render();};
+ $('fbOut').onclick=()=>{
+  const l=list();field.hidden=true;field.value='';
+  if(!l){status.textContent='Bitte eine gespeicherte Liste wählen.';return;}
+  const rows=Array.from(rmWishMap([],l.specId,l),([id,v])=>[id,v.rank]);
+  if(!rows.length){status.textContent='Keine numerischen Item-IDs vorhanden.';return;}
+  field.value=fbEncode('B',rows);field.hidden=false;field.select();
+  status.textContent=rows.length+' eindeutige Item-IDs · ersetzt BiS-Markierungen dieses Charakters.';
+ };
+ function clear(){
+  current=null;status.textContent='';$('fbReview').replaceChildren();lists();render();
+ }
+ $('fbReset').onclick=()=>{$('fbInput').value='';clear();};
+ $('fbRead').onclick=()=>{
+  clear();
+  try{current=fbSnapshot($('fbInput').value);}
+  catch(e){status.textContent=e.message;return;}
+  lists();render();$('fbInput').value='';
+  if(current.players.length){$('fbReview').hidden=false;rcReview(current,$('fbReview'));}
+ };
+}
+fbInitialize();
 function navigationViewFromUrl(){
  const id=new URL(location.href).searchParams.get('view');
  if(id==='adminView')return id;

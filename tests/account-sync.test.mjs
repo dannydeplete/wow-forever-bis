@@ -1040,3 +1040,20 @@ test('Raid-Helper refresh distinguishes missing, cancelled, ambiguous, bench and
  assert.deepEqual(Array.from(rm.rmDelta(a,b),d=>d.kind),['Abgesagt','Bank / Warteliste','Geändert','Mehrdeutig','Neu','Nicht mehr gelistet']);
  assert.equal(rm.rmDelta([p('A')],[p('a')]).length,0);
 });
+const companion=runInNewContext(extract('function fbSnapshot','function fbInitialize')+'\n({fbSnapshot,fbEncode})',{rmClasses:signup.rmClasses});
+test('Lua snapshot keeps gear, subgroup and optional recipient separate',()=>{
+ const d=companion.fbSnapshot('FB1;C,Danny,MAGE;G,1,647;R,2,Danny,MAGE;L,1800000000,647,Danny,Boss;END,4');
+ assert.equal(d.gear[0].slot,'HEAD');
+ assert.equal(d.players[0].seat,6);
+ assert.equal(d.loot[0].boss,'Boss');
+ assert.equal(companion.fbSnapshot('FB1;C,Danny,MAGE;L,1800000000,647,,;END,2').loot[0].who,'');
+});
+test('Snapshot rejects truncation, duplicate seats, invalid class and overflow',()=>{
+ for(const bad of ['C,Danny,MAGE;END,2','C,Danny,MAGE;G,1,2;G,1,3;END,3','C,Danny,UNKNOWN;END,1','C,Danny,MAGE;R,9,Bob,MAGE;END,2','C,Danny,MAGE;R,1,A,MAGE;R,2,a,MAGE;END,3','C,Danny,MAGE;G,1,0;END,2'])
+  assert.throws(()=>companion.fbSnapshot('FB1;'+bad));
+});
+test('Tooltip transfer only includes numeric IDs and strongest mark',()=>{
+ assert.equal(companion.fbEncode('R',[[647,1],[647,0]]),'FB1;R;647:0;END');
+ assert.equal(companion.fbEncode('B',[[647,3],[647,1]]),'FB1;B;647:1;END');
+ assert.throws(()=>companion.fbEncode('B',[[647,0]]));
+});
