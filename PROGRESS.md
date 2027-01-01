@@ -7,6 +7,13 @@ Stand: 01.01.2027 · FORGE
 - Nächster Schritt: Phase 3 – zuerst Nachtstand mit GitHub, Pages, Tests und Supabase abgleichen. Danach Freigabe der Aufstellung vorbereiten. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
+## Morgenabgleich vor der nächsten Entwicklung
+- Ausgangspunkt 3d662fd. Fünf Funktionsstände mit dem aktuellen main vergleichen. Nachträgliche Archiv- und Dokumentationscommits getrennt von Veröffentlichungen zählen.
+- Für jeden Stand beide Actions-Ergebnisse und den Eintrag in data/item-correction-deployments.json abgleichen. Neueste Pages-Datei mit der geprüften index.html vergleichen. Falls es neuere Updates gibt, zuerst deren Änderungen und Status prüfen.
+- Supabase-Versionen 20270101011810 und 20270101012301 sowie die Rollenrechte prüfen. Bei Abweichungen erst klären, was bereits ausgeführt wurde.
+- Nach dem Vergleich zuerst Lennart den Iststand und die offenen Punkte zeigen. Nächster Entwicklungsschritt ist die gezielte Freigabe einer Aufstellung mit Vorschau für die Raidleitung. Keine automatische Veröffentlichung persönlicher Teilnehmerlisten.
+- Ausstehend sind ein echtes Raid-Helper-Event, zwei parallele Kontositzungen, Admin-Test auf einem physischen Smartphone sowie die Prüfung der Effektquellen im Spiel. Addon, Screenshot-Import und direkter Discord-Versand bleiben offen.
+
 ## Fortschritt je Phase
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Owner-Icon-Entwurf und Git-Kandidaten-Merge vorhanden, Quellen-Konfiguration und echte Browser-Abnahme offen.
@@ -16,15 +23,17 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- NACHTFORGE abgeschlossen bis 271ed47. Alle fünf Pages-Pakete bytegleich mit der jeweiligen getesteten index.html. Browserläufe mit Testdaten bei 380 und 1280 Pixeln bestanden. Alle 36 Spec-IDs mit dem letzten Modell abgeglichen. Der mobile Status enthält alle fünf Arbeitspakete.
+- Sieben SQL-Integrationstests nach beiden Migrationen mit Rollback bestanden. Geprüft wurden Raidzugriff, Anmeldung, Reservierungen, Lootzonen, Plätze, Fixierung und Testcenter. Funktionsrechte für Gäste und angemeldete Benutzer erneut geprüft.
 - Buffanalyse für acht Raidbuffs, fünf Gruppeneffekte und acht Debuffs mit möglichen Quellen und fehlenden Klassen. Quelle und Grenzen in docs/raid-effects.md. 87 JS- und 64 Python-Tests lokal erfolgreich. Echte Spielabnahme offen.
 - Textimport aus Tabellen mit Tab oder Semikolon und aus kopierten Gruppen inkl. freier Platznummern. Korrekturvorschau und Rücknahme. Browser-Test um Revisionen, simulierte SR ohne Live-Zugriff und Gruppenimport ergänzt. Lokal 86 JS- und 64 Python-Tests erfolgreich.
 
 - Raid-Helper-Vorschau mit Korrektur von Specs und Ziel, Ergänzen freier Plätze und Ersatzbank im Tab, Dublettenprüfung und Rücknahme. Keine Übertragung in die Web-Anmeldungen. Unbekannte Status bleiben abgewählt. Echtes Discord-Event offen.
-- 85 JS- und 64 Python-Tests erfolgreich. Virtuelles Zeitfenster im Browsertest erhöht, nachdem der vorherige Desktop-Lauf einmal ohne Ergebnis endete. Browser und Deployment über Actions prüfen.
+- 85 JS- und 64 Python-Tests erfolgreich. Virtuelles Zeitfenster im Browsertest erhöht, nachdem der vorherige Desktop-Lauf einmal ohne Ergebnis endete.
 - Raidcomp mit fixierten Plätzen, eigenen Rollen-Symbolen und Spec-Kürzeln. Lokale Historie für 50 Schritte je geöffneter Planung. Online jeweils letzter reversibler Schritt mit Versionsprüfung, keine Rücknahme älterer unplatzierter Bestätigungen nach Einzelverschiebung. Aktualisierung verwirft den Verlauf.
-- Migration 20270101012301 angewendet. SQL-Tests zu Fremdzugriff, Absage, Tausch, alter Teilnehmeransicht und Revision bestanden. Lokal 84 JS- und 64 Python-Tests. Browser und Deployment über Actions prüfen.
+- Migration 20270101012301 angewendet. SQL-Tests zu Fremdzugriff, Absage, Tausch, alter Teilnehmeransicht und Revision bestanden. Lokal 84 JS- und 64 Python-Tests.
 - NACHTFORGE ab 3d662fd. Morgen zuerst Git-Verlauf, CI, Pages-Artefakt und Supabase-Migrationen mit diesem Protokoll und ROADMAP.md abgleichen. Unterbrochene Aktionen vor Wiederholung prüfen.
-- Admin-Testcenter im Raid Manager und Adminbereich. Sieben synthetische Szenarien und getrennte HR/SR-Simulation. Migration 20270101011810 angewendet, SQL-Rollentest erfolgreich. Lokal 82 JS- und 64 Python-Tests erfolgreich. Browser- und Deploymentstatus über Actions prüfen. Echte Admin-Sitzung offen.
+- Admin-Testcenter im Raid Manager und Adminbereich. Sieben synthetische Szenarien und getrennte HR/SR-Simulation. Migration 20270101011810 angewendet, SQL-Rollentest erfolgreich. Lokal 82 JS- und 64 Python-Tests erfolgreich. Echte Admin-Sitzung offen.
 
 ## Vorheriger Arbeitslauf
 - Freie Raidcomp ohne Konto im Raid Manager. Bis zu acht Fünfergruppen, Rollen, Platzhalter und Ersatzbank. Nur im Arbeitsspeicher bis zum Neuladen. Gruppen als Text kopierbar.
@@ -124,6 +133,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 271ed47a7500eafb4b5dcc1ab2bf2827edf8a10b · Effektquellen, Pages 53069697864 inkl. Browser und Armory 53069697857 erfolgreich. HTML im Artefakt bytegleich mit Teststand. Archivcommit a817d15.
 - ac7f8a03dc858e7bfbba5e3f0f8f1b8f50f71e09 · Textimport, Pages 53069386765 inkl. Browser und Armory 53069386796 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - f8c4f4975322e09fa7c644e55d9b3bf5ff6f31e1 · Raid-Helper-Übernahme, Pages 53069170329 inkl. Browser und Armory 53069170335 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - c83099c29ee98e349cedcb1e75fc30e3497d7357 · Fixierung und Verlauf, Pages 53068905649 inkl. Browser im zweiten Anlauf und Armory 53068905656 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
