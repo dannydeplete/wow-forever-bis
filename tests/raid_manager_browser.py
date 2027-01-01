@@ -17,7 +17,19 @@ const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:6
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
-const files=[];
+// Headless --dump-dom can finish while Blob.text() still waits for file IO.
+// Inspect the exact bytes passed to the native Blob before virtual time expires.
+const files=[],exportBytes=new WeakMap();
+const Blob=class extends window.Blob{
+ constructor(parts,opts){
+  super(parts,opts);
+  if(parts.length!==1||typeof parts[0]!=='string')throw Error('export encoding');
+  const bytes=new TextEncoder().encode(parts[0]);
+  if(bytes.length!==this.size)throw Error('export size');
+  exportBytes.set(this,bytes);
+ }
+};
+function readExport(){return new TextDecoder().decode(exportBytes.get(files.pop()))}
 URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
 HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
 let allowed=false,labCalls=0;const accountIsAdmin=()=>allowed,accountRefreshRole=async()=>allowed;
@@ -121,7 +133,7 @@ checks = """
   check(!out.hidden&&out.querySelector('textarea').value.includes('Test Gear')&&out.querySelectorAll('[data-file]').length===2,'personal export');
   check(!out.querySelector('textarea').value.includes(rmKeys.get(saved.code)),'private link leak');
   out.querySelector('[data-file=json]').click();
-  check(JSON.parse(await files.pop().text()).scope==='personal','personal json');
+  check(JSON.parse(readExport()).scope==='personal','personal json');
   box.querySelector('[data-reserve=remove]').click();await tick();
   check(box.textContent.includes('Meine SR · 0 / 1')&&box.querySelector('.rm-export').hidden,'withdraw');
   resItems=[{item:647,mine:false,count:2,hr:false,names:['Member A','Member B']}];
@@ -131,7 +143,7 @@ checks = """
   const preview=leader.querySelector('.rm-export textarea').value;
   check(preview.includes('2× SR')&&!preview.includes('Member'),'anonymous Discord text');
   leader.querySelector('[data-file=csv]').click();
-  const csv=await files.pop().text();
+  const csv=readExport();
   check(csv.includes('Member A')&&csv.includes('Member B')&&!csv.includes(saved.code),'leader csv');
   resItems=[];leader.remove();
   check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
