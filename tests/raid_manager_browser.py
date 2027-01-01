@@ -189,6 +189,9 @@ checks = """
   $('labPlayer').click();await tick();
   $('labRes').querySelector('[data-reserve=add]').click();await tick();
   check(liveCalls===beforeLab&&$('labRes').querySelector('[data-reserve=remove]'),'local only');
+  $('labScenario').value='blind';await labGenerate();
+  $('labPlayer').click();await tick();
+  check($('labRes').textContent.includes('Verdeckte SR')&&!$('labRes').textContent.includes('Test 002')&&!$('labRes').querySelector('[value=conflict]'),'concealed');
   $('labClear').click();check(!labSession&&rcFree.rows.length===2,'lab clear');
   $('labEnd').click();check($('labHost').hidden,'end test');
   $('rmCheckComp').click();

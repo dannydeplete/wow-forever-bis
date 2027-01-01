@@ -908,3 +908,20 @@ test("admin loot comparison checks exact ID, structured drop zone and frontend s
  assert.equal(check(items,data)[1].extra[0],1);
  assert.throws(()=>check([...items,...items],data));
 });
+
+test("concealed SR never expose competing counts through participant or Discord exports",()=>{
+ const data=exportsUI.rmExportData({...exportState,blind:true,items:[exportState.items[0],{hr:false,count:null,mine:true,item:2}]},exportCatalog,false);
+ assert.equal(data.rows[1].srCount,null);
+ assert.doesNotMatch(exportsUI.rmDiscordParts(data).join(''),/weitere|null/);
+ assert.doesNotMatch(exportsUI.rmExportCSV(data),/-1"/);
+ const lead=exportsUI.rmExportData({...exportState,blind:true},exportCatalog,true);
+ assert.match(exportsUI.rmExportCSV(lead),/Bora/);
+ assert.doesNotMatch(exportsUI.rmDiscordParts(lead).join(''),/#2|#3/);
+ assert.throws(()=>exportsUI.rmExportData({...exportState,blind:true},exportCatalog,false));
+});
+test("blind test scenario keeps all wishes available to the leader only",()=>{
+ const act=runInNewContext(extract('const labScenarios=', 'let labEpoch=')+'\nlabReserves',{rmLootIds:new Set([278204])})({blind:true,rows:['A','B','C'].map(character_name=>({character_name}))});
+ assert.equal(act(false,'read').items.length,1);
+ assert.equal(act(false,'add',278204).items[1].count,null);
+ assert.equal(act(true,'read').items[1].count,3);
+});
