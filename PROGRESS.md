@@ -18,7 +18,7 @@ Stand: 01.01.2027 · FORGE
 ## Dieser Arbeitslauf
 - HR/SR-Export nach neuem Abruf der Reservierungen, unabhängig vom Suchfilter. CSV für Tabellenprogramme und JSON mit Zeitstempel, Status und Version. Leitung erhält alle HR und SR einschließlich Charakternamen, Teilnehmer nur HR und eigene SR mit Konkurrenzzahl.
 - Discord-Vorschau ohne Namen in Teilen von maximal 1900 Zeichen, nur manuelles Kopieren. Keine Raidcodes, Gastzugänge, Einladungslinks oder privaten Wunschlisten im Export. Keine neuen DB-Rechte.
-- Berechtigungstest mit Rollback, 78 Node- und 64 Python-Tests bestanden. Browser und Veröffentlichung ausstehend. Reale parallele Kontositzungen und Import in Excel noch offen.
+- Berechtigungstest mit Rollback, 78 Node- und 64 Python-Tests bestanden. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Dateiinhalt für Gast-JSON und Leitungs-CSV sowie Discord-Vorschau geprüft. Pages-HTML bytegleich zum Teststand. CSV-Rücklesetest mit 1200 synthetischen Reservierungen über alle 600 IDs bestanden, 590/590 Icons und Statusseite bestätigt. Reale parallele Kontositzungen und Import in Excel noch offen.
 
 ## Vorheriger Arbeitslauf
 - Neue Raids können auf direkte Drops aus Hyjal Summit, Barrow Deeps oder Onyxia’s Lair beschränkt werden. Bestehende und gemischte Raids behalten alle Items. Instanz nach Erstellung fest, als Vorlage änderbar.
@@ -107,6 +107,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- b6e91e2a6982c6193801d41fd8e9601e563504a2 · HR/SR-Export, Release b6e91e2a6982c6193801d41fd8e9601e563504a2, Pages 53061229117 und Armory 53061229084 erfolgreich.
 - 7006b3c43a27b0823b9a89aa75ba75270a26403a · Instanzwahl und BiS-Wünsche, Release 7006b3c43a27b0823b9a89aa75ba75270a26403a, Pages 53057837927 und Armory 53057837957 erfolgreich.
 - c2a12cd67509c2bc381d9392cbbf0669cb1ccec4 · Hard und Soft Reserves, Release c2a12cd67509c2bc381d9392cbbf0669cb1ccec4, Pages 53054245301 und Armory 53054245373 erfolgreich.
 - 8c0fa82c8ef501a50abe48317269c8517cc05776 · Raid-Anmeldungen und Einplanung, Release 8c0fa82c8ef501a50abe48317269c8517cc05776, Pages 53017823881 und Armory 53017823935 erfolgreich.
