@@ -775,7 +775,7 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
 
-const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge})",{rmSpecs:{"holy-priest":"Holy Priest"}});
 const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
  {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
  {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
@@ -810,4 +810,23 @@ test("test center validates synthetic identities and isolates loot state",()=>{
  act(true,'open');assert.equal(act(false,'remove',647).items.length,2);
  assert.equal(labReserves(raid)(true,'read').items[1].count,2);
  data.rows[0].id='other';assert.throws(()=>labCreate(data));
+});
+
+test("pinned seats reject either side of swaps and can be released",()=>{
+ const pin={p_player:'a',p_revision:2,p_locked:true},locked=rc.rcApply(team,pin);
+ assert.equal(rc.rcPlan(locked,20,'b',1),null);
+ assert.equal(rc.rcPlan(locked,20,'a','bench'),null);
+ const undo=rc.rcInverse(team,locked,pin,20);
+ assert.equal(undo.p_locked,false);
+ assert.equal(undo.p_revision,3);
+ assert.equal(rc.rcApply(locked,undo)[0].seat_locked,false);
+ assert.match(rc.rcBadge('feral-bear-druid'),/>BE</);
+});
+test("undo swaps back displaced player with both current revisions",()=>{
+ const op=rc.rcPlan(team,20,'b',1),next=rc.rcApply(team,op);
+ const back=rc.rcInverse(team,next,op,20);
+ assert.equal(back.p_revision,3);assert.equal(back.p_other_revision,4);
+ const restored=rc.rcApply(next,back);
+ assert.equal(restored[0].seat,1);assert.equal(restored[1].placement,'bench');
+ assert.equal(rc.rcInverse(team,team,op,20),null);
 });

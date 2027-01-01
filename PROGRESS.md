@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Raidcomp um fixierte Plätze, Rückgängig und Spec-Icons erweitern. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Raid-Helper-Vorschau mit freier Raidcomp verbinden. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,8 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Raidcomp mit fixierten Plätzen, eigenen Rollen-Symbolen und Spec-Kürzeln. Lokale Historie für 50 Schritte je geöffneter Planung. Online jeweils letzter reversibler Schritt mit Versionsprüfung, keine Rücknahme älterer unplatzierter Bestätigungen nach Einzelverschiebung. Aktualisierung verwirft den Verlauf.
+- Migration 20270101012301 angewendet. SQL-Tests zu Fremdzugriff, Absage, Tausch, alter Teilnehmeransicht und Revision bestanden. Lokal 84 JS- und 64 Python-Tests. Browser und Deployment über Actions prüfen.
 - NACHTFORGE ab 3d662fd. Morgen zuerst Git-Verlauf, CI, Pages-Artefakt und Supabase-Migrationen mit diesem Protokoll und ROADMAP.md abgleichen. Unterbrochene Aktionen vor Wiederholung prüfen.
 - Admin-Testcenter im Raid Manager und Adminbereich. Sieben synthetische Szenarien und getrennte HR/SR-Simulation. Migration 20270101011810 angewendet, SQL-Rollentest erfolgreich. Lokal 82 JS- und 64 Python-Tests erfolgreich. Browser- und Deploymentstatus über Actions prüfen. Echte Admin-Sitzung offen.
 
@@ -117,6 +119,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 76460e255ec17a4a9d9f06cc457139354b35bd76 · Testcenter, Pages 53068528016 inkl. Browser und Armory 53068527920 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - e238d68283b7238a5e751a3d4543d5b72f3a83b5 · Raidcomp und Ersatzbank, Release e238d68283b7238a5e751a3d4543d5b72f3a83b5, Pages 53066707901 und Armory 53066707916 erfolgreich.
 - b6e91e2a6982c6193801d41fd8e9601e563504a2 · HR/SR-Export, Release b6e91e2a6982c6193801d41fd8e9601e563504a2, Pages 53061229117 und Armory 53061229084 erfolgreich.
 - 7006b3c43a27b0823b9a89aa75ba75270a26403a · Instanzwahl und BiS-Wünsche, Release 7006b3c43a27b0823b9a89aa75ba75270a26403a, Pages 53057837927 und Armory 53057837957 erfolgreich.

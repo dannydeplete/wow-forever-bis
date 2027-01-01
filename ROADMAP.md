@@ -52,7 +52,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Eigene Teilnahme ändern und absagen, private Teilnehmerliste, offene Plätze, Einplanung mit Kapazitätsgrenze und Ersatzbank
 - [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
 - [x] Freie Planung im Tab und gespeicherte Aufstellung für Website-Raids, Drag & Drop, Antippen, Rechtsklick-Aktionen und Gruppen als Text
-- [ ] Fixierte Plätze, Rückgängig, Spec-Icons, gruppenbezogene Buffs und Veröffentlichung der Aufstellung
+- [x] Fixierte Plätze, Rückgängig, Wiederholen und eigene Rollen-Icons mit Spec-Kürzeln
+- [ ] Gruppenspezifische Buffs und Veröffentlichung der Aufstellung
 - [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
 - [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff

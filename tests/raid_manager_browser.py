@@ -106,6 +106,12 @@ checks = """
   press('[data-cmd=add]');press('[data-cmd=add]');
   press('[data-seat="1"]');press('[data-seat="6"]');
   check(board.querySelector('[data-seat="6"]').dataset.player==='local-1','click move');
+  press('[data-seat="6"]');press('[data-cmd=pin]');
+  check(!board.querySelector('[data-seat="6"]').draggable,'pin');
+  press('[data-seat="2"]');press('[data-seat="6"]');
+  check(rcFree.rows[0].seat===6,'protect pin');
+  press('[data-cmd=undo]');press('[data-cmd=redo]');check(rcFree.rows[0].seat_locked,'redo');
+  press('[data-cmd=undo]');check(!rcFree.rows[0].seat_locked,'undo');
   const dt=new DataTransfer();
   function drag(selector,event){board.querySelector(selector).dispatchEvent(new DragEvent(event,{bubbles:true,cancelable:true,dataTransfer:dt}))}
   drag('[data-seat="6"]','dragstart');drag('[data-seat="2"]','dragover');drag('[data-seat="2"]','drop');

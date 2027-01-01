@@ -1451,7 +1451,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rc-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:10px;align-items:start}
 .rc-box{background:var(--bg);border:1px solid var(--line);padding:9px;min-width:0;border-radius:9px;display:grid;gap:6px}
 .rc-box header{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);padding:4px}
-.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
+.rc-badge{float:left;width:28px;height:28px;margin:2px 6px 1px 0;color:var(--rc-color)}.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
 .rc-seat[data-player]{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color);cursor:grab;font-weight:700}
 .rc-seat small{display:block;font-weight:400}
 .rc-seat:hover,.rc-seat:focus-visible,.rc-seat[aria-pressed=true],.rc-over{outline:2px solid var(--gold);outline-offset:-2px}
@@ -7718,11 +7718,11 @@ async function rmRoster(r,article,change={}){
    line.innerHTML='<div class="field"><strong>'+esc(s.character_name)+'</strong><br><small>'+esc(rmSpecs[s.spec])+' · '+esc(rmAnswers[s.attendance])+'</small></div>';
    if(s.attendance==='yes'){
     const select=document.createElement('select');select.setAttribute('aria-label','Platz für '+s.character_name);
-    select.innerHTML=rmOptions(rmPlaces);select.value=s.placement;
+    select.innerHTML=rmOptions(rmPlaces);select.value=s.placement;select.disabled=!!s.seat_locked;
     select.onchange=()=>rmRoster(r,article,{p_signup:s.id,p_revision:s.revision,p_place:select.value});
     line.append(select);
    }
-   if(s.seat)line.querySelector('small').textContent+=' · Gruppe '+Math.ceil(s.seat/5);
+   if(s.seat)line.querySelector('small').textContent+=' · Gruppe '+Math.ceil(s.seat/5)+(s.seat_locked?' · Fixiert':'');
    panel.append(line);
   }
   if(change.p_signup&&rcActive?.code===r.code)rcActive.refresh();
@@ -8078,18 +8078,35 @@ function rcRole(spec){
 }
 function rcPlan(rows,capacity,id,target){
  const src=rows.find(p=>p.id===id&&p.attendance==='yes');
- if(!src)return null;
+ if(!src||src.seat_locked)return null;
  const seat=Number(target),place=target==='bench'||target==='open'?target:'confirmed';
  if(place==='confirmed'&&(!Number.isInteger(seat)||seat<1||seat>capacity))return null;
  const dst=place==='confirmed'?rows.find(p=>p.seat===seat):null;
- if(dst===src||(src.placement===place&&place!=='confirmed'))return null;
+ if(dst?.seat_locked||dst===src||(src.placement===place&&place!=='confirmed'))return null;
  return {p_player:id,p_revision:src.revision,p_place:place,p_seat:place==='confirmed'?seat:null,
   p_other:dst?.id??null,p_other_revision:dst?.revision??null};
 }
 function rcApply(rows,move){
+ if('p_locked' in move)return rows.map(p=>p.id===move.p_player&&p.seat?{...p,seat_locked:move.p_locked,revision:p.revision+1}:p);
  const src=rows.find(p=>p.id===move.p_player);
  return rows.map(p=>p.id===move.p_player?{...p,seat:move.p_seat,placement:move.p_place,revision:p.revision+1}:
   p.id===move.p_other?{...p,seat:src.seat,placement:src.placement,revision:p.revision+1}:p);
+}
+function rcInverse(before,after,op,capacity){
+ const src=before.find(p=>p.id===op.p_player),now=after.find(p=>p.id===op.p_player);
+ if(!src||!now||now.revision!==src.revision+1)return null;
+ if('p_locked' in op)return {p_player:now.id,p_revision:now.revision,p_locked:!!src.seat_locked};
+ if(op.p_other)return rcPlan(after,capacity,op.p_other,op.p_seat);
+ if(!src.seat&&src.placement==='confirmed')return null;
+ return rcPlan(after,capacity,src.id,src.seat||src.placement);
+}
+function rcBadge(spec){
+ const marks={'feral-bear':'BE','feral-cat':'CA','survival-melee-weave':'MW','combat-daggers':'DG','demonology-fire':'DF','demonology-shadow':'DS','arcane-fire':'AF',frostfire:'FF'};
+ const key=spec.split('-').slice(0,-1).join('-');
+ const label=marks[key]||(key.includes('-')?key.split('-').map(x=>x[0]).join(''):key.slice(0,2)).toUpperCase();
+ const role=rcRole(spec);
+ const shape=role==='Tank'?'M3 3H29V16Q29 24 16 30Q3 24 3 16Z':role==='Heal'?'M11 2H21V8H30V24H21V30H11V24H2V8H11Z':'M16 1L31 16L16 31L1 16Z';
+ return '<svg class="rc-badge" viewBox="0 0 32 32" aria-hidden="true"><path d="'+shape+'" fill="currentColor"/><text x="16" y="20" text-anchor="middle" fill="#101620" font-size="10" font-weight="900">'+label+'</text></svg>';
 }
 function rcGroups(rows,capacity){
  return Array.from({length:Math.ceil(capacity/5)},(_,g)=>Array.from({length:Math.min(5,capacity-g*5)},(_,i)=>{
@@ -8107,6 +8124,9 @@ const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
 let rcActive=null,rcNumber=0;
 function rcOpen(event,fixture){
  const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
+ const past=[],future=[];
+ const snapshot=()=>({rows:[...rows],capacity:raid.capacity});
+ function remember(){past.push(snapshot());if(past.length>50)past.shift();future.length=0;}
  const active={lab:!!fixture,code:event?.code,refresh:()=>sync()};
  rcActive=active;
  let rows=local?raid.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
@@ -8115,7 +8135,7 @@ function rcOpen(event,fixture){
   const pos=seat?' data-seat="'+seat+'"':'';
   if(!p)return '<button type="button" class="rc-seat"'+pos+'>＋ Platz '+((seat-1)%5+1)+'</button>';
   const color=rcColors[p.spec.split('-').at(-1)]||'#fff';
-  return '<button type="button" draggable="true" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
+  return '<button type="button" draggable="'+(!p.seat_locked)+'" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+rcBadge(p.spec)+(p.seat_locked?'🔒 ':'')+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
  }
  function render(message=''){
   const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
@@ -8126,6 +8146,7 @@ function rcOpen(event,fixture){
   const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
   const select=(id,label,items,value)=>field(id,label,'<select id="'+id+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>');
   host.innerHTML='<div class="rc-shell"><div class="rc-head"><strong>'+esc(raid.title)+'</strong>'+
+   (past.length?btn('undo','Rückgängig'):'')+(future.length?btn('redo','Wiederholen'):'')+
    (fixture?'':(local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen'))+'</div>'+
    '<small>'+(fixture?'Testaufstellung · Änderungen nur im Testcenter.':local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert. Nur Zusagen können eingeplant werden.')+'</small>'+
    (local&&!fixture?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
@@ -8139,27 +8160,31 @@ function rcOpen(event,fixture){
    pool('Offen',yes.filter(p=>p.placement==='open'),'open')+pool('Ersatzbank',yes.filter(p=>p.placement==='bench'),'bench')+
    (local?'':'<small>Unsicher · '+rows.filter(p=>p.attendance==='maybe').length+' · Abgemeldet · '+rows.filter(p=>p.attendance==='no').length+'</small>')+
    '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span></header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
-   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):'')+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+(picked.seat?btn('pin',picked.seat_locked?'Lösen':'Fixieren'):'')+(picked.seat_locked?'':btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):''))+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
  }
- async function sync(move){
+ async function sync(move,history=''){
   if(busy||rcActive!==active)return;
   if(local){
-   if(move)raid.rows=rows=rcApply(rows,move);
+   if(move){remember();raid.rows=rows=rcApply(rows,move);}
    selected='';render();return;
   }
   busy=true;host.inert=true;
   try{
-   const {data,error}=await accountDeadline(accountClient.rpc(move?'raid_move_seat':'raid_roster',{p_code:raid.code,...move}));
+   const {data,error}=await accountDeadline(accountClient.rpc(move?('p_locked' in move?'raid_pin_seat':'raid_move_seat'):'raid_roster',{p_code:raid.code,...move}));
    if(rcActive!==active||accountReloading)return;
    if(error||!Array.isArray(data))throw error;
+   past.length=future.length=0;
+   const inverse=move&&rcInverse(rows,data,move,raid.capacity);
+   if(inverse)(history==='undo'?future:past).push(inverse);
    rows=data;selected='';render(move?'Änderung gespeichert.':'');
    const old=$('rmList').querySelector('[data-code="'+raid.code+'"] .rm-roster');
    if(old)old.remove();
   }catch(err){
-   if(rcActive===active){selected='';render(err?.message==='raid full'?'Raid voll. Zuerst bereits eingeplante Spieler verteilen.':'Stand unbestätigt. Bitte aktualisieren.');}
+   if(rcActive===active){past.length=future.length=0;selected='';render(err?.message==='raid full'?'Raid voll. Zuerst bereits eingeplante Spieler verteilen.':'Stand unbestätigt. Bitte aktualisieren.');}
   }finally{busy=false;if(rcActive===active)host.inert=false;}
  }
  function move(dest,id=selected){
+  if(rows.some(p=>p.seat_locked&&(p.id===id||p.seat===Number(dest)))){selected='';render('Platz fixiert. Erst die Fixierung lösen.');return;}
   const plan=rcPlan(rows,raid.capacity,id,dest);
   if(plan)return sync(plan);
   selected='';render(id?'':'Bitte zuerst einen Spieler auswählen.');
@@ -8170,7 +8195,7 @@ function rcOpen(event,fixture){
   const {id,value}=e.target;
   if(id==='rcSize'){
    if(rows.some(p=>p.seat>Number(value))){render('Bitte zuerst die hinteren Gruppen leeren.');return;}
-   raid.capacity=Number(value);
+   remember();raid.capacity=Number(value);
   }else if(id==='rcClass')spec=Object.keys(rmSpecs).find(s=>s.endsWith('-'+value));
   else if(id==='rcSpec')spec=value;
   else return;
@@ -8181,20 +8206,32 @@ function rcOpen(event,fixture){
   const {player:id,seat,dest,cmd}=b.dataset;
   if(cmd==='close'){rcActive=null;host.hidden=true;host.replaceChildren();return;}
   if(cmd==='refresh')return sync();
+  if(cmd==='pin'){
+   const p=rows.find(p=>p.id===selected&&p.seat);
+   if(p)return sync({p_player:p.id,p_revision:p.revision,p_locked:!p.seat_locked});
+   return;
+  }
+  if(cmd==='undo'||cmd==='redo'){
+   const from=cmd==='undo'?past:future,to=cmd==='undo'?future:past;
+   if(!from.length)return;
+   if(!local)return sync(from.at(-1),cmd);
+   to.push(snapshot());const state=from.pop();
+   raid.capacity=state.capacity;raid.rows=rows=state.rows;selected='';render();return;
+  }
   if(cmd==='copy'){
    const output=$('rcOutput');output.value=rcText(rows,raid.capacity);
    try{await navigator.clipboard.writeText(output.value);if(rcActive===active)$('rcMessage').textContent='Gruppen und Ersatzbank kopiert.';}
    catch{output.hidden=false;output.select();}return;
   }
-  if(local&&cmd==='add'){
+  if(local&&!fixture&&cmd==='add'){
    if(rows.length>=160){$('rcMessage').textContent='Maximal 160 Spieler.';return;}
    const free=rcGroups(rows,raid.capacity).flat().find(s=>!s.player);
-   const number=++rcNumber;
+   remember();const number=++rcNumber;
    rows.push({id:'local-'+number,spec,revision:1,attendance:'yes',placement:free?'confirmed':'bench',seat:free?.seat||null,
      character_name:name.trim()||'Spieler '+number});
    name='';selected='';render();return;
   }
-  if(local&&cmd==='remove'){raid.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
+  if(local&&!fixture&&cmd==='remove'&&!rows.some(p=>p.id===selected&&p.seat_locked)){remember();raid.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
   if(cmd==='bench'||cmd==='open'||dest)return move(dest||cmd);
   if(seat&&selected&&id!==selected)return move(seat);
   if(seat&&!id)return move(seat);
@@ -8206,6 +8243,7 @@ function rcOpen(event,fixture){
  };
  host.ondragstart=e=>{
   const b=e.target.closest('[data-player]');if(!b)return;
+  if(!b.draggable){e.preventDefault();return;}
   drag=b.dataset.player;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move';
  };
  host.ondragover=e=>{
