@@ -1570,6 +1570,30 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rc-effect>.rc-art{width:29px;height:29px;flex:none;border:1px solid var(--line)}
 .rc-effect button{margin-left:auto;background:var(--panel2);color:var(--gold);border-radius:6px;cursor:pointer;border:1px solid var(--line);font-size:18px;min-width:35px;min-height:36px}
 .rc-effect>span:nth-child(2){overflow-wrap:anywhere}
+/* Appearance controls and shared surfaces. Preserve semantic class, quality and rank colours. */
+#themePresets,#themeFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:7px;margin:12px 0}
+#themePresets button,#themeFields label{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:8px;padding:8px;border:1px solid var(--line);font-size:12px;min-height:44px}
+#themePresets button{background:var(--swatch);color:var(--tint);cursor:pointer;font-weight:650}
+#themePresets button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:1px}
+#themePresets i{width:26px;height:20px;border-radius:5px;border:1px solid currentColor;background:linear-gradient(90deg,var(--fill) 50%,var(--mark) 50%)}
+#themeFields label{background:var(--panel2)}
+#themeFields input,#accentPicker{width:40px;height:30px;min-height:0;padding:1px;cursor:pointer;border:1px solid var(--line);border-radius:5px}
+#themePreview{background:var(--bg);padding:10px;border:1px solid var(--line);border-radius:8px;display:grid;gap:6px;font-size:12px}
+#themePreview strong{color:var(--gold)}
+#themePreview span{background:var(--panel);padding:8px;border-radius:6px;border:1px solid var(--line)}
+#themePreview span:nth-child(3){background:var(--highlight,#34485b)}
+#themePreview span:last-child,#themePreview span:hover{background:var(--hover,#263548)}
+#accentPanel .rm-row{gap:7px;margin:10px 0}
+#accentPanel summary{cursor:pointer}
+#accentPanel #accentSample{font-size:12px;color:var(--gold)}
+html[data-custom-theme]{--muted:#c0c9d4}
+html[data-custom-theme] body{background:var(--bg)}
+html[data-custom-theme] :is(.panel,.tabs.forge-nav,.matrix-sticky-tools,.matrix-collapsible-panel,.cloud-box,.tablewrap,.account-dialog-head,.matrix-item-dialog,.catalog-compare-panel){background:var(--panel);border-color:var(--line)}
+html[data-custom-theme] :is(.rc-box,.rc-art,.matrix-collapse-toggle,.field select,.field input:not([type=color]),.rm-stack textarea,.matrix-filter-chip:not([aria-pressed=true]),.matrix-compare-tray,.rc-stats span,.nav-sheet){background:var(--panel2);border-color:var(--line)}
+html[data-custom-accent] .btn:not(.matrix-preset-delete):not(:disabled){background:color-mix(in srgb,var(--gold) 12%,var(--panel));color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+html[data-custom-accent] :is(.btn:not(:disabled),.matrix-collapse-toggle,.forge-nav .nav-trigger,.forge-nav .nav-sheet button,.rc-palette button,.bis-switch button,.rc-seat):hover{background:var(--hover,#263548)}
+html[data-custom-accent] :is(.nav-sheet button.active,.nav-trigger.active,.nav-trigger[aria-expanded=true],.bis-switch button[aria-current],.rc-filter[aria-pressed=true],.rc-seat.rc-targeted,.matrix-filter-chip[aria-pressed=true]:not([data-matrix-role]),.farm-view-mode button[aria-pressed=true],.raid-mode button[aria-pressed=true]){background:var(--highlight,#34485b);color:var(--gold);border-color:var(--gold);box-shadow:none}
+html[data-custom-accent] .rc-seat[data-player][aria-pressed=true]{background:var(--highlight,#34485b)}
 </style>
 </head>
 <body>
@@ -1965,10 +1989,14 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
   <div class="account-links" id="accountLinks"><button class="account-link" id="accountRegister" type="button">Konto erstellen</button><button class="account-link" id="accountForgot" type="button">Passwort vergessen?</button><button class="account-link" id="accountLogin" type="button" hidden>Zur Anmeldung</button></div>
   <div id="accountProfile" hidden><div class="account-email" id="accountProfileEmail"></div><p id="accountRoleLabel" role="status"></p><button class="account-link" type="button" id="accountRoleRefresh">Berechtigungen erneut prüfen</button><form id="playerProfileForm"><h3>Persönliches Profil</h3><div class="field"><label for="playerDisplayName">Anzeigename (optional)</label><input id="playerDisplayName" maxlength="48" autocomplete="off" disabled></div><div class="field"><label for="playerMainSelect">Main-Charakter</label><select id="playerMainSelect" disabled><option value="">Kein Main ausgewählt</option></select></div><p>Nur in deinem Konto sichtbar. Alle anderen importierten Charaktere werden als Twinks angezeigt, sobald ein Main ausgewählt ist.</p><div id="playerProfileStatus" class="account-message" role="status" hidden></div><button class="btn" type="submit" id="playerProfileSave" disabled>Profil speichern</button></form><section id="accentPanel" class="cloud-box">
-  <h3>Akzentfarbe</h3>
+  <h3>Darstellung</h3>
+  <div id="themePresets" role="group" aria-label="Design wählen"></div>
+  <div id="themePreview" aria-label="Farbvorschau"><strong>Vorschau</strong><span>Gruppe 1</span><span>Ausgewählter Platz</span><span>Beim Überfahren</span></div>
+  <h4>Akzentfarbe</h4>
   <div id="accentColors" role="group" aria-label="Farbpaletten"></div>
   <div class="rm-row"><label>Eigene Farbe <input type="color" id="accentPicker" value="#e5b95c"></label><strong id="accentSample"></strong></div>
-  <div class="rm-row"><button type="button" class="btn" id="accentSave">Farbe speichern</button><button type="button" class="account-link" id="accentCancel">Verwerfen</button><button type="button" class="account-link" id="accentReset">Standardfarbe</button></div>
+  <details><summary>Flächen und Rahmen anpassen</summary><div id="themeFields"></div><small>Sehr helle Flächen werden für bessere Lesbarkeit abgedunkelt. Die Klassen- und Itemfarben bleiben erhalten.</small></details>
+  <div class="rm-row"><button type="button" class="btn" id="accentSave">Darstellung speichern</button><button type="button" class="account-link" id="accentCancel">Verwerfen</button><button type="button" class="account-link" id="accentReset">Standarddesign</button></div>
   <small id="accentStatus" role="status"></small>
  </section><div class="cloud-box">
   <h3>Cloud-Synchronisierung</h3>
@@ -2224,7 +2252,7 @@ const accountStorage={
    prevent a stale device from silently overwriting a newer version. */
 const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
-const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1','wowForeverBis.matrixPanels.v1']);
+const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1','wowForeverBis.theme.v1','wowForeverBis.matrixPanels.v1']);
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
 let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
@@ -2234,11 +2262,39 @@ function accentValue(raw){
  if(typeof raw!=='string'||!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Ungültige Akzentfarbe.');
  return raw.toLowerCase();
 }
-function accentReadable(raw){
+const THEME_KEY='wowForeverBis.theme.v1';
+const themeFields={bg:'Hintergrund',panel:'Boxen',panel2:'Innenflächen',highlight:'Auswahl',hover:'Hover',line:'Rahmen'};
+const themePalettes={
+ 'Forever Classic':['#e5b95c','#0b0f14','#131a23','#182230','#34485b','#263548','#283545'],
+ Ice:['#80d9ff','#060e19','#0e1c2a','#15283c','#1c4868','#1b354d','#315370'],
+ Arcane:['#c5a6ff','#100d19','#1c152b','#261c38','#432e65','#35254c','#493469'],
+ Fel:['#9deb66','#090f0c','#101f18','#192a21','#234b27','#213b2d','#325538'],
+ Blood:['#ff8e88','#140c10','#22151a','#311b21','#5a242e','#42232a','#633039'],
+ OLED:['#ecf1f8','#000000','#080808','#101010','#313131','#222222','#383838']
+};
+function themePreset(key){
+ return Object.fromEntries(Object.keys(themeFields).map((field,i)=>[field,themePalettes[key][i+1]]));
+}
+function themeDecode(raw){
+ if(raw==null)return themePreset('Forever Classic');
+ const data=JSON.parse(raw),keys=Object.keys(themeFields);
+ if(!data||Array.isArray(data)||typeof data!=='object'||Object.keys(data).length!==keys.length||
+    keys.some(k=>!Object.hasOwn(data,k)||typeof data[k]!=='string'||!/^#[0-9a-f]{6}$/i.test(data[k])))throw Error('Ungültige Darstellung.');
+ return Object.fromEntries(keys.map(k=>[k,data[k].toLowerCase()]));
+}
+function themeLimit(hex,limit){
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+ const factor=Math.min(1,limit/Math.max(1,...rgb));
+ return '#'+rgb.map(x=>Math.round(x*factor).toString(16).padStart(2,'0')).join('');
+}
+function themeEffective(input){
+ return Object.fromEntries(Object.entries(input).map(([k,v])=>[k,themeLimit(v,k==='line'?170:k==='highlight'?108:k==='hover'?82:65)]));
+}
+function accentReadable(raw,backgrounds=[]){
  const rgb=accentValue(raw).slice(1).match(/../g).map(c=>parseInt(c,16));
  const linear=c=>c<=10?c/3294.6:((c/255+0.055)/1.055)**2.4;
  const luminance=([r,g,b])=>0.2126*linear(r)+0.7152*linear(g)+0.0722*linear(b);
- const minimum=(luminance([40,53,69])+0.05)*4.5-0.05;
+ const minimum=(Math.max(luminance([40,53,69]),...backgrounds.map(hex=>luminance(hex.slice(1).match(/../g).map(c=>parseInt(c,16)))))+0.05)*4.5-0.05;
  for(let i=0;i<256&&luminance(rgb)<minimum;i++)for(let j=0;j<3;j++)rgb[j]=Math.min(255,rgb[j]+1);
  return '#'+rgb.map(c=>c.toString(16).padStart(2,'0')).join('');
 }
@@ -2324,6 +2380,7 @@ function cloudValidate(data){
   const panels=JSON.parse(data.storage['wowForeverBis.matrixPanels.v1']);
   if(!panels||typeof panels!=='object'||Array.isArray(panels)||Object.entries(panels).some(([k,v])=>!['matrixPresetPanel','matrixFilterPanel'].includes(k)||typeof v!=='boolean'))throw Error('Ungültiger Filterstatus.');
  }
+ if(Object.hasOwn(data.storage,THEME_KEY))themeDecode(data.storage[THEME_KEY]);
  if(Object.hasOwn(data.storage,ACCENT_KEY))accentValue(data.storage[ACCENT_KEY]);
  if(Object.hasOwn(data.storage,PLAYER_PROFILE_KEY))playerProfileDecode(data.storage[PLAYER_PROFILE_KEY]);
  if(data.characters.some(c=>!c||typeof c!=='object'||Array.isArray(c)||typeof c.key!=='string'||!c.key||typeof c.name!=='string')||new Set(data.characters.map(c=>c.key)).size!==data.characters.length)throw new Error('Ungültige Charakterdaten.');
@@ -2491,7 +2548,7 @@ function cloudMergeThreeWay(base,local,remote,choices=new Map()){
   if(choice==='remote')return r;
   unresolved++;return l;
  };
- const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe','wowForeverBis.matrixPanels.v1':'Matrixbereiche'};
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe','wowForeverBis.theme.v1':'Flächen und Rahmen','wowForeverBis.matrixPanels.v1':'Matrixbereiche'};
  const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
  function combine(b,l,r,key,group,label){
   const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
@@ -2691,44 +2748,83 @@ function playerProfileToggleMain(key){
  }catch(e){armorySetImportStatus(e.message||'Main konnte nicht gespeichert werden.','error');}
 }
 accountProfileRender=playerProfileRender;
-let accentSaved=null,accentPending=false;
+let accentSaved=null,accentPending=false,themeSaved=null;
+function themeRead(){
+ return Object.fromEntries(Object.keys(themeFields).map(k=>[k,accountGet('theme-'+k).value]));
+}
+function themeFill(surface){
+ for(const [k,v] of Object.entries(surface))accountGet('theme-'+k).value=v;
+}
 function accentPaint(value){
- const color=accentReadable(value);
- document.documentElement.style.setProperty('--gold',color);
- accountGet('accentSample').textContent=color.toUpperCase()+(color!==value?' · für Lesbarkeit aufgehellt':'');
+ const root=document.documentElement;
+ const raw=themeRead(),surface=themeEffective(raw);
+ const custom=JSON.stringify(raw)!==JSON.stringify(themePreset('Forever Classic'));
+ const color=accentReadable(value,custom?Object.values(surface).filter((_,i)=>i<5):[]);
+ root.style.setProperty('--gold',color);
+ root.toggleAttribute('data-custom-theme',custom);
+ root.toggleAttribute('data-custom-accent',custom||value!==ACCENT_DEFAULT);
+ for(const [k,v] of Object.entries(surface)){
+  if(custom)root.style.setProperty('--'+k,v);else root.style.removeProperty('--'+k);
+ }
+ const adjusted=color!==value||JSON.stringify(raw)!==JSON.stringify(surface);
+ accountGet('accentSample').textContent=color.toUpperCase()+(adjusted?' · Kontrast automatisch angepasst':'');
  for(const b of accountGet('accentColors').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.tint===value));
+ for(const b of accountGet('themePresets').querySelectorAll('button')){
+  const k=b.dataset.palette;
+  b.setAttribute('aria-pressed',String(value===themePalettes[k][0]&&JSON.stringify(raw)===JSON.stringify(themePreset(k))));
+ }
 }
 function accentLoad(){
  accentPending=false;
  const picker=accountGet('accentPicker'),status=accountGet('accentStatus');
  try{
   accentSaved=accountUser?accountStorage.getItem(ACCENT_KEY):null;
-  picker.value=accentValue(accentSaved);accentPaint(picker.value);
+  themeSaved=accountUser?accountStorage.getItem(THEME_KEY):null;
+  themeFill(themeDecode(themeSaved));picker.value=accentValue(accentSaved);accentPaint(picker.value);
   accountGet('accentSave').disabled=false;status.textContent='';
  }catch{
-  picker.value=ACCENT_DEFAULT;accentPaint(ACCENT_DEFAULT);
-  accountGet('accentSave').disabled=true;status.textContent='Gespeicherte Farbe nicht lesbar.';
+  themeFill(themePreset('Forever Classic'));picker.value=ACCENT_DEFAULT;accentPaint(ACCENT_DEFAULT);
+  accountGet('accentSave').disabled=true;status.textContent='Gespeicherte Farben nicht lesbar.';
  }
 }
 function accentPreview(value){
  const color=accentValue(value);
  accountGet('accentPicker').value=color;
- accentPending=color!==accentValue(accentSaved);
+ accentPending=color!==accentValue(accentSaved)||JSON.stringify(themeRead())!==JSON.stringify(themeDecode(themeSaved));
  accentPaint(color);accountGet('accentStatus').textContent=accentPending?'Vorschau · zum Übernehmen speichern.':'';
 }
 function accentCommit(){
  const status=accountGet('accentStatus');
  if(!accountUser||cloudBusy||accountReloading||!cloudAppReady){status.textContent='Bitte warte, bis die Synchronisierung bereit ist.';return;}
+ const write=(key,v)=>v===null?accountStorage.removeItem(key):accountStorage.setItem(key,v);
  try{
-  if(accountStorage.getItem(ACCENT_KEY)!==accentSaved){accentLoad();status.textContent='Andere Änderung geladen. Bitte erneut auswählen.';return;}
+  if(accountStorage.getItem(ACCENT_KEY)!==accentSaved||accountStorage.getItem(THEME_KEY)!==themeSaved){accentLoad();status.textContent='Andere Änderung geladen. Bitte erneut auswählen.';return;}
   const value=accentValue(accountGet('accentPicker').value);
-  if(value===ACCENT_DEFAULT)accountStorage.removeItem(ACCENT_KEY);
-  else accountStorage.setItem(ACCENT_KEY,value);
-  accentSaved=value===ACCENT_DEFAULT?null:value;accentPending=false;
-  status.textContent='Lokal gespeichert. Cloud-Status siehe unten.';
- }catch{status.textContent='Farbe konnte nicht gespeichert werden.';}
+  const nextColor=value===ACCENT_DEFAULT?null:value;
+  const raw=JSON.stringify(themeRead());
+  const nextTheme=raw===JSON.stringify(themePreset('Forever Classic'))?null:raw;
+  if(nextTheme!==themeSaved)write(THEME_KEY,nextTheme);
+  try{if(nextColor!==accentSaved)write(ACCENT_KEY,nextColor);}
+  catch(e){if(nextTheme!==themeSaved)write(THEME_KEY,themeSaved);throw e;}
+  accentSaved=nextColor;themeSaved=nextTheme;accentPending=false;
+  status.textContent='Darstellung lokal gespeichert. Cloud-Status siehe unten.';
+ }catch{status.textContent='Darstellung konnte nicht vollständig gespeichert werden.';}
 }
 function accentSetup(){
+ const controls=accountGet('themeFields'),presets=accountGet('themePresets');
+ for(const [key,label] of Object.entries(themeFields)){
+  const input=document.createElement('input'),wrap=document.createElement('label');
+  input.id='theme-'+key;input.type='color';input.oninput=()=>accentPreview(accountGet('accentPicker').value);
+  wrap.append(label,input);controls.append(wrap);
+ }
+ function choose(key){themeFill(themePreset(key));accentPreview(themePalettes[key][0]);}
+ for(const [key,v] of Object.entries(themePalettes)){
+  const button=document.createElement('button');button.type='button';button.textContent=key;
+  button.dataset.palette=key;button.onclick=()=>choose(key);
+  button.style.cssText='--tint:'+v[0]+';--swatch:'+v[1]+';--fill:'+v[3]+';--mark:'+v[4];
+  button.append(document.createElement('i'));presets.append(button);
+ }
+
  const palette={Gold:ACCENT_DEFAULT,Eisblau:'#80d9ff',Minze:'#72e3b2',Lavendel:'#c5a6ff',Rose:'#ff92c9',Koralle:'#ff9d88'};
  const colors=accountGet('accentColors');
  for(const [label,color] of Object.entries(palette)){
@@ -2736,10 +2832,10 @@ function accentSetup(){
   b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>accentPreview(color);colors.append(b);
  }
  accountGet('accentPicker').oninput=e=>accentPreview(e.target.value);
- accountGet('accentReset').onclick=()=>accentPreview(ACCENT_DEFAULT);
+ accountGet('accentReset').onclick=()=>choose('Forever Classic');
  accountGet('accentCancel').onclick=accentLoad;accountGet('accentSave').onclick=accentCommit;
  accountDialog.addEventListener('close',accentLoad);
- window.addEventListener('storage',e=>{if(e.key===cloudPrefix+ACCENT_KEY&&!accentPending)accentLoad();});
+ window.addEventListener('storage',e=>{if([cloudPrefix+ACCENT_KEY,cloudPrefix+THEME_KEY].includes(e.key)&&!accentPending)accentLoad();});
  accentLoad();
 }
 accountProfileHasDraft=()=>{

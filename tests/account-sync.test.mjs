@@ -1092,3 +1092,26 @@ test("Spell artwork covers each raid effect",()=>{
  assert.deepEqual(Object.keys(icons).sort(),names.sort());
  for(const key of names)assert.match(icons[key],/^[a-z0-9_]+$/);
 });
+
+test("Theme snapshots accept all palettes and reject incomplete or injected CSS",()=>{
+ const t=runInNewContext(extract('const ACCENT_KEY=','const PLAYER_PROFILE_KEY=')+'\n({themeDecode,themePreset,themePalettes,themeEffective,accentReadable})');
+ const key='wowForeverBis.theme.v1';
+ for(const name in t.themePalettes){
+  const data=t.themePreset(name);
+  assert.doesNotThrow(()=>validate(payload({[key]:JSON.stringify(data)})));
+  assert.deepEqual(t.themeDecode(JSON.stringify(data)),data);
+ }
+ const bad=t.themePreset("Ice");bad.bg="url(bad)";
+ for(const value of ["{}","null","[]",JSON.stringify(bad)])assert.throws(()=>validate(payload({[key]:value})));
+ assert.equal(t.themeEffective({bg:'#ffffff'}).bg,'#414141');
+ assert.equal(t.accentReadable('#000000',['#6c6c6c']).length,7);
+});
+test("Surface settings take part in the cloud merge",()=>{
+ const key='wowForeverBis.theme.v1';
+ const data=JSON.stringify({bg:'#010101',panel:'#020202',panel2:'#030303',highlight:'#040404',hover:'#050505',line:'#060606'});
+ const p=payload({[key]:data});
+ assert.doesNotThrow(()=>validate(p));
+ const remote=payload({[key]:data.replace('#010101','#000000')});
+ assert.equal(threeWay(payload(),p,remote).unresolved,1);
+ assert.equal(threeWay(payload(),p,payload({'wowForeverBis.accent.v1':'#abcdef'})).payload.storage[key],data);
+});
