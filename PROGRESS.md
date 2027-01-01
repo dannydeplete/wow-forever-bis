@@ -177,6 +177,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 2c464319a0b7f9b30c29a598655f3cf2feb17373 · FORGE IX. Pages 53198394544 inkl. Browser bei 380, 768 und 1280 px und Armory 53198394565 erfolgreich. Archiv bf275f3. HTML bytegleich und Statusseite geprüft.
 - 38208199bb3e2583df5011c21f7939201c333b3e · FORGE VIII inklusive Feedback und Effekticons. Pages 53196954396 inkl. Browser bei 380, 768 und 1280 px und Armory 53196954402 erfolgreich. Archiv cd8d354. HTML bytegleich und Statusseite geprüft. 115 JS-Tests lokal einschließlich 150 Kontrastkombinationen. Zusätzlicher SQL-Test mit temporärem Standardkonto für Versand, Limit und Adminzugriff mit Rollback bestanden.
 - 9a7fe21e2ed1dabc4c415fa6813052a4d3cb1e78 · Freie Raidcomp. Pages 53194671911 inkl. Browser bei 380, 768 und 1280 px mit isolierten Bildquellen und Armory 53194671907 erfolgreich. Archiv bf1ec43. HTML bytegleich, Statusseite geprüft, 45 verschiedene Icon-URLs. Echte Touch-Geräte offen.
 - 18e654657690843bc3bc6e09649e5fe1365f0015 · Hauptnavigation und BiS-Listen. Pages 53191654457 inkl. Browser bei 380, 768 und 1280 px mit simulierten Rollen und Armory 53191654498 erfolgreich. Archiv 2090fc9. HTML bytegleich, Statusseite und 35/35 Specs für Allianz, Horde und beide Fraktionen im Deployment geprüft.

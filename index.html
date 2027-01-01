@@ -9250,7 +9250,7 @@ function rcCanvas(rows,capacity,names){
  canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
  const rect=(x,y,width,height,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,width,height);};
  function line(value,x,y,size,color,limit,weight=600){
-  ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.fillStyle=color;
+  ctx.font=weight+' '+size+'px Arial, "DejaVu Sans", sans-serif';ctx.fillStyle=color;
   let str=String(value);
   if(ctx.measureText(str).width>limit){
    const parts=Array.from(str);
@@ -9264,7 +9264,7 @@ function rcCanvas(rows,capacity,names){
  const gold='#efc677',white='#eef4ff',soft='#a4b8ce';
  rect(0,0,w,h,'#0b111b');rect(0,0,w,5,gold);
  line('WoW Forever   /   BiS',24,36,14,gold,w-48);
- line('Raidcomp   '+placed.length+' / '+capacity,24,71,26,white,w-48,750);
+ line('Raidcomp   '+placed.length+' / '+capacity,24,71,26,white,w-48,700);
  line(roles,24,100,16,soft,w-48);
  groups.forEach((group,i)=>{
   const x=20+i%cols*322,y=121+Math.floor(i/cols)*366;
@@ -9278,7 +9278,7 @@ function rcCanvas(rows,capacity,names){
    const color=rcColors[p.spec.split('-').at(-1)]||white;
    rect(x+9,top,4,55,color);
    line(names?p.character_name:rmSpecs[p.spec],x+22,top+23,16,color,263,700);
-   line(rcRole(p.spec)+(names?'  ·  '+rmSpecs[p.spec]:''),x+22,top+43,13,soft,269,450);
+   line(rcRole(p.spec)+(names?'  ·  '+rmSpecs[p.spec]:''),x+22,top+43,13,soft,269,400);
   });
  });
  line('Nur Gruppen   ·   '+(names?'Mit Namen':'Ohne Namen'),22,h-15,12,soft,w-44);
