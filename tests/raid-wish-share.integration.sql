@@ -1,0 +1,32 @@
+begin;
+select set_config('request.jwt.claim.sub',(select id::text from auth.users limit 1),true) is not null;
+set local role authenticated;
+do $$
+declare c text;a jsonb;me text:=auth.uid()::text;
+begin
+ if has_table_privilege('authenticated','public.raid_wish_shares','select') or has_function_privilege('anon','public.raid_wish_share(text,text,int,int,jsonb,int)','execute') then raise exception 'grant';end if;
+ insert into public.raid_events(title,starts_at,capacity,web_signup,loot_zone) values('Wishes',now(),20,true,'hyjal-summit') returning code into c;
+ update public.raid_events set published=true where code=c;
+ perform public.raid_my_signup(c,null,0,'Alice','frost-mage','yes');
+ if public.raid_wish_share(c,'compare',p_item=>278204)<>'[]'::jsonb then raise exception 'default';end if;
+ begin perform public.raid_wish_share(c,'share',0,1,'{"647":1}');raise exception 'zone';
+ exception when others then if sqlerrm<>'invalid wishes' then raise;end if;end;
+ perform public.raid_wish_share(c,'share',0,1,'{"278204":1}');
+ a:=public.raid_wish_share(c,'compare',p_item=>278204);
+ if a#>>'{0,rank}' is distinct from '1' or a->0?'user_id' or a->0?'wishes' then raise exception 'projection';end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.raid_wish_share(c,'compare',p_item=>278204);raise exception 'foreign';
+ exception when others then if sqlerrm<>'not available' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',me,true);
+ perform public.raid_wish_share(c,'withdraw',1);
+ begin perform public.raid_wish_share(c,'share',1,1,'{"278204":2}');raise exception 'old';
+ exception when others then if sqlerrm<>'stale' then raise;end if;end;
+ perform public.raid_wish_share(c,'share',2,1,'{"278204":2}');
+ perform public.raid_my_signup(c,null,1,'Alice','fire-mage','yes');
+ if public.raid_wish_share(c)->'items'<>'{}'::jsonb then raise exception 'changed spec';end if;
+ perform public.raid_wish_share(c,'share',4,2,'{"278204":3}');
+ update public.raid_events set published=false where code=c;
+ update public.raid_events set published=true where code=c;
+ if public.raid_wish_share(c)->'items'<>'{}'::jsonb then raise exception 'reopen';end if;
+end $$;
+rollback;

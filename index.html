@@ -7884,6 +7884,74 @@ function rmEditURL(code,key){
  url.hash='raidEdit='+key;
  return url.href;
 }
+function rmWishChoice(list,spec,index){
+ const result={};
+ for(const [id,rec] of rmWishMap([],spec,list))if(index.has(id))result[id]=rec.rank;
+ return result;
+}
+function rmOfferWishes(host,code,row){
+ const details=document.createElement('details');details.className='rm-card';
+ details.innerHTML='<summary>Persönliche BiS-Wünsche für die Raidleitung</summary><div class="rm-stack"></div>';
+ host.append(details);
+ const box=details.querySelector('div'),uid=accountUser.id;
+ let state,busy=false;
+ const active=()=>details.isConnected&&uid===accountUser?.id&&!accountReloading;
+ async function sync(action,items){
+  if(!active()||busy)return;
+  busy=true;box.inert=true;box.textContent='Prüfe Wunschfreigabe …';
+  try{
+   const {data,error}=await accountDeadline(accountClient.rpc('raid_wish_share',{p_code:code,p_action:action,p_version:state?.version??null,p_signup:row.revision,p_items:items||null}));
+   if(!active())return;
+   if(error||!data||data.signup!==row.revision)throw Error();
+   state=data;
+   const shared=Object.keys(data.items);
+   box.innerHTML='<strong>'+(shared.length?shared.length+' Wünsche freigegeben':'Keine Freigabe')+'</strong><small>Freiwillig und unabhängig von HR/SR. Nur ausgewählte Item-IDs und Prioritäten gehen an die Raidleitung. Kein automatischer Abgleich. Bei Absage oder Charakterwechsel endet die Freigabe.</small>'+
+    (shared.length?'<button class="btn" type="button" data-revoke>Freigabe zurückziehen</button>':'')+'<div class="rm-stack"></div>';
+   const revoke=box.querySelector('[data-revoke]');
+   if(revoke)revoke.onclick=()=>sync('withdraw');
+   const body=box.querySelector('div');
+   try{
+    const model=await loadNormalizedModel();if(!active())return;
+    const index=rmScopeLoot(model.items,data),lists=myBisRead().filter(l=>l.specId===row.spec);
+    const label=n=>index.get(Number(n))?.name||'#'+n;
+    body.innerHTML=(shared.length?'<small>Aktuell · '+shared.map(n=>esc(label(n))+' (P'+data.items[n]+')').join(', ')+'</small>':'')+
+     (lists.length?'<label>Liste für '+esc(rmSpecs[row.spec])+'<select><option value="">Liste auswählen</option>'+lists.map((l,i)=>'<option value="'+i+'">'+esc(l.name+' · '+l.faction+' · '+l.trackId)+'</option>').join('')+'</select></label><div></div>':'<small>Keine passende persönliche Liste für diese Spec.</small>');
+    if(!lists.length)return;
+    const select=body.querySelector('select'),preview=body.querySelector('div');
+    select.onchange=()=>{
+     preview.replaceChildren();if(!select.value)return;
+     const wishes=rmWishChoice(lists[Number(select.value)],row.spec,index);
+     const ids=Object.keys(wishes).sort((a,b)=>wishes[a]-wishes[b]||label(a).localeCompare(label(b)));
+     if(!ids.length){preview.textContent='Keine passenden Raiditems.';return;}
+     preview.innerHTML='<div class="rm-names">'+ids.map(id=>'<label class="rm-enable"><input type="checkbox" value="'+id+'" checked> P'+wishes[id]+' · '+esc(label(id))+'</label>').join('')+'</div><button class="btn" type="button">Auswahl freigeben</button>';
+     const submit=preview.querySelector('button');
+     const pick=()=>[...preview.querySelectorAll('input:checked')].map(e=>e.value);
+     preview.onchange=()=>{submit.disabled=!pick().length||pick().length>20;submit.textContent=pick().length+' Wünsche freigeben';};
+     preview.onchange();
+     submit.onclick=()=>{
+      const selected=pick();if(!selected.length||selected.length>20)return;
+      if(confirm('Auswahl für diesen Raid freigeben und die bisherige Auswahl ersetzen?'))sync('share',Object.fromEntries(selected.map(id=>[id,wishes[id]])));
+     };
+    };
+   }catch{body.textContent='Katalog nicht verfügbar.';}
+  }catch{if(active())box.textContent='Stand unbestätigt. Bitte Anmeldung über „Stand laden“ aktualisieren.';}
+  finally{box.inert=false;busy=false;}
+ }
+ details.ontoggle=()=>{if(details.open)sync('read');};
+}
+function rmCompareWishes(out,code,item){
+ const pane=document.createElement('div'),button=document.createElement('button'),info=document.createElement('div');
+ button.type='button';button.className='btn';button.textContent='BiS-Wünsche prüfen';pane.append(button,info);out.prepend(pane);
+ button.onclick=async()=>{
+  button.disabled=true;info.textContent='Lade Freigaben …';
+  try{
+   const {data,error}=await accountDeadline(accountClient.rpc('raid_wish_share',{p_code:code,p_action:'compare',p_item:item}));
+   if(error||!Array.isArray(data))throw Error();
+   if(!pane.isConnected||accountReloading)return;
+   info.innerHTML=data.length?'<small>Freiwillige Priorität · kein gemessener Leistungsgewinn</small>'+data.map(p=>'<div>P'+p.rank+' · '+esc(p.name)+' · '+esc(rmSpecs[p.spec])+' · '+esc(p.seat?'Gruppe '+Math.ceil(p.seat/5):rmPlaces[p.placement])+'</div>').join(''):'Keine freigegebenen Wünsche für dieses Item.';
+  }catch{info.textContent='Freigaben nicht verfügbar. Raidfreigabe prüfen.';}finally{button.disabled=false;}
+ };
+}
 async function rmJoin(code,seq){
  const host=$('rmJoin');
  const secret=rmSecret(code);
@@ -7902,6 +7970,7 @@ async function rmJoin(code,seq){
    '<div class="rm-row"><button class="btn" type="submit">'+(row?'Änderung speichern':'Zum Raid anmelden')+'</button><button type="button" class="btn" id="rmReloadJoin">Stand laden</button></div>'+
    '<div role="status" id="rmJoinNote"></div>'+
    (secret?'<div id="rmPrivate" '+(row?'':'hidden')+'><small>Privaten Bearbeitungslink sichern. Wer ihn hat, kann deine Anmeldung ändern. Nicht im Raid teilen.</small><div class="rm-row"><button class="btn" type="button" id="rmKeyCopy">Privaten Link kopieren</button><input readonly hidden id="rmKeyText" aria-label="Privater Bearbeitungslink"></div></div>':'')+'</form>';
+  if(row?.attendance==='yes'&&accountUser&&!secret)rmOfferWishes(host,code,row);
   const form=host.querySelector('form'),note=$('rmJoinNote'),cls=$('rmClass'),spec=$('rmSpec');
   note.textContent=notice;
   if(row){$('rmChar').value=row.character_name;cls.value=row.spec.split('-').at(-1);$('rmAnswer').value=row.attendance;}
@@ -8504,6 +8573,7 @@ function rmDesk(host,state,index,notes,simulate,refresh,code){
   out.innerHTML='<strong>'+esc(x.name)+' · #'+x.n+'</strong><small>'+esc(x.source)+'</small><b>'+summary.kind+'</b>'+
    summary.names.map(([name,count])=>'<div>'+esc(name)+' · '+count+'× SR</div>').join('')+
    (state.phase==='locked'?'<form class="rm-row"><div class="field"><label>Empfänger<input required autocomplete="off" maxlength="32" list="rmRecipients'+notes.id+'-'+x.n+'"></label><datalist id="rmRecipients'+notes.id+'-'+x.n+'">'+summary.names.map(([n])=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></div><div class="field"><label>Boss (optional)<input maxlength="100" data-boss></label></div>'+(simulate?'':'<label><input type="checkbox" data-persist> In Raid-Historie speichern</label>')+'<button class="btn">Protokollieren</button></form><small aria-live="polite"></small>':'<small>Für das Protokoll zuerst SR sperren.</small>');
+  if(!simulate)rmCompareWishes(out,code,x.n);
   const form=out.querySelector('form');
   if(form)form.onsubmit=async e=>{
    e.preventDefault();

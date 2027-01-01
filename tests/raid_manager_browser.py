@@ -26,7 +26,7 @@ const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].jo
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
-const ledger=[];let resItems=[],liveCalls=0;
+let sharedItems={};const ledger=[];let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
 // Headless --dump-dom can finish while Blob.text() still waits for file IO.
 // Inspect the exact bytes passed to the native Blob before virtual time expires.
@@ -51,6 +51,12 @@ const accountClient={rpc:async(name,args)=>{
  if(name==='raid_agenda')return {data:[{...saved,title:'<Agenda>',leader:true,attendance:'yes',seat:7,phase:'open',used:1,sr_limit:2}]};
  if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
  liveCalls++;
+ if(name==='raid_wish_share'){
+  if(args.p_action==='withdraw')sharedItems={};
+  if(args.p_action==='share')sharedItems=args.p_items;
+  if(args.p_action==='compare')return {data:sharedItems[647]?[{rank:1,name:'<Mage>',spec:'frost-mage',seat:7}]:[]};
+  return {data:{version:1,items:sharedItems,signup:1,zone:'all'}};
+ }
  if(name==='raid_loot_log'){
   if(args.p_action==='award')ledger.push({seq:1,itemId:args.p_item,recipient:args.p_recipient,boss:args.p_boss,recordedAt:'2027-01-01',reverses:null});
   if(args.p_action==='reverse')ledger.push({...ledger[0],seq:2,reverses:args.p_reverse});
@@ -175,6 +181,16 @@ checks = """
   resItems=[];leader.remove();
   check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
   accountUser={id:'fixture'};
+  const opts=document.createElement('section');$('rmPublicRes').append(opts);
+  rmOfferWishes(opts,saved.code,{spec:'frost-mage',revision:1});
+  const details=opts.querySelector('details');details.open=true;await tick();
+  const wishList=opts.querySelector('select');wishList.value='0';wishList.onchange();
+  check(!sharedItems[647],'consent first');
+  opts.querySelector('button').click();await tick();check(sharedItems[647]===1,'wish share');
+  const compare=document.createElement('div');opts.append(compare);rmCompareWishes(compare,saved.code,647);
+  compare.querySelector('button').click();await tick();
+  check(compare.textContent.includes('<Mage>')&&!compare.querySelector('mage'),'wish projection');
+  opts.querySelector('[data-revoke]').click();await tick();check(!sharedItems[647],'withdraw wish');opts.remove();
   const extra=document.createElement('article');$('rmPublicRes').append(extra);
   await rmReservePanel(extra,'AAAA11112222',false);
   const setChoice=(sel,v)=>{const el=extra.querySelector(sel);el.value=v;el.onchange()};

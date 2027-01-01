@@ -74,6 +74,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Loot-Prüfung und temporäres Vergabeprotokoll der Raidleitung mit Rücknahme und JSON-Export
 - [x] Dauerhafte Loot-Historie je Raid mit dokumentierten Rücknahmen und Export
 - [ ] Addon-Import und Zusammenführung mit der Loot-Historie
+- [x] Persönliche BiS-Wünsche freiwillig je Raid freigeben, vergleichen und zurückziehen
+- [ ] Gemessene Upgrade-Vergleiche mit verlässlichen Simulationsdaten ergänzen
 
 ## Phase 4 – Charakter- und Gear-Management
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets

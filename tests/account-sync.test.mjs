@@ -1013,3 +1013,10 @@ test("loot history keeps corrections, rejects stale or inconsistent records",()=
  assert.throws(()=>ledger({seq:2,entries:[award]}));
  assert.throws(()=>ledger({seq:3,entries:[award,reverse,{...reverse,seq:3}]}));
 });
+
+test("raid wish release contains only eligible IDs and their highest priority",()=>{
+ const view=runInNewContext(extract('function rmWishMap','function rmExportData')+extract('function rmWishChoice','function rmOfferWishes')+'\nrmWishChoice');
+ const list={name:'private',specId:'a',slots:{head:{id:'item:647',priority:'low'},ring:{id:'item:647',priority:'high'},feet:{id:'item:812'}}};
+ assert.equal(JSON.stringify(view(list,'a',new Map([[647,{}]]))),'{"647":1}');
+ assert.equal(JSON.stringify(view(list,'b',new Map([[647,{}]]))),'{}');
+});
