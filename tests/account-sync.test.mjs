@@ -990,3 +990,17 @@ test("accent conflicts stay explicit across devices and unrelated edits merge",(
  const other=payload({[profileKey]:json(profile('New',''))});
  assert.equal(threeWay(payload(),local,other).payload.storage[key],'#abcdef');
 });
+
+test("matrix panels sync with conflict checks and strict shape",()=>{
+ const key='wowForeverBis.matrixPanels.v1';
+ const local=payload({[key]:json({matrixFilterPanel:true})});
+ const remote=payload({[key]:json({matrixFilterPanel:false})});
+ assert.equal(threeWay(payload(),local,remote).unresolved,1);
+ for(const v of [[],{other:true},{matrixPresetPanel:1}])assert.throws(()=>validate(payload({[key]:json(v)})));
+});
+test("matrix views reject corrupt data and duplicate identities",()=>{
+ const parse=runInNewContext(extract('function matrixParseViews','function readMatrixPresets')+'\nmatrixParseViews');
+ const row={id:'a',name:'One',state:{slots:['Kopf']}};
+ assert.equal(parse(json([row]))[0].state.slots[0],'Kopf');
+ for(const bad of ['{',json([row,row]),json([{}])])assert.throws(()=>parse(bad));
+});

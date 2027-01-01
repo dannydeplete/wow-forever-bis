@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–5 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 5 – persönliche Filtervorlagen und geräteübergreifende Einstellungen weiter prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – dauerhafte Loot-Historie für die Raidleitung einbinden. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- FORGE IV beginnt auf 0f9fdf8. Matrixansichten mit Favoriten im Dashboard, Umbenennen, Schutz gegen veraltete Speicherstände und Synchronisierung der Filterbereiche. Echte Zweitgeräteprüfung offen.
+
+## Vorheriger Arbeitslauf
 - Fünf Pakete bis 7990cda veröffentlicht. Alle fünf Pages-Pakete bytegenau mit den geprüften HTML-Dateien abgeglichen. Der mobile Status enthält alle fünf Arbeitspakete. GitHub-Browsertests bei 380 und 1280 Pixeln mit Testdaten. Lokaler Chromium-Start nicht verfügbar.
 - Schlussprüfung am ausgelieferten Modell bestanden. 600 Item-IDs und 315 Zonenpaare gegen den Admin-Datenbankstand geprüft, 600 synthetische WoW-Links auf die richtige ID aufgelöst und 216 Kombinationen aus Spec, Fraktion und Gear-Track geprüft.
 - Offen bleiben der Test mit zwei echten Kontositzungen und physischen Geräten, ein echtes Raid-Helper-Event und die Abnahme im Spiel. Das lokale Vergabeprotokoll vor Neuladen als JSON sichern. Die Kalenderdatei enthält keinen Bearbeitungsschlüssel und keinen Raidcode.

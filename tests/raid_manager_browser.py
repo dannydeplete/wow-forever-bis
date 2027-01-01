@@ -13,11 +13,14 @@ logic += html[html.index("function agendaCalendar("):html.index("function dashbo
 markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
 logic += html[html.index("const ACCENT_KEY="):html.index("const PLAYER_PROFILE_KEY=")]
 logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=()=>{")]
+markup += html[html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'):html.index('</section>',html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'))+10]+'<div id="matrixFavorites"></div>'
+logic += html[html.index("let matrixSource="):html.index("const MATRIX_CASTER_SPEC_IDS=")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
 fixture = """
 const $=id=>document.getElementById(id);
 const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',accountDialog=new EventTarget();
-let tint=null;
+let tint=null,matrixPresets=[];
+const MATRIX_PRESET_STORAGE_KEY='view';
 const accountStorage={getItem:()=>tint,setItem:(key,v)=>{tint=v},removeItem:()=>{tint=null}};
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
@@ -265,6 +268,12 @@ checks = """
   ice.click();$('accentSave').click();check(tint==='#80d9ff','accent save');
   $('accentReset').click();tint='#abcdef';$('accentSave').click();check(tint==='#abcdef'&&$('accentPicker').value===tint,'accent stale');
   $('accentReset').click();$('accentSave').click();check(tint===null,'accent reset');
+  tint=JSON.stringify([{id:'one',name:'Old',state:{search:'ring'}}]);
+  matrixPresets=readMatrixPresets();renderMatrixPresetOptions('one');matrixViewEdit('star');matrixFavorites();
+  check($('matrixFavorites').textContent.includes('Old'),'star');
+  $('matrixPresetName').value='New';matrixViewEdit('rename');
+  check(JSON.parse(tint)[0].favorite&&JSON.parse(tint)[0].name==='New'&&JSON.parse(tint)[0].state.search==='ring','rename');
+  tint='[]';matrixViewEdit('star');check(tint==='[]'&&!matrixPresets.length,'stale tab');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();

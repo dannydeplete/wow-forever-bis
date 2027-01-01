@@ -313,7 +313,7 @@ body.compare-dock-open .shell{padding-bottom:clamp(190px,22vh,260px)!important}
 .matrix-preset-toolbar{display:grid;grid-template-columns:minmax(170px,.8fr) minmax(190px,1fr) minmax(190px,1fr) auto;gap:10px;align-items:end;margin:5px 0 15px;padding:12px;border:1px solid #2d3e50;border-radius:11px;background:linear-gradient(120deg,#172331,#111923)}
 .matrix-preset-intro{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:42px;padding:0 3px 4px}
 .matrix-preset-intro strong{font-size:12px;color:#e5edf6}.matrix-preset-intro span{font-size:10px;line-height:1.35;color:var(--muted)}
-.matrix-preset-actions{display:flex;gap:7px;align-items:end}.matrix-preset-actions .btn{padding:0 11px;white-space:nowrap}
+#matrixFavorites:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}#matrixFavorites .btn{overflow-wrap:anywhere;white-space:normal;max-width:100%}#starMatrixPreset[aria-pressed=true]{color:var(--gold)}.matrix-preset-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:end}.matrix-preset-actions .btn{padding:0 11px;white-space:nowrap}
 .matrix-preset-delete{border-color:#62413e;background:#2b1c1c;color:#e8aaa1}.matrix-preset-delete:not(:disabled):hover{background:#432525}
 .matrix-preset-actions button:disabled{opacity:.38;cursor:not-allowed}
 .matrix-preset-status{grid-column:1/-1;min-height:13px;font-size:10px;color:#91a1b2}
@@ -1592,7 +1592,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
       <div class="matrix-preset-intro"><span>Gespeicherte Ansichten bleiben in diesem Browser auf diesem Gerät erhalten.</span></div>
       <div class="field"><label for="matrixPresetSelect">Gespeicherte Ansicht</label><select id="matrixPresetSelect"><option value="">Ansicht auswählen …</option></select></div>
       <div class="field"><label for="matrixPresetName">Name der Ansicht</label><input id="matrixPresetName" type="text" maxlength="48" placeholder="z. B. Balance · BiS · Finger"></div>
-      <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
+      <div class="matrix-preset-actions"><button class="btn" id="saveMatrixPreset" type="button">Speichern</button><button class="btn" id="starMatrixPreset" type="button" disabled aria-pressed="false">☆ Favorit</button><button class="btn" id="renameMatrixPreset" type="button" disabled>Umbenennen</button><button class="btn matrix-preset-delete" id="deleteMatrixPreset" type="button" disabled>Löschen</button></div>
       <div class="matrix-preset-status" id="matrixPresetStatus" role="status" aria-live="polite"></div>
      </div>
     </div>
@@ -1710,7 +1710,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </section>
-<section id="dashboardView" class="view"><div id="personalDashboard"></div><section id="raidAgenda" class="panel panel-body"></section></section>
+<section id="dashboardView" class="view"><div id="matrixFavorites" hidden></div><div id="personalDashboard"></div><section id="raidAgenda" class="panel panel-body"></section></section>
 <section id="gearView" class="view">
  <div class="panel">
   <div class="panel-head"><h2>Gear-Fortschritt</h2><p>Plane deine persönlichen Farming-Ziele oder verfolge deinen Standard-BiS-Fortschritt. Beide Ansichten bleiben lokal gespeichert.</p></div>
@@ -2118,7 +2118,7 @@ const accountStorage={
    prevent a stale device from silently overwriting a newer version. */
 const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
-const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1']);
+const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1','wowForeverBis.matrixPanels.v1']);
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
 let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
@@ -2214,6 +2214,10 @@ const cloudBackupDb='wowForeverBisCloudBackup.'+accountNamespace;
 function cloudValidate(data){
  if(!data||data.version!==1||!data.storage||typeof data.storage!=='object'||Array.isArray(data.storage)||!Array.isArray(data.characters)||data.characters.length>20)throw new Error('Unbekanntes Cloud-Datenformat.');
  if(Object.entries(data.storage).some(([k,v])=>!cloudAllowed(k)||typeof v!=='string'))throw new Error('Ungültige Cloud-Einstellung.');
+ if(Object.hasOwn(data.storage,'wowForeverBis.matrixPanels.v1')){
+  const panels=JSON.parse(data.storage['wowForeverBis.matrixPanels.v1']);
+  if(!panels||typeof panels!=='object'||Array.isArray(panels)||Object.entries(panels).some(([k,v])=>!['matrixPresetPanel','matrixFilterPanel'].includes(k)||typeof v!=='boolean'))throw Error('Ungültiger Filterstatus.');
+ }
  if(Object.hasOwn(data.storage,ACCENT_KEY))accentValue(data.storage[ACCENT_KEY]);
  if(Object.hasOwn(data.storage,PLAYER_PROFILE_KEY))playerProfileDecode(data.storage[PLAYER_PROFILE_KEY]);
  if(data.characters.some(c=>!c||typeof c!=='object'||Array.isArray(c)||typeof c.key!=='string'||!c.key||typeof c.name!=='string')||new Set(data.characters.map(c=>c.key)).size!==data.characters.length)throw new Error('Ungültige Charakterdaten.');
@@ -2381,7 +2385,7 @@ function cloudMergeThreeWay(base,local,remote,choices=new Map()){
   if(choice==='remote')return r;
   unresolved++;return l;
  };
- const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe'};
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe','wowForeverBis.matrixPanels.v1':'Matrixbereiche'};
  const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
  function combine(b,l,r,key,group,label){
   const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
@@ -3006,22 +3010,64 @@ function matrixItemRarity(item){
 }
 const MATRIX_PRESET_STORAGE_KEY='wowForeverBis.matrixViews.v1';
 let matrixPresets=[];
+let matrixSource=null,matrixInvalid=false;
+function matrixParseViews(raw){
+ const value=raw===null?[]:JSON.parse(raw);
+ if(!Array.isArray(value)||value.some(p=>!p||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.state||typeof p.state!=='object'||Array.isArray(p.state))||new Set(value.map(p=>p.id)).size!==value.length)throw Error('views');
+ return value;
+}
 function readMatrixPresets(){
-  try{
-    const raw=accountStorage.getItem(MATRIX_PRESET_STORAGE_KEY);
-    const parsed=raw?JSON.parse(raw):[];
-    return Array.isArray(parsed)?parsed.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.state&&typeof p.state==='object'):[];
-  }catch(error){console.warn('Saved matrix views unavailable:',error);return [];}
+ try{
+  matrixSource=accountStorage.getItem(MATRIX_PRESET_STORAGE_KEY);
+  const items=matrixParseViews(matrixSource);matrixInvalid=false;return items;
+ }catch{matrixInvalid=true;return [];}
 }
 function writeMatrixPresets(){
-  try{accountStorage.setItem(MATRIX_PRESET_STORAGE_KEY,JSON.stringify(matrixPresets));return true;}
-  catch(error){console.warn('Could not save matrix views:',error);$('matrixPresetStatus').textContent='Speichern nicht möglich. Prüfe die Browser-Speichereinstellungen.';return false;}
+ try{
+  if(matrixInvalid||accountStorage.getItem(MATRIX_PRESET_STORAGE_KEY)!==matrixSource){
+   matrixPresets=readMatrixPresets();renderMatrixPresetOptions();
+   $('matrixPresetStatus').textContent=matrixInvalid?'Gespeicherte Daten nicht lesbar. Keine Änderung.':'Ansichten wurden zwischenzeitlich geändert. Bitte Auswahl prüfen.';
+   return false;
+  }
+  const value=JSON.stringify(matrixPresets);matrixParseViews(value);
+  accountStorage.setItem(MATRIX_PRESET_STORAGE_KEY,value);matrixSource=value;return true;
+ }catch{
+  matrixPresets=readMatrixPresets();renderMatrixPresetOptions();
+  $('matrixPresetStatus').textContent='Speichern nicht möglich. Bitte Speicher prüfen.';return false;
+ }
+}
+function matrixViewEdit(action){
+ const id=$('matrixPresetSelect').value,current=matrixPresets.find(p=>p.id===id);if(!current)return;
+ const name=action==='rename'?$('matrixPresetName').value.trim():current.name;
+ if(!name||name.length>48||matrixPresets.some(p=>p.id!==id&&p.name.toLowerCase()===name.toLowerCase())){
+  $('matrixPresetStatus').textContent='Bitte einen freien Namen mit maximal 48 Zeichen wählen.';return;
+ }
+ const next={...current,name,updatedAt:new Date().toISOString()};
+ if(action==='star')next.favorite=!current.favorite;
+ matrixPresets=matrixPresets.map(p=>p.id===id?next:p);
+ if(!writeMatrixPresets())return;
+ renderMatrixPresetOptions(id);$('matrixPresetName').value=name;
+ $('matrixPresetStatus').textContent=action==='rename'?'Ansicht umbenannt.':next.favorite?'Als Favorit im Dashboard gespeichert.':'Favorit entfernt.';
+}
+function matrixFavorites(){
+ const host=$('matrixFavorites');if(!host)return;
+ const favorites=matrixPresets.filter(p=>p.favorite===true);
+ host.hidden=!favorites.length;host.replaceChildren();
+ if(!favorites.length)return;
+ const label=document.createElement('strong');label.textContent='Meine Lootmatrix';host.append(label);
+ for(const p of favorites){
+  const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='★ '+p.name;
+  b.onclick=()=>{raidSetMode('matrix');setView('matrixView');applyMatrixPreset(p.id);window.scrollTo(0,0);};host.append(b);
+ }
 }
 function renderMatrixPresetOptions(selectedId=''){
   const select=$('matrixPresetSelect');
   select.innerHTML='<option value="">Ansicht auswählen …</option>'+matrixPresets.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
   select.value=matrixPresets.some(p=>p.id===selectedId)?selectedId:'';
-  $('deleteMatrixPreset').disabled=!select.value;
+  const favorite=!!matrixPresets.find(p=>p.id===select.value)?.favorite;
+  $('starMatrixPreset').textContent=favorite?'★ Favorit':'☆ Favorit';
+  $('starMatrixPreset').setAttribute('aria-pressed',String(favorite));
+  $('starMatrixPreset').disabled=$('renameMatrixPreset').disabled=$('deleteMatrixPreset').disabled=!select.value;
 }
 const MATRIX_CASTER_SPEC_IDS=new Set([
   'balance-druid',
@@ -3194,7 +3240,7 @@ function initMatrixCollapsiblePanels(){
 function markMatrixPresetDirty(){
   if($('matrixPresetSelect').value){
     $('matrixPresetSelect').value='';
-    $('deleteMatrixPreset').disabled=true;
+    renderMatrixPresetOptions();
     $('matrixPresetStatus').textContent='Filter geändert · speichere die neue Kombination bei Bedarf als eigene Ansicht.';
   }
 }
@@ -3202,8 +3248,9 @@ function saveCurrentMatrixPreset(){
   const name=$('matrixPresetName').value.trim();
   if(!name){$('matrixPresetStatus').textContent='Bitte zuerst einen Namen für die Ansicht eingeben.';$('matrixPresetName').focus();return;}
   const existing=matrixPresets.find(p=>p.name.toLocaleLowerCase()===name.toLocaleLowerCase());
+  if(existing&&!confirm('Gespeicherte Filter der Ansicht „'+existing.name+'“ ersetzen?'))return;
   const id=existing?.id||('matrix-view-'+Date.now());
-  const preset={id,name,state:matrixPresetState(),updatedAt:new Date().toISOString()};
+  const preset={...existing,id,name,state:matrixPresetState(),updatedAt:new Date().toISOString()};
   matrixPresets=existing?matrixPresets.map(p=>p.id===id?preset:p):[...matrixPresets,preset];
   if(!writeMatrixPresets())return;
   renderMatrixPresetOptions(id);
@@ -3212,7 +3259,7 @@ function saveCurrentMatrixPreset(){
 }
 function applyMatrixPreset(id){
   const preset=matrixPresets.find(p=>p.id===id);
-  if(!preset)return;
+  if(!preset){renderMatrixPresetOptions();return;}
   const state=preset.state||{};
   if(state.faction&&state.faction!==activeFaction&&[...$('globalFaction').options].some(o=>o.value===state.faction)){
     $('globalFaction').value=state.faction;
@@ -3287,9 +3334,9 @@ function deleteCurrentMatrixPreset(){
   const id=$('matrixPresetSelect').value;
   if(!id)return;
   const preset=matrixPresets.find(p=>p.id===id);
-  const previous=matrixPresets;
+  if(!preset||!confirm('Ansicht „'+preset.name+'“ löschen?'))return;
   matrixPresets=matrixPresets.filter(p=>p.id!==id);
-  if(!writeMatrixPresets()){matrixPresets=previous;return;}
+  if(!writeMatrixPresets())return;
   renderMatrixPresetOptions();
   $('matrixPresetName').value='';
   $('matrixPresetStatus').textContent=preset?'Ansicht „'+preset.name+'“ gelöscht.':'Ansicht gelöscht.';
@@ -7179,6 +7226,7 @@ function dashboardFarm(host,locations,profile,list){
  paint();
 }
 function dashboardRender(){
+ matrixFavorites();
  const host=$('personalDashboard');if(!host)return;
  const personalProfile=playerProfileRead().value,profiles=playerProfileSort(personalProfile,armoryProfilesCache),profile=armoryGetActiveProfile();
  const profileHeader='<div class="dashboard-profile"><span>'+esc(personalProfile.displayName?'Profil: '+personalProfile.displayName:'Mein Profil')+'</span><button type="button" class="account-link" data-dashboard-action="profile">Profil bearbeiten</button></div>';
@@ -9161,6 +9209,8 @@ renderMatrixPresetOptions();
 initMatrixCollapsiblePanels();
 $('matrixPresetSelect').addEventListener('change',()=>applyMatrixPreset($('matrixPresetSelect').value));
 $('saveMatrixPreset').addEventListener('click',saveCurrentMatrixPreset);
+$('starMatrixPreset').onclick=()=>matrixViewEdit('star');
+$('renameMatrixPreset').onclick=()=>matrixViewEdit('rename');
 $('deleteMatrixPreset').addEventListener('click',deleteCurrentMatrixPreset);
 $('matrixTable').addEventListener('click',event=>{
   const button=event.target.closest('[data-matrix-compare]');

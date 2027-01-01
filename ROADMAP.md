@@ -85,7 +85,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 ## Phase 5 – Personalisierung
 - [x] Lokale persönliche Matrixansichten; in Cloud-Snapshot berücksichtigt
 - [x] Individuelle Akzentfarben, Live-Vorschau, Paletten und Reset
-- [ ] Geräteübergreifende Einstellungen und persönliche Filter-/Ansichtsvorlagen vervollständigen
+- [x] Matrix-Favoriten im Dashboard, Umbenennen und Filterbereiche als Kontoeinstellung
+- [ ] Gerätesynchronisierung mit zwei echten Sitzungen abnehmen
 
 ## Phase 6 – Eigenes WoW Forever Addon
 - [ ] Charakter- und Ausrüstungsimport
