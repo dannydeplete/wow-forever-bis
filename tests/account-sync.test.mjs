@@ -961,3 +961,16 @@ test("account agenda filters open SR and produces private, folded calendar entri
  assert.doesNotMatch(ics,/PRIVATE@|hidden|\r\nATTENDEE/);
  assert.ok(ics.split('\r\n').every(l=>Buffer.byteLength(l)<=75));
 });
+
+test("farm route covers a slot once, prioritizes high targets and keeps duplicate rings",()=>{
+ const view=runInNewContext(extract('function farmPriority(','function farmSources(')+extract('function dashboardRoute(','function dashboardFarm(')+'\n({dashboardRoute,dashboardRouteText})');
+ const row=(key,priority,status='open')=>({slot:{key},target:{name:'Ring',priority},status,verified:true});
+ const location=(name,rows,category='raid')=>({locationKey:name,category,location:name,bosses:[{key:name,label:'Boss',rows:new Map(rows.map(x=>[x.slot.key,x]))}]});
+ const r1=row('ring1','high'),r2=row('ring2','normal');
+ const locations=[location('A',[r2,row('head','normal')]),location('B',[r1,r2,row('back','high','equipped')]),location('C',[r1],'dungeon'),location('D',[row('hands','high')],'unknown')];
+ const plan=view.dashboardRoute(locations);
+ assert.equal(plan.length,2);assert.equal(plan[0].place,'B');
+ assert.equal(plan[0].rows.length,2);assert.equal(plan[1].rows.length,1);
+ assert.equal(view.dashboardRoute(locations,'dungeon')[0].place,'C');
+ assert.match(view.dashboardRouteText(plan),/Ring \(hoch\)/);
+});

@@ -8,6 +8,7 @@ html = Path("index.html").read_text(encoding="utf-8")
 css = html.split("<style>", 1)[1].split("</style>", 1)[0]
 markup = html[html.index('<section class="view" id="raidView"'):html.index('<section id="itemView"')]
 logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")]
+logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
 fixture = """
@@ -246,6 +247,11 @@ checks = """
   agenda.querySelector('[data-agenda=maybe]').click();check(!agenda.querySelector('[data-calendar]'),'agenda filter');
   agenda.querySelector('[data-agenda=sr]').click();agenda.querySelector('[data-calendar]').click();
   check(readExport().includes('BEGIN:VEVENT'),'calendar file');
+  const targets=document.createElement('div');agenda.append(targets);
+  const target={status:'open',verified:true,slot:{key:'head'},target:{name:'<Wish>',priority:'high'}};
+  dashboardFarm(targets,[{category:'raid',location:'Hyjal Summit',locationKey:'hyjal',bosses:[{key:'test',label:'Boss',rows:new Map([['head',target]])}]}],{key:'hero'},{id:'test'});
+  targets.querySelector('[data-source=raid]').click();
+  check(targets.textContent.includes('<Wish>')&&!targets.querySelector('wish')&&targets.querySelector('[data-step-index="0"]'),'dashboard targets');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();

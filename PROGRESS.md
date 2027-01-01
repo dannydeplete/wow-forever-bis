@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 4 – Farmziele im Dashboard gezielt nach Boss und Instanz verlinken. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 5 – persönliche Akzentfarben mit Vorschau und Cloud-Synchronisierung. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Dashboard mit priorisierter Auswahl von bis zu fünf Bossen und Fundorten. Alternative Quellen zählen pro Slot nur einmal. Direktsprung in den gefilterten Farmplaner und kopierbare Zielliste. Keine Schätzung von Laufwegen oder Dropchancen. 97 JS- und 67 Python-Tests lokal bestanden.
 - Bestehendes Dashboard geprüft und um persönliche Kontotermine, eigene Gruppe, SR-Verbrauch, Statusfilter und private Kalenderdateien erweitert. Gastanmeldungen bleiben getrennt. Kalender exportiert nur den bekannten Startzeitpunkt. Migration 20270101083453 und zwölf SQL-Tests erfolgreich, 96 JS- und 67 Python-Tests lokal bestanden.
 - Loot prüfen für die Raidleitung mit Namen, ID, WoW- und Wowhead-Link, separater Anzeige von HR, Einzel- und Mehrfachinteresse. Lokales Vergabeprotokoll nach Sperre mit Versionsprüfung, Rücknahme und privatem JSON-Export. Keine automatische Vergabe im Spiel. 95 JS- und 67 Python-Tests lokal bestanden.
 - Vorabgleich mit 719c60c nach automatischer Datenaktualisierung. Frontend unverändert, Datenbankfunktionen vor der Migration mit dem letzten Stand abgeglichen.
@@ -145,6 +146,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 642c11033343bb109f0e82b57c6e674523824cd4 · Persönliche Raidtermine und Kalenderdatei. Pages 53113912202 inkl. Browser und Armory 53113912242 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - f83660097d3803604af5eb0f6cd7d72633274ed8 · Loot-Prüfung mit lokalem Protokoll. Pages 53113642824 inkl. Browser und Armory 53113642835 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - bed6097c312de43cd18ec171e4b8118c6ac27d0f · Mehrfach-SR. Pages 53113412848 inkl. Browser und Armory 53113412871 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 1c2af05459624eff33f72eb706bcc8d3beaef619 · Verdeckte SR aus b6a7b0f. Pages 53073052662 inkl. Browser und Armory 53072967535 auf b6a7b0f erfolgreich. Desktop-Test zuerst ohne Ergebnis, danach Prüfung der Exportdaten direkt bei der Blob-Erstellung. HTML im Artefakt bytegleich mit Teststand. Archiv 8195344.

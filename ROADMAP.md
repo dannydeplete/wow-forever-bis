@@ -77,7 +77,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 ## Phase 4 – Charakter- und Gear-Management
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets
 - [ ] Charakterverwaltung und Upgrade-Potenzial weiterentwickeln
-- [ ] Enchant-Planung, Farm-Routen/Farm-Listen, Raid-/Boss-Loot-Empfehlungen ausbauen
+- [x] Priorisierte Boss- und Farmziele im Dashboard mit Direktsprung, Raid- und Dungeonfilter und Kopierfunktion
+- [ ] Enchant-Planung und Farm-Routen weiter ausbauen
 - [ ] WoWSims-Integration: gemessene Resultate von statischen Presets unterscheiden
 - [x] Persönliches Dashboard mit Charakterfortschritt, Aufgaben und kontoweiten Raidterminen inkl. Kalenderexport
 

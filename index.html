@@ -1385,7 +1385,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .armory-overlay-indicator.warn{background:#403219;color:#f5cf7a}
 .armory-overlay-details{margin:8px 0;border:1px solid #29394a;border-radius:8px}
 .armory-overlay-details>summary{cursor:pointer;padding:12px;font-weight:700;color:inherit}
- .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.dashboard-head p{color:#aab8c7}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.dashboard-metric,.dashboard-lower section{background:#172332;border:1px solid #35485c;border-radius:8px;padding:16px;color:#dce5ef;text-align:left}.dashboard-metric{display:grid;gap:8px;cursor:pointer}.dashboard-metric strong{font-size:30px;color:#8de4bd}.dashboard-metric small{color:#aab8c7}.dashboard-track{height:6px;background:#29394a;border-radius:6px;overflow:hidden}.dashboard-track i{display:block;height:100%;background:#55bc80}.dashboard-lower{margin-top:16px}.dashboard-lower section{display:grid;gap:8px;align-content:start}#raidAgenda{margin-top:14px}.agenda-list{display:grid;gap:10px}.agenda-list [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.agenda-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px;max-height:490px;overflow:auto}.agenda-cards section{overflow-wrap:anywhere;min-width:0}.dashboard-task{display:flex;justify-content:space-between;gap:8px;background:#1b2734;color:inherit;border:1px solid #35485c;padding:10px;border-radius:5px;cursor:pointer;text-align:left}.dashboard-task span{color:#f5cf7a}.dashboard-metric:hover,.dashboard-task:hover{border-color:#bca16b}
+ .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.dashboard-head p{color:#aab8c7}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.dashboard-metric,.dashboard-lower section{background:#172332;border:1px solid #35485c;border-radius:8px;padding:16px;color:#dce5ef;text-align:left}.dashboard-metric{display:grid;gap:8px;cursor:pointer}.dashboard-metric strong{font-size:30px;color:#8de4bd}.dashboard-metric small{color:#aab8c7}.dashboard-track{height:6px;background:#29394a;border-radius:6px;overflow:hidden}.dashboard-track i{display:block;height:100%;background:#55bc80}.dashboard-lower{margin-top:16px}.dashboard-lower section{display:grid;gap:8px;align-content:start}#raidAgenda{margin-top:14px}.agenda-list{display:grid;gap:10px}.agenda-list [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.agenda-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px;max-height:490px;overflow:auto}.agenda-cards section{overflow-wrap:anywhere;min-width:0}#dashboardRoute .dashboard-task{overflow-wrap:anywhere;min-width:0}#dashboardRoute .dashboard-task b{white-space:nowrap}#dashboardRoute [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}#dashboardRoute textarea{width:100%;min-height:110px}.dashboard-task{display:flex;justify-content:space-between;gap:8px;background:#1b2734;color:inherit;border:1px solid #35485c;padding:10px;border-radius:5px;cursor:pointer;text-align:left}.dashboard-task span{color:#f5cf7a}.dashboard-metric:hover,.dashboard-task:hover{border-color:#bca16b}
  
 .dashboard-head #dashboardCharacter{appearance:none;-webkit-appearance:none;min-width:210px;max-width:100%;padding:11px 42px 11px 15px;border:1px solid #405268;border-radius:8px;background:#172332 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c5cfdb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;color:#e5edf7;font:inherit;font-size:14px;font-weight:650;cursor:pointer;color-scheme:dark;transition:border-color .15s,background-color .15s}
 .dashboard-head #dashboardCharacter:hover{border-color:#bca16b;background-color:#202e40}
@@ -7055,6 +7055,56 @@ async function agendaLoad(){
   draw();
  }catch{if(current())list.textContent='Termine nicht abrufbar. Bitte erneut versuchen.';}
 }
+function dashboardRoute(locations,category='all',limit=5){
+ const candidates=[],covered=new Set(),plan=[];
+ for(const loc of locations){
+  if(loc.category==='unknown'||category!=='all'&&category!==loc.category)continue;
+  for(const boss of loc.bosses)candidates.push({place:loc.location,location:loc.locationKey,boss:boss.key,label:boss.label,rows:[...boss.rows.values()]});
+ }
+ const byPriority=rows=>[rows.filter(r=>r.target.priority==='high').length,rows.filter(r=>!['high','low'].includes(r.target.priority)).length,rows.length];
+ while(plan.length<limit){
+  const remaining=candidates.map(c=>{
+   const rows=c.rows.filter(r=>r.status==='open'&&!covered.has(r.slot.key)).sort((a,b)=>farmPriority(a)-farmPriority(b));
+   return {...c,rows,score:byPriority(rows)};
+  }).filter(c=>c.rows.length);
+  remaining.sort((a,b)=>b.score[0]-a.score[0]||b.score[1]-a.score[1]||b.score[2]-a.score[2]||a.place.localeCompare(b.place)||a.label.localeCompare(b.label));
+  if(!remaining.length)break;
+  const best=remaining[0];plan.push(best);
+  best.rows.forEach(r=>covered.add(r.slot.key));
+ }
+ return plan;
+}
+function dashboardRouteText(plan){
+ return plan.map((p,i)=>(i+1)+'. '+p.place+' · '+p.label+'\n'+p.rows.map(r=>'• '+r.target.name+(r.target.priority==='high'?' (hoch)':'')+(!r.verified?' (prüfen)':'')).join('\n')).join('\n');
+}
+function dashboardFarm(host,locations,profile,list){
+ if(!host||!list)return;
+ let category='all';
+ function paint(){
+  const plan=dashboardRoute(locations,category);
+  const filters=Object.entries({all:'Alle',raid:'Raids',dungeon:'Dungeons'}).filter(([key])=>key==='all'||locations.some(l=>l.category===key));
+  host.innerHTML='<div class="rm-row">'+filters.map(([k,v])=>'<button type="button" class="btn" aria-pressed="'+(k===category)+'" data-source="'+k+'">'+v+'</button>').join('')+'</div>'+
+    (plan.length?'<small>Bis zu fünf Ziele nach Priorität. Alternative Fundorte zählen nur einmal je Slot.</small>'+plan.map((p,i)=>
+    '<button type="button" class="dashboard-task" data-step-index="'+i+'"><span><strong>'+esc(p.place)+'</strong><br>'+esc(p.label)+'<br><small>'+p.rows.map(r=>esc(r.target.name)+(r.target.priority==='high'?' ↑':'')+(!r.verified?' (prüfen)':'')).join(' · ')+'</small></span><b>'+p.rows.length+' ↗</b></button>').join('')+
+    '<button type="button" class="btn" data-route-copy>Liste kopieren</button><textarea readonly hidden aria-label="Farmziele"></textarea>':'<small>Keine offenen Ziele mit passendem Fundort.</small>')+
+    '<button type="button" class="btn" data-step-index="-1">Alle Farmziele</button>';
+  host.onclick=async e=>{
+   const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.source){category=category===b.dataset.source?'all':b.dataset.source;paint();return;}
+   if(b.hasAttribute('data-route-copy')){
+    const value=dashboardRouteText(plan);
+    try{await navigator.clipboard.writeText(value);b.textContent='Kopiert';}catch{const t=host.querySelector('textarea');t.hidden=false;t.value=value;t.select();}
+    return;
+   }
+   if(armoryGetActiveProfile()?.key!==profile.key||armoryMyBisLink(profile).id!==list.id){dashboardRender();return;}
+   const step=plan[Number(b.dataset.stepIndex)];
+   farmProfileKey=profile.key;farmContextKey=profile.key+'|'+list.id;farmResetFilters();
+   farmLocation=step?.location||'';farmBoss=step?.boss||'';
+   farmModeSet('personal');setView('gearView');window.scrollTo(0,0);
+  };
+ }
+ paint();
+}
 function dashboardRender(){
  const host=$('personalDashboard');if(!host)return;
  const personalProfile=playerProfileRead().value,profiles=playerProfileSort(personalProfile,armoryProfilesCache),profile=armoryGetActiveProfile();
@@ -7068,9 +7118,10 @@ function dashboardRender(){
  const context=enchantContext(profile),state=enchantRead(profile,context),presets=context.specId?myBisPresets(context):[],selected=state.presetId==='none'?null:presets.find(p=>p.id===state.presetId)||presets.find(p=>p.tier==='raid')||presets[0]||null;
  const enchants=enchantRows(profile,selected,state).filter(r=>r.target),upgrades=armoryOverlayData(profile,entries,'upgrade');
  const metric=(label,n,total,action,note)=>{const pct=total?Math.round(n/total*100):0;return '<button type="button" class="dashboard-metric" data-dashboard-action="'+action+'"><span>'+esc(label)+'</span><strong>'+(total?pct+'%':'—')+'</strong><div class="dashboard-track"><i style="width:'+pct+'%"></i></div><small>'+esc(total?n+' / '+total+' · '+note:note)+'</small></button>';};
- const locations=farmBuildLocations(open,armoryMyBisFaction(profile)).slice(0,5);
+ const locations=list?farmBuildLocations(open,list.faction):[];
  const role=playerProfileRole(personalProfile,profiles,profile.key);
- host.innerHTML=profileHeader+'<div class="dashboard-head"><div><h2>'+esc(profile.name)+(role?'<span class="player-role'+(role==='Main'?' main':'')+'">'+esc(role)+'</span>':'')+'</h2><p>'+esc('Level '+profile.level+' · '+profile.className)+' · '+esc(armoryDateLabel(profile.updatedAt||profile.importedAt))+'</p></div><select id="dashboardCharacter" aria-label="Charakter">'+profiles.map(p=>farmOption(p.key,(playerProfileRole(personalProfile,profiles,p.key)?playerProfileRole(personalProfile,profiles,p.key)+' · ':'')+p.name,p.key===profile.key)).join('')+'</select></div><div class="dashboard-grid">'+metric('Standard BiS #1',ranks.filter(r=>r===1).length,ranks.length,'bis','Erfasste Slots')+metric('Persönliche BiS',personal.filter(r=>r.status==='done').length,personal.length,'personal',list?list.name:'Keine Wunschliste')+metric('Farming-Fortschritt',rows.filter(r=>r.status!=='open').length,rows.length,'farm',owned?.error?'Besitzspeicher nicht lesbar':'Ausgerüstet oder vorhanden')+metric('Verzauberungen',enchants.filter(r=>r.status==='match').length,enchants.length,'enchant',state.error?'Speicher nicht lesbar':'Zielverzauberungen')+'</div><div class="dashboard-grid dashboard-lower"><section><h3>Farming-Ziele</h3>'+(locations.length?locations.map(l=>'<button class="dashboard-task" type="button" data-dashboard-action="farm">'+esc(l.location||'Unbekannte Quelle')+'<span>'+l.rows.size+' offene Ziele</span></button>').join(''):'<p>'+esc(list?'Keine offenen Farming-Ziele.':'Verknüpfe eine persönliche BiS-Liste.')+'</p>')+'</section><section><h3>Offene Aufgaben</h3>'+button(upgrades.size+' mögliche Gear-Upgrades','upgrade')+button(enchants.filter(r=>r.status==='open').length+' offene Enchant-Ziele','enchant')+button('Wunschlisten verwalten','lists')+'</section></div>';
+ host.innerHTML=profileHeader+'<div class="dashboard-head"><div><h2>'+esc(profile.name)+(role?'<span class="player-role'+(role==='Main'?' main':'')+'">'+esc(role)+'</span>':'')+'</h2><p>'+esc('Level '+profile.level+' · '+profile.className)+' · '+esc(armoryDateLabel(profile.updatedAt||profile.importedAt))+'</p></div><select id="dashboardCharacter" aria-label="Charakter">'+profiles.map(p=>farmOption(p.key,(playerProfileRole(personalProfile,profiles,p.key)?playerProfileRole(personalProfile,profiles,p.key)+' · ':'')+p.name,p.key===profile.key)).join('')+'</select></div><div class="dashboard-grid">'+metric('Standard BiS #1',ranks.filter(r=>r===1).length,ranks.length,'bis','Erfasste Slots')+metric('Persönliche BiS',personal.filter(r=>r.status==='done').length,personal.length,'personal',list?list.name:'Keine Wunschliste')+metric('Farming-Fortschritt',rows.filter(r=>r.status!=='open').length,rows.length,'farm',owned?.error?'Besitzspeicher nicht lesbar':'Ausgerüstet oder vorhanden')+metric('Verzauberungen',enchants.filter(r=>r.status==='match').length,enchants.length,'enchant',state.error?'Speicher nicht lesbar':'Zielverzauberungen')+'</div><div class="dashboard-grid dashboard-lower"><section><h3>Farming-Ziele</h3><div id="dashboardRoute" class="rm-stack">'+(list?'':'Verknüpfe eine persönliche BiS-Liste.')+'</div></section><section><h3>Offene Aufgaben</h3>'+button(upgrades.size+' mögliche Gear-Upgrades','upgrade')+button(enchants.filter(r=>r.status==='open').length+' offene Enchant-Ziele','enchant')+button('Wunschlisten verwalten','lists')+'</section></div>';
+ dashboardFarm($('dashboardRoute'),locations,profile,list);
 }
 $('personalDashboard').addEventListener('change',e=>{if(e.target.id==='dashboardCharacter'&&armoryProfilesCache.some(p=>p.key===e.target.value)){armoryActiveProfileKey=e.target.value;dashboardRender();}});
 $('personalDashboard').addEventListener('click',e=>{const b=e.target.closest('[data-dashboard-action]');if(!b)return;const action=b.dataset.dashboardAction;if(action==='profile'){accountOpen();return;}if(action==='farm'){farmProfileKey=armoryActiveProfileKey;farmModeSet('personal');setView('gearView');}else if(action==='lists'){setView('myBisView');}else{armoryOverlayMode=action;setView('characterView');}window.scrollTo(0,0);});
