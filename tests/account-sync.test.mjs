@@ -1004,3 +1004,12 @@ test("matrix views reject corrupt data and duplicate identities",()=>{
  assert.equal(parse(json([row]))[0].state.slots[0],'Kopf');
  for(const bad of ['{',json([row,row]),json([{}])])assert.throws(()=>parse(bad));
 });
+
+test("loot history keeps corrections, rejects stale or inconsistent records",()=>{
+ const ledger=runInNewContext(extract('function rmLedgerRows','function rmLedger(')+'\nrmLedgerRows');
+ const award={seq:1,itemId:647,boss:'Test',recipient:'Alice',recordedAt:'2027-01-01T10:00:00Z',reverses:null};
+ const reverse={...award,seq:2,reverses:1};
+ assert.equal(ledger({seq:2,entries:[award,reverse]})[0].reversed,true);
+ assert.throws(()=>ledger({seq:2,entries:[award]}));
+ assert.throws(()=>ledger({seq:3,entries:[award,reverse,{...reverse,seq:3}]}));
+});

@@ -8420,16 +8420,73 @@ function rmDropSummary(state,id){
  for(const n of group.names)names.set(n,(names.get(n)||0)+1);
  return {kind:names.size===1?'Ein Interessent':'Mehrere Interessenten',names:[...names].sort(([a],[b])=>a.localeCompare(b))};
 }
-function rmDesk(host,state,index,notes,simulate,refresh){
+function rmLedgerRows(data){
+ if(!data||!Array.isArray(data.entries)||data.seq!==data.entries.length)throw Error('history');
+ const removed=new Set();
+ for(const [i,r] of data.entries.entries()){
+  if(r.seq!==i+1||!Number.isInteger(r.itemId)||typeof r.recipient!=='string'||typeof r.boss!=='string'||!Number.isFinite(Date.parse(r.recordedAt)))throw Error('history');
+  if(r.reverses!=null){
+   const prev=data.entries[r.reverses-1];
+   if(!Number.isInteger(r.reverses)||!prev||prev.reverses!=null||r.reverses>=r.seq||removed.has(r.reverses))throw Error('history');
+   removed.add(r.reverses);
+  }
+ }
+ return data.entries.map(r=>({...r,reversed:removed.has(r.seq)}));
+}
+function rmLedger(area,code,index){
+ const root=area.querySelector('.rm-ledger');
+ let seq=null,pending=false;
+ async function run(action,extra={}){
+  if(pending||!root.isConnected)return false;
+  pending=true;root.inert=true;
+  try{
+   const {data,error}=await accountDeadline(accountClient.rpc('raid_loot_log',{p_code:code,p_action:action,p_seq:seq,...extra}));
+   if(error)throw error;
+   if(!root.isConnected||accountReloading)return false;
+   const rows=rmLedgerRows(data);seq=data.seq;
+   root.innerHTML='<div class="rm-row"><strong>Raid-Historie · '+rows.filter(r=>!r.reverses&&!r.reversed).length+' Vergaben</strong><button class="btn" type="button" data-load>Neu laden</button>'+
+    (rows.length?'<button type="button" class="btn" data-export>Historie als JSON</button>':'')+'</div><div class="rm-names"></div>';
+   const list=root.querySelector('.rm-names');
+   for(const r of rows.slice().reverse()){
+    const item=index.get(r.itemId)?.name||'Item #'+r.itemId;
+    const line=document.createElement('div');line.className='rm-row';
+    const label=document.createElement('span');
+    label.textContent='#'+r.seq+' · '+new Date(r.recordedAt).toLocaleString('de-DE')+' · '+(r.boss?r.boss+' · ':'')+item+' → '+r.recipient;
+    line.append(label);
+    if(r.reverses||r.reversed)label.textContent+=r.reverses?' · Korrektur für #'+r.reverses:' · zurückgenommen';
+    else{
+     const undo=document.createElement('button');undo.type='button';undo.className='btn';undo.textContent='Zurücknehmen';
+     undo.onclick=()=>{if(confirm('Vergabe #'+r.seq+' an '+r.recipient+' zurücknehmen?'))run('reverse',{p_reverse:r.seq});};line.append(undo);
+    }
+    list.append(line);
+   }
+   if(rows.length)root.querySelector('[data-export]').onclick=()=>{
+    const a=document.createElement('a');a.download='raid-loot-history.json';
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'raid-loot-history-v1',rows},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   };
+   return true;
+  }catch{
+   seq=null;root.innerHTML='<span role="alert">Stand unbestätigt. Vor einem neuen Versuch die Historie prüfen.</span> <button type="button" class="btn" data-load>Neu laden</button>';
+   return false;
+  }finally{
+   const reload=root.querySelector('[data-load]');if(reload)reload.onclick=()=>run('read');
+   pending=false;root.inert=false;
+  }
+ }
+ run('read');
+ return (item,recipient,boss,version)=>seq===null?false:run('award',{p_item:item,p_recipient:recipient,p_boss:boss,p_version:version});
+}
+function rmDesk(host,state,index,notes,simulate,refresh,code){
  const area=host.querySelector('.rm-desk');
  area.hidden=false;
- area.innerHTML='<strong>Loot prüfen · v'+state.version+'</strong><small>'+(state.phase==='locked'?'SR gesperrt':'Vorläufig · Reservierungen noch veränderbar')+' · Protokoll nur in diesem Tab bis zum Neuladen. Keine Vergabe im Spiel.</small>'+
+ area.innerHTML='<strong>Loot prüfen · v'+state.version+'</strong><small>'+(state.phase==='locked'?'SR gesperrt':'Vorläufig · Reservierungen noch veränderbar')+' · Lokal bis zum Neuladen oder ausdrücklich in der privaten Raid-Historie speichern. Keine Vergabe im Spiel.</small>'+
   '<div class="rm-row"><div class="field"><label>Item, WoW-Link oder ID<input type="search" maxlength="512" placeholder="Item einfügen"></label></div><button class="btn" type="button" data-check>Stand laden</button></div>'+
-  '<div class="rm-results"></div><div class="rm-drop"></div><div class="rm-records"></div>';
+  '<div class="rm-results"></div><div class="rm-drop"></div><div class="rm-records"></div>'+(simulate?'':'<div class="rm-ledger"></div>');
+ const record=simulate?null:rmLedger(area,code,index);
  const find=area.querySelector('input'),out=area.querySelector('.rm-drop'),results=area.querySelector('.rm-results'),history=area.querySelector('.rm-records');
  find.value=notes.query;
  function records(){
-  history.innerHTML='<small>Vergaben · '+notes.rows.length+'</small>';
+  history.innerHTML='<small>Lokale Vergaben · '+notes.rows.length+'</small>';
   if(!notes.rows.length)return;
   history.innerHTML+='<div class="rm-names">'+notes.rows.slice().reverse().map(r=>'<div>'+esc(r.name)+' → '+esc(r.recipient)+' · v'+r.version+'</div>').join('')+'</div>'+
    '<button type="button" class="btn" data-back>Letzte zurücknehmen</button>'+(simulate?'':' <button type="button" class="btn" data-save>Protokoll als JSON</button>');
@@ -8446,19 +8503,24 @@ function rmDesk(host,state,index,notes,simulate,refresh){
   const summary=rmDropSummary(state,x.n);
   out.innerHTML='<strong>'+esc(x.name)+' · #'+x.n+'</strong><small>'+esc(x.source)+'</small><b>'+summary.kind+'</b>'+
    summary.names.map(([name,count])=>'<div>'+esc(name)+' · '+count+'× SR</div>').join('')+
-   (state.phase==='locked'?'<form class="rm-row"><div class="field"><label>Empfänger<input required autocomplete="off" maxlength="32" list="rmRecipients'+notes.id+'-'+x.n+'"></label><datalist id="rmRecipients'+notes.id+'-'+x.n+'">'+summary.names.map(([n])=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></div><button class="btn">Protokollieren</button></form><small aria-live="polite"></small>':'<small>Für das Protokoll zuerst SR sperren.</small>');
+   (state.phase==='locked'?'<form class="rm-row"><div class="field"><label>Empfänger<input required autocomplete="off" maxlength="32" list="rmRecipients'+notes.id+'-'+x.n+'"></label><datalist id="rmRecipients'+notes.id+'-'+x.n+'">'+summary.names.map(([n])=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist></div><div class="field"><label>Boss (optional)<input maxlength="100" data-boss></label></div>'+(simulate?'':'<label><input type="checkbox" data-persist> In Raid-Historie speichern</label>')+'<button class="btn">Protokollieren</button></form><small aria-live="polite"></small>':'<small>Für das Protokoll zuerst SR sperren.</small>');
   const form=out.querySelector('form');
   if(form)form.onsubmit=async e=>{
    e.preventDefault();
    const name=form.querySelector('input').value.trim(),status=out.lastElementChild;
    if(!/^[\p{L}][\p{L} '’-]{1,31}$/u.test(name)&&!(simulate&&/^Test \d{3}$/.test(name))){status.textContent='Charaktername prüfen.';return;}
-   if(!confirm(x.name+' → '+name+' protokollieren?'))return;
+   const persist=!!form.querySelector('[data-persist]')?.checked,boss=form.querySelector('[data-boss]').value.trim();
+   if(!confirm(x.name+' → '+name+(persist?' in der privaten Raid-Historie speichern?':' lokal protokollieren?')))return;
    form.inert=true;
    try{
     const live=await refresh();
     if(!form.isConnected)return;
     if(live?.phase!=='locked'||live.version!==state.version)throw Error();
-    notes.rows.push({itemId:x.n,name:x.name,recipient:name,version:state.version,recordedAt:new Date().toISOString()});
+    if(persist){
+     if(!await record(x.n,name,boss,state.version))throw Error();
+     form.reset();status.textContent='In Raid-Historie gespeichert.';return;
+    }
+    notes.rows.push({itemId:x.n,name:x.name,recipient:name,boss,version:state.version,recordedAt:new Date().toISOString()});
     form.reset();records();status.textContent='Lokal protokolliert.';
    }catch{status.textContent='Stand unbestätigt. Bitte neu laden.';}
    finally{form.inert=false;}
@@ -8583,7 +8645,7 @@ function rmReservePanel(article,code,lead,start,simulate){
      const result=await accountDeadline(accountClient.rpc('raid_reservations',{...args,p_action:'read'}));
      if(result.error||accountReloading)throw Error();
      return result.data;
-    });
+    },code);
    }
    if(exporting&&host.isConnected&&!accountReloading){
     rmExportUI(host,rmExportData(state,index,lead,start));

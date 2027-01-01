@@ -26,7 +26,7 @@ const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].jo
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
-let resItems=[],liveCalls=0;
+const ledger=[];let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
 // Headless --dump-dom can finish while Blob.text() still waits for file IO.
 // Inspect the exact bytes passed to the native Blob before virtual time expires.
@@ -51,6 +51,11 @@ const accountClient={rpc:async(name,args)=>{
  if(name==='raid_agenda')return {data:[{...saved,title:'<Agenda>',leader:true,attendance:'yes',seat:7,phase:'open',used:1,sr_limit:2}]};
  if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
  liveCalls++;
+ if(name==='raid_loot_log'){
+  if(args.p_action==='award')ledger.push({seq:1,itemId:args.p_item,recipient:args.p_recipient,boss:args.p_boss,recordedAt:'2027-01-01',reverses:null});
+  if(args.p_action==='reverse')ledger.push({...ledger[0],seq:2,reverses:args.p_reverse});
+  return {data:{seq:ledger.length,entries:ledger}};
+ }
  if(name==='raid_reservations'){
   if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
   if(args.p_action==='remove')resItems=[];
@@ -162,6 +167,11 @@ checks = """
   lookup.value='item:647';lookup.oninput();
   check(desk.textContent.includes('Member A')&&!desk.querySelector('form'),'open desk');
   check(!box.querySelector(':scope > .rm-reserve [data-reserve=desk]'),'guest desk');
+  const award=rmLedger(desk,saved.code,new Map());await tick();
+  await award(647,'Alice','<Boss>',1);
+  check(desk.textContent.includes('Alice')&&!desk.querySelector('boss'),'history escaped');
+  desk.querySelector('.rm-ledger .rm-names button').click();await tick();
+  check(desk.textContent.includes('Korrektur für #1'),'reverse logged');
   resItems=[];leader.remove();
   check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
   accountUser={id:'fixture'};

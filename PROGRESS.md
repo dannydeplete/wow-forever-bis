@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–5 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – dauerhafte Loot-Historie für die Raidleitung einbinden. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – freiwillige Wunschfreigabe für Raid-Loot-Vergleich. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Optionale private Loot-Historie mit Empfänger, Boss, Serverzeit, Korrekturen und JSON-Export für den Ersteller. Testmodus bleibt lokal. Migration 20270101084850 und 13 SQL-Tests mit Rollback bestanden. 102 JS- und 67 Python-Tests lokal erfolgreich.
 - FORGE IV beginnt auf 0f9fdf8. Matrixansichten mit Favoriten im Dashboard, Umbenennen, Schutz gegen veraltete Speicherstände und Synchronisierung der Filterbereiche. Echte Zweitgeräteprüfung offen.
 
 ## Vorheriger Arbeitslauf
@@ -153,6 +154,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 0dde4cc6f53bf5f2fced2fb3c56b1f640a5bc831 · Matrix-Favoriten und Bereichsstatus. Pages 53115089402 inkl. Browser und Armory 53115089397 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 7990cda55f40bf10d3dfb71b8bfee1190b680096 · Akzentfarben. Pages 53114305687 inkl. Browser und Armory 53114305665 erfolgreich, HTML im Artefakt bytegleich mit Teststand. Archiv 004e03f.
 - c3713d69159d52edd33b98d75b534482a25480bf · Priorisierte Farmziele und Boss-Direktsprünge. Pages 53114082351 inkl. Browser und Armory 53114082361 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 642c11033343bb109f0e82b57c6e674523824cd4 · Persönliche Raidtermine und Kalenderdatei. Pages 53113912202 inkl. Browser und Armory 53113912242 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
