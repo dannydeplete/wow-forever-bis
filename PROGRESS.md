@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Versionsprüfung des Loot-Katalogs ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – verdeckte Konkurrenz als optionale Raidregel vorbereiten. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Admin-Prüfung mit versioniertem Abgleich der vollständigen ID- und Zonenlisten. Neue IDs nur über geprüfte additive Migrationen. Datenbankstand unverändert, veralteter Testentwurf im Rollback-Test abgelehnt. Migration 20270101015808 und neun SQL-Tests erfolgreich. 91 JS- und 67 Python-Tests lokal bestanden.
 - 600 Item-IDs und alle 315 Zonenpaare gegen das Pages-Modell und Supabase abgeglichen. Filter für Fraktion und Gear-Track sowie lokaler Vergleich mit gewähltem Armory-Profil anhand exakter Item-ID. Keine Charakterübertragung an die Raidleitung. Lokal 90 JS- und 64 Python-Tests erfolgreich.
 - Freigegebene Gruppen nach Spec oder sichtbarem Namen durchsuchen. Discord-Vorschau liest die öffentliche Freigabe und prüft vor dem Kopieren erneut den Stand. Kein Bot-Versand. Lange Texte werden nach Gruppen geteilt. Lokal 89 JS- und 64 Python-Tests erfolgreich.
 - Raidleitung kann für veröffentlichte Website-Raids eine Aufstellung prüfen, nur Specs oder ausdrücklich auch Charakternamen zeigen und die Freigabe widerrufen. Gruppenlink ohne Bearbeitungsschlüssel. Änderungen an besetzten Plätzen beenden die Freigabe automatisch.
@@ -135,6 +136,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- bcbeb05c47635e1ddec2e47796d640aa47a913f0 · BiS-Filter und Ausrüstungsabgleich aus e4310d4. Der erste Browsertest prüfte den falschen Container. Nach Korrektur des Tests erfolgreich. Pages 53072453817 inkl. Browser und Armory 53072322546 auf e4310d4 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 85cc0145796330c8b431eee7fac156c88bd4fa81 · Gruppensuche und Discord-Vorschau. Pages 53072012737 inkl. Browser und Armory 53072012721 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 49b554c64dac892f792063698d7a22f9d7954e35 · Aufstellungsfreigabe. Pages 53071806349 inkl. Browser und Armory 53071806286 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 271ed47a7500eafb4b5dcc1ab2bf2827edf8a10b · Effektquellen, Pages 53069697864 inkl. Browser und Armory 53069697857 erfolgreich. HTML im Artefakt bytegleich mit Teststand. Archivcommit a817d15.

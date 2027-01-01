@@ -897,3 +897,14 @@ test("faction and gear track narrow standard wishes, exact equipped IDs only",()
  assert.equal(rec.rmWishMap(entries,'a',null,'horde','healing').size,0);
  assert.deepEqual([...rec.rmEquippedIds({gear:[{itemId:'item:647'},{itemId:647},{itemId:'812a'},{name:'647'}]})],[647]);
 });
+
+test("admin loot comparison checks exact ID, structured drop zone and frontend set",()=>{
+ const check=runInNewContext(extract('function rmCatalogDiff','let catalogEpoch=')+'\nrmCatalogDiff',{rmZoneName:k=>k,rmLootIds:new Set([1,2])});
+ const data={all:[1,2,3],zones:{'hyjal-summit':[1],'barrow-deeps':[2],'onyxias-lair':[3]}};
+ const items=['Hyjal Summit','The Barrow Deeps',"Onyxia's Lair (raid)"].map((zone,i)=>({name:'A',itemId:String(i+1),tooltip:{itemId:i+1,sources:[{kind:'drop',zone}]}}));
+ assert.equal(check(items,data).at(-1).missing[0],3);
+ assert.ok(check(items,data).slice(0,4).every(r=>!r.extra.length&&!r.missing.length));
+ items[0].tooltip.sources[0].kind='quest';
+ assert.equal(check(items,data)[1].extra[0],1);
+ assert.throws(()=>check([...items,...items],data));
+});
