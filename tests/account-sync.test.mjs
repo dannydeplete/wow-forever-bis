@@ -737,3 +737,40 @@ test("personal selection replaces standard recommendations and merges duplicate 
  assert.equal(map.size,1);assert.equal(map.get(812).label,"Prio hoch");
  assert.equal(rec.rmWishMap([],"b",list).size,0);
 });
+
+const exportsUI=runInNewContext(extract("function rmZoneName(","function rmInvite(")+extract("function rmExportData(","function rmExportUI(")+"\n({rmExportData,rmExportCSV,rmDiscordParts})");
+const exportCatalog=new Map([[1,{name:"Helm"}],[2,{name:"Ring"}],[3,{name:"Staff"}]]);
+const exportState={version:3,phase:"locked",zone:"hyjal-summit",secret:"PRIVATE",items:[
+ {hr:true,count:0,item:1},{hr:false,count:2,item:2,mine:true,names:["Ayla","Bora"]},
+ {hr:false,count:1,item:3,mine:false,names:["Caro"]}]};
+test("personal export projects only HR and own SR, even when passed a leader response",()=>{
+ const data=exportsUI.rmExportData(exportState,exportCatalog,false);
+ assert.equal(data.rows.length,2);
+ for(const output of [JSON.stringify(data),exportsUI.rmExportCSV(data),exportsUI.rmDiscordParts(data).join("")]){
+  assert(!/Ayla|Bora|Caro|Staff|PRIVATE/.test(output));
+  assert(output.includes("Helm")&&output.includes("Ring"));
+ }
+ assert(exportsUI.rmExportCSV(data).includes('"Weitere SR"'));
+ assert.throws(()=>exportsUI.rmExportData({...exportState,phase:"draft"},exportCatalog,false));
+});
+test("leader CSV contains one line per SR plus HR, Discord remains anonymous",()=>{
+ const data=exportsUI.rmExportData(exportState,exportCatalog,true);
+ const csv=exportsUI.rmExportCSV(data);
+ assert.equal(csv.trim().split("\r\n").length,5);
+ assert(csv.includes("Bora")&&csv.includes("Caro")&&!csv.includes("PRIVATE"));
+ assert(!/Ayla|Bora|Caro/.test(exportsUI.rmDiscordParts(data).join("")));
+ assert.throws(()=>exportsUI.rmExportData({...exportState,items:[{hr:false,count:2,item:3,names:["Ayla"]}]},exportCatalog,true));
+});
+test("spreadsheet metacharacters, quotes and line breaks stay in one safe cell",()=>{
+ const data=exportsUI.rmExportData(exportState,new Map([[1,{name:'\t=1;"x"\r\n@everyone'}]]),false);
+ const csv=exportsUI.rmExportCSV(data);
+ assert(csv.startsWith("\ufeff"));assert(csv.includes("' =1;\"\"x\"\""));assert.equal(csv.trim().split("\r\n").length,3);
+ assert(!exportsUI.rmDiscordParts(data)[0].includes("@everyone"));
+});
+test("Discord parts stay within budget and retain every item ID exactly once",()=>{
+ const items=Array.from({length:600},(_,i)=>({item:i+1,hr:true,count:0}));
+ const parts=exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items},new Map(),true));
+ assert(parts.length>1&&parts.every(x=>x.length<=1900));
+ assert.equal(new Set(parts.join("\n").match(/\(#\d+\)/g)).size,600);
+ assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
+});

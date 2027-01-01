@@ -15,6 +15,9 @@ const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].jo
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let resItems=[];
+const files=[];
+URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
+HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
@@ -69,8 +72,24 @@ checks = """
   const tick=()=>new Promise(ok=>setTimeout(ok,10));
   box.querySelector('[data-reserve=add]').click();await tick();
   check(box.textContent.includes('Meine SR · 1 / 1'),'reserve');
+  box.querySelector('[data-reserve=export]').click();await tick();
+  const out=box.querySelector('.rm-export');
+  check(!out.hidden&&out.querySelector('textarea').value.includes('Test Gear')&&out.querySelectorAll('[data-file]').length===2,'personal export');
+  check(!out.querySelector('textarea').value.includes(rmKeys.get(saved.code)),'private link leak');
+  out.querySelector('[data-file=json]').click();
+  check(JSON.parse(await files.pop().text()).scope==='personal','personal json');
   box.querySelector('[data-reserve=remove]').click();await tick();
-  check(box.textContent.includes('Meine SR · 0 / 1'),'withdraw');
+  check(box.textContent.includes('Meine SR · 0 / 1')&&box.querySelector('.rm-export').hidden,'withdraw');
+  resItems=[{item:647,mine:false,count:2,hr:false,names:['Member A','Member B']}];
+  const leader=document.createElement('article');$('rmPublicRes').append(leader);
+  await rmReservePanel(leader,saved.code,true,saved.starts_at);
+  leader.querySelector('[data-reserve=export]').click();await tick();
+  const preview=leader.querySelector('.rm-export textarea').value;
+  check(preview.includes('2× SR')&&!preview.includes('Member'),'anonymous Discord text');
+  leader.querySelector('[data-file=csv]').click();
+  const csv=await files.pop().text();
+  check(csv.includes('Member A')&&csv.includes('Member B')&&!csv.includes(saved.code),'leader csv');
+  resItems=[];leader.remove();
   accountUser={id:'fixture'};
   const extra=document.createElement('article');$('rmPublicRes').append(extra);
   await rmReservePanel(extra,'AAAA11112222',false);

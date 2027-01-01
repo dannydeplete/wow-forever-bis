@@ -56,7 +56,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Standard-BiS nach angemeldeter Spec und private Wunschmarkierungen nach gewählter BiS-Liste
 - [ ] Katalogaktualisierung mit Versionsschutz, optionale Mehrfach-SR und verdeckte Konkurrenz
 - [ ] Fraktion und Gear-Track für Standard-BiS wählen, vorhandene Ausrüstung berücksichtigen
-- [ ] Exporte für Raidleitung und Teilnehmer, sichere Berechtigungen
+- [x] HR/SR-Export nach Berechtigung als CSV und JSON sowie kopierbarer Discord-Text ohne Namen
+- [ ] Raidcomp mit Zusagen und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten
 
 ## Phase 4 – Charakter- und Gear-Management
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets

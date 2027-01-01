@@ -1426,7 +1426,9 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .account-message[data-tone="success"]{border-color:#28644a;color:var(--green)}
 .account-email{overflow-wrap:anywhere;color:var(--text);font-weight:700}
 @media(max-width:600px){.account-tools .account-state{display:none}.account-dialog-body{padding:16px}}
-.rm-enable{display:flex;align-items:center;gap:8px}#raidView .rm-enable input{width:18px;height:18px}#rmJoin:empty{display:none}.rm-roster .rm-row{align-items:center;border-top:1px solid var(--line);padding-top:8px}#raidView select{max-width:100%}.rm-card .rm-bis{color:var(--green);font-size:12px}.rm-reserve .field select{width:100%;min-width:0}.rm-reserve{padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.rm-enable{display:flex;align-items:center;gap:8px}#raidView .rm-enable input{width:18px;height:18px}#rmJoin:empty{display:none}.rm-roster .rm-row{align-items:center;border-top:1px solid var(--line);padding-top:8px}#raidView select{max-width:100%}.rm-card .rm-bis{color:var(--green);font-size:12px}.rm-reserve .field select{width:100%;min-width:0}.rm-export{border-left:2px solid var(--gold);background:var(--bg);padding:10px;border-radius:6px;min-width:0}
+.rm-export summary{color:var(--blue)}#raidView .rm-export textarea{min-height:145px;margin:8px 0}
+.rm-reserve{padding-top:10px;border-top:1px solid var(--line);min-width:0}
 .rm-loot{max-height:min(55vh,510px);overflow:auto;overscroll-behavior:contain}
 .rm-loot-row{display:flex;align-items:center;gap:8px;padding:8px 3px;border-top:1px solid var(--line);font-size:13px}
 .rm-loot-row>span:first-child{flex:1;min-width:0;font-weight:650}
@@ -7751,7 +7753,7 @@ async function rmLookup(){
   if(seq===rmLookupEpoch){host.innerHTML=data?rmCard(data,false):'Code unbekannt oder nicht freigegeben.';if(data){
     const box=$('rmPublicRes');
     box.innerHTML='<button class="btn" type="button">HR / SR anzeigen</button>';
-    box.querySelector('button').onclick=()=>rmReservePanel(box,code,false);
+    box.querySelector('button').onclick=()=>rmReservePanel(box,code,false,data.starts_at);
     if(data.web_signup)await rmJoin(code,seq);
    }}
  }catch{if(seq===rmLookupEpoch)host.textContent='Abruf fehlgeschlagen. Bitte erneut versuchen.';}
@@ -7791,7 +7793,7 @@ $('rmList').onclick=async e=>{
  const b=e.target.closest('[data-rm]');if(!b||!accountUser)return;
  const r=rmEvents.find(x=>x.code===b.closest('article').dataset.code);if(!r)return;
  const action=b.dataset.rm,msg=$('rmStatus');
- if(action==='reserves'){await rmReservePanel(b.closest('article'),r.code,true);return;}
+ if(action==='reserves'){await rmReservePanel(b.closest('article'),r.code,true,r.starts_at);return;}
  if(action==='roster'){await rmRoster(r,b.closest('article'));return;}
  if(action==='use'||action==='read'){
   if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
@@ -7861,7 +7863,95 @@ function rmWishMap(entries,spec,personal){
  }
  return result;
 }
-function rmReservePanel(article,code,lead){
+function rmExportData(state,index,lead,start,now=new Date()){
+ const fail=()=>{throw Error('export');};
+ if(!['draft','open','locked'].includes(state.phase)||(!lead&&state.phase==='draft')||
+    !Number.isSafeInteger(state.version)||!Array.isArray(state.items))fail();
+ const rows=[];
+ for(const g of state.items){
+  if(g.hr!==true&&g.mine!==true&&!lead)continue;
+  if(!Number.isSafeInteger(g.item)||g.item<1||typeof g.hr!=='boolean'||!Number.isSafeInteger(g.count)||
+    (g.hr?g.count!==0:g.count<1))fail();
+  const row={type:g.hr?'HR':'SR',itemId:g.item,itemName:index.get(g.item)?.name||'Item #'+g.item,srCount:g.count};
+  if(lead&&!g.hr){
+   if(!Array.isArray(g.names)||g.names.length!==g.count||g.names.some(n=>typeof n!=='string'||!n.trim()))fail();
+   row.characters=[...g.names];
+  }
+  rows.push(row);
+ }
+ rows.sort((a,b)=>a.type.localeCompare(b.type)||b.srCount-a.srCount||a.itemName.localeCompare(b.itemName)||a.itemId-b.itemId);
+ return {format:'wow-forever-reserves-v1',scope:lead?'leader':'personal',zone:rmZoneName(state.zone),
+  startsAt:start?new Date(start).toISOString():null,exportedAt:now.toISOString(),phase:state.phase,version:state.version,rows};
+}
+function rmExportCSV(data){
+ const cell=value=>{
+  let s=String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ');
+  if(/^[\s\u200b]*[=+@\-＝＋＠－]/u.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+ };
+ const lead=data.scope==='leader';
+ const lines=[['Loot','Raidstart UTC','Export UTC','Status','Version','Typ','Item-ID','Item','SR gesamt',...(lead?['Charakter']:['Weitere SR'])]];
+ for(const r of data.rows){
+  const prefix=[data.zone,data.startsAt,data.exportedAt,data.phase,data.version,r.type,r.itemId,r.itemName,r.srCount];
+  if(lead&&r.type==='SR')for(const name of r.characters)lines.push([...prefix,name]);
+  else lines.push([...prefix,r.type==='HR'?'':r.srCount-1]);
+ }
+ return '\ufeff'+lines.map(line=>line.map(cell).join(';')).join('\r\n')+'\r\n';
+}
+function rmDiscordParts(data){
+ const stamp=iso=>'<t:'+Math.floor(Date.parse(iso)/1000)+':f>';
+ const title=(data.scope==='leader'?'HR / SR':'HR / Meine SR')+' · '+data.zone+(data.startsAt?' · '+stamp(data.startsAt):'');
+ const header=title+'\n'+({draft:'Entwurf',open:'Offen',locked:'Gesperrt'})[data.phase]+' · v'+data.version+' · Stand '+stamp(data.exportedAt);
+ const parts=[];let current=header;
+ for(const r of data.rows){
+  const name=r.itemName.replace(/[\x00-\x1f<>@*_~|\x60\\]/g,' ').slice(0,160);
+  const label=r.type==='HR'?'HR':data.scope==='leader'?r.srCount+'× SR':'Meine SR · '+(r.srCount-1)+' weitere';
+  const line='\n'+label+' · '+name+' (#'+r.itemId+')';
+  if(current.length+line.length>1900){parts.push(current);current=header;}
+  current+=line;
+ }
+ if(data.rows.length)parts.push(current);
+ return parts;
+}
+function rmExportUI(host,data){
+ const area=host.querySelector('.rm-export');
+ const chunks=rmDiscordParts(data);
+ const lead=data.scope==='leader';
+ const hr=data.rows.filter(r=>r.type==='HR').length;
+ const sr=data.rows.reduce((n,r)=>n+(lead?r.srCount:Number(r.type==='SR')),0);
+ area.hidden=false;
+ area.innerHTML='<small>'+esc(new Date(data.exportedAt).toLocaleString('de-DE'))+' · v'+data.version+' · '+hr+' HR · '+sr+(lead?' SR':' eigene SR')+'</small>';
+ if(!chunks.length){area.append('Keine Reservierungen für diesen Export.');return;}
+ area.innerHTML+='<small>'+(lead?'CSV und JSON enthalten die Charakternamen aller SR.':'Nur HR und eigene SR mit Konkurrenzzahlen.')+' Unabhängig vom Suchfilter.</small>'+
+  '<div class="rm-row"><button type="button" class="btn" data-file="csv">CSV</button><button type="button" class="btn" data-file="json">JSON</button></div>'+
+  '<details><summary>Discord-Text ohne Namen</summary><textarea readonly aria-label="Discord-Vorschau"></textarea><div class="rm-row"><button type="button" class="btn" data-step="-1">Zurück</button><button type="button" class="btn" data-copy>Text kopieren</button><button type="button" class="btn" data-step="1">Weiter</button></div><small role="status"></small></details>';
+ const field=area.querySelector('textarea'),status=area.querySelector('[role=status]');
+ let page=0;
+ function show(){
+  field.value=chunks[page];
+  status.textContent='Teil '+(page+1)+' / '+chunks.length;
+  for(const b of area.querySelectorAll('[data-step]')){
+   b.hidden=chunks.length===1;
+   b.disabled=!chunks[page+Number(b.dataset.step)];
+  }
+ }
+ show();
+ area.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.step){page+=Number(b.dataset.step);show();return;}
+  if(b.hasAttribute('data-copy')){
+   const copied=page;
+   try{await navigator.clipboard.writeText(chunks[copied]);if(copied===page)status.textContent='Teil '+(page+1)+' / '+chunks.length+' kopiert.';}
+   catch{field.select();status.textContent='Bitte manuell kopieren.';}
+   return;
+  }
+  const csv=b.dataset.file==='csv',a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([csv?rmExportCSV(data):JSON.stringify(data,null,2)],{type:csv?'text/csv;charset=utf-8':'application/json'}));
+  a.href=url;a.download='HR-SR-'+data.scope+'-'+data.exportedAt.slice(0,19).replace(/:/g,'-')+(csv?'.csv':'.json');
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ };
+}
+function rmReservePanel(article,code,lead,start){
  let host=article.querySelector('.rm-reserve');
  if(host){host.remove();return;}
  host=document.createElement('section');host.className='rm-reserve rm-stack';article.append(host);
@@ -7879,7 +7969,8 @@ function rmReservePanel(article,code,lead){
   const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang über alle Fraktionen und Gear-Tracks</option>'+options+'</select></label></div>':'';
   wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
-    btn('read','Aktualisieren')+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
+    btn('read','Aktualisieren')+btn('export','Export vorbereiten')+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
+    '<div class="rm-export rm-stack" hidden></div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
       (state.eligible?'Meine SR · '+used+' / '+state.limit:state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+' Konkurrenz wird ohne Namen angezeigt.')+'</small>'+
     '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
@@ -7918,6 +8009,10 @@ function rmReservePanel(article,code,lead){
  async function update(action,item){
   if(busy)return;
   busy=true;host.inert=true;
+  const previous=host.querySelector('.rm-export');
+  if(previous){previous.hidden=true;previous.replaceChildren();previous.onclick=null;}
+  const exporting=action==='export';
+  if(exporting)action='read';
   const offset=host.querySelector('.rm-loot')?.scrollTop||0;
   if(!state)host.textContent='Reservierungen werden geladen …';
   try{
@@ -7931,9 +8026,12 @@ function rmReservePanel(article,code,lead){
    index=rmScopeLoot(model.items,data);
    for(const g of data.items)if(!index.has(g.item))index.set(g.item,{n:g.item,name:'Item #'+g.item,source:'Keine aktuellen Daten',search:String(g.item)});
    state=data;render();host.querySelector('.rm-loot').scrollTop=offset;
+   if(exporting&&host.isConnected&&!accountReloading){
+    rmExportUI(host,rmExportData(state,index,lead,start));
+   }
    if(action!=='read')host.querySelector('[role=status]').textContent='Gespeichert.';
   }catch(err){
-   const msg=({'wrong zone':'Dieses Item gehört nicht zur ausgewählten Instanz.',stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
+   const msg=({'export':'Export unvollständig. Bitte neu laden.','wrong zone':'Dieses Item gehört nicht zur ausgewählten Instanz.',stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
    if(state)host.querySelector('[role=status]').textContent=msg;
    else{host.textContent=msg+' ';const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.dataset.reserve='read';retry.textContent='Erneut versuchen';host.append(retry);}
   }finally{host.inert=false;busy=false;}
