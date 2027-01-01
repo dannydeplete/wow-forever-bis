@@ -8,7 +8,7 @@ html = Path("index.html").read_text(encoding="utf-8")
 css = html.split("<style>", 1)[1].split("</style>", 1)[0]
 markup = html[html.index('<section class="view" id="raidView"'):html.index('<section id="itemView"')]
 markup = html[html.index('<header class="top top-compact"'):html.index('</nav>')+6]+'<section id="adminView"><div class="panel-head"></div><div id="ownerDirectory" hidden></div></section>'+markup
-logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")]
+logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")].replace('https://render.worldofwarcraft.com/us/icons/56/', 'data:image/jpeg,')
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
@@ -272,7 +272,26 @@ checks = """
   press('[data-cmd=bench]');
   check(!board.querySelector('[data-seat="2"]').dataset.player&&rcFree.rows[0].placement==='bench','bench');
   check(board.scrollWidth<=board.clientWidth+1,'comp width');
-  await rcOpen(saved);press('[data-player=p]');press('[data-seat="3"]');await tick();
+  check(board.querySelectorAll('.rc-line').length===9&&board.querySelectorAll('.rc-tile').length===45,'class and spec icons');
+  press('[data-role-filter=Heal]');
+  check([...board.querySelectorAll('.rc-tile .rc-badge')].every(x=>rcRole(x.parentElement.dataset.template)==='Heal'),'heal picker');
+  press('[data-role-filter=Heal]');
+  drag('[data-template="holy-priest"]','dragstart');drag('[data-seat="6"]','drop');
+  check(rcFree.rows.length===2,'prevent replacement');
+  drag('[data-template="holy-priest"]','dragstart');drag('[data-seat="3"]','dragover');drag('[data-seat="3"]','drop');
+  check(rcFree.rows.at(-1).spec==='holy-priest'&&rcFree.rows.at(-1).seat===3,'drop spec');
+  press('[data-cmd=undo]');
+  drag('[data-template="druid"]','dragstart');drag('[data-seat="4"]','drop');
+  check(rcFree.rows.length===2&&board.querySelector('.rc-choose'),'class requires spec');
+  press('.rc-choose [data-template="feral-bear-druid"]');
+  check(rcFree.rows.at(-1).seat===4&&rcFree.rows.at(-1).spec==='feral-bear-druid','resolve class');
+  press('[data-cmd=undo]');
+  press('[data-seat="5"]');press('[data-template="arcane-mage"]');
+  check(rcFree.rows.at(-1).seat===5,'tap seat then spec');press('[data-cmd=undo]');
+  press('[data-template="protection-warrior"]');check(rcFree.rows.at(-1).seat===1,'next free seat');press('[data-cmd=undo]');
+  drag('[data-template="fire-mage"]','dragstart');drag('[data-dest="bench"]','drop');
+  check(rcFree.rows.at(-1).placement==='bench','drop on bench');press('[data-cmd=undo]');
+  await rcOpen(saved);check(!board.querySelector('.rc-palette'),'no palette in online raid');press('[data-player=p]');press('[data-seat="3"]');await tick();
   check(board.querySelector('[data-seat="3"]').dataset.player==='p','saved seat');
   press('[data-cmd=undo]');await tick();check(savedPlayer.placement==='open','online undo');
   press('[data-cmd=redo]');await tick();check(savedPlayer.seat===3,'online redo');

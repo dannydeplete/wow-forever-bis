@@ -775,7 +775,7 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
 
-const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage,rcSuggest})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage,rcSuggest,rcSpecArt,rcNewPlace})",{rmSpecs:{"holy-priest":"Holy Priest"}});
 const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
  {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
  {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
@@ -1066,4 +1066,17 @@ test("BiS workspace matches both sources and avoids ambiguous builds",()=>{
  assert.equal(pair("Arcane",true,rows,[{name:"Arcane",id:"arcane-mage"}]),"arcane-mage");
  assert.equal(pair("Frost",true,rows.concat({spec:"Frost",specId:"other"}),[]),"");
  assert.equal(pair("Unknown",true,rows,[]),"");
+});
+
+test("Free planner maps all builds to WoW icons and protects occupied seats",()=>{
+ const specs=JSON.parse(html.match(/const rmSpecs=(.*);/)[1]);
+ assert.deepEqual(Object.keys(rc.rcSpecArt).sort(),Object.keys(specs).sort());
+ assert.equal(new Set(Object.values(rc.rcSpecArt)).size,36);
+ for(const id of Object.keys(specs))assert.ok(rc.rcBadge(id).includes("https://render.worldofwarcraft.com/us/icons/56/"+rc.rcSpecArt[id]+".jpg"));
+ const roster=[{seat:1,attendance:"yes",seat_locked:true}];
+ assert.equal(rc.rcNewPlace(roster,2,"1"),null);
+ assert.equal(rc.rcNewPlace(roster,2,"3"),null);
+ assert.equal(rc.rcNewPlace(roster,2,"").seat,2);
+ assert.equal(rc.rcNewPlace(roster,1,"").placement,"bench");
+ assert.equal(rc.rcNewPlace(roster,2,"open").placement,"open");
 });

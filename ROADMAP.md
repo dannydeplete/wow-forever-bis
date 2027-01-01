@@ -55,7 +55,10 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
 - [x] Gruppenvorschlag mit Rollenverteilung, Vorschau, Schutz für Bank und fixierte Plätze sowie Versionsprüfung
 - [x] Freie Planung im Tab und gespeicherte Aufstellung für Website-Raids, Drag & Drop, Antippen, Rechtsklick-Aktionen und Gruppen als Text
-- [x] Fixierte Plätze, Rückgängig, Wiederholen und eigene Rollen-Icons mit Spec-Kürzeln
+- [x] Fixierte Plätze, Rückgängig, Wiederholen und WoW-Icons mit Kürzeln als Fallback
+- [x] Freie Raidcomp mit 9 Klassen, 36 Specs und Build-Varianten, Rollenfilter, Anzahl, Drag & Drop und Zielwahl per Tap
+- [ ] Vorschlag zur Abstimmung · Farben für Flächen und aktive Auswahl mit Kontrastprüfung, Vorschau und Reset. Klassen und Itemqualität beibehalten.
+- [ ] QoL-Ideen · Freie Aufstellungen als Vorlagen, Spec-Wechsel am Platz, Ersatz für fehlende Buffs finden
 - [x] Mögliche Raid-, Gruppenbuffs und Debuffs anhand der eingeplanten Klassen gemäß WoWSims Forever
 - [ ] Im Spiel abgleichen und um Talent- und Begleiterinformationen ergänzen
 - [x] Freigabe mit Raidcode, Vorschau, optionalen Namen, Gruppenlink und Widerruf. Änderungen besetzter Plätze stoppen die Freigabe.

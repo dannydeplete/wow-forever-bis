@@ -1526,6 +1526,37 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  .forge-nav .nav-sheet{max-height:60dvh}
 }
 .nav-warning:not(:empty){padding:8px 12px;color:var(--orange);margin-bottom:10px;background:var(--panel);border-radius:8px}
+/* Compact class and spec picker for the local raid planner. */
+.rc-art{position:relative;display:grid;place-items:center;overflow:hidden;width:100%;height:100%;border-radius:5px;background:var(--panel2);color:var(--rc-color,var(--text));font-size:11px;font-weight:750;pointer-events:none}
+.rc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rc-art img[hidden]{display:none}
+.rc-layout.rc-free-layout{grid-template-columns:258px minmax(0,1fr)}
+.rc-palette{gap:5px;padding:8px;align-self:start;min-width:0}
+.rc-line,.rc-filters,.rc-target{display:flex;align-items:center;gap:4px;min-width:0}
+.rc-target{font-size:12px;justify-content:space-between;color:var(--gold);min-height:25px}
+.rc-palette button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit;font-size:12px;cursor:pointer;padding:5px}
+.rc-palette .rc-tile{position:relative;width:min(36px,calc((100% - 25px)/6));aspect-ratio:1;padding:1px;cursor:grab;flex:none}
+.rc-line .rc-tile:first-child{margin-right:5px;border-color:var(--rc-color)}
+.rc-tile .rc-badge{display:block;width:100%;height:100%;float:none;margin:0;pointer-events:none}
+.rc-tile b{position:absolute;bottom:-2px;right:-2px;pointer-events:none;color:white;background:#101620;border-radius:4px;padding:0 3px;font-size:11px;line-height:15px}
+.rc-palette button:hover,.rc-palette button:focus-visible,.rc-palette button[aria-pressed=true],.rc-seat.rc-targeted{outline:2px solid var(--gold);outline-offset:0}
+.rc-palette .rc-filter{flex:1}
+.rc-palette .rc-filter[aria-pressed=true],.rc-seat.rc-targeted{color:var(--gold);background:var(--panel2)}
+.rc-palette .rc-hint{min-height:32px;overflow-wrap:anywhere;line-height:1.35;color:var(--muted)}
+.rc-choose{display:grid;gap:4px}
+.rc-choose button{text-align:left}
+.rc-free-layout .rc-palette{grid-column:1;grid-row:1}
+.rc-free-layout>.rc-groups{grid-column:2;grid-row:1/span 2}
+.rc-free-layout>.rm-stack{grid-column:1;grid-row:2}
+@media(max-width:760px){
+ .rc-layout.rc-free-layout{grid-template-columns:minmax(0,1fr)}
+ .rc-free-layout>.rc-groups{grid-column:1;grid-row:2}
+ .rc-free-layout>.rm-stack{grid-column:1;grid-row:3}
+ .rc-palette .rc-tile{width:min(44px,calc((100% - 25px)/6))}
+ .rc-palette .rc-filter,.rc-choose button{min-height:38px}
+ .rc-palette .rc-line{justify-content:flex-start}
+ .rc-palette .rc-hint{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -8845,6 +8876,10 @@ function rmReservePanel(article,code,lead,start,simulate){
  };
  return update('read');
 }
+document.addEventListener('error',e=>{
+ const img=e.target;
+ if(img?.matches?.('.rc-art img'))img.hidden=true;
+},true);
 const rcColors={druid:'#ff943a',hunter:'#aad372',mage:'#69ccf0',paladin:'#f58cba',priest:'#fff',rogue:'#fff569',shaman:'#549ffe',warlock:'#b39ddb',warrior:'#c79c6e'};
 function rcRole(spec){
  if(['feral-bear-druid','protection-paladin','protection-warrior'].includes(spec))return 'Tank';
@@ -8895,13 +8930,74 @@ function rcEffectPanel(rows,capacity,scope,open){
  '<small>Auswahl nach WoWSims Forever · nur besetzte Plätze. Talente, Begleiter, aktive Effekte und Kombinationen bitte im Spiel prüfen.</small>'+
  '<div class="rc-coverage">'+column(true,'Mögliche Quellen')+column(false,'Klasse fehlt')+'</div></details>';
 }
+const rcSpecArt={
+ "balance-druid": "spell_nature_starfall",
+ "feral-bear-druid": "ability_racial_bearform",
+ "feral-cat-druid": "ability_druid_catform",
+ "restoration-druid": "spell_nature_healingtouch",
+ "beast-mastery-hunter": "ability_hunter_beasttaming",
+ "marksmanship-hunter": "ability_marksmanship",
+ "melee-hunter": "ability_hunter_mongoosebite",
+ "survival-melee-weave-hunter": "ability_hunter_raptorstrike",
+ "survival-hunter": "ability_hunter_swiftstrike",
+ "arcane-fire-mage": "spell_fire_flamebolt",
+ "arcane-mage": "spell_holy_magicalsentry",
+ "fire-mage": "spell_fire_firebolt02",
+ "frost-mage": "spell_frost_frostbolt02",
+ "frostfire-mage": "ability_mage_frostfirebolt",
+ "holy-paladin": "spell_holy_holybolt",
+ "protection-paladin": "spell_holy_devotionaura",
+ "retribution-paladin": "spell_holy_retributionaura",
+ "shockadin-paladin": "spell_holy_searinglight",
+ "discipline-priest": "spell_holy_powerwordshield",
+ "holy-priest": "spell_holy_renew",
+ "shadow-priest": "spell_shadow_shadowwordpain",
+ "assassination-rogue": "ability_rogue_deadlybrew",
+ "combat-daggers-rogue": "ability_rogue_ambush",
+ "combat-rogue": "ability_backstab",
+ "subtlety-rogue": "ability_stealth",
+ "elemental-shaman": "spell_nature_lightning",
+ "enhancement-shaman": "spell_nature_lightningshield",
+ "restoration-shaman": "spell_nature_magicimmunity",
+ "affliction-warlock": "spell_shadow_deathcoil",
+ "demonology-fire-warlock": "spell_fire_immolation",
+ "demonology-shadow-warlock": "spell_shadow_shadowbolt",
+ "demonology-warlock": "spell_shadow_metamorphosis",
+ "destruction-warlock": "spell_shadow_rainoffire",
+ "arms-warrior": "ability_warrior_savageblow",
+ "fury-warrior": "ability_warrior_innerrage",
+ "protection-warrior": "ability_warrior_defensivestance"
+};
+function rcArt(icon,fallback){
+ return '<span class="rc-art" aria-hidden="true"><span>'+fallback+'</span><img draggable="false" alt="" referrerpolicy="no-referrer" src="https://render.worldofwarcraft.com/us/icons/56/'+icon+'.jpg"></span>';
+}
 function rcBadge(spec){
  const marks={'feral-bear':'BE','feral-cat':'CA','survival-melee-weave':'MW','combat-daggers':'DG','demonology-fire':'DF','demonology-shadow':'DS','arcane-fire':'AF',frostfire:'FF'};
  const key=spec.split('-').slice(0,-1).join('-');
  const label=marks[key]||(key.includes('-')?key.split('-').map(x=>x[0]).join(''):key.slice(0,2)).toUpperCase();
- const role=rcRole(spec);
- const shape=role==='Tank'?'M3 3H29V16Q29 24 16 30Q3 24 3 16Z':role==='Heal'?'M11 2H21V8H30V24H21V30H11V24H2V8H11Z':'M16 1L31 16L16 31L1 16Z';
- return '<svg class="rc-badge" viewBox="0 0 32 32" aria-hidden="true"><path d="'+shape+'" fill="currentColor"/><text x="16" y="20" text-anchor="middle" fill="#101620" font-size="10" font-weight="900">'+label+'</text></svg>';
+ return '<span class="rc-badge">'+rcArt(rcSpecArt[spec]||'inv_misc_questionmark',label)+'</span>';
+}
+function rcNewPlace(rows,capacity,target){
+ if(target==='bench'||target==='open')return {seat:null,placement:target};
+ const free=rcGroups(rows,capacity).flat().find(s=>!s.player&&(!target||s.seat===Number(target)));
+ if(!free&&target)return null;
+ return free?{seat:free.seat,placement:'confirmed'}:{seat:null,placement:'bench'};
+}
+function rcPalette(rows,role,cls,target){
+ const hint=target==='bench'?'Bank':target==='open'?'Offen':target?'Gruppe '+Math.ceil(target/5)+' · Platz '+((target-1)%5+1):'Nächster freier Platz';
+ const filter=['Tank','Heal','DPS'].map(r=>'<button type="button" class="rc-filter" data-role-filter="'+r+'" aria-pressed="'+(role===r)+'">'+r+'</button>').join('');
+ const counts=new Map();
+ for(const p of rows)if(p.seat)counts.set(p.spec,(counts.get(p.spec)||0)+1);
+ const tile=(key,title,art,count,isClass)=>'<button type="button" class="rc-tile" draggable="true" data-template="'+key+'" title="'+title+'" aria-label="'+title+(count?' · '+count+' eingeplant':'')+'"'+(isClass?' aria-pressed="'+(key===cls)+'"':'')+'>'+art+(count?'<b>'+count+'</b>':'')+'</button>';
+ const lines=rmClasses().map(k=>{
+  const label=k[0].toUpperCase()+k.slice(1);
+  const variants=Object.keys(rcSpecArt).filter(id=>id.endsWith('-'+k)&&(!role||rcRole(id)===role)).sort((a,b)=>rmSpecs[a].localeCompare(rmSpecs[b]));
+  if(!variants.length)return '';
+  return '<div class="rc-line" style="--rc-color:'+rcColors[k]+'">'+tile(k,label+' · Spec wählen',rcArt('classicon_'+k,k.slice(0,2).toUpperCase()),0,true)+
+    variants.map(id=>tile(id,rmSpecs[id]+' · '+rcRole(id),rcBadge(id),counts.get(id),false)).join('')+'</div>';
+ }).join('');
+ const choose=cls?'<div class="rc-choose">'+Object.keys(rcSpecArt).filter(id=>id.endsWith('-'+cls)).sort((a,b)=>rmSpecs[a].localeCompare(rmSpecs[b])).map(id=>'<button type="button" data-template="'+id+'">'+rmSpecs[id]+'</button>').join('')+'</div>':'';
+ return '<aside class="rc-palette rc-box" aria-label="Klassen und Spezialisierungen"><div class="rc-filters">'+filter+'</div><div class="rc-target">'+hint+((cls||target||role)?'<button type="button" data-reset-palette>Reset</button>':'')+'</div>'+choose+lines+'<small class="rc-hint">Klasse für Auswahl · Spec zum Einfügen</small></aside>';
 }
 function rcGroups(rows,capacity){
  return Array.from({length:Math.ceil(capacity/5)},(_,g)=>Array.from({length:Math.min(5,capacity-g*5)},(_,i)=>{
@@ -9043,6 +9139,8 @@ function rcOpen(event,fixture,additions,focusId=''){
  function remember(){past.push(snapshot());if(past.length>50)past.shift();future.length=0;}
  const active={lab:!!fixture,code:event?.code,refresh:()=>sync(),free:local&&!fixture,pick:id=>{selected=id;render();}};
  rcActive=active;
+ const freeMode=local&&!fixture;
+ let role='',cls='',target='',template='';
  let rows=local?raid.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
  const btn=(key,text)=>'<button type="button" class="btn" data-cmd="'+key+'">'+text+'</button>';
  function player(p,seat){
@@ -9071,14 +9169,38 @@ function rcOpen(event,fixture,additions,focusId=''){
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
    rcEffectPanel(rows,raid.capacity,scope,keepOpen)+
-   '<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>'+
+   (freeMode?'<small>Spec klicken oder auf freien Platz ziehen. Am Handy zuerst den Zielplatz antippen. Volle Gruppen → Bank.</small>':'<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>')+
    '<div role="status" id="rcMessage">'+esc(message)+'</div><textarea hidden readonly id="rcOutput" aria-label="Gruppen zum Kopieren"></textarea>'+
-   '<div class="rc-layout"><div class="rm-stack">'+
+   '<div class="rc-layout'+(freeMode?' rc-free-layout':'')+'">'+(freeMode?rcPalette(rows,role,cls,target):'')+'<div class="rm-stack">'+
    (yes.some(p=>!p.seat&&p.placement==='confirmed')?pool('Eingeplant ohne Platz',yes.filter(p=>!p.seat&&p.placement==='confirmed')):'')+
    pool('Offen',yes.filter(p=>p.placement==='open'),'open')+pool('Ersatzbank',yes.filter(p=>p.placement==='bench'),'bench')+
    (local?'':'<small>Unsicher · '+rows.filter(p=>p.attendance==='maybe').length+' · Abgemeldet · '+rows.filter(p=>p.attendance==='no').length+'</small>')+
    '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span></header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
    (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+(picked.seat?btn('pin',picked.seat_locked?'Lösen':'Fixieren'):'')+(picked.seat_locked?'':btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):''))+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+ }
+ function showTarget(){
+  if(target)host.querySelector('[data-seat="'+target+'"]')?.classList.add('rc-targeted');
+  const box=host.querySelector('.rc-palette');
+  if(box&&(cls||matchMedia('(max-width:760px)').matches))box.scrollIntoView({block:'nearest'});
+ }
+ function insert(key,to){
+  if(!freeMode)return;
+  const place=rcNewPlace(rows,raid.capacity,to);
+  if(!place){$('rcMessage').textContent='Platz belegt. Bitte einen freien Platz wählen.';return;}
+  if(rmClasses().includes(key)){
+   cls=key;target=to;selected='';
+   render();showTarget();host.querySelector('.rc-choose button')?.focus({preventScroll:true});return;
+  }
+  if(!Object.hasOwn(rcSpecArt,key))return;
+  if(rows.length>=160){$('rcMessage').textContent='Maximal 160 Spieler.';return;}
+  remember();spec=key;
+  const number=++rcNumber;
+  const character_name=name.trim()||'Spieler '+number;
+  raid.rows=rows=rows.concat({id:'local-'+number,spec,revision:1,attendance:'yes',...place,character_name});
+  name=selected=cls=target='';
+  render(character_name+' · '+rmSpecs[spec]+' → '+(place.seat?'Gruppe '+Math.ceil(place.seat/5):place.placement==='bench'?'Ersatzbank':'Offen'));
+  const added=host.querySelector('[data-player="local-'+number+'"]');
+  if(to&&matchMedia('(max-width:760px)').matches)added?.scrollIntoView({block:'nearest'});
  }
  async function sync(move,history=''){
   if(busy||rcActive!==active)return;
@@ -9113,10 +9235,20 @@ function rcOpen(event,fixture,additions,focusId=''){
  }
  host.hidden=false;host.inert=false;host.innerHTML='<div class="rc-shell">Lade Gruppen …</div>';
  host.oninput=e=>{if(e.target.id==='rcName')name=e.target.value;};
+ host.onkeydown=e=>{
+  if(!freeMode)return;
+  if(e.key==='Escape'&&(target||cls||role)){target=cls=role='';render();}
+  if(e.key==='Enter'&&e.target.id==='rcName'){e.preventDefault();insert(spec,target);}
+ };
+ host.onfocusin=host.onpointerover=e=>{
+  const tile=e.target.closest('.rc-tile');
+  if(tile)host.querySelector('.rc-hint').textContent=tile.title;
+ };
  host.onchange=e=>{
   const {id,value}=e.target;
   if(id==='rcScope'){scope=value;render();host.querySelector('#rcScope').focus({preventScroll:true});return;}
   if(id==='rcSize'){
+   target=cls='';
    if(rows.some(p=>p.seat>Number(value))){render('Bitte zuerst die hinteren Gruppen leeren.');return;}
    remember();raid.capacity=Number(value);
   }else if(id==='rcClass')spec=Object.keys(rmSpecs).find(s=>s.endsWith('-'+value));
@@ -9127,6 +9259,16 @@ function rcOpen(event,fixture,additions,focusId=''){
  host.onclick=async e=>{
   const b=e.target.closest('button');if(!b||busy)return;
   const {player:id,seat,dest,cmd}=b.dataset;
+  if(freeMode){
+   if(b.hasAttribute('data-reset-palette')){role=cls=target='';render();return;}
+   if(b.dataset.roleFilter){role=role===b.dataset.roleFilter?'':b.dataset.roleFilter;cls='';render();return;}
+   if(b.dataset.template){insert(b.dataset.template,target);return;}
+   if(cmd==='add'){insert(spec,target);return;}
+   if(seat&&!id&&!selected){
+    target=seat===target?'':seat;cls='';render();if(target)showTarget();return;
+   }
+   if(id||cmd||dest)target=cls='';
+  }
   if(cmd==='suggest'||cmd==='applyPlan'){
    const plan=rcSuggest(rows,raid.capacity);
    const changes=plan.filter((p,i)=>p.seat!==rows[i].seat);
@@ -9164,14 +9306,6 @@ function rcOpen(event,fixture,additions,focusId=''){
    try{await navigator.clipboard.writeText(output.value);if(rcActive===active)$('rcMessage').textContent='Gruppen und Ersatzbank kopiert.';}
    catch{output.hidden=false;output.select();}return;
   }
-  if(local&&!fixture&&cmd==='add'){
-   if(rows.length>=160){$('rcMessage').textContent='Maximal 160 Spieler.';return;}
-   const free=rcGroups(rows,raid.capacity).flat().find(s=>!s.player);
-   remember();const number=++rcNumber;
-   rows.push({id:'local-'+number,spec,revision:1,attendance:'yes',placement:free?'confirmed':'bench',seat:free?.seat||null,
-     character_name:name.trim()||'Spieler '+number});
-   name='';selected='';render();return;
-  }
   if(local&&!fixture&&cmd==='remove'&&!rows.some(p=>p.id===selected&&p.seat_locked)){remember();raid.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
   if(cmd==='bench'||cmd==='open'||dest)return move(dest||cmd);
   if(seat&&selected&&id!==selected)return move(seat);
@@ -9183,19 +9317,25 @@ function rcOpen(event,fixture,additions,focusId=''){
   e.preventDefault();selected=b.dataset.player;render();host.querySelector('.rc-actions')?.scrollIntoView({block:'nearest'});
  };
  host.ondragstart=e=>{
+  const tile=e.target.closest('.rc-tile');
+  if(freeMode&&tile){
+   template=tile.dataset.template;drag='';e.dataTransfer.setData('text/plain',template);e.dataTransfer.effectAllowed='copy';return;
+  }
   const b=e.target.closest('[data-player]');if(!b)return;
   if(!b.draggable){e.preventDefault();return;}
   drag=b.dataset.player;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move';
  };
  host.ondragover=e=>{
-  const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
+  const b=e.target.closest('[data-seat],[data-dest]');if((!drag&&!template)||!b)return;
   e.preventDefault();b.classList.add('rc-over');
  };
  host.ondragleave=e=>e.target.closest('[data-seat],[data-dest]')?.classList.remove('rc-over');
- host.ondragend=()=>{drag='';host.querySelectorAll('.rc-over').forEach(b=>b.classList.remove('rc-over'));};
+ host.ondragend=()=>{drag=template='';host.querySelectorAll('.rc-over').forEach(b=>b.classList.remove('rc-over'));};
  host.ondrop=e=>{
-  const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
-  e.preventDefault();const from=drag;host.ondragend();move(b.dataset.seat||b.dataset.dest,from);
+  const b=e.target.closest('[data-seat],[data-dest]');if((!drag&&!template)||!b)return;
+  e.preventDefault();const from=drag,kind=template,to=b.dataset.seat||b.dataset.dest;host.ondragend();
+  if(kind)return insert(kind,to);
+  target=cls='';move(to,from);
  };
  if(local&&!fixture&&additions?.length){
   remember();
