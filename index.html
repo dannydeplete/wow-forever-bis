@@ -8047,7 +8047,15 @@ function rmScopeLoot(items,data){
  const allowed=new Set(data.allowed);
  return new Map([...full].filter(([id])=>allowed.has(id)));
 }
-function rmWishMap(entries,spec,personal){
+function rmEquippedIds(profile){
+ const result=new Set();
+ for(const x of profile?.gear||[]){
+  const id=String(x?.itemId||'').replace(/^item:/,'');
+  if(/^[1-9]\d*$/.test(id)&&Number.isSafeInteger(Number(id)))result.add(Number(id));
+ }
+ return result;
+}
+function rmWishMap(entries,spec,personal,faction='',track=''){
  const result=new Map();
  function add(raw,rank,label){
   const match=/^(?:item:)?([1-9]\d*)$/.exec(String(raw||''));
@@ -8063,7 +8071,7 @@ function rmWishMap(entries,spec,personal){
    add(ref.id,rank,['','Prio hoch','Wunsch','Prio niedrig'][rank]);
   }
  }else if(spec){
-  for(const row of entries||[])if(row.specId===spec&&[1,2,3].includes(row.rank))add(row.itemId,row.rank,'BiS #'+row.rank);
+  for(const row of entries||[])if(row.specId===spec&&(!faction||row.factionId===faction)&&(!track||row.gearTrackId===track)&&[1,2,3].includes(row.rank))add(row.itemId,row.rank,'BiS #'+row.rank);
  }
  return result;
 }
@@ -8160,33 +8168,53 @@ function rmReservePanel(article,code,lead,start,simulate){
  if(host){host.remove();return;}
  host=document.createElement('section');host.className='rm-reserve rm-stack';article.append(host);
  let state,index,model,query='',mode='all',busy=false,choice='',lists=[],wishes=new Map();
+ let faction='',track='',gearKey='',equipped=new Set(),lastSpec='';
  const args={p_code:code,p_lead:lead,p_secret:lead||simulate?null:rmSecret(code)};
  function render(){
   const locked=state.phase==='locked',draft=state.phase==='draft';
   const btn=(act,label)=>'<button type="button" class="btn" data-reserve="'+act+'">'+label+'</button>';
   const used=state.items.filter(g=>g.mine).length;
   const spec=lead?'':state.signupSpec;
+  if(spec!==lastSpec){faction=track=gearKey=choice='';lastSpec=spec;}
+  const profiles=spec&&!simulate&&accountUser&&!args.p_secret&&typeof armoryProfilesCache!=='undefined'?armoryProfilesCache.filter(p=>p.key&&Array.isArray(p.gear)&&p.gear.length):[];
+  if(!profiles.some(p=>p.key===gearKey))gearKey='';
+  equipped=rmEquippedIds(profiles.find(p=>p.key===gearKey));
+  const entries=(model.bisEntries||[]).filter(r=>r.specId===spec);
+  const variants=(key,labels)=>Object.entries(labels).filter(([id])=>entries.some(r=>r[key]===id));
+  const field=(key,label,all,items,value)=>items.length?'<div class="field"><label>'+label+'<select class="rm-'+key+'"><option value="">'+all+'</option>'+items.map(([id,name])=>'<option value="'+esc(id)+'"'+(id===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label></div>':'';
+  const standard=field('faction','Fraktion','Beide',variants('factionId',{alliance:'Allianz',horde:'Horde'}),faction)+
+   field('track','Gear-Track','Alle',variants('gearTrackId',{damage:'Schaden',healing:'Heilung',tank:'Tank'}),track);
+  const gear=field('gear','Ausrüstung vergleichen','Kein Vergleich',profiles.map(p=>[p.key,(p.name||p.slug||'Charakter')+' · '+String(p.region||'').toUpperCase()]),gearKey);
   lists=spec&&!simulate&&accountUser&&!args.p_secret?myBisRead().filter(l=>l.specId===spec).sort((a,b)=>a.name.localeCompare(b.name)):[];
   if(!lists.some(l=>l.id===choice))choice='';
-  if(!spec&&mode==='wish')mode='all';
+  if(!spec&&mode==='wish'||!gearKey&&mode==='needed')mode='all';
   const options=lists.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name+' · '+l.faction+' · '+l.trackId)+'</option>').join('');
-  const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang über alle Fraktionen und Gear-Tracks</option>'+options+'</select></label></div>':'';
-  wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));
+  const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang der Auswahl</option>'+options+'</select></label></div>':'';
+  const recalc=()=>{wishes=rmWishMap(entries,spec,lists.find(l=>l.id===choice),faction,track);};
+  recalc();
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
     btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
     '<div class="rm-export rm-stack" hidden></div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
       (state.eligible?'Meine SR · '+used+' / '+state.limit:state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+' Konkurrenz wird ohne Namen angezeigt.')+'</small>'+
     '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
+    (spec?'<div class="rm-row rm-standard"'+(choice?' hidden':'')+'>'+standard+'</div><div class="rm-row">'+gear+'</div>':'')+
     '<div class="rm-row"><div class="field"><label>Item, ID, Boss oder Instanz<input type="search" placeholder="z. B. Hyjal Summit" maxlength="100"></label></div>'+
-    '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(spec?'<option value="wish">BiS & Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
+    '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(spec?'<option value="wish">BiS & Wünsche</option><option value="needed"'+(gearKey?'':' hidden')+'>Noch nicht ausgerüstet · Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
     (lead?'':'<option value="mine">Meine SR</option>')+'<option value="conflict">Mehrere SR</option></select></label></div></div>'+
     '<div role="status"></div><div class="rm-loot"></div>';
   const search=host.querySelector('input'),filter=host.querySelector('.rm-display');
   const picker=host.querySelector('.rm-wishes');
   if(picker){
    picker.value=choice;
-   picker.onchange=()=>{choice=picker.value;wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));list();};
+   picker.onchange=()=>{choice=picker.value;host.querySelector('.rm-standard').hidden=!!choice;recalc();list();};
+   const bind=(key,apply)=>{const el=host.querySelector('.rm-'+key);if(el)el.onchange=()=>{apply(el.value);recalc();list();};};
+   bind('faction',v=>faction=v);bind('track',v=>track=v);
+   bind('gear',v=>{
+    gearKey=v;equipped=rmEquippedIds(profiles.find(p=>p.key===v));
+    filter.querySelector('[value=needed]').hidden=!gearKey;
+    if(!gearKey&&mode==='needed')filter.value=mode='wish';
+   });
   }
   search.value=query;filter.value=mode;
   search.oninput=()=>{query=search.value;list();};
@@ -8198,7 +8226,7 @@ function rmReservePanel(article,code,lead,start,simulate){
   const results=[...index.values()].filter(x=>{
    const g=groups.get(x.n);
    return x.search.includes(query.trim().toLowerCase())&&
-    (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&g?.count>1);
+    (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='needed'&&wishes.has(x.n)&&!equipped.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&g?.count>1);
   }).sort((a,b)=>Number(groups.has(b.n))-Number(groups.has(a.n))||(wishes.get(a.n)?.rank||9)-(wishes.get(b.n)?.rank||9)||a.name.localeCompare(b.name));
   const box=host.querySelector('.rm-loot');
   box.innerHTML=results.map(x=>{
@@ -8206,7 +8234,7 @@ function rmReservePanel(article,code,lead,start,simulate){
    const badge=g?.hr?'HR':g?(g.mine?'Meine SR · ':'')+g.count+' SR':'';
    const image=/^https:\/\/wow\.zamimg\.com\//.test(x.icon)?'<img loading="lazy" src="'+esc(x.icon)+'" alt="">':'';
    const tag=g?.names?.length?' · '+esc(g.names.join(', ')):'';
-   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
+   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(equipped.has(x.n)?' <b class="rm-bis">Ausgerüstet</b>':'')+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
     '<span><b>'+badge+'</b>'+tag+'</span>'+(action?'<button type="button" class="btn" data-item="'+x.n+'" data-reserve="'+(action.startsWith('+')?'add':'remove')+'" aria-label="'+action+' '+esc(x.name)+'">'+action+'</button>':'')+'</div>';
   }).join('')||'<small>Keine passenden Items.</small>';
  }

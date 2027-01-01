@@ -12,7 +12,8 @@ esc = next(line for line in html.splitlines() if line.startswith("const esc = ")
 fixture = """
 const $=id=>document.getElementById(id);
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
-const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
+const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
+const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
@@ -136,8 +137,15 @@ checks = """
   accountUser={id:'fixture'};
   const extra=document.createElement('article');$('rmPublicRes').append(extra);
   await rmReservePanel(extra,'AAAA11112222',false);
+  check(!box.querySelector('.rm-gear'),'guest gear isolated');
+  const setChoice=(sel,v)=>{const el=extra.querySelector(sel);el.value=v;el.onchange()};
+  setChoice('.rm-faction','horde');check(extra.textContent.includes('BiS #3'),'horde filter');
+  setChoice('.rm-track','damage');check(!extra.textContent.includes('BiS #3'),'track filter');
+  setChoice('.rm-gear','a');check(extra.textContent.includes('Ausgerüstet'),'equipped');
   const picks=extra.querySelector('.rm-wishes');picks.value='my-list';picks.onchange();
   check(extra.textContent.includes('Prio hoch')&&!extra.textContent.includes('BiS #1'),'private preferences');
+  setChoice('.rm-display','needed');check(!extra.querySelector('[data-item]'),'hide equipped');
+  setChoice('.rm-gear','');check(extra.querySelector('[data-item]'),'restore wish');
   check($('raidView').clientWidth>0&&$('raidView').scrollWidth<=$('raidView').clientWidth+1,'layout');
   await rcOpen();
   const board=$('rcBoard');

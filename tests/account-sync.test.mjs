@@ -716,7 +716,7 @@ test("reservation controls enforce quota, attendance and lock",()=>{
  for(const lead of [false,true])assert.equal(loot.rmReserveAction(lead,{...d,phase:"locked"},g),"");
 });
 
-const rec=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmScopeLoot,rmWishMap})");
+const rec=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmScopeLoot,rmWishMap,rmEquippedIds})");
 test("raid zone selection keeps legacy events unrestricted and fails closed on missing drop IDs",()=>{
  const items=[647,812].map(itemId=>({itemId,tooltip:{itemId},name:"Same"}));
  assert.equal(rec.rmScopeLoot(items,{}).size,2);
@@ -887,4 +887,13 @@ test("Discord lineup respects publication, neutralizes mentions and keeps groups
  assert.ok(full.length>1&&full.every(p=>p.length<=1900&&p.includes(url)));
  assert.equal((full.join('').match(/Secret/g)||[]).length,40);
  assert.equal((full.join('').match(/Gruppe /g)||[]).length,8);
+});
+
+test("faction and gear track narrow standard wishes, exact equipped IDs only",()=>{
+ const a={specId:'a',rank:1,itemId:'item:647',factionId:'alliance',gearTrackId:'damage'};
+ const entries=[a,{...a,rank:3,gearTrackId:'healing'},{...a,rank:2,factionId:'horde'}];
+ assert.equal(rec.rmWishMap(entries,'a',null,'alliance','healing').get(647).rank,3);
+ assert.equal(rec.rmWishMap(entries,'a',null,'horde','damage').get(647).rank,2);
+ assert.equal(rec.rmWishMap(entries,'a',null,'horde','healing').size,0);
+ assert.deepEqual([...rec.rmEquippedIds({gear:[{itemId:'item:647'},{itemId:647},{itemId:'812a'},{name:'647'}]})],[647]);
 });

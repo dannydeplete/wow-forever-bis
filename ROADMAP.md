@@ -65,7 +65,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Instanzbezogene HR/SR für drei Raids, freie Auswahl für gemischte Raids
 - [x] Standard-BiS nach angemeldeter Spec und private Wunschmarkierungen nach gewählter BiS-Liste
 - [ ] Katalogaktualisierung mit Versionsschutz, optionale Mehrfach-SR und verdeckte Konkurrenz
-- [ ] Fraktion und Gear-Track für Standard-BiS wählen, vorhandene Ausrüstung berücksichtigen
+- [x] Fraktion und Gear-Track für Standard-BiS wählen, vorhandene Ausrüstung berücksichtigen
 - [x] HR/SR-Export nach Berechtigung als CSV und JSON sowie kopierbarer Discord-Text ohne Namen
 - [x] Raidcomp mit Zusagen und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten
 
