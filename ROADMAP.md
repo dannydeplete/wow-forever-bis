@@ -103,8 +103,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen
 
 ## Querschnitt
-- [x] Opt-in-Vorschau der Navigation unter ?nav=preview mit Rollenfilter und Rückkehr zur bisherigen Leiste
-- [ ] Feedback zur Vorschau einholen, vor Freigabe keine Umstellung der Standardnavigation
+- [x] Hauptmenüs Datenbank, Charakter, Raids, Account und Admin mit rollenabhängigen Zielen, Hover, Touch und Tastatur
+- [x] Gemeinsamer Einstieg „BiS-Listen“ mit Ranglisten und Gearsets, Spec-Abgleich und bisherigen Direktlinks
+- [ ] Navigation auf echten Geräten mit eingeloggtem Konto und Adminrechten abnehmen
 - [ ] Kompakte Sticky-Navigation, Such- und Filterleisten sowie Item-Spalten erhalten/optimieren
 - [ ] Öffentliche Oberfläche von technischen Admin-Daten trennen
 - [ ] Item-Suche zunächst aus BiS-Daten, zusätzlichen Katalog erst bei gezielter Suche laden

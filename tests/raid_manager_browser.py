@@ -7,7 +7,7 @@ import tempfile
 html = Path("index.html").read_text(encoding="utf-8")
 css = html.split("<style>", 1)[1].split("</style>", 1)[0]
 markup = html[html.index('<section class="view" id="raidView"'):html.index('<section id="itemView"')]
-markup = html[html.index('<nav class="tabs"'):html.index('</nav>')+6]+markup
+markup = html[html.index('<header class="top top-compact"'):html.index('</nav>')+6]+'<section id="adminView"><div class="panel-head"></div><div id="ownerDirectory" hidden></div></section>'+markup
 logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")]
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
@@ -17,7 +17,7 @@ logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=
 markup += html[html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'):html.index('</section>',html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'))+10]+'<div id="matrixFavorites"></div>'
 logic += html[html.index("let matrixSource="):html.index("const MATRIX_CASTER_SPEC_IDS=")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
-logic += html[html.index('function mountNavigationPreview('):html.index("if(new URL(location.href).searchParams.get('nav')")]
+logic += html[html.index('function mountForgeNavigation('):html.index("mountForgeNavigation(primaryTabs);")]
 fixture = """
 const $=id=>document.getElementById(id);
 const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',accountDialog=new EventTarget();
@@ -99,30 +99,33 @@ checks = """
  function check(v,msg){if(!v)throw Error(msg)}
  try{
   const nav=document.querySelector('nav.tabs'),originalTabs=[...nav.querySelectorAll('.tab')];
-  check(originalTabs.length===10&&!nav.querySelector('.nav-more'),'standard navigation');
-  mountNavigationPreview(nav);
-  const more=nav.querySelector('.nav-more'),sheet=nav.querySelector('.nav-sheet');
-  check(sheet.hidden&&nav.scrollWidth<=nav.clientWidth+1&&getComputedStyle(nav).position==='sticky','collapsed sticky navigation');
-  more.click();
-  check(sheet.querySelectorAll('.tab:not([hidden])').length===2&&sheet.lastElementChild.previousElementSibling.hidden,'guest menu');
-  check(sheet.scrollWidth<=sheet.clientWidth+1,'menu width');
-  more.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
-  check(document.activeElement.dataset.view==='specView','focus first');
+  mountForgeNavigation(nav);
+  const triggers=nav.querySelectorAll('.nav-trigger'),dbButton=triggers[0],sheet=$('nav-database');
+  check(originalTabs.length===10&&triggers.length===5&&triggers[1].parentElement.hidden&&triggers[4].parentElement.hidden,'guest menu');
+  check(!nav.querySelector('.nav-more')&&sheet.hidden&&nav.scrollWidth<=nav.clientWidth+1&&getComputedStyle(nav).position==='sticky','collapsed sticky navigation');
+  dbButton.click();
+  check(sheet.querySelectorAll('.tab:not([hidden])').length===3&&sheet.scrollWidth<=sheet.clientWidth+1,'database menu');
+  dbButton.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+  check(document.activeElement.dataset.view==='itemView','focus first');
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+  check(document.activeElement.dataset.view==='matrixView','focus next');
   document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-  check(sheet.hidden&&document.activeElement===more,'escape menu');
+  check(sheet.hidden&&document.activeElement===dbButton,'escape menu');
   for(const t of nav.querySelectorAll('[data-account-only]'))t.hidden=false;
-  await Promise.resolve();more.click();
-  check(sheet.querySelectorAll('.tab:not([hidden])').length===6&&nav.querySelector('.admin-tab').hidden,'account menu');
+  await Promise.resolve();triggers[1].click();
+  check(!triggers[1].parentElement.hidden&&triggers[4].parentElement.hidden,'account menu');
   const adminButton=nav.querySelector('.admin-tab');adminButton.hidden=false;
   const bi=nav.querySelector('[data-view=myBisView]');
-  nav.querySelector('.active').classList.remove('active');bi.classList.add('active');bi.click();
+  nav.querySelector('.tab.active').classList.remove('active');bi.classList.add('active');bi.click();
   await Promise.resolve();
-  check(sheet.hidden&&more.classList.contains('active')&&bi.getAttribute('aria-current')==='page','section active');
-  more.click();check(adminButton.offsetWidth>0,'admin appears');
+  check($('nav-character').hidden&&triggers[1].classList.contains('active')&&bi.getAttribute('aria-current')==='page','section active');
+  check(nav.scrollWidth<=nav.clientWidth+1,'all groups fit');
+  triggers[4].click();check(adminButton.offsetWidth>0,'admin appears');
+  check($('nav-admin').getBoundingClientRect().right<=innerWidth+1,'admin inside screen');
   document.body.dispatchEvent(new Event('pointerdown',{bubbles:true}));
-  check(sheet.hidden,'outside menu');
-  more.click();sheet.querySelector('footer button').click();
-  check(!nav.querySelector('.nav-more')&&originalTabs.every((t,i)=>nav.children[i]===t)&&bi.textContent==='My BiS Lists','restore tabs');
+  check($('nav-admin').hidden,'outside menu');
+  triggers[4].click();adminButton.hidden=true;await Promise.resolve();
+  check(triggers[4].parentElement.hidden&&$('nav-admin').hidden,'role revocation closes menu');
   nav.remove();
   $('raidView').classList.add('active');
   $('fbPanel').open=true;await new Promise(ok=>setTimeout(ok,20));
@@ -360,7 +363,7 @@ with tempfile.TemporaryDirectory() as tmp:
     page = Path(tmp) / "raid.html"
     page.write_text('<!doctype html><meta charset="utf-8"><style>'+css+'</style><body>'+markup+
                     '<script>'+esc+fixture+logic+checks+'</script></body>',encoding="utf-8")
-    for width in (380, 1280):
+    for width in (380, 768, 1280):
         run = subprocess.run([chrome, "--headless", "--disable-gpu", "--no-sandbox",
                               f"--user-data-dir={tmp}/profile{width}", f"--window-size={width},950",
                               "--virtual-time-budget=10000", "--dump-dom", page.as_uri()],

@@ -1479,35 +1479,53 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #fbPanel textarea,#fbPanel select,#fbReview select,.rm-export textarea{width:100%;max-width:100%;min-width:0}
 #fbPanel,#fbReview,#fbData{overflow-wrap:anywhere;min-width:0}
 #fbPanel summary{cursor:pointer}
-/* FORGE VI: only enabled by the explicit preview URL. */
-.tabs.nav-preview{overflow:visible;align-items:stretch;gap:4px;padding:0 6px;isolation:isolate}
-.nav-preview [hidden]{display:none!important}
-.nav-preview button{font:inherit;font-weight:600;cursor:pointer;color:var(--muted);background:none;border:0}
-.nav-preview button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
-.nav-preview button:hover{color:var(--text);background:var(--panel2)}
-.nav-preview svg{width:18px;height:18px;flex:none}
-.nav-preview>.tab,.nav-preview>.nav-more{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 15px;border-bottom:2px solid transparent}
-.nav-preview>.active,.nav-preview>.nav-more[aria-expanded=true]{color:var(--gold);border-color:var(--gold);background:linear-gradient(transparent,color-mix(in srgb,var(--gold) 9%,transparent))}
-.nav-preview .nav-more:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
-.nav-preview .nav-more[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
-.nav-preview .nav-sheet{position:absolute;top:calc(100% + 5px);left:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;width:min(510px,100%);max-height:min(65dvh,460px);overflow:auto;overscroll-behavior:contain;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0008}
-.nav-sheet .nav-group:has(+ [hidden]){grid-column:1/-1}
-.nav-sheet .nav-group:has(+ [hidden]) .tab{width:100%}
-.nav-group small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;padding:4px 11px 6px}
-.nav-sheet .tab{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border-radius:7px;min-height:42px;padding:9px 10px;white-space:normal;color:var(--text)}
-.nav-sheet .tab svg{color:var(--muted)}
-.nav-sheet .tab.active,.nav-sheet .tab.active svg{color:var(--gold);background:var(--panel2)}
-.nav-sheet footer{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:5px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
-.nav-sheet footer button{color:var(--blue);min-height:38px;padding:5px}
-.nav-preview .nav-short{display:none}
-@media(max-width:780px){
- .tabs.nav-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0}
- .nav-preview>.tab,.nav-preview>.nav-more{flex-direction:column;min-width:0;gap:3px;padding:6px 0 5px;font-size:12px;min-height:54px}
- .nav-preview .nav-long,.nav-preview .nav-more:after{display:none}
- .nav-preview .nav-short{display:inline}
- .nav-preview .nav-sheet{max-height:62dvh;gap:6px;padding:10px}
- .nav-sheet .tab{min-height:44px}
+/* Compact main navigation. Keep sticky offsets measured on the original nav. */
+.tabs.forge-nav{overflow:visible;display:flex;align-items:stretch;gap:4px;padding:0 6px;isolation:isolate}
+.forge-nav [hidden],.forge-head[hidden]{display:none!important}
+.forge-nav .nav-block{position:relative;display:flex;min-width:0}
+.forge-nav .nav-trigger,.forge-nav .nav-sheet button,.bis-switch button{cursor:pointer;background:transparent;color:var(--muted);font:inherit;font-weight:600;border:0}
+.forge-nav .nav-trigger{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 13px;border-bottom:2px solid transparent}
+.forge-nav .nav-trigger:after{content:'';width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
+.forge-nav .nav-trigger[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+.forge-nav svg{width:18px;height:18px;flex:none}
+.forge-nav .nav-trigger.active,.forge-nav .nav-trigger[aria-expanded=true]{color:var(--gold);border-color:var(--gold);background:linear-gradient(transparent,color-mix(in srgb,var(--gold) 9%,transparent))}
+.forge-nav button:focus-visible,.bis-switch button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.forge-nav .nav-sheet{position:absolute;top:100%;left:0;display:grid;gap:3px;min-width:236px;max-height:65dvh;overflow:auto;overscroll-behavior:contain;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:0 0 11px 11px;box-shadow:0 16px 38px #0008}
+.forge-nav :is([data-group=admin],[data-group=account]) .nav-sheet{left:auto;right:0}
+.forge-nav .nav-sheet button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border-radius:6px;min-height:42px;padding:9px 11px;white-space:normal;color:var(--text)}
+.forge-nav .nav-sheet button.active,.forge-nav .nav-sheet button:hover,.forge-nav .nav-trigger:hover{color:var(--gold);background:var(--panel2)}
+.forge-nav .nav-sheet .account-state{padding:5px 11px;color:var(--muted);font-size:12px}
+.forge-nav .nav-sheet .account-tools{display:grid;gap:0}
+.forge-nav .title,.forge-head .title{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:750;line-height:1.15;letter-spacing:-.03em;margin:0 auto 0 0;white-space:nowrap}
+.forge-nav .title svg,.forge-head .title svg{width:29px;height:31px;color:var(--gold)}
+.forge-nav .global-tools{margin:0 0 0 auto;align-self:center}
+.forge-nav .global-tools .field,.forge-head .global-tools .field{min-width:0;width:112px}
+.forge-nav .global-tools label,.forge-head .global-tools label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.forge-nav .global-tools select,.forge-head .global-tools select{padding:6px 8px;min-height:34px}
+.forge-head .top-brand{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+.forge-head .global-tools{width:auto;margin:0}
+.forge-head .title{font-size:clamp(14px,3.8vw,19px);white-space:normal}
+.forge-head .title svg{flex:none;width:24px}
+.bis-switch{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px}
+.bis-switch button{padding:9px 14px;border:1px solid var(--line);border-radius:7px}
+.bis-switch button[aria-current],.bis-switch button:hover{color:var(--gold);background:var(--panel2)}
+#bisNotice{font-size:13px;color:var(--muted);margin:0 0 12px}
+#bisNotice:empty{display:none}
+.forge-nav~.view :is(#fbPanel,#rmLookup,#rcBoard,#rmDiscord,#farmPersonalMode,#ownerDirectory){scroll-margin-top:calc(var(--tabs-sticky-height) + 10px)}
+@media(max-width:1099px){
+ .tabs.forge-nav{gap:0;padding:0}
+ .forge-nav .nav-block{flex:1;position:static}
+ .forge-nav .nav-trigger{width:100%;padding:0 3px}
+ .forge-nav .nav-sheet,.forge-nav :is([data-group=admin],[data-group=account]) .nav-sheet{left:0;right:0;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+ .forge-nav .nav-sheet button{min-height:44px}
 }
+@media(max-width:700px){
+ .forge-nav .nav-trigger{flex-direction:column;gap:3px;min-height:55px;font-size:clamp(10px,2.85vw,13px);padding:5px 0;letter-spacing:-.02em}
+ .forge-nav .nav-trigger:after{display:none}
+ .forge-nav .nav-block{flex:auto}
+ .forge-nav .nav-sheet{max-height:60dvh}
+}
+.nav-warning:not(:empty){padding:8px 12px;color:var(--orange);margin-bottom:10px;background:var(--panel);border-radius:8px}
 </style>
 </head>
 <body>
@@ -9387,6 +9405,7 @@ function setView(id,recordHistory=true){
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  syncBisWorkspace(id,previous);
   if(previous==='raidView'&&id!=='raidView')labExit();
   if(previous==='adminView'&&id!=='adminView'){ownerDirectoryReset();itemProposalReset();}
   if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
@@ -9454,10 +9473,9 @@ $('rmCatalogCheck').onclick=rmCatalogCheck;
 accountRoleLost=()=>{rmClearCatalog();labExit();if($('adminView')?.classList.contains('active'))setView('itemView');};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('adminView')?.classList.contains('active'))accountRefreshRole();});
 const primaryTabs=document.querySelector('.tabs');
-function mountNavigationPreview(nav){
+function mountForgeNavigation(nav){
  const tabs=[...nav.querySelectorAll('.tab[data-view]')];
  const byId=Object.fromEntries(tabs.map(t=>[t.dataset.view,t]));
- const original=new Map(tabs.map(t=>[t,t.textContent]));
  const paths={
   itemView:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
   matrixView:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -9472,76 +9490,180 @@ function mountNavigationPreview(nav){
   more:'M3 5h7v5H3zM14 5h7v5h-7zM3 14h7v5H3zM14 14h7v5h-7z'
  };
  const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>';
- const short={itemView:'Items',matrixView:'Matrix',raidView:'Raids'};
- const groups=[['Datenbank',['specView','catalogView']],['Mein Bereich',['dashboardView','characterView','myBisView','gearView','adminView']]];
- const label=t=>t.dataset.view==='myBisView'?'Meine BiS-Listen':original.get(t);
- const more=document.createElement('button'),sheet=document.createElement('div');
- more.type='button';more.className='nav-more';more.setAttribute('aria-controls','navSheet');
- more.innerHTML=icon('more')+'<span class="nav-long">Mehr</span><span class="nav-short">Mehr</span>';
- sheet.id='navSheet';sheet.className='nav-sheet';sheet.hidden=true;
- const blocks=groups.map(([title,ids])=>{
-  const block=document.createElement('div');
-  block.className='nav-group';block.innerHTML='<small>'+title+'</small>';
-  for(const id of ids)block.append(byId[id]);
-  sheet.append(block);return block;
+
+ const header=document.querySelector('.top-compact'),brand=header.querySelector('.top-brand');
+ const title=brand.querySelector('.title'),tools=brand.querySelector('.global-tools');
+ header.classList.add('forge-head');
+ title.innerHTML='<svg viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 2 29 8v11L16 32 3 19V8zM9 10h14l-3 4h-7v4h5l-5 6V14"/></svg>WoW Forever · BiS';
+ const status=$('syncStatus');
+ $('adminView').querySelector('.panel-head').append(status);
+ const warning=document.createElement('div');warning.className='nav-warning';warning.setAttribute('role','status');
+ nav.after(warning);
+ function syncWarning(){warning.textContent=status.classList.contains('warn')?'Offline-Daten aktiv · Der aktuelle Datenstand ist nicht erreichbar.':'';}
+ new MutationObserver(syncWarning).observe(status,{attributes:true,attributeFilter:['class']});syncWarning();
+ nav.replaceChildren();nav.classList.add('forge-nav');
+ const blocks=[];
+ let opened=null,delay;
+ function close(focus=false){
+  clearTimeout(delay);if(!opened)return;
+  const {trigger,panel}=opened;opened=null;
+  panel.hidden=true;trigger.setAttribute('aria-expanded','false');
+  if(focus)trigger.focus({preventScroll:true});
+ }
+ function open(block,focus=false){
+  close();opened=block;
+  block.panel.hidden=false;block.trigger.setAttribute('aria-expanded','true');
+  if(focus)block.panel.querySelector('button:not([hidden]):not(:disabled)')?.focus();
+ }
+ function group(key,label,view){
+  const box=document.createElement('div'),trigger=document.createElement('button'),panel=document.createElement('div');
+  box.className='nav-block';box.dataset.group=key;
+  trigger.type='button';trigger.className='nav-trigger';trigger.innerHTML=icon(view)+label;
+  panel.hidden=true;panel.className='nav-sheet';panel.id='nav-'+key;
+  trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');
+  box.append(trigger,panel);nav.append(box);
+  const block={box,trigger,panel};blocks.push(block);
+  box.onpointerenter=e=>{
+   if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches){
+    clearTimeout(delay);delay=setTimeout(()=>open(block),110);
+   }
+  };
+  box.onpointerleave=e=>{
+   if(e.pointerType==='mouse'){clearTimeout(delay);if(opened===block&&!panel.contains(document.activeElement))delay=setTimeout(()=>close(),240);}
+  };
+  trigger.onclick=e=>{
+   clearTimeout(delay);
+   if(opened===block&&!(e.detail&&matchMedia('(hover:hover)').matches))close();
+   else open(block,!e.detail);
+  };
+  trigger.onkeydown=e=>{
+   if(e.key==='ArrowDown'){e.preventDefault();open(block,true);}
+  };
+  panel.addEventListener('keydown',e=>{
+   if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+   const items=[...panel.querySelectorAll('button:not([hidden]):not(:disabled)')];
+   const i=items.indexOf(e.target);if(i<0)return;
+   e.preventDefault();
+   const j=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+   items[j].focus();
+  });
+  return panel;
+ }
+ function tab(panel,id,label){
+  const t=byId[id];t.textContent=label||t.textContent;t.insertAdjacentHTML('afterbegin',icon(id));panel.append(t);
+ }
+ function action(panel,label,id,fn){
+  const b=document.createElement('button');b.type='button';b.innerHTML=icon(id)+label;
+  b.onclick=fn;panel.append(b);return b;
+ }
+ function jump(view,id,act){
+  setView(view);
+  if(!$(view).classList.contains('active'))return;
+  const el=$(id);
+  if(act)act(el);
+  requestAnimationFrame(()=>{if($(view).classList.contains('active'))el.scrollIntoView({block:'start'});});
+ }
+ const db=group('database','Datenbank','catalogView');
+ tab(db,'itemView');tab(db,'matrixView');tab(db,'specView','BiS-Listen');
+ byId.catalogView.hidden=true;nav.append(byId.catalogView);
+ const chars=group('character','Charakter','characterView');
+ tab(chars,'characterView');tab(chars,'myBisView','Meine BiS-Listen');tab(chars,'gearView','Gear-Fortschritt');
+ byId.gearView.addEventListener('click',()=>farmModeSet('standard'));
+ action(chars,'Farm-Planer','myBisView',()=>jump('gearView','farmPersonalMode',el=>el.click()));
+ const raid=group('raid','Raids','raidView');
+ tab(raid,'raidView');
+ action(raid,'Freie Raidcomp','matrixView',()=>jump('raidView','rcBoard',el=>{if(el.hidden||!rcActive?.free)$('rcStart').click();}));
+ action(raid,'HR/SR · Raidcode','myBisView',()=>jump('raidView','rmLookup',()=>$('rmCode').focus({preventScroll:true})));
+ action(raid,'Raid-Helper','raidView',()=>jump('raidView','rmDiscord',el=>el.focus({preventScroll:true})));
+ action(raid,'Companion-Addon','gearView',()=>jump('raidView','fbPanel',el=>el.open=true));
+ const account=group('account','Account','dashboardView');
+ tab(account,'dashboardView');
+ const settings=tools.querySelector('.account-tools');account.append(settings);
+ const appearance=action(account,'Darstellung','gearView',()=>{
+  $('accountOpen').click();
+  if($('accountDialog').open&&!$('accountProfile').hidden)$('accentPanel').scrollIntoView({block:'nearest'});
  });
- sheet.insertAdjacentHTML('beforeend','<footer><span>Vorschau</span><button type="button">Zur bisherigen Leiste</button></footer>');
- nav.classList.add('nav-preview');
- nav.replaceChildren(...Object.keys(short).map(id=>byId[id]),more,sheet);
- for(const t of tabs){
-  const id=t.dataset.view;
-  t.innerHTML=icon(id);
-  const title=document.createElement('span');title.textContent=label(t);t.append(title);
-  if(short[id]){
-   title.className='nav-long';
-   const small=document.createElement('span');small.className='nav-short';small.textContent=short[id];t.append(small);
-  }
- }
- const lifecycle=new AbortController(),opts={signal:lifecycle.signal};
- function toggle(open,focus=false){
-  sheet.hidden=!open;more.setAttribute('aria-expanded',String(open));
-  if(focus)more.focus({preventScroll:true});
- }
+ const admin=group('admin','Admin','adminView');
+ tab(admin,'adminView','Admin-Übersicht');
+ action(admin,'Testcenter','specView',()=>$('labAdmin').click());
+ const owner=action(admin,'Benutzer & Rollen','raidView',()=>jump('adminView','ownerDirectory'));
  function refresh(){
-  for(const block of blocks)block.hidden=!block.querySelector('.tab:not([hidden])');
-  const current=sheet.querySelector('.tab.active:not([hidden])');
-  more.classList.toggle('active',!!current);
-  more.querySelector('.nav-long').textContent=current?label(current):'Mehr';
-  more.setAttribute('aria-label',current?'Mehr · '+label(current):'Mehr');
+  chars.parentElement.hidden=byId.characterView.hidden;
+  appearance.hidden=byId.dashboardView.hidden;
+  admin.parentElement.hidden=byId.adminView.hidden;
+  owner.hidden=$('ownerDirectory').hidden;
+  for(const {box,panel,trigger} of blocks){
+   const active=!!panel.querySelector('.tab.active:not([hidden])')||(panel===db&&byId.catalogView.classList.contains('active'));
+   trigger.classList.toggle('active',active);
+   if(box.hidden&&opened?.box===box)close();
+  }
   for(const t of tabs){
    if(t.classList.contains('active'))t.setAttribute('aria-current','page');
    else t.removeAttribute('aria-current');
   }
  }
  const observer=new MutationObserver(refresh);
- for(const t of tabs)observer.observe(t,{attributes:true,attributeFilter:['class','hidden']});
- refresh();toggle(false);
- more.onclick=()=>toggle(sheet.hidden);
- more.onkeydown=e=>{
-  if(e.key==='ArrowDown'){e.preventDefault();toggle(true);sheet.querySelector('.tab:not([hidden])')?.focus();}
- };
- nav.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!sheet.hidden){e.preventDefault();e.stopPropagation();toggle(false,true);}
- },opts);
- nav.addEventListener('click',e=>{
-  const t=e.target.closest('.tab');if(t)toggle(false,sheet.contains(t));
- },opts);
- function outside(e){if(!nav.contains(e.target))toggle(false);}
- document.addEventListener('pointerdown',outside,opts);
- document.addEventListener('focusin',outside,opts);
- window.addEventListener('popstate',()=>toggle(false),opts);
- sheet.querySelector('footer button').onclick=()=>{
-  observer.disconnect();lifecycle.abort();nav.classList.remove('nav-preview');
-  for(const t of tabs){t.textContent=original.get(t);t.removeAttribute('aria-current');}
-  nav.replaceChildren(...tabs);
-  const url=new URL(location.href);
-  if(url.searchParams.has('nav')){url.searchParams.delete('nav');history.replaceState(history.state,'',url);}
-  const active=nav.querySelector('.active');active?.focus({preventScroll:true});
-  if(active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.clientWidth/2+active.offsetWidth/2);
+ for(const t of [...tabs,$('ownerDirectory')])observer.observe(t,{attributes:true,attributeFilter:['class','hidden']});
+ refresh();
+ nav.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();close(true);}});
+ nav.addEventListener('click',e=>{if(e.target.closest('.nav-sheet button'))close(true);},true);
+ function outside(e){if(!nav.contains(e.target)||(opened&&!opened.box.contains(e.target)))close();}
+ document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);
+ window.addEventListener('popstate',()=>close());
+ const wide=matchMedia('(min-width:1100px)');
+ function layout(){
+  close();header.hidden=wide.matches;
+  if(wide.matches){nav.prepend(title);nav.append(tools);}
+  else brand.append(title,tools);
+ }
+ layout();wide.addEventListener('change',layout);
+}
+mountForgeNavigation(primaryTabs);
+function bisPair(value,toCatalog,entries,model){
+ const match=toCatalog?entries.filter(r=>r.spec===value):entries.filter(r=>r.specId===value);
+ const names=new Set(match.map(r=>toCatalog?r.specId:r.spec).filter(Boolean));
+ if(names.size===1)return [...names][0];
+ if(names.size)return '';
+ const spec=model.find(s=>toCatalog?s.name===value:s.id===value);
+ return (toCatalog?spec?.id:spec?.name)||'';
+}
+function mountBisWorkspace(){
+ const bar=document.createElement('div'),note=document.createElement('div');
+ bar.className='bis-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','BiS-Listen');
+ note.id='bisNotice';note.setAttribute('role','status');
+ const views=['specView','catalogView'];
+ const buttons=views.map((view,i)=>{
+  const button=document.createElement('button');button.type='button';
+  button.textContent=i?'Builds & Gearsets':'BiS-Ranglisten';
+  button.onclick=()=>setView(view);bar.append(button);return button;
+ });
+ let revision=0;
+ return function(view,previous){
+  const seq=++revision;
+  if(!views.includes(view))return;
+  $(view).prepend(bar,note);note.textContent='';
+  buttons.forEach((b,i)=>{if(view===views[i])b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(previous===view||!views.includes(previous))return;
+  const forward=view==='catalogView',from=$(forward?'specSelect':'catalogSpecSelect');
+  const source=from.value,sourceLabel=from.selectedOptions[0]?.textContent||source;
+  if(!source)return;
+  const target=$(forward?'catalogSpecSelect':'specSelect');
+  const before=target.value;
+  loadNormalizedModel().then(()=>{
+   if(seq!==revision||!$(view).classList.contains('active')||(before&&target.value!==before))return;
+   const mapped=bisPair(source,forward,rows,normalizedModel?.specs||[]);
+   const options=forward?modelClassSpecEntries():legacyClassSpecEntries();
+   if(!mapped||!options.some(o=>o.value===mapped)){
+    note.textContent='Für '+sourceLabel+' gibt es hier keine eindeutige Zuordnung. Bitte Spezialisierung wählen.';
+    return;
+   }
+   configureClassSpecPair(forward?'catalogClassSelect':'specClassSelect',target.id,options,false,mapped);
+   if(forward)updateCatalogTrackControls();else renderSpec();
+  });
  };
 }
-if(new URL(location.href).searchParams.get('nav')==='preview')mountNavigationPreview(primaryTabs);
-
+const syncBisWorkspace=mountBisWorkspace();
+for(const id of ['catalogClassSelect','catalogSpecSelect','specClassSelect','specSelect'])$(id).addEventListener('change',()=>{const el=$('bisNotice');if(el)el.textContent='';});
 function updateStickyTabsHeight(){
   document.documentElement.style.setProperty('--tabs-sticky-height',primaryTabs.getBoundingClientRect().height+'px');
 }
@@ -9555,7 +9677,7 @@ matrixHeaderScroll.addEventListener('scroll',()=>syncMatrixHorizontalScroll(matr
 window.addEventListener('resize',updateMatrixToolbarHeight);
 if(typeof ResizeObserver==='function')new ResizeObserver(updateMatrixToolbarHeight).observe($('matrixStickyTools'));
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
-  if(t.classList.contains('active'))return;
+  if(t.classList.contains('active')){window.scrollTo(0,0);return;}
   const wasSticky=primaryTabs.getBoundingClientRect().top<=1;
   setView(t.dataset.view);
   if(wasSticky)window.scrollTo(0,0);

@@ -1057,3 +1057,13 @@ test('Tooltip transfer only includes numeric IDs and strongest mark',()=>{
  assert.equal(companion.fbEncode('B',[[647,3],[647,1]]),'FB1;B;647:1;END');
  assert.throws(()=>companion.fbEncode('B',[[647,0]]));
 });
+
+test("BiS workspace matches both sources and avoids ambiguous builds",()=>{
+ const pair=runInNewContext(extract("function bisPair(","function mountBisWorkspace(")+"\nbisPair");
+ const rows=[{spec:"Frost",specId:"frost-mage"}];
+ assert.equal(pair("Frost",true,rows,[]),"frost-mage");
+ assert.equal(pair("frost-mage",false,rows,[]),"Frost");
+ assert.equal(pair("Arcane",true,rows,[{name:"Arcane",id:"arcane-mage"}]),"arcane-mage");
+ assert.equal(pair("Frost",true,rows.concat({spec:"Frost",specId:"other"}),[]),"");
+ assert.equal(pair("Unknown",true,rows,[]),"");
+});
