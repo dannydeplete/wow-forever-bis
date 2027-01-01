@@ -201,6 +201,10 @@ checks = """
   $('labPlayer').click();await tick();
   $('labRes').querySelector('[data-reserve=add]').click();await tick();
   check(liveCalls===beforeLab&&$('labRes').querySelector('[data-reserve=remove]'),'local only');
+  $('labRes').querySelector('[data-reserve=increase]').click();await tick();
+  check($('labRes').textContent.includes('Meine SR · 2 / 2')&&!$('labRes').querySelector('[data-reserve=increase]'),'multi full');
+  $('labRes').querySelector('[data-reserve=remove]').click();await tick();
+  check($('labRes').textContent.includes('Meine SR · 1 / 2'),'remove one');
   $('labScenario').value='blind';await labGenerate();
   $('labPlayer').click();await tick();
   check($('labRes').textContent.includes('Verdeckte SR')&&!$('labRes').textContent.includes('Test 002')&&!$('labRes').querySelector('[value=conflict]'),'concealed');

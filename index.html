@@ -1433,7 +1433,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rm-loot-row{display:flex;align-items:center;gap:8px;padding:8px 3px;border-top:1px solid var(--line);font-size:13px}
 .rm-loot-row>span:first-child{flex:1;min-width:0;font-weight:650}
 .rm-loot-row>span:nth-child(2){max-width:33%;overflow-wrap:anywhere}
-.rm-loot-row .btn{flex-shrink:0;white-space:nowrap}
+.rm-stepper{display:grid;gap:4px}.rm-loot-row .btn{flex-shrink:0;white-space:nowrap}
 .rm-loot-row small{display:block;font-weight:400}
 .rm-loot-row img{width:34px;height:34px;float:left;margin-right:8px;border:1px solid currentColor;border-radius:6px}
 .rm-loot-row .q4{color:#c790ff}.rm-loot-row .q3{color:#78baff}.rm-loot-row .q5{color:#ff9944}.rm-loot-row .q2{color:#6bde65}
@@ -1536,6 +1536,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
      <div class="rm-row"><div class="field"><label for="rmTime">Start · Ortszeit</label><input id="rmTime" required type="datetime-local"></div>
      <div class="field"><label for="rmSize">Plätze</label><input id="rmSize" type="number" min="1" max="40" required value="20"></div>
      <div class="field"><label for="rmSR">SR pro Person</label><input id="rmSR" type="number" min="0" max="10" required value="0"></div></div>
+     <div class="field"><label for="rmPerItem">Max. SR je Item und Spieler</label><input id="rmPerItem" type="number" min="1" max="10" required value="1"></div>
      <div class="field"><label for="rmRules">Lootregeln & Hinweise</label><textarea id="rmRules" maxlength="500" placeholder="z. B. MS vor OS"></textarea></div>
      <label class="rm-enable"><input id="rmBlind" type="checkbox"> Verdeckte SR · nur die Raidleitung sieht alle Wünsche und Konkurrenzzahlen, auch nach Sperrung</label>
      <label class="rm-enable"><input id="rmWeb" type="checkbox"> Website-Anmeldung für Gäste und Konten erlauben</label><small>SR benötigen die Website-Anmeldung. HR und SR nach dem Speichern unter „HR / SR“ öffnen. Freitext sperrt keine Items.</small>
@@ -7625,13 +7626,13 @@ function rmZoneName(key){
 }
 function rmInvite(r,url){
  const safe=s=>s.replace(/@/g,'＠').replace(/[<>\x60*_~|\\]/g,'');
- return ['**'+safe(r.title)+'** · <t:'+Math.floor(Date.parse(r.starts_at)/1000)+':F>',r.capacity+' Plätze · '+r.sr_limit+' SR'+(r.blind_sr?' · verdeckt':''),'Loot · '+rmZoneName(r.loot_zone),safe(r.rules),r.discord_message,url].filter(Boolean).join('\n');
+ return ['**'+safe(r.title)+'** · <t:'+Math.floor(Date.parse(r.starts_at)/1000)+':F>',r.capacity+' Plätze · '+r.sr_limit+' SR'+(r.sr_per_item>1?' · max. '+r.sr_per_item+' je Item':'')+(r.blind_sr?' · verdeckt':''),'Loot · '+rmZoneName(r.loot_zone),safe(r.rules),r.discord_message,url].filter(Boolean).join('\n');
 }
 function rmCard(r,owner){
  const link=rmEventId(r.discord_message)?'<a href="'+esc(r.discord_message)+'" target="_blank" rel="noopener noreferrer">In Discord an- oder abmelden ↗</a>':'';
  const published=!owner||r.published;
  const btn=(k,label)=>'<button class="btn" data-rm="'+k+'">'+label+'</button>';
- return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR'+(r.blind_sr||r.blind?' · verdeckt':'')+' · '+esc(rmZoneName(r.loot_zone))+'</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer')+btn('comp','Raidcomp')+btn('share','Aufstellung teilen'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+ return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR'+((r.sr_per_item||r.perItem)>1?' · max. '+(r.sr_per_item||r.perItem)+' je Item':'')+(r.blind_sr||r.blind?' · verdeckt':'')+' · '+esc(rmZoneName(r.loot_zone))+'</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer')+btn('comp','Raidcomp')+btn('share','Aufstellung teilen'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
 }
 const rmSpecs={"balance-druid":"Balance Druid","feral-bear-druid":"Feral Druid (Bear)","feral-cat-druid":"Feral Druid (Cat)","restoration-druid":"Restoration Druid","beast-mastery-hunter":"Beast Mastery Hunter","marksmanship-hunter":"Marksmanship Hunter","melee-hunter":"Melee Hunter","survival-melee-weave-hunter":"Survival (Melee Weave) Hunter","survival-hunter":"Survival Hunter","arcane-fire-mage":"Arcane Fire Mage","arcane-mage":"Arcane Mage","fire-mage":"Fire Mage","frost-mage":"Frost Mage","frostfire-mage":"Frostfire Mage","holy-paladin":"Holy Paladin","protection-paladin":"Protection Paladin","retribution-paladin":"Retribution Paladin","shockadin-paladin":"Shockadin Paladin","discipline-priest":"Discipline Priest","holy-priest":"Holy Priest","shadow-priest":"Shadow Priest","assassination-rogue":"Assassination Rogue","combat-daggers-rogue":"Combat (Daggers) Rogue","combat-rogue":"Combat Rogue","subtlety-rogue":"Subtlety Rogue","elemental-shaman":"Elemental Shaman","enhancement-shaman":"Enhancement Shaman","restoration-shaman":"Restoration Shaman","affliction-warlock":"Affliction Warlock","demonology-fire-warlock":"Demonology (Fire Brand) Warlock","demonology-shadow-warlock":"Demonology (Shadow Brand) Warlock","demonology-warlock":"Demonology Warlock","destruction-warlock":"Destruction Warlock","arms-warrior":"Arms Warrior","fury-warrior":"Fury Warrior","protection-warrior":"Protection Warrior"};
 const rmPlaces={open:'Offen',confirmed:'Eingeplant',bench:'Ersatzbank'};
@@ -7985,7 +7986,8 @@ $('rmForm').onsubmit=async e=>{
  if(+$('rmSR').value&&!$('rmWeb').checked){msg.textContent='Für SR bitte die Website-Anmeldung aktivieren oder SR auf 0 setzen.';return;}
  $('rmSave').disabled=true;
  try{
-  const payload={blind_sr:!!+$('rmSR').value&&$('rmBlind').checked,loot_zone:$('rmZone').value,title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link,web_signup:$('rmWeb').checked};
+  if(+$('rmPerItem').value>Math.max(1,+$('rmSR').value)){msg.textContent='Pro Item sind höchstens so viele SR wie pro Person möglich.';return;}
+  const payload={sr_per_item:+$('rmPerItem').value,blind_sr:!!+$('rmSR').value&&$('rmBlind').checked,loot_zone:$('rmZone').value,title:$('rmTitle').value.trim(),starts_at:new Date($('rmTime').value).toISOString(),capacity:+$('rmSize').value,sr_limit:+$('rmSR').value,rules:$('rmRules').value.trim(),discord_message:link,web_signup:$('rmWeb').checked};
   const {error}=await accountDeadline(accountClient.from('raid_events').insert(payload));
   if(error)throw error;
   msg.textContent='Privater Entwurf gespeichert.';await rmList();
@@ -8002,7 +8004,7 @@ $('rmList').onclick=async e=>{
  if(action==='roster'){await rmRoster(r,b.closest('article'));return;}
  if(action==='use'||action==='read'){
   if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
-  rmResetImport();$('rmTitle').value=r.title;$('rmTime').value=rmLocal(new Date(r.starts_at));$('rmSize').value=r.capacity;$('rmSR').value=r.sr_limit;$('rmBlind').checked=!!r.blind_sr;
+  rmResetImport();$('rmTitle').value=r.title;$('rmTime').value=rmLocal(new Date(r.starts_at));$('rmSize').value=r.capacity;$('rmSR').value=r.sr_limit;$('rmPerItem').value=r.sr_per_item||1;$('rmBlind').checked=!!r.blind_sr;
   $('rmZone').value=r.loot_zone||'all';$('rmWeb').checked=!!r.web_signup;$('rmRules').value=r.rules;$('rmDiscord').value=r.discord_message;$('rmNotice').textContent='Speichern erstellt einen neuen Entwurf.';
   $('rmDiscord').focus();if(action==='read')rmImport(false);return;
  }
@@ -8034,12 +8036,14 @@ function rmLootIndex(items){
  }
  return index;
 }
+function rmUsed(d){return d.items.reduce((n,g)=>n+(g.mine?(g.ownCount||1):0),0);}
+function rmMore(d,g){return d.eligible&&d.phase==='open'&&g?.mine&&!g.hr&&g.ownCount<d.perItem&&rmUsed(d)<d.limit;}
 function rmReserveAction(lead,d,g){
  if(d.phase==='locked')return '';
  if(lead)return g?.hr?'− HR':g?.count?'':'+ HR';
  if(!d.eligible||d.phase!=='open'||g?.hr)return '';
  if(g?.mine)return '− SR';
- return d.items.filter(i=>i.mine).length<d.limit?'+ SR':'';
+ return rmUsed(d)<d.limit?'+ SR':'';
 }
 function rmScopeLoot(items,data){
  const full=rmLootIndex(items);
@@ -8087,6 +8091,10 @@ function rmExportData(state,index,lead,start,now=new Date()){
   if(!Number.isSafeInteger(g.item)||g.item<1||typeof g.hr!=='boolean'||
     (concealed?g.count!==null:(!Number.isSafeInteger(g.count)||(g.hr?g.count!==0:g.count<1))))fail();
   const row={type:g.hr?'HR':'SR',itemId:g.item,itemName:index.get(g.item)?.name||'Item #'+g.item,srCount:g.count};
+  if(!lead&&!g.hr&&state.perItem>1){
+   if(!Number.isInteger(g.ownCount)||g.ownCount<1||g.ownCount>state.perItem||(!concealed&&g.ownCount>g.count))fail();
+   row.ownCount=g.ownCount;
+  }
   if(lead&&!g.hr){
    if(!Array.isArray(g.names)||g.names.length!==g.count||g.names.some(n=>typeof n!=='string'||!n.trim()))fail();
    row.characters=[...g.names];
@@ -8104,11 +8112,11 @@ function rmExportCSV(data){
   return '"'+s.replace(/"/g,'""')+'"';
  };
  const lead=data.scope==='leader';
- const lines=[['Loot','Raidstart UTC','Export UTC','Status','Version','Typ','Item-ID','Item','SR gesamt',...(lead?['Charakter']:['Weitere SR'])]];
+ const lines=[['Loot','Raidstart UTC','Export UTC','Status','Version','Typ','Item-ID','Item','SR gesamt',...(lead?['Charakter']:['Eigene SR','Weitere SR'])]];
  for(const r of data.rows){
   const prefix=[data.zone,data.startsAt,data.exportedAt,data.phase,data.version,r.type,r.itemId,r.itemName,r.srCount];
   if(lead&&r.type==='SR')for(const name of r.characters)lines.push([...prefix,name]);
-  else lines.push([...prefix,r.type==='HR'||r.srCount===null?'':r.srCount-1]);
+  else if(lead)lines.push([...prefix,'']);else lines.push([...prefix,r.type==='HR'?'':r.ownCount||1,r.type==='HR'||r.srCount===null?'':r.srCount-(r.ownCount||1)]);
  }
  return '\ufeff'+lines.map(line=>line.map(cell).join(';')).join('\r\n')+'\r\n';
 }
@@ -8120,7 +8128,7 @@ function rmDiscordParts(data){
  for(const r of data.rows){
   if(data.blind&&data.scope==='leader'&&r.type==='SR')continue;
   const name=r.itemName.replace(/[\x00-\x1f<>@*_~|\x60\\]/g,' ').slice(0,160);
-  const label=r.type==='HR'?'HR':data.scope==='leader'?r.srCount+'× SR':data.blind?'Meine SR':('Meine SR · '+(r.srCount-1)+' weitere');
+  const label=r.type==='HR'?'HR':data.scope==='leader'?r.srCount+'× SR':'Meine SR'+(r.ownCount?' ×'+r.ownCount:'')+(data.blind?'':' · '+(r.srCount-(r.ownCount||1))+' weitere');
   const line='\n'+label+' · '+name+' (#'+r.itemId+')';
   if(current.length+line.length>1900){parts.push(current);current=header;}
   current+=line;
@@ -8133,7 +8141,7 @@ function rmExportUI(host,data){
  const chunks=rmDiscordParts(data);
  const lead=data.scope==='leader';
  const hr=data.rows.filter(r=>r.type==='HR').length;
- const sr=data.rows.reduce((n,r)=>n+(lead?r.srCount:Number(r.type==='SR')),0);
+ const sr=data.rows.reduce((n,r)=>n+(lead?r.srCount:r.ownCount||Number(r.type==='SR')),0);
  area.hidden=false;
  area.innerHTML='<small>'+esc(new Date(data.exportedAt).toLocaleString('de-DE'))+' · v'+data.version+' · '+hr+' HR · '+sr+(lead?' SR':' eigene SR')+'</small>';
  if(!data.rows.length){area.append('Keine Reservierungen für diesen Export.');return;}
@@ -8178,7 +8186,7 @@ function rmReservePanel(article,code,lead,start,simulate){
  function render(){
   const locked=state.phase==='locked',draft=state.phase==='draft';
   const btn=(act,label)=>'<button type="button" class="btn" data-reserve="'+act+'">'+label+'</button>';
-  const used=state.items.filter(g=>g.mine).length;
+  const used=rmUsed(state);
   const spec=lead?'':state.signupSpec;
   if(spec!==lastSpec){faction=track=gearKey=choice='';lastSpec=spec;}
   const profiles=spec&&!simulate&&accountUser&&!args.p_secret&&typeof armoryProfilesCache!=='undefined'?armoryProfilesCache.filter(p=>p.key&&Array.isArray(p.gear)&&p.gear.length):[];
@@ -8201,12 +8209,12 @@ function rmReservePanel(article,code,lead,start,simulate){
     (state.blind?'<b>Verdeckte SR</b>':'')+btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
     '<div class="rm-export rm-stack" hidden></div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
-      (state.eligible?'Meine SR · '+used+' / '+state.limit:state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+(state.blind?' Nur eigene SR sichtbar.':' Konkurrenz wird ohne Namen angezeigt.'))+'</small>'+
+      (state.eligible?'Meine SR · '+used+' / '+state.limit+(state.perItem>1?' · max. '+state.perItem+' je Item':''):state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+(state.blind?' Nur eigene SR sichtbar.':' Konkurrenz wird ohne Namen angezeigt.'))+'</small>'+
     '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
     (spec?'<div class="rm-row rm-standard"'+(choice?' hidden':'')+'>'+standard+'</div><div class="rm-row">'+gear+'</div>':'')+
     '<div class="rm-row"><div class="field"><label>Item, ID, Boss oder Instanz<input type="search" placeholder="z. B. Hyjal Summit" maxlength="100"></label></div>'+
     '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(spec?'<option value="wish">BiS & Wünsche</option><option value="needed"'+(gearKey?'':' hidden')+'>Noch nicht ausgerüstet · Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
-    (lead?'':'<option value="mine">Meine SR</option>')+(state.blind&&!lead?'':'<option value="conflict">Mehrere SR</option>')+'</select></label></div></div>'+
+    (lead?'':'<option value="mine">Meine SR</option>')+(state.blind&&!lead?'':'<option value="conflict">Mehrere Spieler</option>')+'</select></label></div></div>'+
     '<div role="status"></div><div class="rm-loot"></div>';
   const search=host.querySelector('input'),filter=host.querySelector('.rm-display');
   const picker=host.querySelector('.rm-wishes');
@@ -8231,16 +8239,19 @@ function rmReservePanel(article,code,lead,start,simulate){
   const results=[...index.values()].filter(x=>{
    const g=groups.get(x.n);
    return x.search.includes(query.trim().toLowerCase())&&
-    (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='needed'&&wishes.has(x.n)&&!equipped.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&g?.count>1);
+    (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='needed'&&wishes.has(x.n)&&!equipped.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&(g?.players??g?.count)>1);
   }).sort((a,b)=>Number(groups.has(b.n))-Number(groups.has(a.n))||(wishes.get(a.n)?.rank||9)-(wishes.get(b.n)?.rank||9)||a.name.localeCompare(b.name));
   const box=host.querySelector('.rm-loot');
   box.innerHTML=results.map(x=>{
    const g=groups.get(x.n),action=rmReserveAction(lead,state,g);
-   const badge=g?.hr?'HR':g&&state.blind&&!lead?'Meine SR':g?(g.mine?'Meine SR · ':'')+g.count+' SR':'';
+   const own=g?.mine?'Meine SR'+(state.perItem>1?' ×'+g.ownCount:''):'';
+   const badge=g?.hr?'HR':g&&state.blind&&!lead?own:g?(own?own+' · ':'')+g.count+' SR'+(state.perItem>1?' · '+g.players+' Spieler':''):'';
    const image=/^https:\/\/wow\.zamimg\.com\//.test(x.icon)?'<img loading="lazy" src="'+esc(x.icon)+'" alt="">':'';
-   const tag=g?.names?.length?' · '+esc(g.names.join(', ')):'';
+   const tag=g?.names?.length?' · '+esc([...new Set(g.names)].map(n=>n+(g.names.indexOf(n)===g.names.lastIndexOf(n)?'':' ×'+g.names.filter(x=>x===n).length)).join(', ')):'';
    return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(equipped.has(x.n)?' <b class="rm-bis">Ausgerüstet</b>':'')+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
-    '<span><b>'+badge+'</b>'+tag+'</span>'+(action?'<button type="button" class="btn" data-item="'+x.n+'" data-reserve="'+(action.startsWith('+')?'add':'remove')+'" aria-label="'+action+' '+esc(x.name)+'">'+action+'</button>':'')+'</div>';
+    '<span><b>'+badge+'</b>'+tag+'</span>'+(action?'<div class="rm-stepper">'+
+     '<button type="button" class="btn" data-item="'+x.n+'" data-reserve="'+(action.startsWith('+')?'add':'remove')+'" aria-label="'+action+' '+esc(x.name)+'">'+action+'</button>'+
+     (!lead&&rmMore(state,g)?'<button type="button" class="btn" data-item="'+x.n+'" data-reserve="increase" aria-label="Weitere SR für '+esc(x.name)+'">+ SR</button>':'')+'</div>':'')+'</div>';
   }).join('')||'<small>Keine passenden Items.</small>';
  }
  async function update(action,item){
@@ -8268,7 +8279,7 @@ function rmReservePanel(article,code,lead,start,simulate){
    }
    if(action!=='read')host.querySelector('[role=status]').textContent='Gespeichert.';
   }catch(err){
-   const msg=({'export':'Export unvollständig. Bitte neu laden.','wrong zone':'Dieses Item gehört nicht zur ausgewählten Instanz.',stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
+   const msg=({'export':'Export unvollständig. Bitte neu laden.','wrong zone':'Dieses Item gehört nicht zur ausgewählten Instanz.',stale:'Der Stand hat sich geändert. Bitte aktualisieren.',conflict:'Dieses Item ist bereits reserviert.','item limit':'Limit für dieses Item erreicht.',limit:'SR-Limit erreicht.',locked:'Reservierungen gesperrt.','signup required':'Bitte Anmeldung erneut laden.',catalog:'Itemdaten nicht verfügbar.'})[err?.message]||'Aktion unbestätigt. Bitte neu laden.';
    if(state)host.querySelector('[role=status]').textContent=msg;
    else{host.textContent=msg+' ';const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.dataset.reserve='read';retry.textContent='Erneut versuchen';host.append(retry);}
   }finally{host.inert=false;busy=false;}
@@ -8626,27 +8637,27 @@ function labReserves(raid){
  return (lead,action,item)=>{
   const row=items.find(r=>r.item===item);
   if(lead&&['open','locked'].includes(action))phase=action;
-  else if(action==='add'||action==='remove'){
+  else if(['add','remove','increase'].includes(action)){
    if(phase==='locked')throw Error('locked');
    if(!rmLootIds.has(item))throw Error('unknown');
    if(lead){
     if(action==='add'&& !row)items.push({item,hr:true,count:0,names:[]});
     else if(action==='remove'&&row?.hr)items=items.filter(r=>r!==row);
     else throw Error('conflict');
-   }else if(action==='add'){
-    if(row?.hr||row?.names.includes(who))throw Error('conflict');
-    if(items.filter(r=>r.names.includes(who)).length>=2)throw Error('limit');
+   }else if(action!=='remove'){
+    if(row?.hr||!!row?.names.includes(who)!==(action==='increase'))throw Error('conflict');
+    if(items.flatMap(r=>r.names).filter(n=>n===who).length>=2)throw Error('limit');
     if(row){row.names.push(who);row.count++;}
     else items.push({item,hr:false,names:[who],count:1});
    }else{
     if(!row?.names.includes(who))throw Error('conflict');
-    row.names=row.names.filter(n=>n!==who);
+    row.names.splice(row.names.indexOf(who),1);
     if(!--row.count)items=items.filter(r=>r!==row);
    }
   }else if(action!=='read')throw Error('denied');
   if(action!=='read')version++;
-  return {version,phase,blind:raid.blind,limit:2,zone:'all',eligible:!lead,signupSpec:lead?null:raid.rows[0].spec,
-   items:items.filter(r=>lead||!raid.blind||r.hr||r.names.includes(who)).map(r=>({item:r.item,hr:r.hr,count:raid.blind&&!lead&&!r.hr?null:r.count,mine:!lead&&r.names.includes(who),names:lead?[...r.names]:null}))};
+  return {version,phase,blind:raid.blind,perItem:2,limit:2,zone:'all',eligible:!lead,signupSpec:lead?null:raid.rows[0].spec,
+   items:items.filter(r=>lead||!raid.blind||r.hr||r.names.includes(who)).map(r=>({item:r.item,hr:r.hr,ownCount:lead?0:r.names.filter(n=>n===who).length,players:raid.blind&&!lead?null:new Set(r.names).size,count:raid.blind&&!lead&&!r.hr?null:r.count,mine:!lead&&r.names.includes(who),names:lead?[...r.names]:null}))};
  };
 }
 let labEpoch=0,labSession=null;

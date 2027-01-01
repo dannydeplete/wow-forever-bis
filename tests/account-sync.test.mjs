@@ -695,7 +695,7 @@ test("signup offers only specs belonging to the selected class in sorted order",
  assert(list.indexOf("arcane-mage")<list.indexOf("frost-mage"));
 });
 
-const loot=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmLootIndex,rmReserveAction})");
+const loot=runInNewContext(extract("const rmLootIds=","function rmReservePanel(")+"\n({rmLootIndex,rmReserveAction,rmUsed,rmMore})");
 test("raid loot catalog requires matching model and tooltip IDs",()=>{
  const record={name:"Item",itemId:"647",tooltip:{itemId:647}};
  assert.equal(loot.rmLootIndex([record]).size,1);
@@ -924,4 +924,17 @@ test("blind test scenario keeps all wishes available to the leader only",()=>{
  assert.equal(act(false,'read').items.length,1);
  assert.equal(act(false,'add',278204).items[1].count,null);
  assert.equal(act(true,'read').items[1].count,3);
+});
+
+test("stacked reserves cost slots and export own versus competing quantities",()=>{
+ const g={mine:true,ownCount:2,item:647,count:3,hr:false,players:2};
+ const state={...exportState,phase:'open',eligible:true,items:[g],perItem:3,limit:3};
+ assert.equal(loot.rmUsed(state),2);
+ assert.ok(loot.rmMore(state,g));
+ assert.ok(!loot.rmMore({...state,limit:2},g));
+ assert.ok(!loot.rmMore({...state,perItem:2},g));
+ const out=exportsUI.rmExportData(state,new Map(),false);
+ assert.match(exportsUI.rmExportCSV(out),/"2";"1"/);
+ assert.match(exportsUI.rmDiscordParts(out)[0],/×2 · 1 weitere/);
+ assert.throws(()=>exportsUI.rmExportData({...state,perItem:2,items:[{...g,ownCount:3}]},new Map(),false));
 });

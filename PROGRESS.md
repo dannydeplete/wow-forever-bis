@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Mehrfach-SR pro Item mit klarer Anzeige und Limitprüfung planen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Verteilungsübersicht für die Raidleitung ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,10 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Vorabgleich mit 719c60c nach automatischer Datenaktualisierung. Frontend unverändert, Datenbankfunktionen vor der Migration mit dem letzten Stand abgeglichen.
+- Mehrfach-SR als Option für neue Raids. Eine SR je Item bleibt Standard. Einzelne SR ergänzen oder zurücknehmen, Konkurrenz nach Spielern statt Anzahl, eigene Mengen im Export und Simulation. Migration 20270101083016, elf SQL-Tests mit Rollback vor und nach Migration bestanden. 94 JS- und 67 Python-Tests lokal erfolgreich.
+
+## Vorheriger Arbeitslauf
 - Fünf Pakete bis 1c2af05 veröffentlicht. Alle fünf Pages-Artefakte mit den getesteten HTML-Dateien abgeglichen. Der Projektstatus enthält alle fünf Pakete. Beim finalen Modell stimmen 600 IDs und 315 Instanzzuordnungen mit der Datenbank überein. Alle 216 Kombinationen aus Spec, Fraktion und Gear-Track gegen die Modellränge geprüft.
 - Browserprüfungen mit synthetischen Konten bei 380 und 1280 Pixeln bestanden. Ausstehend sind ein echtes Raid-Helper-Event, zwei parallele Kontositzungen, eine echte mobile Admin-Sitzung und die Abnahme im Spiel. Discord-Versand bleibt manuell. Kopierte Inhalte lassen sich nicht zurückziehen.
 - Verdeckte SR als feste Option bei Erstellung eines Raids. Nur die Raidleitung erhält alle SR und Anzahlen. Eigene SR und HR bleiben sichtbar. Discord-Vorlage der Raidleitung enthält bei verdeckter Konkurrenz nur HR. Admin-Testcenter mit achter Variante. Migration 20270101020116, zehn SQL-Integrationstests, 93 JS- und 67 Python-Tests erfolgreich.
