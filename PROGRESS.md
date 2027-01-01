@@ -19,6 +19,8 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Fünf Pakete bis 1c2af05 veröffentlicht. Alle fünf Pages-Artefakte mit den getesteten HTML-Dateien abgeglichen. Der Projektstatus enthält alle fünf Pakete. Beim finalen Modell stimmen 600 IDs und 315 Instanzzuordnungen mit der Datenbank überein. Alle 216 Kombinationen aus Spec, Fraktion und Gear-Track gegen die Modellränge geprüft.
+- Browserprüfungen mit synthetischen Konten bei 380 und 1280 Pixeln bestanden. Ausstehend sind ein echtes Raid-Helper-Event, zwei parallele Kontositzungen, eine echte mobile Admin-Sitzung und die Abnahme im Spiel. Discord-Versand bleibt manuell. Kopierte Inhalte lassen sich nicht zurückziehen.
 - Verdeckte SR als feste Option bei Erstellung eines Raids. Nur die Raidleitung erhält alle SR und Anzahlen. Eigene SR und HR bleiben sichtbar. Discord-Vorlage der Raidleitung enthält bei verdeckter Konkurrenz nur HR. Admin-Testcenter mit achter Variante. Migration 20270101020116, zehn SQL-Integrationstests, 93 JS- und 67 Python-Tests erfolgreich.
 - Admin-Prüfung mit versioniertem Abgleich der vollständigen ID- und Zonenlisten. Neue IDs nur über geprüfte additive Migrationen. Datenbankstand unverändert, veralteter Testentwurf im Rollback-Test abgelehnt. Migration 20270101015808 und neun SQL-Tests erfolgreich. 91 JS- und 67 Python-Tests lokal bestanden.
 - 600 Item-IDs und alle 315 Zonenpaare gegen das Pages-Modell und Supabase abgeglichen. Filter für Fraktion und Gear-Track sowie lokaler Vergleich mit gewähltem Armory-Profil anhand exakter Item-ID. Keine Charakterübertragung an die Raidleitung. Lokal 90 JS- und 64 Python-Tests erfolgreich.
@@ -137,6 +139,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 1c2af05459624eff33f72eb706bcc8d3beaef619 · Verdeckte SR aus b6a7b0f. Pages 53073052662 inkl. Browser und Armory 53072967535 auf b6a7b0f erfolgreich. Desktop-Test zuerst ohne Ergebnis, danach Prüfung der Exportdaten direkt bei der Blob-Erstellung. HTML im Artefakt bytegleich mit Teststand. Archiv 8195344.
 - 7ccb2e3dd94b6a678e6801b619b7a39096d8b449 · Admin-Katalogabgleich und Versionsschutz. Pages 53072665361 inkl. Browser und Armory 53072665380 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - bcbeb05c47635e1ddec2e47796d640aa47a913f0 · BiS-Filter und Ausrüstungsabgleich aus e4310d4. Der erste Browsertest prüfte den falschen Container. Nach Korrektur des Tests erfolgreich. Pages 53072453817 inkl. Browser und Armory 53072322546 auf e4310d4 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 85cc0145796330c8b431eee7fac156c88bd4fa81 · Gruppensuche und Discord-Vorschau. Pages 53072012737 inkl. Browser und Armory 53072012721 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
