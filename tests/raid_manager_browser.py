@@ -134,10 +134,10 @@ checks = """
   const csv=await files.pop().text();
   check(csv.includes('Member A')&&csv.includes('Member B')&&!csv.includes(saved.code),'leader csv');
   resItems=[];leader.remove();
+  check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
   accountUser={id:'fixture'};
   const extra=document.createElement('article');$('rmPublicRes').append(extra);
   await rmReservePanel(extra,'AAAA11112222',false);
-  check(!box.querySelector('.rm-gear'),'guest gear isolated');
   const setChoice=(sel,v)=>{const el=extra.querySelector(sel);el.value=v;el.onchange()};
   setChoice('.rm-faction','horde');check(extra.textContent.includes('BiS #3'),'horde filter');
   setChoice('.rm-track','damage');check(!extra.textContent.includes('BiS #3'),'track filter');
