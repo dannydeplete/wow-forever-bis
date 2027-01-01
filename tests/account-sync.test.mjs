@@ -796,3 +796,18 @@ test("only confirmed attendance can be placed, invalid seats are rejected",()=>{
  assert.equal(rc.rcPlan(team,6,"c",2),null);assert.equal(rc.rcPlan(team,6,"a",1),null);
  assert.equal(rc.rcRole("feral-bear-druid"),"Tank");assert.equal(rc.rcRole("holy-priest"),"Heal");
 });
+
+test("test center validates synthetic identities and isolates loot state",()=>{
+ const {labCreate,labReserves}=runInNewContext(extract('const labScenarios=', 'let labEpoch=')+'\n({labCreate,labReserves})',{rmSpecs:{mage:1},rmLootIds:new Set([272403,278204,647,648])});
+ const data={scenario:'reserve',capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'mage'}))};
+ const raid=labCreate(data), act=labReserves(raid);
+ assert.equal(act(false,'add',278204).items[1].count,3);
+ assert.throws(()=>act(true,'add',278204));
+ assert.throws(()=>act(false,'add',272403));
+ assert.equal(act(false,'add',647).items[1].names,null);
+ assert.throws(()=>act(false,'add',648));
+ act(true,'locked');assert.throws(()=>act(false,'remove',647));
+ act(true,'open');assert.equal(act(false,'remove',647).items.length,2);
+ assert.equal(labReserves(raid)(true,'read').items[1].count,2);
+ data.rows[0].id='other';assert.throws(()=>labCreate(data));
+});

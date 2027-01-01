@@ -18,9 +18,11 @@ let resItems=[];
 const files=[];
 URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
 HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
+let allowed=false,labCalls=0;const accountIsAdmin=()=>allowed,accountRefreshRole=async()=>allowed;
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
+ if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
  if(name==='raid_reservations'){
   if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
   if(args.p_action==='remove')resItems=[];
@@ -116,6 +118,12 @@ checks = """
   check(board.querySelector('[data-seat="3"]').dataset.player==='p','saved seat');
   await rcOpen();check(rcFree.rows.length===2,'separate local state');
   press('[data-cmd=close]');
+  labLaunch();check($('labHost').hidden,'denied lab');
+  allowed=true;labLaunch();$('labScenario').value='reserve';await labGenerate();
+  check(labCalls===1&&$('labBoard').querySelectorAll('[data-player]').length>=20,'test players');
+  check($('labRes').textContent.includes('Test 002')&&!$('labRes').textContent.includes('Export vorbereiten'),'simulated reserves');
+  $('labClear').click();check(!labSession&&rcFree.rows.length===2,'lab clear');
+  $('labEnd').click();check($('labHost').hidden,'end test');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}

@@ -16,6 +16,10 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- NACHTFORGE ab 3d662fd. Morgen zuerst Git-Verlauf, CI, Pages-Artefakt und Supabase-Migrationen mit diesem Protokoll und ROADMAP.md abgleichen. Unterbrochene Aktionen vor Wiederholung prüfen.
+- Admin-Testcenter im Raid Manager und Adminbereich. Sieben synthetische Szenarien und getrennte HR/SR-Simulation. Migration 20270101011810 angewendet, SQL-Rollentest erfolgreich. Lokal 82 JS- und 64 Python-Tests erfolgreich. Browser- und Deploymentstatus über Actions prüfen. Echte Admin-Sitzung offen.
+
+## Vorheriger Arbeitslauf
 - Freie Raidcomp ohne Konto im Raid Manager. Bis zu acht Fünfergruppen, Rollen, Platzhalter und Ersatzbank. Nur im Arbeitsspeicher bis zum Neuladen. Gruppen als Text kopierbar.
 - Bei aktivierter Website-Anmeldung öffnet die Leitung unter Meine Raids die gespeicherte Raidcomp. Nur Zusagen sind verschiebbar. Bestehende Einplanungen ohne Sitz bleiben erhalten. Änderungen an Teilnehmern über die bestehende Auswahl bleiben möglich. Fremde Änderungen über Aktualisieren übernehmen.
 - Supabase 20270101010327 angewendet. Atomarer Platztausch mit Prüfung beider Versionsstände, eindeutige Sitznummer pro Raid. Abmeldung gibt Platz frei. Rollback-Tests für Plätze, Rechte, Anmeldung und HR/SR bestanden. Lokal 81 Node- und 64 Python-Tests grün. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Platzwechsel, Drag & Drop, Rechtsklick und Ersatzbank geprüft. Pages-HTML bytegleich zum Teststand. Rollen aller 36 Specs geprüft, 1000 simulierte Platzaktionen bei 40 belegten Sitzen und 10 Ersatzspielern ohne Doppelbelegung. Statusseite bestätigt.

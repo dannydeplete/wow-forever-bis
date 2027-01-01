@@ -1438,6 +1438,10 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rm-loot-row img{width:34px;height:34px;float:left;margin-right:8px;border:1px solid currentColor;border-radius:6px}
 .rm-loot-row .q4{color:#c790ff}.rm-loot-row .q3{color:#78baff}.rm-loot-row .q5{color:#ff9944}.rm-loot-row .q2{color:#6bde65}
 #rmPublicRes:empty{display:none}
+#raidView.lab-active>:not(#labHost){display:none!important}
+#labHost{scroll-margin-top:calc(var(--tabs-sticky-height) + 18px);border:1px solid var(--orange);padding:14px;border-radius:12px;background:var(--panel)}
+.lab-banner{position:sticky;top:var(--tabs-sticky-height);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#45260c;color:#ffca81;border-radius:8px;padding:8px 12px}
+#labBody .rc-shell{margin:0 0 12px}
 .rc-shell{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px;display:grid;gap:12px;min-width:0}
 .rc-head,.rc-stats,.rc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rc-head strong{font-size:18px;flex:1;min-width:150px}
@@ -1499,10 +1503,11 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   <button class="tab admin-tab" data-view="adminView" data-admin-only hidden>Admin</button>
 </nav>
 <section class="view" id="raidView">
+ <section class="rm-stack" hidden id="labHost" aria-label="Testcenter"></section>
  <div class="panel">
   <div class="panel-head"><h2>Raid Manager</h2><p>Raidcode eingeben oder einen eigenen Termin vorbereiten.</p></div>
   <div class="panel-body rm-stack">
-   <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button><button type="button" class="btn" id="rcStart">Freie Raidcomp</button></form>
+   <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button><button type="button" class="btn" id="rcStart">Freie Raidcomp</button><button type="button" class="btn" id="labStart" data-admin-only hidden>Testcenter</button></form>
    <div id="rmGuest" aria-live="polite"></div><div id="rmJoin"></div><div id="rmPublicRes"></div>
   </div>
  </div>
@@ -1793,7 +1798,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </details>
-<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div><div class="quality-proposal-panel" id="iconReportPanel"><h3>Icon-Prüfbericht</h3><div class="owner-directory-controls"><button class="btn" type="button" id="iconReportLoad">Prüfbericht laden</button><input id="iconReportSearch" type="search" placeholder="Itemname oder ID" aria-label="Icon-Bericht durchsuchen"><select id="iconReportFilter" aria-label="Icon-Status"><option value="issues">Offene Prüfungen</option><option value="all">Alle Items</option><option value="override">Freigegebene Overrides</option></select></div><p id="iconReportStatus" class="admin-note" role="status" aria-live="polite"></p><div id="iconReportRows"></div><div class="quality-proposal-panel" id="iconDraftPanel" hidden><h3>Icon-Korrektur vorbereiten</h3><p class="admin-note" id="iconDraftItem"></p><div class="owner-directory-controls"><label>Icon-Dateiname <input id="iconDraftName" maxlength="128" placeholder="inv_…"></label><button class="btn" type="button" id="iconDraftPreview">Vorschau</button><img id="iconDraftImage" width="48" height="48" alt="Icon-Vorschau" hidden></div><div class="owner-directory-controls"><label>Öffentliche Quelle <input id="iconDraftSource" maxlength="500" placeholder="Quelle zum exakten Item"></label><label>Begründung <input id="iconDraftReason" maxlength="500" placeholder="Warum ist das Icon korrekt?"></label></div><label><input id="iconDraftConfirmed" type="checkbox" disabled> Ich habe das Icon für diese Item-ID inhaltlich geprüft.</label><div class="owner-directory-controls"><button class="btn" type="button" id="iconDraftPrepare" disabled>Entwurf erstellen</button><button class="btn" type="button" id="iconDraftCopy" disabled>JSON kopieren</button></div><p id="iconDraftStatus" class="admin-note" role="status" aria-live="polite"></p><textarea id="iconDraftOutput" rows="8" readonly hidden aria-label="Icon-Korrekturentwurf JSON" style="width:100%;max-width:100%"></textarea></div></div><div class="quality-proposal-panel" id="sourceHealthPanel"><h3>Datenquellen</h3><div class="owner-directory-controls"><button class="btn" type="button" id="sourceHealthLoad">Quellenstatus laden</button></div><p id="sourceHealthStatus" class="admin-note" role="status" aria-live="polite"></p><div id="sourceHealthRows"></div></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
+<section id="adminView" class="view" data-admin-only hidden><div class="panel"><div class="panel-head"><h2>Admin · Data Diagnostics</h2><p>Data Quality Center für berechtigte Administratoren. Korrekturvorlagen werden kopiert, noch nicht live veröffentlicht.</p></div><div class="panel-body"><button class="btn" type="button" id="labAdmin" data-admin-only hidden>Testcenter · Testraid</button> <button class="btn" id="adminRefresh" type="button">Daten und Berechtigung erneut prüfen</button><p class="admin-note" id="adminRoleStatus" role="status"></p><section id="ownerDirectory" hidden><h3>Benutzer &amp; Rollen</h3><p class="admin-note">Nur Owner · maskierte E-Mail-Adressen · Owner-Konten geschützt</p><div class="owner-directory-controls"><button class="btn" type="button" id="ownerDirectoryRefresh">Benutzer laden</button><button class="btn" type="button" id="ownerDirectoryPrev" disabled>Zurück</button><button class="btn" type="button" id="ownerDirectoryNext" disabled>Weiter</button></div><p id="ownerDirectoryStatus" class="admin-note" role="status" aria-live="polite"></p><p id="ownerRoleActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerDirectoryRows"></div><h3>Rollen-Änderungshistorie</h3><div class="owner-directory-controls"><button class="btn" type="button" id="ownerHistoryRefresh">Historie laden</button><button class="btn" type="button" id="ownerHistoryNext" disabled>Ältere Änderungen</button></div><p id="ownerHistoryStatus" class="admin-note" role="status" aria-live="polite"></p><div id="ownerHistoryRows"></div></section><section id="itemProposalPanel" class="quality-proposal-panel" hidden><h3>Item-Korrekturvorschläge</h3><div class="owner-directory-controls"><select id="itemProposalFilter" aria-label="Vorschlagsstatus"><option value="pending">Offen</option><option value="approved">Freigegeben</option><option value="retired">Freigabe zurückgezogen</option><option value="rejected">Abgelehnt</option><option value="all">Alle</option></select><button class="btn" type="button" id="itemProposalRefresh">Vorschläge laden</button><button class="btn" type="button" id="itemProposalNext" disabled>Ältere Vorschläge</button></div><p id="itemProposalStatus" class="admin-note" role="status" aria-live="polite"></p><p id="itemProposalActionStatus" class="admin-note" role="status" aria-live="polite"></p><div id="itemProposalRows"></div><div class="quality-proposal-panel" id="iconReportPanel"><h3>Icon-Prüfbericht</h3><div class="owner-directory-controls"><button class="btn" type="button" id="iconReportLoad">Prüfbericht laden</button><input id="iconReportSearch" type="search" placeholder="Itemname oder ID" aria-label="Icon-Bericht durchsuchen"><select id="iconReportFilter" aria-label="Icon-Status"><option value="issues">Offene Prüfungen</option><option value="all">Alle Items</option><option value="override">Freigegebene Overrides</option></select></div><p id="iconReportStatus" class="admin-note" role="status" aria-live="polite"></p><div id="iconReportRows"></div><div class="quality-proposal-panel" id="iconDraftPanel" hidden><h3>Icon-Korrektur vorbereiten</h3><p class="admin-note" id="iconDraftItem"></p><div class="owner-directory-controls"><label>Icon-Dateiname <input id="iconDraftName" maxlength="128" placeholder="inv_…"></label><button class="btn" type="button" id="iconDraftPreview">Vorschau</button><img id="iconDraftImage" width="48" height="48" alt="Icon-Vorschau" hidden></div><div class="owner-directory-controls"><label>Öffentliche Quelle <input id="iconDraftSource" maxlength="500" placeholder="Quelle zum exakten Item"></label><label>Begründung <input id="iconDraftReason" maxlength="500" placeholder="Warum ist das Icon korrekt?"></label></div><label><input id="iconDraftConfirmed" type="checkbox" disabled> Ich habe das Icon für diese Item-ID inhaltlich geprüft.</label><div class="owner-directory-controls"><button class="btn" type="button" id="iconDraftPrepare" disabled>Entwurf erstellen</button><button class="btn" type="button" id="iconDraftCopy" disabled>JSON kopieren</button></div><p id="iconDraftStatus" class="admin-note" role="status" aria-live="polite"></p><textarea id="iconDraftOutput" rows="8" readonly hidden aria-label="Icon-Korrekturentwurf JSON" style="width:100%;max-width:100%"></textarea></div></div><div class="quality-proposal-panel" id="sourceHealthPanel"><h3>Datenquellen</h3><div class="owner-directory-controls"><button class="btn" type="button" id="sourceHealthLoad">Quellenstatus laden</button></div><p id="sourceHealthStatus" class="admin-note" role="status" aria-live="polite"></p><div id="sourceHealthRows"></div></div></section><div id="adminContent"></div></div></div></section><footer class="footer"><a href="?view=adminView" id="adminLink" data-admin-only hidden>Admin / Datenstatus</a><span>Browser-Anwendung · BiS-Ansichten laden <code>data/current.json</code>; Klassen & Gear laden <code>data/model.json</code>.</span><span>Quellen: <a href="https://wowforeverbislist.com/raidp1/" target="_blank" rel="noopener">WoW Forever BiS List</a> · <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noopener">WoW Forever KB</a> · <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims</a></span></footer>
 </div>
 <div class="catalog-item-tooltip" id="catalogItemTooltip" role="tooltip" aria-hidden="true"></div>
 <aside class="catalog-compare-panel left" id="catalogCompareLeft" aria-label="Linkes Item-Vergleichsfenster" aria-hidden="true">
@@ -7974,25 +7979,25 @@ function rmExportUI(host,data){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
  };
 }
-function rmReservePanel(article,code,lead,start){
+function rmReservePanel(article,code,lead,start,simulate){
  let host=article.querySelector('.rm-reserve');
  if(host){host.remove();return;}
  host=document.createElement('section');host.className='rm-reserve rm-stack';article.append(host);
  let state,index,model,query='',mode='all',busy=false,choice='',lists=[],wishes=new Map();
- const args={p_code:code,p_lead:lead,p_secret:lead?null:rmSecret(code)};
+ const args={p_code:code,p_lead:lead,p_secret:lead||simulate?null:rmSecret(code)};
  function render(){
   const locked=state.phase==='locked',draft=state.phase==='draft';
   const btn=(act,label)=>'<button type="button" class="btn" data-reserve="'+act+'">'+label+'</button>';
   const used=state.items.filter(g=>g.mine).length;
   const spec=lead?'':state.signupSpec;
-  lists=spec&&accountUser&&!args.p_secret?myBisRead().filter(l=>l.specId===spec).sort((a,b)=>a.name.localeCompare(b.name)):[];
+  lists=spec&&!simulate&&accountUser&&!args.p_secret?myBisRead().filter(l=>l.specId===spec).sort((a,b)=>a.name.localeCompare(b.name)):[];
   if(!lists.some(l=>l.id===choice))choice='';
   if(!spec&&mode==='wish')mode='all';
   const options=lists.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name+' · '+l.faction+' · '+l.trackId)+'</option>').join('');
   const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang über alle Fraktionen und Gear-Tracks</option>'+options+'</select></label></div>':'';
   wishes=rmWishMap(model.bisEntries,spec,lists.find(l=>l.id===choice));
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
-    btn('read','Aktualisieren')+btn('export','Export vorbereiten')+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
+    btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
     '<div class="rm-export rm-stack" hidden></div>'+
     '<small>'+(lead?'HR blockiert SR. Bestehende SR bleiben geschützt. '+(draft?'Erst nach Öffnung und Raidfreigabe sichtbar.':''):
       (state.eligible?'Meine SR · '+used+' / '+state.limit:state.limit?'Für SR zuerst „Dabei“ speichern.':'Nur Hard Reserves.')+' Konkurrenz wird ohne Namen angezeigt.')+'</small>'+
@@ -8039,7 +8044,7 @@ function rmReservePanel(article,code,lead,start){
   const offset=host.querySelector('.rm-loot')?.scrollTop||0;
   if(!state)host.textContent='Reservierungen werden geladen …';
   try{
-   const {data,error}=await accountDeadline(accountClient.rpc('raid_reservations',{...args,p_action:action,p_item:item||null,p_version:state?.version??null,p_signup_revision:state?.signupRevision??null}));
+   const {data,error}=simulate?{data:simulate(lead,action,item)}:await accountDeadline(accountClient.rpc('raid_reservations',{...args,p_action:action,p_item:item||null,p_version:state?.version??null,p_signup_revision:state?.signupRevision??null}));
    if(error||!data)throw error;
    if(!lead&&data.phase==='draft'){host.innerHTML='<small>Noch keine Reservierungen freigegeben.</small>';return;}
    if(!model){
@@ -8100,11 +8105,11 @@ function rcText(rows,capacity){
 }
 const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
 let rcActive=null,rcNumber=0;
-function rcOpen(event){
- const host=$('rcBoard'),local=!event,raid=event||rcFree;
- const active={code:event?.code,refresh:()=>sync()};
+function rcOpen(event,fixture){
+ const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
+ const active={lab:!!fixture,code:event?.code,refresh:()=>sync()};
  rcActive=active;
- let rows=local?rcFree.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
+ let rows=local?raid.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
  const btn=(key,text)=>'<button type="button" class="btn" data-cmd="'+key+'">'+text+'</button>';
  function player(p,seat){
   const pos=seat?' data-seat="'+seat+'"':'';
@@ -8121,9 +8126,9 @@ function rcOpen(event){
   const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
   const select=(id,label,items,value)=>field(id,label,'<select id="'+id+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>');
   host.innerHTML='<div class="rc-shell"><div class="rc-head"><strong>'+esc(raid.title)+'</strong>'+
-   (local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen')+'</div>'+
-   '<small>'+(local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert. Nur Zusagen können eingeplant werden.')+'</small>'+
-   (local?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
+   (fixture?'':(local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen'))+'</div>'+
+   '<small>'+(fixture?'Testaufstellung · Änderungen nur im Testcenter.':local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert. Nur Zusagen können eingeplant werden.')+'</small>'+
+   (local&&!fixture?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
    select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
@@ -8134,12 +8139,12 @@ function rcOpen(event){
    pool('Offen',yes.filter(p=>p.placement==='open'),'open')+pool('Ersatzbank',yes.filter(p=>p.placement==='bench'),'bench')+
    (local?'':'<small>Unsicher · '+rows.filter(p=>p.attendance==='maybe').length+' · Abgemeldet · '+rows.filter(p=>p.attendance==='no').length+'</small>')+
    '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span></header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
-   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+btn('bench','Ersatzbank')+btn('open','Offen')+(local?btn('remove','Entfernen'):'')+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):'')+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
  }
  async function sync(move){
   if(busy||rcActive!==active)return;
   if(local){
-   if(move)rcFree.rows=rows=rcApply(rows,move);
+   if(move)raid.rows=rows=rcApply(rows,move);
    selected='';render();return;
   }
   busy=true;host.inert=true;
@@ -8189,7 +8194,7 @@ function rcOpen(event){
      character_name:name.trim()||'Spieler '+number});
    name='';selected='';render();return;
   }
-  if(local&&cmd==='remove'){rcFree.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
+  if(local&&cmd==='remove'){raid.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
   if(cmd==='bench'||cmd==='open'||dest)return move(dest||cmd);
   if(seat&&selected&&id!==selected)return move(seat);
   if(seat&&!id)return move(seat);
@@ -8213,9 +8218,93 @@ function rcOpen(event){
   const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
   e.preventDefault();const from=drag;host.ondragend();move(b.dataset.seat||b.dataset.dest,from);
  };
- host.scrollIntoView({block:'start'});return sync();
+ if(!fixture)host.scrollIntoView({block:'start'});return sync();
 }
 $('rcStart').onclick=()=>rcOpen();
+const labScenarios={full:'20 Spieler · ausgewogen',short:'16 Spieler · Tanks fehlen',large:'40 Spieler · acht Gruppen',bench:'27 Zusagen · sieben Ersatzspieler',missing:'20 Magier · Rollenlücken',reserve:'HR/SR · konkurrierende Wünsche',stress:'120 Zusagen · Belastungstest'};
+function labCreate(fixture){
+ if(!Object.hasOwn(labScenarios,fixture?.scenario)||![20,40].includes(fixture.capacity)||!Array.isArray(fixture.rows)||!fixture.rows.length||fixture.rows.length>120)throw Error('fixture');
+ const rows=fixture.rows.map((p,i)=>{
+  if(p.id!=='test-'+(i+1)||!Object.hasOwn(rmSpecs,p.spec)||p.seat!==(i<fixture.capacity?i+1:null))throw Error('fixture');
+  return {id:p.id,character_name:'Test '+String(i+1).padStart(3,'0'),spec:p.spec,seat:p.seat,revision:1,attendance:'yes',placement:p.seat?'confirmed':'bench'};
+ });
+ return {title:labScenarios[fixture.scenario],capacity:fixture.capacity,rows};
+}
+function labReserves(raid){
+ const who=raid.rows[0].character_name;
+ let version=1,phase='open',items=[{item:272403,hr:true,count:0,names:[]},{item:278204,hr:false,count:2,names:raid.rows.slice(1,3).map(p=>p.character_name)}];
+ return (lead,action,item)=>{
+  const row=items.find(r=>r.item===item);
+  if(lead&&['open','locked'].includes(action))phase=action;
+  else if(action==='add'||action==='remove'){
+   if(phase==='locked')throw Error('locked');
+   if(!rmLootIds.has(item))throw Error('unknown');
+   if(lead){
+    if(action==='add'&& !row)items.push({item,hr:true,count:0,names:[]});
+    else if(action==='remove'&&row?.hr)items=items.filter(r=>r!==row);
+    else throw Error('conflict');
+   }else if(action==='add'){
+    if(row?.hr||row?.names.includes(who))throw Error('conflict');
+    if(items.filter(r=>r.names.includes(who)).length>=2)throw Error('limit');
+    if(row){row.names.push(who);row.count++;}
+    else items.push({item,hr:false,names:[who],count:1});
+   }else{
+    if(!row?.names.includes(who))throw Error('conflict');
+    row.names=row.names.filter(n=>n!==who);
+    if(!--row.count)items=items.filter(r=>r!==row);
+   }
+  }else if(action!=='read')throw Error('denied');
+  if(action!=='read')version++;
+  return {version,phase,limit:2,zone:'all',eligible:!lead,signupSpec:lead?null:raid.rows[0].spec,
+   items:items.map(r=>({item:r.item,hr:r.hr,count:r.count,mine:!lead&&r.names.includes(who),names:lead?[...r.names]:null}))};
+ };
+}
+let labEpoch=0,labSession=null;
+function labExit(){
+ labEpoch++;labSession=null;
+ $('raidView').classList.remove('lab-active');
+ $('labHost').hidden=true;$('labHost').replaceChildren();$('labStart').disabled=false;
+ if(rcActive?.lab){rcActive=null;$('rcBoard').hidden=true;$('rcBoard').replaceChildren();}
+}
+function labLaunch(){
+ if(!accountIsAdmin())return;
+ labExit();
+ if(rcActive){rcActive=null;$('rcBoard').hidden=true;$('rcBoard').replaceChildren();}
+ const box=$('labHost');
+ box.hidden=false;$('raidView').classList.add('lab-active');
+ box.innerHTML='<div class="lab-banner"><strong>TESTMODUS · Nur Beispieldaten</strong><button class="btn" type="button" id="labEnd">Test beenden</button></div>'+
+  '<div class="rm-row"><div class="field"><label for="labScenario">Testszenario</label><select id="labScenario">'+rmOptions(labScenarios)+'</select></div><button type="button" class="btn" id="labGenerate">Testdaten erstellen</button><button type="button" class="btn" id="labClear">Test zurücksetzen</button></div>'+
+  '<small>Temporär in diesem Tab. Keine echten Anmeldungen, Nachrichten oder Lootvergaben. Die Rollenansicht simuliert nur HR/SR.</small><div role="status" id="labNote"></div><div id="labBody"></div>';
+ $('labEnd').onclick=labExit;$('labClear').onclick=labLaunch;
+ $('labGenerate').onclick=labGenerate;
+ box.scrollIntoView({block:'start'});
+}
+async function labGenerate(){
+ const epoch=++labEpoch,uid=accountUser?.id,scenario=$('labScenario').value,notice=$('labNote'),button=$('labGenerate');
+ const valid=()=>epoch===labEpoch&&uid&&accountUser?.id===uid&&accountIsAdmin();
+ button.disabled=true;notice.textContent='Berechtigung und Testdaten werden geprüft …';
+ try{
+  if(!valid()||!await accountRefreshRole()||!valid())return;
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_test_fixture',{p_scenario:scenario}));
+  if(!valid())return;
+  if(error||data?.scenario!==scenario)throw Error();
+  const raid=labCreate(data);
+  labSession={raid,reserves:labReserves(raid)};
+  const body=$('labBody');
+  body.innerHTML='<div id="labBoard"></div><div class="rm-card"><strong>HR/SR simulieren</strong><div class="rm-row"><button type="button" id="labLead" class="btn">Raidleitung</button><button type="button" id="labPlayer" class="btn">Test 001 · Teilnehmer</button></div><div id="labRes"></div></div>';
+  function show(lead){
+   if(!valid()||!labSession)return;
+   $('labRes').replaceChildren();$('labLead').disabled=lead;$('labPlayer').disabled=!lead;
+   return rmReservePanel($('labRes'),'',lead,null,labSession.reserves);
+  }
+  $('labLead').onclick=()=>show(true);$('labPlayer').onclick=()=>show(false);
+  notice.textContent=raid.rows.length+' Testspieler · '+raid.capacity+' Plätze';
+  await rcOpen(null,raid);
+  if(scenario==='reserve'){await show(true);if(valid())$('labRes').scrollIntoView({block:'center'});}
+ }catch{if(valid())notice.textContent='Test konnte nicht gestartet werden. Berechtigung und Verbindung prüfen.';}
+ finally{button.disabled=false;}
+}
+$('labStart').onclick=labLaunch;
 function rmOpen(){
  if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){if(rmIncoming&&rmCodeValue(code))rmKeys.set(rmCodeValue(code),rmIncoming);$('rmCode').value=code;rmLookup();}}
 }
@@ -8236,6 +8325,7 @@ function setView(id,recordHistory=true){
 
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  if(previous==='raidView'&&id!=='raidView')labExit();
   if(previous==='adminView'&&id!=='adminView'){ownerDirectoryReset();itemProposalReset();}
   if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
   if(id==='raidView')rmOpen();
@@ -8247,7 +8337,7 @@ function setView(id,recordHistory=true){
   if(id==='gearView')loadNormalizedModel().then(()=>{renderGearPlanner();farmRender();});
   if(id==='characterView')loadNormalizedModel().then(()=>armoryRenderCurrentSheet());
 }
-accountRoleLost=()=>{if($('adminView')?.classList.contains('active'))setView('itemView');};
+accountRoleLost=()=>{labExit();if($('adminView')?.classList.contains('active'))setView('itemView');};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('adminView')?.classList.contains('active'))accountRefreshRole();});
 const primaryTabs=document.querySelector('.tabs');
 function updateStickyTabsHeight(){
@@ -8519,6 +8609,7 @@ async function loadLatestData(){
 $('adminContent').addEventListener('click',e=>{if(!accountIsAdmin())return;const f=e.target.closest('[data-quality-filter]'),item=e.target.closest('[data-quality-item]'),page=e.target.closest('[data-quality-page]');if(f){qualityFilter=qualityFilter===f.dataset.qualityFilter?'all':f.dataset.qualityFilter;qualityPage=0;qualityRender();}else if(item){qualitySelected=item.dataset.qualityItem;qualityRender();}else if(page){qualityPage+=Number(page.dataset.qualityPage);qualityRender();}else if(e.target.closest('#qualitySubmitCorrection')){if(!itemProposalAllowed()||itemProposalBusy)return;const x=qualityScan().find(v=>v.name===qualitySelected),meta=bisItemMetadataByName.get(x?.name.toLowerCase()),field=$('qualityCorrectionField').value,raw=$(field==='slot'?'qualityCorrectionSlot':'qualityCorrectionValue').value,status=$('qualityCorrectionStatus');try{if(!meta||!raw.trim()||field.startsWith('stats.')&&!Object.hasOwn(meta.tooltip?.stats||{},field.slice(6)))throw new Error('Ungültige Eingabe');const payload=itemCorrectionPayload(itemCorrectionMetaId(meta),meta.name,field,itemCorrectionObserved(meta,field),field==='slot'?raw:Number(raw),$('qualityCorrectionSource').value,$('qualityCorrectionReason').value);status.textContent='Vorschlag wird eingereicht. Status oben im Vorschlagsbereich.';itemProposalSubmit(payload);}catch{status.textContent='Bitte gültigen geänderten Wert, Quelle und Begründung eingeben.';}}else if(e.target.closest('#qualityReconcile'))qualityReconcile();else if(e.target.closest('#qualityCheckIcons'))qualityCheckIcons();else if(e.target.closest('#qualityLoadSources')){const btn=e.target.closest('#qualityLoadSources');btn.disabled=true;btn.textContent='Quellen werden geladen …';Promise.allSettled([loadItemCatalog(),loadWoWSimsItemDb()]).then(()=>{adminRender();});}});
 $('adminContent').addEventListener('input',e=>{if(!accountIsAdmin())return;if(e.target.id!=='qualitySearch')return;qualityQuery=e.target.value;const cursor=e.target.selectionStart;qualityPage=0;qualityRender();$('qualitySearch').focus();$('qualitySearch').setSelectionRange(cursor,cursor);});
 $('adminLink').addEventListener('click',e=>{e.preventDefault();setView('adminView');window.scrollTo(0,0);});
+$('labAdmin').onclick=()=>{if(accountIsAdmin()){setView('raidView');labLaunch();}};
 $('adminRefresh').addEventListener('click',async()=>{if(!accountIsAdmin())return;const b=$('adminRefresh');b.disabled=true;try{if(!await accountRefreshRole())return;await Promise.allSettled([loadLatestData(),loadNormalizedModel(),loadBisItemMetadata()]);adminRender();}finally{b.disabled=false;}});
 loadLatestData();
 loadPersistentItemIcons();

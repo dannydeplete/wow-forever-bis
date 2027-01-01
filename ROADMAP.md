@@ -41,6 +41,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Getrennte Setversionen nach ID und Erwerbsquelle, Klassenwahl bei Royal Seal, Armory-Abgleich nach ID
 - [ ] Weitere Quellenregeln, verbleibende Mehrdeutigkeiten, echte Browser-Abnahme des Vorschlag-/Review-Workflows
 
+- [x] Admin-Testcenter mit schreibfreiem Szenariengenerator, lokaler Raidcomp und HR/SR-Rollenwechsel
+- [ ] Testcenter mit echter Admin-Sitzung auf Smartphone und Desktop abnehmen
+
 ## Phase 3 – HR/SR und Raid Management
 - [x] Private Raidtermine, Vorlagen, Freigabe per Raidcode, schreibgeschützte Gastansicht und Discord-Text
 - [x] Raid-Helper v4 · manuelle Vorschau per Nachrichtenlink oder JSON. Keine Premium-Abhängigkeit
