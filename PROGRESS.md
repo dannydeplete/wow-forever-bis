@@ -164,6 +164,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 200d2cb6a68909cba39770d6269a794dcd521c01 · Navigationsvorschau. Pages 53159483630 inkl. Browser bei 380 und 1280 px mit simulierten Rollen und Armory 53159483783 erfolgreich. Archiv ba5441d. HTML bytegleich und Statusseite geprüft. Feedback vor Umstellung ausstehend.
 - cd2067cb078d86acdae272c094679a9c49da6bc5 · Companion 0.1.0. Pages 53155226764 inkl. Browser und Armory 53155226749 erfolgreich. Archiv 5bbf222. HTML bytegleich, ZIP-Inhalt gegen beide Quelldateien geprüft, mobile Statusseite und Ringvergleich für neun Klassen bestätigt. Spieltest offen.
 - 91bf0471c965469e0e1a8b4601a886a79d9d70ee · Raid-Helper. Pages 53116076661 inkl. Browser und Armory 53116076699 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - c1b306a527c1eb65206be235488e45f30f9c0349 · Gruppenvorschläge. Pages 53115869252 inkl. Browser und Armory 53115869092 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
