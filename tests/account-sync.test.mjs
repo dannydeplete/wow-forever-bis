@@ -775,7 +775,7 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
 
-const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage})",{rmSpecs:{"holy-priest":"Holy Priest"}});
 const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
  {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
  {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
@@ -856,4 +856,14 @@ test("pasted roster supports spreadsheet, copied positions, unknown and absent s
  assert.equal(plan.additions[0].seat,7);assert.equal(plan.additions[1].placement,'bench');assert.equal(plan.additions[2].seat,1);
  assert.throws(()=>rcParseText(''));assert.throws(()=>rcParseText('x\n'.repeat(161)));
  assert.throws(()=>rcParseText('Gruppe 1 · A (unknown)'));
+});
+
+test("coverage separates raid, party and debuffs and ignores bench and cancellations",()=>{
+ const p=(spec,seat,attendance='yes',placement='confirmed')=>({character_name:'Test',spec,seat,attendance,placement});
+ const roster=[p('elemental-shaman',6),p('frost-mage',2,'no'),p('holy-paladin',3,'yes','bench'),p('fury-warrior',21),p('combat-rogue',4)];
+ const has=(scope,name)=>rc.rcCoverage(roster,20,scope).find(x=>x.label===name).names.length;
+ assert.equal(has('raid','Windfury Totem'),1);assert.equal(has('raid','Arcane Intellect'),0);
+ assert.equal(has('1','Mana Spring Totem'),0);assert.equal(has('2','Mana Spring Totem'),1);
+ assert.equal(has('1','Devotion Aura'),0);assert.equal(has('debuff','Sunder Armor'),0);
+ assert.equal(has('debuff','Expose Armor'),1);
 });

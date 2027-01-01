@@ -4,18 +4,19 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – nach dem Morgenabgleich gruppenbezogene Buffquellen für WoW Forever prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – zuerst Nachtstand mit GitHub, Pages, Tests und Supabase abgleichen. Danach Freigabe der Aufstellung vorbereiten. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
 - Phase 1 · In Arbeit: Auth, Gastmodus, Rollenprüfung, accountbezogener Speicher, Versionsschutz, Backup/Export, Altimport, Cloud-Konfliktzusammenführung und privates Profil mit Main/Twink vorhanden; reale Browser-Abnahme und echte externe Verknüpfungen offen; OAuth-Machbarkeit recherchiert.
 - Phase 2 · Grundlagen vorhanden: geschützte Admin-Navigation, Qualitätsinspektor, Item-Korrekturen und Icon-Registry; bestehende RLS/Grants geprüft, dynamische Rollenprüfung und serverseitige Owner-Benutzerübersicht mit abgesicherten Rollenänderungen und Audit vorhanden; zentrale Item-Korrekturvorschläge und Owner-Review vorhanden; sicherer Registry-Merge, CI-Gate und isolierte Modell-Build-Vorschau vorhanden; append-only Historie, isolierte Rücknahme und Live-Release-Anzeige vorhanden; Owner-only Freigabe-Rücknahme mit Audit und erneutem Vorschlag vorhanden; Einzel-Deployment-Archiv und explizite Source-Drift-Rücknahme vorhanden; zentrale Icon-Prüfung und Git-Override-Verwaltung vorhanden, Quellen-Diagnose mit echten Fallback-Endpunkten und Build-Status vorhanden, Owner-Icon-Entwurf und Git-Kandidaten-Merge vorhanden, Quellen-Konfiguration und echte Browser-Abnahme offen.
-- Phase 3 · In Arbeit. Termine, Gast- und Konto-Anmeldung, Ersatzbank, Einplanung und Raid-Helper-Vorschau.
+- Phase 3 · In Arbeit. Termine, Gast- und Konto-Anmeldung, Ersatzbank, Einplanung, HR/SR, Testcenter, Platzfixierung, Raid-Helper- und Textübernahme sowie mögliche Buffquellen.
 - Phase 4 · In Arbeit: Armory, persönliche BiS-Listen, Gear-, Enchant- und Farm-Planer sowie WoWSims-Presets vorhanden; weitere Ausbaustufen offen.
 - Phase 5 · Grundlagen vorhanden: persönliche Matrixansichten; Farbthemen offen.
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Buffanalyse für acht Raidbuffs, fünf Gruppeneffekte und acht Debuffs mit möglichen Quellen und fehlenden Klassen. Quelle und Grenzen in docs/raid-effects.md. 87 JS- und 64 Python-Tests lokal erfolgreich. Echte Spielabnahme offen.
 - Textimport aus Tabellen mit Tab oder Semikolon und aus kopierten Gruppen inkl. freier Platznummern. Korrekturvorschau und Rücknahme. Browser-Test um Revisionen, simulierte SR ohne Live-Zugriff und Gruppenimport ergänzt. Lokal 86 JS- und 64 Python-Tests erfolgreich.
 
 - Raid-Helper-Vorschau mit Korrektur von Specs und Ziel, Ergänzen freier Plätze und Ersatzbank im Tab, Dublettenprüfung und Rücknahme. Keine Übertragung in die Web-Anmeldungen. Unbekannte Status bleiben abgewählt. Echtes Discord-Event offen.
@@ -123,6 +124,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- ac7f8a03dc858e7bfbba5e3f0f8f1b8f50f71e09 · Textimport, Pages 53069386765 inkl. Browser und Armory 53069386796 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - f8c4f4975322e09fa7c644e55d9b3bf5ff6f31e1 · Raid-Helper-Übernahme, Pages 53069170329 inkl. Browser und Armory 53069170335 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - c83099c29ee98e349cedcb1e75fc30e3497d7357 · Fixierung und Verlauf, Pages 53068905649 inkl. Browser im zweiten Anlauf und Armory 53068905656 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - 76460e255ec17a4a9d9f06cc457139354b35bd76 · Testcenter, Pages 53068528016 inkl. Browser und Armory 53068527920 erfolgreich. HTML im Artefakt bytegleich mit Teststand.

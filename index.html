@@ -1451,7 +1451,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rc-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:10px;align-items:start}
 .rc-box{background:var(--bg);border:1px solid var(--line);padding:9px;min-width:0;border-radius:9px;display:grid;gap:6px}
 .rc-box header{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);padding:4px}
-.rc-badge{float:left;width:28px;height:28px;margin:2px 6px 1px 0;color:var(--rc-color)}.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
+.rc-effects{padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0}.rc-effects summary{cursor:pointer;font-weight:650}.rc-effects select{margin:8px 8px 8px 0}.rc-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:8px 0}.rc-effect{display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.rc-effect small{display:block;color:var(--muted)}.rc-badge{float:left;width:28px;height:28px;margin:2px 6px 1px 0;color:var(--rc-color)}.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
 .rc-seat[data-player]{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color);cursor:grab;font-weight:700}
 .rc-seat small{display:block;font-weight:400}
 .rc-seat:hover,.rc-seat:focus-visible,.rc-seat[aria-pressed=true],.rc-over{outline:2px solid var(--gold);outline-offset:-2px}
@@ -8108,6 +8108,26 @@ function rcInverse(before,after,op,capacity){
  if(!src.seat&&src.placement==='confirmed')return null;
  return rcPlan(after,capacity,src.id,src.seat||src.placement);
 }
+// Source and scope: docs/raid-effects.md. Attendance and an assigned seat are both required.
+const rcEffects={"raid":[["Arcane Intellect","mage"],["Mark of the Wild","druid"],["Power Word: Fortitude","priest"],["Shadow Protection","priest"],["Windfury Totem","shaman"],["Strength of Earth Totem","shaman"],["Grace of Air Totem","shaman"],["Aspect of the Wild","hunter"]],"party":[["Blood Pact","warlock"],["Devotion Aura","paladin"],["Mana Spring Totem","shaman"],["Concentration Aura","paladin"],["Stoneskin Totem","shaman"]],"debuff":[["Hunter's Mark","hunter"],["Curse of the Elements","warlock"],["Faerie Fire","druid"],["Expose Armor","rogue"],["Sunder Armor","warrior"],["Thunder Clap","warrior"],["Demoralizing Shout","warrior"],["Judgement of Wisdom","paladin"]]};
+function rcCoverage(rows,capacity,scope){
+ const group=Number(scope);
+ const rules=group?rcEffects.party:rcEffects[scope];
+ const active=rows.filter(p=>p.attendance==='yes'&&p.placement==='confirmed'&&p.seat>=1&&p.seat<=capacity&&(!group||Math.ceil(p.seat/5)===group));
+ return rules.map(([label,cls])=>({label,cls,names:active.filter(p=>p.spec.endsWith('-'+cls)).map(p=>p.character_name)}));
+}
+function rcEffectPanel(rows,capacity,scope,open){
+ const effects=rcCoverage(rows,capacity,scope);
+ const options=[['raid','Raidbuffs'],['debuff','Debuffs'],...Array.from({length:Math.ceil(capacity/5)},(_,i)=>[String(i+1),'Gruppe '+(i+1)])];
+ const column=(yes,title)=>{
+  const items=effects.filter(e=>!!e.names.length===yes);
+  return '<div><b>'+title+' · '+items.length+'</b>'+items.map(e=>'<div class="rc-effect"><span aria-hidden="true" style="color:'+rcColors[e.cls]+'">'+(yes?'◆':'◇')+'</span><span>'+esc(e.label)+'<small>'+esc(e.cls[0].toUpperCase()+e.cls.slice(1))+(yes?' · '+esc(e.names.join(', ')):'')+'</small></span></div>').join('')+'</div>';
+ };
+ return '<details class="rc-effects"'+(open?' open':'')+'><summary>Buffs &amp; Debuffs · '+options.find(o=>o[0]===scope)[1]+' · '+effects.filter(e=>e.names.length).length+'/'+effects.length+' möglich</summary>'+
+ '<select aria-label="Buffbereich" id="rcScope">'+options.map(([id,text])=>'<option value="'+id+'"'+(id===scope?' selected':'')+'>'+text+'</option>').join('')+'</select>'+
+ '<small>Auswahl nach WoWSims Forever · nur besetzte Plätze. Talente, Begleiter, aktive Effekte und Kombinationen bitte im Spiel prüfen.</small>'+
+ '<div class="rc-coverage">'+column(true,'Mögliche Quellen')+column(false,'Klasse fehlt')+'</div></details>';
+}
 function rcBadge(spec){
  const marks={'feral-bear':'BE','feral-cat':'CA','survival-melee-weave':'MW','combat-daggers':'DG','demonology-fire':'DF','demonology-shadow':'DS','arcane-fire':'AF',frostfire:'FF'};
  const key=spec.split('-').slice(0,-1).join('-');
@@ -8230,6 +8250,7 @@ function rcReview(data,panel=$('rmReview')){
 }
 function rcOpen(event,fixture,additions){
  const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
+ let scope='raid';
  const past=[],future=[];
  const snapshot=()=>({rows:[...rows],capacity:raid.capacity});
  function remember(){past.push(snapshot());if(past.length>50)past.shift();future.length=0;}
@@ -8247,6 +8268,8 @@ function rcOpen(event,fixture,additions){
   if(local&&!fixture)for(const id of ['rmReview','rcTextReview'])$(id)?.dispatchEvent(new Event('compchange'));
   const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
   const groups=rcGroups(yes,raid.capacity);
+  if(Number(scope)>groups.length)scope='raid';
+  const keepOpen=host.querySelector('.rc-effects')?.open;
   const pool=(label,list,action)=>'<div class="rc-box"><header>'+label+'<span>'+list.length+'</span></header><div class="rc-pool">'+list.map(p=>player(p,null)).join('')+'</div>'+
     (action?'<button type="button" class="rc-seat" data-dest="'+action+'">'+(action==='bench'?'＋ Auf Ersatzbank':'＋ Nicht zugeteilt')+'</button>':'')+'</div>';
   const options=Object.entries(rmSpecs).filter(([id])=>id.split('-').at(-1)===spec.split('-').at(-1)).sort((a,b)=>a[1].localeCompare(b[1]));
@@ -8260,6 +8283,7 @@ function rcOpen(event,fixture,additions){
    select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
+   rcEffectPanel(rows,raid.capacity,scope,keepOpen)+
    '<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>'+
    '<div role="status" id="rcMessage">'+esc(message)+'</div><textarea hidden readonly id="rcOutput" aria-label="Gruppen zum Kopieren"></textarea>'+
    '<div class="rc-layout"><div class="rm-stack">'+
@@ -8300,6 +8324,7 @@ function rcOpen(event,fixture,additions){
  host.oninput=e=>{if(e.target.id==='rcName')name=e.target.value;};
  host.onchange=e=>{
   const {id,value}=e.target;
+  if(id==='rcScope'){scope=value;render();host.querySelector('#rcScope').focus({preventScroll:true});return;}
   if(id==='rcSize'){
    if(rows.some(p=>p.seat>Number(value))){render('Bitte zuerst die hinteren Gruppen leeren.');return;}
    remember();raid.capacity=Number(value);

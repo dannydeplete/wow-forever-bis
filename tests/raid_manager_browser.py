@@ -111,7 +111,12 @@ checks = """
   check(board.querySelectorAll('.rc-groups .rc-box').length===4,'20 seats');
   const press=selector=>board.querySelector(selector).click();
   press('[data-cmd=add]');press('[data-cmd=add]');
+  board.querySelector('.rc-effects').open=true;
+  check(board.querySelector('.rc-coverage').textContent.includes('Mage · Spieler 1'),'coverage');
+  $('rcScope').value='2';$('rcScope').dispatchEvent(new Event('change',{bubbles:true}));
   press('[data-seat="1"]');press('[data-seat="6"]');
+  check($('rcScope').value==='2'&&board.querySelector('.rc-effects').open,'keep group');
+  board.querySelector('.rc-effects').open=false;
   check(board.querySelector('[data-seat="6"]').dataset.player==='local-1','click move');
   press('[data-seat="6"]');press('[data-cmd=pin]');
   check(!board.querySelector('[data-seat="6"]').draggable,'pin');
