@@ -240,6 +240,9 @@ checks = """
   labLaunch();check($('labHost').hidden,'denied lab');
   const beforeLab=liveCalls;allowed=true;labLaunch();$('labScenario').value='reserve';await labGenerate();
   check(labCalls===1&&$('labBoard').querySelectorAll('[data-player]').length>=20,'test players');
+  $('labBoard').querySelector('[data-cmd="suggest"]').click();
+  check(!$('labBoard').querySelector('.rc-preview').hidden,'group preview');
+  $('labBoard').querySelector('[data-cmd="discardPlan"]').click();
   check($('labRes').textContent.includes('Test 002')&&!$('labRes').textContent.includes('Export vorbereiten'),'simulated reserves');
   $('labPlayer').click();await tick();
   $('labRes').querySelector('[data-reserve=add]').click();await tick();

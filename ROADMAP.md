@@ -52,6 +52,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Optionale Website-Anmeldung mit Konto oder Gastlink, unabhängig von Discord
 - [x] Eigene Teilnahme ändern und absagen, private Teilnehmerliste, offene Plätze, Einplanung mit Kapazitätsgrenze und Ersatzbank
 - [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
+- [x] Gruppenvorschlag mit Rollenverteilung, Vorschau, Schutz für Bank und fixierte Plätze sowie Versionsprüfung
 - [x] Freie Planung im Tab und gespeicherte Aufstellung für Website-Raids, Drag & Drop, Antippen, Rechtsklick-Aktionen und Gruppen als Text
 - [x] Fixierte Plätze, Rückgängig, Wiederholen und eigene Rollen-Icons mit Spec-Kürzeln
 - [x] Mögliche Raid-, Gruppenbuffs und Debuffs anhand der eingeplanten Klassen gemäß WoWSims Forever

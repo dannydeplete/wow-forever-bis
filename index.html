@@ -8803,6 +8803,26 @@ function rcText(rows,capacity){
  if(bench.length)lines.push('Ersatzbank · '+bench.join(' | '));
  return lines.join('\n');
 }
+function rcSuggest(rows,capacity){
+ const yes=rows.filter(p=>p.attendance==='yes'&&['confirmed','open'].includes(p.placement));
+ const fixed=yes.filter(p=>p.seat_locked);
+ const order=p=>['Tank','Heal','DPS'].indexOf(rcRole(p.spec));
+ const cls=p=>p.spec.split('-').at(-1);
+ const groups=rcGroups(fixed,capacity);
+ const pool=yes.filter(p=>!p.seat_locked).sort((a,b)=>Number(a.placement==='open')-Number(b.placement==='open')).slice(0,capacity-fixed.length);
+ const updates=new Map();
+ for(const p of pool.sort((a,b)=>order(a)-order(b)||cls(a).localeCompare(cls(b))||(a.seat||99)-(b.seat||99))){
+  const score=g=>{
+   const team=g.map(x=>x.player).filter(Boolean);
+   return team.filter(q=>order(q)===order(p)).length*10+team.filter(q=>cls(q)===cls(p)).length*3+team.length-(g.some(x=>x.seat===p.seat)?0.5:0);
+  };
+  const group=groups.filter(g=>g.some(x=>!x.player)).sort((a,b)=>score(a)-score(b))[0];
+  const dest=group.find(x=>!x.player&&x.seat===p.seat)||group.find(x=>!x.player);
+  dest.player={...p,seat:dest.seat,placement:'confirmed'};
+  updates.set(p.id,dest.player);
+ }
+ return rows.map(p=>updates.get(p.id)||p);
+}
 const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
 let rcActive=null,rcNumber=0;
 function rcParseText(input){
@@ -8931,10 +8951,10 @@ function rcOpen(event,fixture,additions){
   const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
   const select=(id,label,items,value)=>field(id,label,'<select id="'+id+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>');
   host.innerHTML='<div class="rc-shell"><div class="rc-head"><strong>'+esc(raid.title)+'</strong>'+
-   (past.length?btn('undo','Rückgängig'):'')+(future.length?btn('redo','Wiederholen'):'')+
+   btn('suggest','Gruppenvorschlag')+(past.length?btn('undo','Rückgängig'):'')+(future.length?btn('redo','Wiederholen'):'')+
    (fixture?'':(local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen'))+'</div>'+
    '<small>'+(fixture?'Testaufstellung · Änderungen nur im Testcenter.':local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert und stoppen die Freigabe der Aufstellung.')+'</small>'+
-   (local&&!fixture?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
+   '<div class="rc-preview rc-box" hidden></div>'+(local&&!fixture?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
    select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
@@ -8956,11 +8976,11 @@ function rcOpen(event,fixture,additions){
   }
   busy=true;host.inert=true;
   try{
-   const {data,error}=await accountDeadline(accountClient.rpc(move?('p_locked' in move?'raid_pin_seat':'raid_move_seat'):'raid_roster',{p_code:raid.code,...move}));
+   const {data,error}=await accountDeadline(accountClient.rpc(move?('p_layout' in move?'raid_apply_groups':'p_locked' in move?'raid_pin_seat':'raid_move_seat'):'raid_roster',{p_code:raid.code,...move}));
    if(rcActive!==active||accountReloading)return;
    if(error||!Array.isArray(data))throw error;
    past.length=future.length=0;
-   const inverse=move&&rcInverse(rows,data,move,raid.capacity);
+   const inverse=move&&!move.p_layout&&rcInverse(rows,data,move,raid.capacity);
    if(inverse)(history==='undo'?future:past).push(inverse);
    rows=data;selected='';render(move?'Änderung gespeichert.':'');
    const old=$('rmList').querySelector('[data-code="'+raid.code+'"] .rm-roster');
@@ -8995,6 +9015,24 @@ function rcOpen(event,fixture,additions){
  host.onclick=async e=>{
   const b=e.target.closest('button');if(!b||busy)return;
   const {player:id,seat,dest,cmd}=b.dataset;
+  if(cmd==='suggest'||cmd==='applyPlan'){
+   const plan=rcSuggest(rows,raid.capacity);
+   const changes=plan.filter((p,i)=>p.seat!==rows[i].seat);
+   const preview=host.querySelector('.rc-preview');
+   if(cmd==='applyPlan'&&!preview.hidden&&changes.length){
+    if(!local)return sync({p_layout:plan.filter(p=>p.attendance==='yes'&&p.seat).map(({id,revision,seat})=>({id,revision,seat}))});
+    remember();raid.rows=rows=plan;selected='';render('Vorschlag übernommen.');return;
+   }
+   preview.hidden=false;
+   preview.innerHTML='<strong>'+changes.length+' Änderungen · Fixierungen und Bank bleiben erhalten</strong>'+
+    rcGroups(plan,raid.capacity).map((g,i)=>{
+     const team=g.map(x=>x.player).filter(Boolean);
+     const buffs=rcCoverage(plan,raid.capacity,String(i+1)).filter(x=>x.names.length).map(x=>x.label);
+     return '<div>Gruppe '+(i+1)+' · '+['Tank','Heal','DPS'].map(r=>team.filter(p=>rcRole(p.spec)===r).length+' '+r).join(' · ')+'<br><small>Mögliche Buffs · '+esc(buffs.join(', ')||'—')+'</small><div>'+g.filter(x=>changes.includes(x.player)).map(x=>esc(x.player.character_name)+' → Platz '+((x.seat-1)%5+1)).join(' · ')+'</div></div>';
+    }).join('')+(changes.length?btn('applyPlan',local?'Übernehmen':'Speichern und Freigabe stoppen'):'')+btn('discardPlan','Schließen');
+   return;
+  }
+  if(cmd==='discardPlan'){host.querySelector('.rc-preview').hidden=true;return;}
   if(cmd==='close'){rcActive=null;host.hidden=true;host.replaceChildren();return;}
   if(cmd==='refresh')return sync();
   if(cmd==='pin'){

@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–5 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Gruppenvorschläge mit fixierten Plätzen und Effektquellen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Raid-Helper-Aktualisierung vergleichen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Gruppenvorschläge mit Rollen-, Klassen- und Buffvorschau, freie Planung mit Undo und atomare Speicherung durch Raidleitung. Migration 20270101085358 aktiv, 15 SQL-Suiten vor und nach Migration in Rollback-Transaktionen geprüft.
 - Freiwillige BiS-Freigabe je Konto und Raid, gefiltert nach Spec und Loot-Katalog. Vorschau, Widerruf, Ablauf bei Absage, Spec- oder Charakterwechsel und Ende der Raidfreigabe. Unter Loot prüfen nur freigegebene Prioritäten, kein simulierter Leistungsgewinn. Migration 20270101085122, 14 SQL-Tests, 103 JS- und 67 Python-Tests erfolgreich.
 - Optionale private Loot-Historie mit Empfänger, Boss, Serverzeit, Korrekturen und JSON-Export für den Ersteller. Testmodus bleibt lokal. Migration 20270101084850 und 13 SQL-Tests mit Rollback bestanden. 102 JS- und 67 Python-Tests lokal erfolgreich.
 - FORGE IV beginnt auf 0f9fdf8. Matrixansichten mit Favoriten im Dashboard, Umbenennen, Schutz gegen veraltete Speicherstände und Synchronisierung der Filterbereiche. Echte Zweitgeräteprüfung offen.
@@ -155,6 +156,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- ca62b2109c171f733a2462904fe5412c20ef51c4 · BiS-Wunschfreigabe. Pages 53115569857 inkl. Browser und Armory 53115569778 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 3862bed68426b8c3d7c8478822164e18037a3886 · Private Loot-Historie. Pages 53115308138 inkl. Browser und Armory 53115308089 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 0dde4cc6f53bf5f2fced2fb3c56b1f640a5bc831 · Matrix-Favoriten und Bereichsstatus. Pages 53115089402 inkl. Browser und Armory 53115089397 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 7990cda55f40bf10d3dfb71b8bfee1190b680096 · Akzentfarben. Pages 53114305687 inkl. Browser und Armory 53114305665 erfolgreich, HTML im Artefakt bytegleich mit Teststand. Archiv 004e03f.

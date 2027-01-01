@@ -775,7 +775,7 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
 
-const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage,rcSuggest})",{rmSpecs:{"holy-priest":"Holy Priest"}});
 const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
  {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
  {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
@@ -1019,4 +1019,16 @@ test("raid wish release contains only eligible IDs and their highest priority",(
  const list={name:'private',specId:'a',slots:{head:{id:'item:647',priority:'low'},ring:{id:'item:647',priority:'high'},feet:{id:'item:812'}}};
  assert.equal(JSON.stringify(view(list,'a',new Map([[647,{}]]))),'{"647":1}');
  assert.equal(JSON.stringify(view(list,'b',new Map([[647,{}]]))),'{}');
+});
+
+test('Group suggestions keep fixed seats, reserves, absences and confirmed slots; spread healers',()=>{
+ const rows=Array.from({length:14},(_,id)=>({id,attendance:id===12?'maybe':'yes',spec:id<2?'holy-priest':'frost-mage',placement:id===11?'bench':id<7?'confirmed':'open',seat:id<7?id+1:null,seat_locked:id===4}));
+ const plan=rc.rcSuggest(rows,10);
+ assert.equal(plan[4].seat,5);
+ assert.equal(plan[11].seat,null);
+ assert.equal(plan[12].seat,null);
+ assert.equal(new Set(plan.filter(p=>p.seat).map(p=>p.seat)).size,10);
+ assert.ok(plan.slice(0,7).every(p=>p.seat));
+ assert.notEqual(Math.ceil(plan[0].seat/5),Math.ceil(plan[1].seat/5));
+ assert.equal(rows[1].seat,2);
 });
