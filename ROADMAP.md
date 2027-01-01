@@ -79,7 +79,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Charakterverwaltung und Upgrade-Potenzial weiterentwickeln
 - [ ] Enchant-Planung, Farm-Routen/Farm-Listen, Raid-/Boss-Loot-Empfehlungen ausbauen
 - [ ] WoWSims-Integration: gemessene Resultate von statischen Presets unterscheiden
-- [ ] Persönliches Dashboard
+- [x] Persönliches Dashboard mit Charakterfortschritt, Aufgaben und kontoweiten Raidterminen inkl. Kalenderexport
 
 ## Phase 5 – Personalisierung
 - [x] Lokale persönliche Matrixansichten; in Cloud-Snapshot berücksichtigt

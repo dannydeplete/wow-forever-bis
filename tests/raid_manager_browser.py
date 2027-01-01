@@ -8,6 +8,7 @@ html = Path("index.html").read_text(encoding="utf-8")
 css = html.split("<style>", 1)[1].split("</style>", 1)[0]
 markup = html[html.index('<section class="view" id="raidView"'):html.index('<section id="itemView"')]
 logic = html[html.index("function rmCodeValue("):html.index("function navigationViewFromUrl()")]
+logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
 fixture = """
 const $=id=>document.getElementById(id);
@@ -37,6 +38,7 @@ let approval='hidden',approvalVer=0;
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
+ if(name==='raid_agenda')return {data:[{...saved,title:'<Agenda>',leader:true,attendance:'yes',seat:7,phase:'open',used:1,sr_limit:2}]};
  if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
  liveCalls++;
  if(name==='raid_reservations'){
@@ -237,6 +239,13 @@ checks = """
   check(rcFree.rows.at(-1).seat===7&&rcFree.rows.at(-1).character_name==='Nova','paste group position');
   $('rcClearText').click();check(!$('rcTextReview').textContent,'clear text');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
+  if(!$('dashboardView'))document.body.insertAdjacentHTML('beforeend','<section id="dashboardView"><section id="raidAgenda"></section></section>');
+  $('dashboardView').classList.add('active');await agendaLoad();
+  const agenda=$('raidAgenda');
+  check(agenda.textContent.includes('<Agenda>')&&agenda.textContent.includes('Gruppe 2')&&!agenda.querySelector('agenda'),'private agenda');
+  agenda.querySelector('[data-agenda=maybe]').click();check(!agenda.querySelector('[data-calendar]'),'agenda filter');
+  agenda.querySelector('[data-agenda=sr]').click();agenda.querySelector('[data-calendar]').click();
+  check(readExport().includes('BEGIN:VEVENT'),'calendar file');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();

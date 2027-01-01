@@ -949,3 +949,15 @@ test("loot desk matches links by numeric ID and groups repeated names",()=>{
  assert.equal(view.rmDropSummary(state,812).kind,'Keine Reservierung');
  assert.throws(()=>view.rmDropSummary({items:[{item:647,count:2}]},647));
 });
+
+test("account agenda filters open SR and produces private, folded calendar entries",()=>{
+ const view=runInNewContext(extract('function agendaCalendar','let agendaEpoch=')+'\n({agendaCalendar,agendaMatch})',{TextEncoder,URL,crypto:{randomUUID:()=> 'event-id'}});
+ const r={title:'Nächte'.repeat(30)+';Test,\nATTENDEE:user',code:'PRIVATE',starts_at:'2027-01-02T18:00:00+01:00',leader:true,attendance:'yes',phase:'open',used:1,sr_limit:2};
+ assert.ok(view.agendaMatch(r,'sr'));
+ assert.ok(!view.agendaMatch({...r,phase:'locked'},'sr'));
+ assert.ok(!view.agendaMatch({...r,used:2},'sr'));
+ const ics=view.agendaCalendar(r,'https://example.test?token=hidden');
+ assert.match(ics,/DTSTART:20270102T170000Z/);
+ assert.doesNotMatch(ics,/PRIVATE@|hidden|\r\nATTENDEE/);
+ assert.ok(ics.split('\r\n').every(l=>Buffer.byteLength(l)<=75));
+});

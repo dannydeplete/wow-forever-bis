@@ -1385,7 +1385,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .armory-overlay-indicator.warn{background:#403219;color:#f5cf7a}
 .armory-overlay-details{margin:8px 0;border:1px solid #29394a;border-radius:8px}
 .armory-overlay-details>summary{cursor:pointer;padding:12px;font-weight:700;color:inherit}
- .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.dashboard-head p{color:#aab8c7}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.dashboard-metric,.dashboard-lower section{background:#172332;border:1px solid #35485c;border-radius:8px;padding:16px;color:#dce5ef;text-align:left}.dashboard-metric{display:grid;gap:8px;cursor:pointer}.dashboard-metric strong{font-size:30px;color:#8de4bd}.dashboard-metric small{color:#aab8c7}.dashboard-track{height:6px;background:#29394a;border-radius:6px;overflow:hidden}.dashboard-track i{display:block;height:100%;background:#55bc80}.dashboard-lower{margin-top:16px}.dashboard-lower section{display:grid;gap:8px;align-content:start}.dashboard-task{display:flex;justify-content:space-between;gap:8px;background:#1b2734;color:inherit;border:1px solid #35485c;padding:10px;border-radius:5px;cursor:pointer;text-align:left}.dashboard-task span{color:#f5cf7a}.dashboard-metric:hover,.dashboard-task:hover{border-color:#bca16b}
+ .dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.dashboard-head p{color:#aab8c7}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.dashboard-metric,.dashboard-lower section{background:#172332;border:1px solid #35485c;border-radius:8px;padding:16px;color:#dce5ef;text-align:left}.dashboard-metric{display:grid;gap:8px;cursor:pointer}.dashboard-metric strong{font-size:30px;color:#8de4bd}.dashboard-metric small{color:#aab8c7}.dashboard-track{height:6px;background:#29394a;border-radius:6px;overflow:hidden}.dashboard-track i{display:block;height:100%;background:#55bc80}.dashboard-lower{margin-top:16px}.dashboard-lower section{display:grid;gap:8px;align-content:start}#raidAgenda{margin-top:14px}.agenda-list{display:grid;gap:10px}.agenda-list [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.agenda-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px;max-height:490px;overflow:auto}.agenda-cards section{overflow-wrap:anywhere;min-width:0}.dashboard-task{display:flex;justify-content:space-between;gap:8px;background:#1b2734;color:inherit;border:1px solid #35485c;padding:10px;border-radius:5px;cursor:pointer;text-align:left}.dashboard-task span{color:#f5cf7a}.dashboard-metric:hover,.dashboard-task:hover{border-color:#bca16b}
  
 .dashboard-head #dashboardCharacter{appearance:none;-webkit-appearance:none;min-width:210px;max-width:100%;padding:11px 42px 11px 15px;border:1px solid #405268;border-radius:8px;background:#172332 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c5cfdb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;color:#e5edf7;font:inherit;font-size:14px;font-weight:650;cursor:pointer;color-scheme:dark;transition:border-color .15s,background-color .15s}
 .dashboard-head #dashboardCharacter:hover{border-color:#bca16b;background-color:#202e40}
@@ -1710,7 +1710,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
   </div>
  </div>
 </section>
-<section id="dashboardView" class="view"><div id="personalDashboard"></div></section>
+<section id="dashboardView" class="view"><div id="personalDashboard"></div><section id="raidAgenda" class="panel panel-body"></section></section>
 <section id="gearView" class="view">
  <div class="panel">
   <div class="panel-head"><h2>Gear-Fortschritt</h2><p>Plane deine persönlichen Farming-Ziele oder verfolge deinen Standard-BiS-Fortschritt. Beide Ansichten bleiben lokal gespeichert.</p></div>
@@ -7002,6 +7002,59 @@ $('farmPersonalPanel').addEventListener('change',e=>{
  else if(e.target.dataset.farmOwned)farmSetOwned(e.target.dataset.farmOwned,e.target.checked);
 });
 
+function agendaCalendar(event,origin){
+ const date=x=>new Date(x).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+ const clean=x=>String(x).replace(/\\/g,'\\\\').replace(/[\r\n]+/g,'\\n').replace(/[,;]/g,'\\$&');
+ const enc=new TextEncoder();
+ function fold(s){
+  let line='',n=0;
+  for(const c of s){const len=enc.encode(c).length;if(n+len>75){line+='\r\n ';n=1;}line+=c;n+=len;}
+  return line;
+ }
+ const start=date(event.starts_at);
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//WoW Forever BiS//Raid Manager//DE','BEGIN:VEVENT',
+  'UID:'+crypto.randomUUID()+'@'+new URL(origin).hostname,'DTSTAMP:'+date(Date.now()),'DTSTART:'+start,
+  'SUMMARY:'+clean(event.title),'CLASS:PRIVATE','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
+}
+function agendaMatch(event,filter){
+ return filter==='all'||filter==='leader'&&event.leader||filter==='maybe'&&event.attendance==='maybe'||
+  filter==='sr'&&event.attendance==='yes'&&event.phase==='open'&&event.used<event.sr_limit;
+}
+let agendaEpoch=0;
+async function agendaLoad(){
+ const host=$('raidAgenda'),uid=accountUser?.id,seq=++agendaEpoch;
+ host.replaceChildren();
+ const current=()=>uid&&uid===accountUser?.id&&seq===agendaEpoch&&!accountReloading&&$('dashboardView').classList.contains('active');
+ if(!current())return;
+ host.innerHTML='<div class="rm-row"><h3>Meine Raids</h3><button type="button" class="btn">Aktualisieren</button></div><div class="agenda-list">Termine laden …</div>';
+ const list=host.querySelector('.agenda-list');host.querySelector('button').onclick=agendaLoad;
+ try{
+  const {data,error}=await accountDeadline(accountClient.rpc('raid_agenda'));
+  if(!current())return;
+  if(error||!Array.isArray(data))throw Error();
+  let filter='all';
+  function draw(){
+   const visible=data.filter(r=>agendaMatch(r,filter));
+   list.innerHTML='<div class="rm-row">'+Object.entries({all:'Alle',leader:'Raidleitung',maybe:'Unsicher',sr:'SR übrig'}).map(([k,v])=>'<button class="btn" type="button" aria-pressed="'+(k===filter)+'" data-agenda="'+k+'">'+v+' · '+data.filter(r=>agendaMatch(r,k)).length+'</button>').join('')+'</div>'+
+    '<small>Nächste 50 Kontotermine inkl. Starts der letzten 6 Stunden · ohne Gastanmeldungen</small>'+
+    (visible.length?'<div class="agenda-cards">'+visible.map((r,i)=>{
+     const role=[r.leader?'Raidleitung':'',r.character_name,r.attendance?rmAnswers[r.attendance]:'',r.attendance==='yes'?(r.seat?'Gruppe '+Math.ceil(r.seat/5):rmPlaces[r.placement]):''].filter(Boolean);
+     const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('view','raidView');if(r.published)url.searchParams.set('raid',r.code);
+     return '<section class="rm-card"><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+esc(rmZoneName(r.loot_zone))+'</span><small>'+esc(role.join(' · '))+'</small>'+
+      (!r.published?'<b>Privater Entwurf</b>':r.sr_limit?'<b>'+esc(({draft:'SR noch zu',open:'SR offen',locked:'SR gesperrt'})[r.phase])+(r.attendance==='yes'?' · '+r.used+' / '+r.sr_limit:'')+'</b>':'')+
+      '<div class="rm-row"><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url.href)+'">'+(r.published?'Raid öffnen ↗':'Raid Manager ↗')+'</a><button type="button" class="btn" data-calendar="'+i+'">Kalender</button></div></section>';
+    }).join('')+'</div>':'<p>Keine passenden Termine.</p>');
+   list.onclick=e=>{
+    const b=e.target.closest('button');if(!b||!current())return;
+    if(b.dataset.agenda){filter=filter===b.dataset.agenda?'all':b.dataset.agenda;draw();return;}
+    const r=visible[Number(b.dataset.calendar)];if(!r)return;
+    const a=document.createElement('a');a.download='raid.ics';
+    a.href=URL.createObjectURL(new Blob([agendaCalendar(r,location.href)],{type:'text/calendar;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   };
+  }
+  draw();
+ }catch{if(current())list.textContent='Termine nicht abrufbar. Bitte erneut versuchen.';}
+}
 function dashboardRender(){
  const host=$('personalDashboard');if(!host)return;
  const personalProfile=playerProfileRead().value,profiles=playerProfileSort(personalProfile,armoryProfilesCache),profile=armoryGetActiveProfile();
@@ -8818,7 +8871,8 @@ function setView(id,recordHistory=true){
   if(previous==='adminView'&&id!=='adminView'){ownerDirectoryReset();itemProposalReset();}
   if(id==='adminView'){accountRefreshRole().then(allowed=>{if(allowed&&$('adminView').classList.contains('active')){adminRender();Promise.allSettled([loadNormalizedModel(),loadBisItemMetadata()]).then(adminRender);}});}
   if(id==='raidView')rmOpen();
-  if(id==='dashboardView'){dashboardRender();loadNormalizedModel().then(dashboardRender);}
+  if(previous==='dashboardView'&&id!==previous){agendaEpoch++;$('raidAgenda').replaceChildren();}
+  if(id==='dashboardView'){agendaLoad();dashboardRender();loadNormalizedModel().then(dashboardRender);}
   if(id==='matrixView'){if(raidMode==='personal'){raidRender();loadNormalizedModel().then(raidRender);}else renderMatrix();}
   if(id==='specView'){renderSpec();if(!normalizedModel)loadNormalizedModel();}
   if(id==='catalogView')loadNormalizedModel();
