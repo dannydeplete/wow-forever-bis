@@ -1115,3 +1115,18 @@ test("Surface settings take part in the cloud merge",()=>{
  assert.equal(threeWay(payload(),p,remote).unresolved,1);
  assert.equal(threeWay(payload(),p,payload({'wowForeverBis.accent.v1':'#abcdef'})).payload.storage[key],data);
 });
+
+test("Accent text keeps 4.5:1 contrast across all five surfaces of each preset",()=>{
+ const t=runInNewContext(extract('const ACCENT_KEY=','const PLAYER_PROFILE_KEY=')+'\n({themePreset,themePalettes,themeEffective,accentReadable})');
+ function lum(c){
+  const [r,g,b]=c.slice(1).match(/../g).map(z=>parseInt(z,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b;
+ }
+ for(const [name,preset] of Object.entries(t.themePalettes)){
+  const surfaces=Object.values(t.themeEffective(t.themePreset(name))).slice(0,5);
+  for(const a of [preset[0],'#000000','#a5004e','#ff0000','#00ffff']){
+   const color=t.accentReadable(a,surfaces);
+   for(const bg of surfaces)assert.ok((lum(color)+.05)/(lum(bg)+.05)>=4.5,name+" "+color+" "+bg);
+  }
+ }
+});
