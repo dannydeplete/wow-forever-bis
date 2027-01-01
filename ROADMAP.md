@@ -106,6 +106,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen
 
 ## Querschnitt
+- [x] Feedback aus dem Account und geschützter Eingang für Admins und Owner mit Status und Versionsschutz
+- [x] 21 Effekte mit Zaubericons und Klassenauswahl für fehlende Effekte in der freien Planung
 - [x] Hauptmenüs Datenbank, Charakter, Raids, Account und Admin mit rollenabhängigen Zielen, Hover, Touch und Tastatur
 - [x] Gemeinsamer Einstieg „BiS-Listen“ mit Ranglisten und Gearsets, Spec-Abgleich und bisherigen Direktlinks
 - [ ] Navigation auf echten Geräten mit eingeloggtem Konto und Adminrechten abnehmen

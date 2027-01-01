@@ -383,7 +383,7 @@ function roleHarness({role="owner",user="account-a",error=null,read=null}={}){
  `+extract("function accountIsAdmin()", "let accountNotice=")+`
  ({refresh:accountRefreshRole,invalidate:accountInvalidateRole,isAdmin:accountIsAdmin,
    state:()=>({role:accountRole,failed:accountRoleCheckFailed,pending:!!accountRolePending,checked:accountRoleCheckedAt}),label:accountRoleLabel})
- `,{accountClient,accountDeadline:p=>p,accountGet:node,document:{querySelectorAll:()=>admin},onLost:()=>lost++});
+ `,{accountClient,accountDeadline:p=>p,accountGet:node,document:{querySelectorAll:()=>admin,querySelector:()=>({close:()=>node('feedback').hidden=true})},onLost:()=>lost++});
  return {api,node,admin,calls:()=>({authCalls,roleCalls,queryId,lost})};
 }
 test("admin role recheck verifies Auth user and scoped database row, then publishes role",async()=>{
@@ -393,6 +393,10 @@ test("admin role recheck verifies Auth user and scoped database row, then publis
  assert.equal(h.node("accountStatus").textContent,"Admin");
  assert.equal(h.admin.every(n=>!n.hidden),true);
  assert.deepEqual(h.calls(),{authCalls:1,roleCalls:1,queryId:"account-a",lost:0});
+});
+test("feedback inbox closes on loss of privileges",async()=>{
+ const h=roleHarness({role:null});
+ await h.api.refresh();assert.equal(h.node("feedback").hidden,true);
 });
 test("role revocation clears admin UI and falls back without changing account data",async()=>{
  for(const role of [null,"unknown","user"]){
@@ -1079,4 +1083,12 @@ test("Free planner maps all builds to WoW icons and protects occupied seats",()=
  assert.equal(rc.rcNewPlace(roster,2,"").seat,2);
  assert.equal(rc.rcNewPlace(roster,1,"").placement,"bench");
  assert.equal(rc.rcNewPlace(roster,2,"open").placement,"open");
+});
+
+test("Spell artwork covers each raid effect",()=>{
+ const effects=JSON.parse(html.match(/const rcEffects=(.*);/)[1]);
+ const icons=runInNewContext(extract('const rcSpellArt=','const rcEffects=')+'\nrcSpellArt');
+ const names=Object.values(effects).flat().map(x=>x[0]);
+ assert.deepEqual(Object.keys(icons).sort(),names.sort());
+ for(const key of names)assert.match(icons[key],/^[a-z0-9_]+$/);
 });

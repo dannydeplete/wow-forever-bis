@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Freie Raidcomp auf Touch-Gerät prüfen und Farbkonzept abstimmen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Farbpaletten mit Lesbarkeitsprüfung und Kontospeicherung. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE VIII ab 1dd2bb6 · 21 Zaubericons, bei fehlenden Effekten direkte Auswahl passender Klassen. Feedback für angemeldete Konten, Eingang und Statusverwaltung für Admin und Owner. Migration 20270101203736 mit Rollback-Tests vor und nach Ausführung. 112 JS- und 67 Python-Prüfungen lokal bestanden. Test am echten Zweitkonto offen.
+
+## Vorheriger Arbeitslauf
 - Freie Raidcomp ab e85d138 · Klassen- und Spec-Auswahl per Drag & Drop oder Klick, Filter nach Rolle, Zähler und Schutz belegter Plätze. 45 Artworks bei Blizzard abgerufen. Varianten verwenden zugeordnete WoW-Fähigkeitssymbole. Lokale Tests mit 110 JS- und 67 Python-Prüfungen plus Addon-Test bestanden. Keine Änderungen an Backend oder Kontodaten. Farboptionen als Vorschlag vorgemerkt.
 
 ## FORGE VII

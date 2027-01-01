@@ -49,7 +49,10 @@ let allowed=false,labCalls=0;const accountIsAdmin=()=>allowed,accountRefreshRole
 let approval='hidden',approvalVer=0;
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
+let feedbackRecord;
 const accountClient={rpc:async(name,args)=>{
+ if(name==='submit_feedback'){feedbackRecord={id:'fixture',category:args.p_category,area:args.p_area,message:args.p_message,created_at:new Date().toISOString(),state:'open',revision:1};return {data:true};}
+ if(name==='manage_feedback'){if(args.p_id)feedbackRecord.state=args.p_state;return {data:feedbackRecord?[feedbackRecord]:[]};}
  if(name==='raid_agenda')return {data:[{...saved,title:'<Agenda>',leader:true,attendance:'yes',seat:7,phase:'open',used:1,sr_limit:2}]};
  if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
  liveCalls++;
@@ -153,6 +156,15 @@ checks = """
   check(!$('rmGuest').querySelector('button'),'guest actions');
   saved.web_signup=true;await rmList();
   const tick=()=>new Promise(ok=>setTimeout(ok,10));
+  siteFeedback('inbox');check(!$('siteFeedback'),'no inbox without role');
+  siteFeedback('send');const feedback=$('siteFeedback');
+  feedback.querySelector('textarea').value='<img src=x> test';feedback.querySelector('form').requestSubmit();await tick();
+  check(feedback.textContent.includes('Danke')&&feedbackRecord.area==='raidView','submit feedback');
+  feedback.close();feedback.remove();allowed=true;siteFeedback('inbox');await tick();
+  const inbox=$('siteFeedback'),entry=inbox.querySelector('article');
+  check(!entry.querySelector('img')&&entry.textContent.includes('<img src=x>'),'escaped feedback');
+  entry.querySelector('select').value='done';entry.querySelector('select').onchange();entry.querySelector('button').click();await tick();
+  check(feedbackRecord.state==='done','triage');inbox.close();inbox.remove();allowed=false;
   await rcPublish($('rmList').querySelector('article'),saved);
   const share=$('rmList').querySelector('.rc-share');
   check(!share.textContent.includes('<Secret>'),'private preview');
@@ -253,7 +265,11 @@ checks = """
   press('[data-cmd=undo]');check(rcFree.rows[1].seat===2,'undo plan');
   board.querySelector('.rc-effects').open=true;
   check(board.querySelector('.rc-coverage').textContent.includes('Mage · Spieler 1'),'coverage');
+  check(board.querySelectorAll('.rc-effect img').length===8,'buff icons');
   $('rcScope').value='2';$('rcScope').dispatchEvent(new Event('change',{bubbles:true}));
+  check(board.querySelectorAll('.rc-effect img').length===5,'party icons');
+  press('[data-provider=shaman]');press('.rc-choose [data-template="restoration-shaman"]');
+  check(rcFree.rows.at(-1).seat===6,'buff group placement');press('[data-cmd=undo]');
   press('[data-seat="1"]');press('[data-seat="6"]');
   check($('rcScope').value==='2'&&board.querySelector('.rc-effects').open,'keep group');
   board.querySelector('.rc-effects').open=false;

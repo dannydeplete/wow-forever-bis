@@ -1557,6 +1557,19 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  .rc-palette .rc-line{justify-content:flex-start}
  .rc-palette .rc-hint{min-height:0}
 }
+#siteFeedback{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(540px,95vw);max-height:88dvh;padding:0;box-shadow:var(--shadow)}
+#siteFeedback::backdrop{background:#050a11bc}
+#siteFeedback .account-dialog-head{position:sticky;top:0;background:var(--panel);z-index:1}
+#siteFeedback :is(label,textarea,.field select){display:block;width:100%;min-width:0}
+#siteFeedback textarea{resize:vertical;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+#siteFeedback .rm-row button{background:var(--panel2);border:1px solid var(--line);padding:9px;color:var(--gold);border-radius:7px;cursor:pointer}
+#siteFeedback button:disabled{opacity:.55}
+#siteFeedback article{padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:10px}
+#siteFeedback article p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:var(--text);margin:8px 0}
+#siteFeedback small{color:var(--muted)}
+.rc-effect>.rc-art{width:29px;height:29px;flex:none;border:1px solid var(--line)}
+.rc-effect button{margin-left:auto;background:var(--panel2);color:var(--gold);border-radius:6px;cursor:pointer;border:1px solid var(--line);font-size:18px;min-width:35px;min-height:36px}
+.rc-effect>span:nth-child(2){overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1997,6 +2010,7 @@ async function accountReadRole(userId){
  return ['owner','admin'].includes(result.data?.role)?result.data.role:null;
 }
 function accountApplyRoleUI(){
+ if(!accountIsAdmin())document.querySelector('#siteFeedback[data-admin="true"]')?.close();
  for(const el of document.querySelectorAll('[data-admin-only]'))el.hidden=!accountIsAdmin();
  accountGet('accountStatus').textContent=accountIsAdmin()?(accountRole==='owner'?'Owner':'Admin'):accountUser?'Angemeldet':'Gast';
  accountGet('accountRoleLabel').textContent=accountRoleLabel();
@@ -8878,7 +8892,11 @@ function rmReservePanel(article,code,lead,start,simulate){
 }
 document.addEventListener('error',e=>{
  const img=e.target;
- if(img?.matches?.('.rc-art img'))img.hidden=true;
+ if(img?.matches?.('.rc-art img')){
+  const icon=img.src.match(/^https:\/\/render\.worldofwarcraft\.com\/us\/icons\/56\/([a-z0-9_]+)\.jpg$/);
+  if(icon)img.src='https://wow.zamimg.com/images/wow/icons/large/'+icon[1]+'.jpg';
+  else img.hidden=true;
+ }
 },true);
 const rcColors={druid:'#ff943a',hunter:'#aad372',mage:'#69ccf0',paladin:'#f58cba',priest:'#fff',rogue:'#fff569',shaman:'#549ffe',warlock:'#b39ddb',warrior:'#c79c6e'};
 function rcRole(spec){
@@ -8911,6 +8929,29 @@ function rcInverse(before,after,op,capacity){
  return rcPlan(after,capacity,src.id,src.seat||src.placement);
 }
 // Source and scope: docs/raid-effects.md. Attendance and an assigned seat are both required.
+const rcSpellArt={
+ "Arcane Intellect": "spell_holy_magicalsentry",
+ "Mark of the Wild": "spell_nature_regeneration",
+ "Power Word: Fortitude": "spell_holy_wordfortitude",
+ "Shadow Protection": "spell_shadow_antishadow",
+ "Windfury Totem": "spell_nature_windfury",
+ "Strength of Earth Totem": "spell_nature_earthbindtotem",
+ "Grace of Air Totem": "spell_nature_invisibilty",
+ "Aspect of the Wild": "spell_nature_protectionformnature",
+ "Blood Pact": "spell_shadow_bloodboil",
+ "Devotion Aura": "spell_holy_devotionaura",
+ "Mana Spring Totem": "spell_nature_manaregentotem",
+ "Concentration Aura": "spell_holy_mindsooth",
+ "Stoneskin Totem": "spell_nature_stoneskintotem",
+ "Hunter's Mark": "ability_hunter_snipershot",
+ "Curse of the Elements": "spell_shadow_chilltouch",
+ "Faerie Fire": "spell_nature_faeriefire",
+ "Expose Armor": "ability_warrior_riposte",
+ "Sunder Armor": "ability_warrior_sunder",
+ "Thunder Clap": "spell_nature_thunderclap",
+ "Demoralizing Shout": "ability_warrior_warcry",
+ "Judgement of Wisdom": "spell_holy_righteousnessaura"
+};
 const rcEffects={"raid":[["Arcane Intellect","mage"],["Mark of the Wild","druid"],["Power Word: Fortitude","priest"],["Shadow Protection","priest"],["Windfury Totem","shaman"],["Strength of Earth Totem","shaman"],["Grace of Air Totem","shaman"],["Aspect of the Wild","hunter"]],"party":[["Blood Pact","warlock"],["Devotion Aura","paladin"],["Mana Spring Totem","shaman"],["Concentration Aura","paladin"],["Stoneskin Totem","shaman"]],"debuff":[["Hunter's Mark","hunter"],["Curse of the Elements","warlock"],["Faerie Fire","druid"],["Expose Armor","rogue"],["Sunder Armor","warrior"],["Thunder Clap","warrior"],["Demoralizing Shout","warrior"],["Judgement of Wisdom","paladin"]]};
 function rcCoverage(rows,capacity,scope){
  const group=Number(scope);
@@ -8918,12 +8959,12 @@ function rcCoverage(rows,capacity,scope){
  const active=rows.filter(p=>p.attendance==='yes'&&p.placement==='confirmed'&&p.seat>=1&&p.seat<=capacity&&(!group||Math.ceil(p.seat/5)===group));
  return rules.map(([label,cls])=>({label,cls,names:active.filter(p=>p.spec.endsWith('-'+cls)).map(p=>p.character_name)}));
 }
-function rcEffectPanel(rows,capacity,scope,open){
+function rcEffectPanel(rows,capacity,scope,open,free=false){
  const effects=rcCoverage(rows,capacity,scope);
  const options=[['raid','Raidbuffs'],['debuff','Debuffs'],...Array.from({length:Math.ceil(capacity/5)},(_,i)=>[String(i+1),'Gruppe '+(i+1)])];
  const column=(yes,title)=>{
   const items=effects.filter(e=>!!e.names.length===yes);
-  return '<div><b>'+title+' · '+items.length+'</b>'+items.map(e=>'<div class="rc-effect"><span aria-hidden="true" style="color:'+rcColors[e.cls]+'">'+(yes?'◆':'◇')+'</span><span>'+esc(e.label)+'<small>'+esc(e.cls[0].toUpperCase()+e.cls.slice(1))+(yes?' · '+esc(e.names.join(', ')):'')+'</small></span></div>').join('')+'</div>';
+  return '<div><b>'+title+' · '+items.length+'</b>'+items.map(e=>'<div class="rc-effect">'+rcArt(rcSpellArt[e.label],yes?'◆':'◇')+'<span>'+esc(e.label)+'<small>'+esc(e.cls[0].toUpperCase()+e.cls.slice(1))+(yes?' · '+esc(e.names.join(', ')):'')+'</small></span>'+(!yes&&free?'<button type="button" data-provider="'+e.cls+'" aria-label="'+esc(e.label)+' · passende Specs anzeigen" title="Passende Specs anzeigen">+</button>':'')+'</div>').join('')+'</div>';
  };
  return '<details class="rc-effects"'+(open?' open':'')+'><summary>Buffs &amp; Debuffs · '+options.find(o=>o[0]===scope)[1]+' · '+effects.filter(e=>e.names.length).length+'/'+effects.length+' möglich</summary>'+
  '<select aria-label="Buffbereich" id="rcScope">'+options.map(([id,text])=>'<option value="'+id+'"'+(id===scope?' selected':'')+'>'+text+'</option>').join('')+'</select>'+
@@ -9168,7 +9209,7 @@ function rcOpen(event,fixture,additions,focusId=''){
    select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
-   rcEffectPanel(rows,raid.capacity,scope,keepOpen)+
+   rcEffectPanel(rows,raid.capacity,scope,keepOpen,freeMode)+
    (freeMode?'<small>Spec klicken oder auf freien Platz ziehen. Am Handy zuerst den Zielplatz antippen. Volle Gruppen → Bank.</small>':'<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>')+
    '<div role="status" id="rcMessage">'+esc(message)+'</div><textarea hidden readonly id="rcOutput" aria-label="Gruppen zum Kopieren"></textarea>'+
    '<div class="rc-layout'+(freeMode?' rc-free-layout':'')+'">'+(freeMode?rcPalette(rows,role,cls,target):'')+'<div class="rm-stack">'+
@@ -9262,6 +9303,12 @@ function rcOpen(event,fixture,additions,focusId=''){
   if(freeMode){
    if(b.hasAttribute('data-reset-palette')){role=cls=target='';render();return;}
    if(b.dataset.roleFilter){role=role===b.dataset.roleFilter?'':b.dataset.roleFilter;cls='';render();return;}
+   if(b.dataset.provider){
+    const group=Number(scope);
+    const free=group?rcGroups(rows,raid.capacity)[group-1]?.find(p=>!p.player):null;
+    if(group&&!free){$('rcMessage').textContent='Diese Gruppe ist voll. Bitte zuerst einen Platz freimachen.';return;}
+    role='';insert(b.dataset.provider,free?String(free.seat):'');return;
+   }
    if(b.dataset.template){insert(b.dataset.template,target);return;}
    if(cmd==='add'){insert(spec,target);return;}
    if(seat&&!id&&!selected){
@@ -9528,6 +9575,73 @@ function fbInitialize(){
  };
 }
 fbInitialize();
+function siteFeedback(mode){
+ const admin=mode==='inbox',uid=accountUser?.id;
+ if(!uid){$('accountOpen').click();return;}
+ if((admin&&!accountIsAdmin())||document.getElementById('siteFeedback'))return;
+ const categories={idea:'Idee',bug:'Fehler',data:'Datenkorrektur',other:'Sonstiges'};
+ const areas={general:'Allgemein',itemView:'Item-Suche',specView:'BiS-Ranglisten',catalogView:'Gearsets',matrixView:'Loot-Matrix',gearView:'Gear & Farmen',myBisView:'Meine BiS-Listen',raidView:'Raids',dashboardView:'Dashboard',characterView:'Charakter',adminView:'Admin'};
+ const states={open:'Offen',review:'In Prüfung',done:'Erledigt'};
+ const options=map=>Object.entries(map).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+ const dialog=document.createElement('dialog');
+ dialog.id='siteFeedback';dialog.setAttribute('aria-labelledby','feedbackTitle');
+ dialog.innerHTML='<div class="account-dialog-head"><h2 id="feedbackTitle">'+(admin?'Feedback-Eingang':'Feedback geben')+'</h2><button class="account-link" type="button" aria-label="Schließen">✕</button></div><div class="account-dialog-body"><div role="status"></div><div class="fb-work"></div></div>';
+ dialog.dataset.admin=String(admin);document.body.append(dialog);
+ const note=dialog.querySelector('[role=status]'),box=dialog.querySelector('.fb-work');
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();
+ const current=()=>dialog.open&&!accountReloading&&accountUser?.id===uid&&(!admin||accountIsAdmin());
+ if(!admin){
+  box.innerHTML='<form><div class="field"><label>Kategorie<select name="category">'+options(categories)+'</select></label></div><div class="field"><label>Bereich<select name="area">'+options(areas)+'</select></label></div><div class="field"><label>Nachricht<textarea name="message" rows="6" required minlength="5" maxlength="2000" placeholder="Was könnten wir verbessern?"></textarea></label></div><p>Nur für die Administration. Dein Konto wird intern zugeordnet. Bitte keine Passwörter, Raidcodes oder privaten Links einfügen.</p><button class="btn" type="submit">Feedback senden</button></form>';
+  const form=box.querySelector('form'),area=document.querySelector('.view.active')?.id;
+  form.elements.area.value=Object.hasOwn(areas,area)?area:'general';
+  form.onsubmit=async e=>{
+   e.preventDefault();if(!current()||box.inert)return;
+   const body=form.elements.message.value.trim();
+   if(body.length<5){note.textContent='Bitte mindestens fünf Zeichen eingeben.';return;}
+   box.inert=true;note.textContent='Wird gesendet …';
+   try{
+    const {data,error}=await accountDeadline(accountClient.rpc('submit_feedback',{p_category:form.elements.category.value,p_area:form.elements.area.value,p_message:body}));
+    if(!current())return;
+    if(error||data!==true)throw error;
+    box.replaceChildren();note.textContent='Danke! Dein Feedback ist eingegangen.';
+   }catch(err){
+    if(current())note.textContent=err?.message==='rate limited'?'Bitte warte ein paar Minuten. Maximal fünf Nachrichten pro zehn Minuten.':'Versand nicht bestätigt. Bitte erneut versuchen.';
+   }finally{box.inert=false;}
+  };
+  dialog.showModal();return;
+ }
+ box.innerHTML='<div class="rm-row"><select aria-label="Status">'+options({...states,all:'Alle'})+'</select><button type="button" data-load>Aktualisieren</button></div><div class="fb-items"></div><div class="rm-row"><button data-prev>Zurück</button><button data-next>Weiter</button></div>';
+ const filter=box.querySelector('select'),items=box.querySelector('.fb-items'),prev=box.querySelector('[data-prev]'),next=box.querySelector('[data-next]');
+ let page=0;
+ async function refresh(patch={}){
+  if(!current()||box.inert)return;
+  box.inert=true;note.textContent='Lade Feedback …';items.replaceChildren();prev.disabled=next.disabled=true;
+  try{
+   const {data,error}=await accountDeadline(accountClient.rpc('manage_feedback',{p_filter:filter.value,p_page:page,...patch}));
+   if(!current())return;
+   if(error||!Array.isArray(data))throw error;
+   prev.disabled=!page;next.disabled=data.length<=20;
+   note.textContent=data.length?'Seite '+(page+1)+' · '+Math.min(20,data.length)+' Einträge':'Keine Einträge auf dieser Seite.';
+   for(const row of data.slice(0,20)){
+    const article=document.createElement('article');
+    article.innerHTML='<small></small><p></p><div class="rm-row"><select aria-label="Bearbeitungsstatus">'+options(states)+'</select><button type="button">Speichern</button></div>';
+    article.querySelector('small').textContent=[categories[row.category],areas[row.area],new Date(row.created_at).toLocaleString('de-DE')].join(' · ');
+    article.querySelector('p').textContent=row.message;
+    const select=article.querySelector('select');select.value=row.state;
+    const save=article.querySelector('button');save.disabled=true;
+    select.onchange=()=>save.disabled=select.value===row.state;
+    save.onclick=()=>refresh({p_id:row.id,p_revision:row.revision,p_state:select.value});
+    items.append(article);
+   }
+  }catch(err){if(current())note.textContent=err?.message==='stale'?'Zwischenzeitlich geändert. Bitte aktualisieren.':'Zugriff oder Abruf fehlgeschlagen. Bitte aktualisieren.';}
+  finally{box.inert=false;}
+ }
+ filter.onchange=()=>{page=0;refresh();};
+ prev.onclick=()=>{page--;refresh();};next.onclick=()=>{page++;refresh();};
+ box.querySelector('[data-load]').onclick=()=>refresh();
+ dialog.showModal();refresh();
+}
 function navigationViewFromUrl(){
  const id=new URL(location.href).searchParams.get('view');
  if(id==='adminView')return id;
@@ -9723,8 +9837,10 @@ function mountForgeNavigation(nav){
   $('accountOpen').click();
   if($('accountDialog').open&&!$('accountProfile').hidden)$('accentPanel').scrollIntoView({block:'nearest'});
  });
+ action(account,'Feedback geben','itemView',()=>siteFeedback('send'));
  const admin=group('admin','Admin','adminView');
  tab(admin,'adminView','Admin-Übersicht');
+ action(admin,'Feedback-Eingang','itemView',()=>siteFeedback('inbox'));
  action(admin,'Testcenter','specView',()=>$('labAdmin').click());
  const owner=action(admin,'Benutzer & Rollen','raidView',()=>jump('adminView','ownerDirectory'));
  function refresh(){
