@@ -18,7 +18,7 @@ Stand: 01.01.2027 · FORGE
 ## Dieser Arbeitslauf
 - Freie Raidcomp ohne Konto im Raid Manager. Bis zu acht Fünfergruppen, Rollen, Platzhalter und Ersatzbank. Nur im Arbeitsspeicher bis zum Neuladen. Gruppen als Text kopierbar.
 - Bei aktivierter Website-Anmeldung öffnet die Leitung unter Meine Raids die gespeicherte Raidcomp. Nur Zusagen sind verschiebbar. Bestehende Einplanungen ohne Sitz bleiben erhalten. Änderungen an Teilnehmern über die bestehende Auswahl bleiben möglich. Fremde Änderungen über Aktualisieren übernehmen.
-- Supabase 20270101010327 angewendet. Atomarer Platztausch mit Prüfung beider Versionsstände, eindeutige Sitznummer pro Raid. Abmeldung gibt Platz frei. Rollback-Tests für Plätze, Rechte, Anmeldung und HR/SR bestanden. Lokal 81 Node- und 64 Python-Tests grün. Browser- und Deploymentprüfung ausstehend.
+- Supabase 20270101010327 angewendet. Atomarer Platztausch mit Prüfung beider Versionsstände, eindeutige Sitznummer pro Raid. Abmeldung gibt Platz frei. Rollback-Tests für Plätze, Rechte, Anmeldung und HR/SR bestanden. Lokal 81 Node- und 64 Python-Tests grün. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Platzwechsel, Drag & Drop, Rechtsklick und Ersatzbank geprüft. Pages-HTML bytegleich zum Teststand. Rollen aller 36 Specs geprüft, 1000 simulierte Platzaktionen bei 40 belegten Sitzen und 10 Ersatzspielern ohne Doppelbelegung. Statusseite bestätigt.
 - Offen bleiben echte parallele Kontositzungen, Touch auf physischem Gerät, Raid-Helper-Übernahme, Buff-Analyse und Freigabe der Aufstellung.
 
 ## Vorheriger Arbeitslauf
@@ -113,6 +113,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- e238d68283b7238a5e751a3d4543d5b72f3a83b5 · Raidcomp und Ersatzbank, Release e238d68283b7238a5e751a3d4543d5b72f3a83b5, Pages 53066707901 und Armory 53066707916 erfolgreich.
 - b6e91e2a6982c6193801d41fd8e9601e563504a2 · HR/SR-Export, Release b6e91e2a6982c6193801d41fd8e9601e563504a2, Pages 53061229117 und Armory 53061229084 erfolgreich.
 - 7006b3c43a27b0823b9a89aa75ba75270a26403a · Instanzwahl und BiS-Wünsche, Release 7006b3c43a27b0823b9a89aa75ba75270a26403a, Pages 53057837927 und Armory 53057837957 erfolgreich.
 - c2a12cd67509c2bc381d9392cbbf0669cb1ccec4 · Hard und Soft Reserves, Release c2a12cd67509c2bc381d9392cbbf0669cb1ccec4, Pages 53054245301 und Armory 53054245373 erfolgreich.
