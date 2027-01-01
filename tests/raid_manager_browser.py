@@ -14,7 +14,8 @@ const $=id=>document.getElementById(id);
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
-let resItems=[];
+let resItems=[],liveCalls=0;
+let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
 const files=[];
 URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
 HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
@@ -23,14 +24,20 @@ let saved=null,accountUser={id:'fixture'},accountReloading=false;
 const accountDeadline=p=>p;
 const accountClient={rpc:async(name,args)=>{
  if(name==='raid_test_fixture'){labCalls++;return {data:{scenario:args.p_scenario,capacity:20,rows:Array.from({length:20},(_,i)=>({id:'test-'+(i+1),seat:i+1,spec:'frost-mage'}))}}}
+ liveCalls++;
  if(name==='raid_reservations'){
   if(args.p_action==='add')resItems=[{item:647,mine:true,count:1,hr:false}];
   if(args.p_action==='remove')resItems=[];
   return {data:{zone:'hyjal-summit',allowed:[647],signupSpec:'frost-mage',version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
  }
  if(name==='raid_by_code')return {data:saved};
- if(name==='raid_move_seat')return {data:[{id:'p',revision:2,attendance:'yes',placement:args.p_place,seat:args.p_seat,spec:'frost-mage',character_name:'Test'}]};
- if(name==='raid_roster')return {data:[{id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'}]};
+ if(name==='raid_move_seat'||name==='raid_pin_seat'){
+  if(args.p_revision!==savedPlayer.revision)return {error:{message:'signup changed'}};
+  const patch=name==='raid_move_seat'?{placement:args.p_place,seat:args.p_seat}:{seat_locked:args.p_locked};
+  savedPlayer={...savedPlayer,...patch,revision:savedPlayer.revision+1};
+  return {data:[savedPlayer]};
+ }
+ if(name==='raid_roster')return {data:[savedPlayer]};
  if(name==='raid_my_signup')return {data:args.p_name?{character_name:args.p_name,spec:args.p_spec,attendance:args.p_attendance,revision:1,placement:'open'}:null};
  throw Error(name);
 },from:()=>({
@@ -122,12 +129,20 @@ checks = """
   check(board.scrollWidth<=board.clientWidth+1,'comp width');
   await rcOpen(saved);press('[data-player=p]');press('[data-seat="3"]');await tick();
   check(board.querySelector('[data-seat="3"]').dataset.player==='p','saved seat');
+  press('[data-cmd=undo]');await tick();check(savedPlayer.placement==='open','online undo');
+  press('[data-cmd=redo]');await tick();check(savedPlayer.seat===3,'online redo');
+  press('[data-player=p]');press('[data-cmd=pin]');await tick();check(savedPlayer.seat_locked,'online pin');
+  savedPlayer={...savedPlayer,revision:savedPlayer.revision+1};
+  press('[data-cmd=undo]');await tick();check(savedPlayer.seat_locked&&$('rcMessage').textContent.includes('aktualisieren'),'stale undo');
   await rcOpen();check(rcFree.rows.length===2,'separate local state');
   press('[data-cmd=close]');
   labLaunch();check($('labHost').hidden,'denied lab');
-  allowed=true;labLaunch();$('labScenario').value='reserve';await labGenerate();
+  const beforeLab=liveCalls;allowed=true;labLaunch();$('labScenario').value='reserve';await labGenerate();
   check(labCalls===1&&$('labBoard').querySelectorAll('[data-player]').length>=20,'test players');
   check($('labRes').textContent.includes('Test 002')&&!$('labRes').textContent.includes('Export vorbereiten'),'simulated reserves');
+  $('labPlayer').click();await tick();
+  $('labRes').querySelector('[data-reserve=add]').click();await tick();
+  check(liveCalls===beforeLab&&$('labRes').querySelector('[data-reserve=remove]'),'local only');
   $('labClear').click();check(!labSession&&rcFree.rows.length===2,'lab clear');
   $('labEnd').click();check($('labHost').hidden,'end test');
   $('rmCheckComp').click();
@@ -137,6 +152,11 @@ checks = """
   check(rcFree.rows.length===3&&rcFree.rows.at(-1).placement==='bench','import bench');
   check(apply.disabled,'prevent duplicate');
   press('[data-cmd=undo]');check(rcFree.rows.length===2&&!apply.disabled,'undo import');
+  $('rcTextImport').open=true;
+  $('rcPasteText').value='Gruppe 2 · — | Nova (Frost Mage) | — | — | —';
+  $('rcReadText').click();$('rcTextReview').querySelector('button').click();
+  check(rcFree.rows.at(-1).seat===7&&rcFree.rows.at(-1).character_name==='Nova','paste group position');
+  $('rcClearText').click();check(!$('rcTextReview').textContent,'clear text');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}

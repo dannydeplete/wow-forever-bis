@@ -55,7 +55,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Freie Planung im Tab und gespeicherte Aufstellung für Website-Raids, Drag & Drop, Antippen, Rechtsklick-Aktionen und Gruppen als Text
 - [x] Fixierte Plätze, Rückgängig, Wiederholen und eigene Rollen-Icons mit Spec-Kürzeln
 - [ ] Gruppenspezifische Buffs und Veröffentlichung der Aufstellung
-- [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
+- [x] Textimport aus Tabellen und kopierten Gruppen mit Vorschau, Zielkorrektur und Rücknahme
+- [ ] Addon- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
 - [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff
 - [x] Instanzbezogene HR/SR für drei Raids, freie Auswahl für gemischte Raids

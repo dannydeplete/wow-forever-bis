@@ -846,3 +846,14 @@ test("Raid-Helper preview only imports checked specs and never displaces a seat"
  assert.equal(plan.additions.length,2);assert.equal(plan.skipped,2);
  assert.equal(plan.additions[0].seat,2);assert.equal(plan.additions[1].placement,'bench');
 });
+
+test("pasted roster supports spreadsheet, copied positions, unknown and absent signups",()=>{
+ const ctx={rmSpecs:{'holy-priest':'Holy Priest','feral-bear-druid':'Feral Druid (Bear)'}};
+ const {rcParseText,rcMatchSignup,rcMergePreview}=runInNewContext(extract('function rcParseText','function rcReview')+'\n({rcParseText,rcMatchSignup,rcMergePreview})',ctx);
+ const data=rcParseText("Gruppe 2 · — | Rex (Feral Druid (Bear)) | — | — | —\nErsatzbank · Bee (Holy Priest)\nName;Klasse;Spec;Status\nMay\tPriest\tHoly\nJoe;Priest;Holy;Absage\nSue;Unknown;Holy;Gruppe");
+ const plan=rcMergePreview(data.players.map(p=>({...p,...rcMatchSignup(p)})),[],20);
+ assert.equal(plan.additions.length,3);assert.equal(plan.skipped,1);
+ assert.equal(plan.additions[0].seat,7);assert.equal(plan.additions[1].placement,'bench');assert.equal(plan.additions[2].seat,1);
+ assert.throws(()=>rcParseText(''));assert.throws(()=>rcParseText('x\n'.repeat(161)));
+ assert.throws(()=>rcParseText('Gruppe 1 · A (unknown)'));
+});

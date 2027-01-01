@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Textimport mit derselben Korrekturvorschau ergänzen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – nach dem Morgenabgleich gruppenbezogene Buffquellen für WoW Forever prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,8 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Textimport aus Tabellen mit Tab oder Semikolon und aus kopierten Gruppen inkl. freier Platznummern. Korrekturvorschau und Rücknahme. Browser-Test um Revisionen, simulierte SR ohne Live-Zugriff und Gruppenimport ergänzt. Lokal 86 JS- und 64 Python-Tests erfolgreich.
+
 - Raid-Helper-Vorschau mit Korrektur von Specs und Ziel, Ergänzen freier Plätze und Ersatzbank im Tab, Dublettenprüfung und Rücknahme. Keine Übertragung in die Web-Anmeldungen. Unbekannte Status bleiben abgewählt. Echtes Discord-Event offen.
 - 85 JS- und 64 Python-Tests erfolgreich. Virtuelles Zeitfenster im Browsertest erhöht, nachdem der vorherige Desktop-Lauf einmal ohne Ergebnis endete. Browser und Deployment über Actions prüfen.
 - Raidcomp mit fixierten Plätzen, eigenen Rollen-Symbolen und Spec-Kürzeln. Lokale Historie für 50 Schritte je geöffneter Planung. Online jeweils letzter reversibler Schritt mit Versionsprüfung, keine Rücknahme älterer unplatzierter Bestätigungen nach Einzelverschiebung. Aktualisierung verwirft den Verlauf.
@@ -121,6 +123,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- f8c4f4975322e09fa7c644e55d9b3bf5ff6f31e1 · Raid-Helper-Übernahme, Pages 53069170329 inkl. Browser und Armory 53069170335 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - c83099c29ee98e349cedcb1e75fc30e3497d7357 · Fixierung und Verlauf, Pages 53068905649 inkl. Browser im zweiten Anlauf und Armory 53068905656 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - 76460e255ec17a4a9d9f06cc457139354b35bd76 · Testcenter, Pages 53068528016 inkl. Browser und Armory 53068527920 erfolgreich. HTML im Artefakt bytegleich mit Teststand.
 - e238d68283b7238a5e751a3d4543d5b72f3a83b5 · Raidcomp und Ersatzbank, Release e238d68283b7238a5e751a3d4543d5b72f3a83b5, Pages 53066707901 und Armory 53066707916 erfolgreich.

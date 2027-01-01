@@ -1473,7 +1473,7 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 #raidView [hidden],#raidView :is(.rm-stack,#rmGuest,#rmPreview,[role=status]):empty{display:none!important}
 .rm-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:9px}
 .rm-card strong{font-size:17px}.rm-card b{color:var(--gold)}.rm-card .btn{font-size:13px;padding:7px 10px;height:auto;white-space:normal}
-#rmReview .rm-row span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}#rmReview select{min-width:0;flex:1 1 140px}#rmReview .rm-names{max-height:340px}.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
+:is(#rmReview,#rcTextReview) .rm-row span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}:is(#rmReview,#rcTextReview) select{min-width:0;flex:1 1 140px}:is(#rmReview,#rcTextReview) .rm-names{max-height:340px}.rm-names{max-height:225px;overflow:auto}.rm-names div{padding:7px 0;border-bottom:1px solid var(--line)}
 .rm-rules{white-space:pre-wrap}
 @media(max-width:850px){.rm-grid{grid-template-columns:minmax(0,1fr)}#raidView .rm-row .field:first-child{flex-basis:100%}}
 </style>
@@ -1511,6 +1511,12 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
    <div id="rmGuest" aria-live="polite"></div><div id="rmJoin"></div><div id="rmPublicRes"></div>
   </div>
  </div>
+ <details class="rm-card" id="rcTextImport"><summary>Aufstellung aus Text oder Tabelle</summary>
+  <small>„Gruppen kopieren“ oder eine Zeile pro Spieler. Spalten mit Tab oder Semikolon trennen. Klasse und Spec auf Englisch. Ohne Status gilt die Zeile als Zusage. Unklare Specs bitte in der Vorschau wählen.</small>
+  <textarea id="rcPasteText" aria-label="Spielerliste" rows="4" maxlength="50000" placeholder="Name;Klasse;Spec;Status&#10;Luna;Mage;Frost;Gruppe&#10;Sol;Priest;Holy;Bank"></textarea>
+  <div class="rm-row"><button type="button" class="btn" id="rcReadText">Vorschau</button><button type="button" class="btn" id="rcClearText">Text leeren</button></div>
+  <div role="status" id="rcTextNote"></div><div id="rcTextReview"></div>
+ </details>
  <div id="rcBoard" hidden></div>
  <div class="rm-grid">
   <div class="panel">
@@ -8124,6 +8130,38 @@ function rcText(rows,capacity){
 }
 const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
 let rcActive=null,rcNumber=0;
+function rcParseText(input){
+ if(!input.trim()||input.length>50000)throw Error('Bitte bis zu 50.000 Zeichen einfügen.');
+ const rows=[],players=[];
+ function add(name,cls,spec,status,source,seat){
+  if(!name||name.length>80||players.length>=160)throw Error('Maximal 160 Spieler mit je 1–80 Zeichen im Namen.');
+  players.push({name,className:cls,specName:spec,status,seat});rows.push(source);
+ }
+ const specs=Object.entries(rmSpecs);
+ for(const line of input.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
+  const group=line.match(/^(?:Gruppe ([1-8])|Ersatzbank) · (.+)$/);
+  if(group){
+   const parts=group[2].split(' | ');
+   if(group[1]&&parts.length>5)throw Error('Maximal fünf Plätze je Gruppe.');
+   parts.forEach((entry,i)=>{
+    if(entry==='—')return;
+    const match=specs.find(([,label])=>entry.endsWith(' ('+label+')'));
+    if(!match)throw Error('Spec in kopierter Gruppe unbekannt. Bitte die Tabelle verwenden.');
+    const [id,label]=match;
+    add(entry.slice(0,-label.length-3).trim(),id.split('-').at(-1),id,group[1]?'yes':'bench',group[0].split(' · ')[0]+' · '+entry,group[1]?(Number(group[1])-1)*5+i+1:null);
+   });
+   continue;
+  }
+  const fields=line.split(line.includes('\t')?'\t':';').map(x=>x.trim());
+  if(fields.length>4)throw Error('Bitte höchstens vier Spalten je Zeile verwenden.');
+  const [name,cls='',spec='',status='yes']=fields;
+  if(name.toLowerCase()==='name'&&['klasse','class'].includes(cls.toLowerCase()))continue;
+  const aliases={bank:'bench',ersatzbank:'bench',zusage:'yes',gruppe:'yes',ja:'yes'};
+  add(name,cls,spec,Object.hasOwn(aliases,status.toLowerCase())?aliases[status.toLowerCase()]:status,line,null);
+ }
+ if(!players.length)throw Error('Keine Spieler gefunden.');
+ return {rows,players};
+}
 function rcMatchSignup(x){
  const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
  const cls=key(x.className),spec=key(x.specName),status=x.status.toLowerCase();
@@ -8138,22 +8176,23 @@ function rcMergePreview(players,existing,capacity){
  const key=s=>s.trim().normalize('NFKC').toLowerCase();
  const names=new Set(existing.map(p=>key(p.character_name))),occupied=new Set(existing.map(p=>p.seat));
  const additions=[];let skipped=0,next=1;
- for(const {name,spec,target} of players){
+ for(const {name,spec,target,seat:preferred} of players){
   if(!['seat','bench'].includes(target))continue;
   if(!Object.hasOwn(rmSpecs,spec)||!key(name)||names.has(key(name))||existing.length+additions.length>=160){skipped++;continue;}
   names.add(key(name));
   while(next<=capacity&&occupied.has(next))next++;
-  const seat=target==='seat'&&next<=capacity?next++:null;
+  const available=Number.isInteger(preferred)&&preferred>0&&preferred<=capacity&&!occupied.has(preferred);
+  const seat=target==='seat'&&next<=capacity?(available?preferred:next):null;
+  if(seat)occupied.add(seat);
   additions.push({character_name:name,spec,revision:1,attendance:'yes',seat,placement:seat?'confirmed':'bench'});
  }
  return {additions,skipped};
 }
-function rcReview(data){
- const panel=$('rmReview');
+function rcReview(data,panel=$('rmReview')){
  if(panel.childElementCount){panel.hidden=!panel.hidden;return;}
  const options=Object.entries(rmSpecs).sort((a,b)=>a[1].localeCompare(b[1]));
- const players=data.players.map(p=>({name:p.name,...rcMatchSignup(p)}));
- panel.innerHTML='<small>Nur freie Planung in diesem Tab. Bitte Status und Spec prüfen. Unklare Anmeldungen bleiben zunächst außen vor. Volle Gruppen leiten weitere Zusagen auf die Bank.</small><div class="rm-names"></div><div role="status"></div><button class="btn" type="button">Freie Raidcomp ergänzen</button>';
+ const players=data.players.map(p=>({name:p.name,seat:p.seat,...rcMatchSignup(p)}));
+ panel.innerHTML='<small>Nur freie Planung in diesem Tab. Bitte Status und Spec prüfen. Unklare Anmeldungen bleiben zunächst außen vor. Belegte Plätze bleiben erhalten. Bei voller Aufstellung gehen weitere Zusagen auf die Bank.</small><div class="rm-names"></div><div role="status"></div><button class="btn" type="button">Freie Raidcomp ergänzen</button>';
  const list=panel.querySelector('.rm-names'),note=panel.querySelector('[role=status]'),apply=panel.querySelector('button');
  const preview=()=>rcMergePreview(players,rcFree.rows,rcFree.capacity);
  function count(){
@@ -8205,7 +8244,7 @@ function rcOpen(event,fixture,additions){
   return '<button type="button" draggable="'+(!p.seat_locked)+'" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+rcBadge(p.spec)+(p.seat_locked?'🔒 ':'')+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
  }
  function render(message=''){
-  if(local&&!fixture)$('rmReview')?.dispatchEvent(new Event('compchange'));
+  if(local&&!fixture)for(const id of ['rmReview','rcTextReview'])$(id)?.dispatchEvent(new Event('compchange'));
   const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
   const groups=rcGroups(yes,raid.capacity);
   const pool=(label,list,action)=>'<div class="rc-box"><header>'+label+'<span>'+list.length+'</span></header><div class="rc-pool">'+list.map(p=>player(p,null)).join('')+'</div>'+
@@ -8330,6 +8369,17 @@ function rcOpen(event,fixture,additions){
  }
  if(!fixture)host.scrollIntoView({block:'start'});return sync();
 }
+$('rcReadText').onclick=()=>{
+ const panel=$('rcTextReview'),note=$('rcTextNote');
+ panel.replaceChildren();panel.hidden=false;note.textContent='';
+ try{rcReview(rcParseText($('rcPasteText').value),panel);}
+ catch(e){note.textContent=e.message;}
+};
+function rcResetText(){
+ $('rcTextReview').replaceChildren();$('rcTextNote').textContent='';
+}
+$('rcPasteText').oninput=rcResetText;
+$('rcClearText').onclick=()=>{$('rcPasteText').value='';rcResetText();};
 $('rcStart').onclick=()=>rcOpen();
 const labScenarios={full:'20 Spieler · ausgewogen',short:'16 Spieler · Tanks fehlen',large:'40 Spieler · acht Gruppen',bench:'27 Zusagen · sieben Ersatzspieler',missing:'20 Magier · Rollenlücken',reserve:'HR/SR · konkurrierende Wünsche',stress:'120 Zusagen · Belastungstest'};
 function labCreate(fixture){
