@@ -170,6 +170,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 9a7fe21e2ed1dabc4c415fa6813052a4d3cb1e78 · Freie Raidcomp. Pages 53194671911 inkl. Browser bei 380, 768 und 1280 px mit isolierten Bildquellen und Armory 53194671907 erfolgreich. Archiv bf1ec43. HTML bytegleich, Statusseite geprüft, 45 verschiedene Icon-URLs. Echte Touch-Geräte offen.
 - 18e654657690843bc3bc6e09649e5fe1365f0015 · Hauptnavigation und BiS-Listen. Pages 53191654457 inkl. Browser bei 380, 768 und 1280 px mit simulierten Rollen und Armory 53191654498 erfolgreich. Archiv 2090fc9. HTML bytegleich, Statusseite und 35/35 Specs für Allianz, Horde und beide Fraktionen im Deployment geprüft.
 - 200d2cb6a68909cba39770d6269a794dcd521c01 · Navigationsvorschau. Pages 53159483630 inkl. Browser bei 380 und 1280 px mit simulierten Rollen und Armory 53159483783 erfolgreich. Archiv ba5441d. HTML bytegleich und Statusseite geprüft. Feedback vor Umstellung ausstehend.
 - cd2067cb078d86acdae272c094679a9c49da6bc5 · Companion 0.1.0. Pages 53155226764 inkl. Browser und Armory 53155226749 erfolgreich. Archiv 5bbf222. HTML bytegleich, ZIP-Inhalt gegen beide Quelldateien geprüft, mobile Statusseite und Ringvergleich für neun Klassen bestätigt. Spieltest offen.
