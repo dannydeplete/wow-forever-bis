@@ -48,7 +48,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Optionale Website-Anmeldung mit Konto oder Gastlink, unabhängig von Discord
 - [x] Eigene Teilnahme ändern und absagen, private Teilnehmerliste, offene Plätze, Einplanung mit Kapazitätsgrenze und Ersatzbank
 - [ ] Später die obere Navigationsleiste übersichtlicher gestalten. Verwandte Bereiche bündeln, Direktzugriffe und mobile Bedienung erhalten. Größere Designänderung vorher abstimmen.
-- [ ] Raidcomp als eigenständiges Werkzeug und pro Raid. Drag & Drop, Kontextmenü, Touch, fixierte Plätze, Buffs und Veröffentlichung
+- [x] Freie Planung im Tab und gespeicherte Aufstellung für Website-Raids, Drag & Drop, Antippen, Rechtsklick-Aktionen und Gruppen als Text
+- [ ] Fixierte Plätze, Rückgängig, Spec-Icons, gruppenbezogene Buffs und Veröffentlichung der Aufstellung
 - [ ] Addon-, Text- und Screenshot-Import mit Korrekturvorschau, Discord-Veröffentlichung prüfen
 - [x] HR und SR über Item-ID, SR-Limit pro Anmeldung, Freigabe und Sperre, Regelhinweise
 - [x] Konkurrenzzahlen und Namensübersicht für die Raidleitung, Gast- und Kontozugriff
@@ -57,7 +58,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Katalogaktualisierung mit Versionsschutz, optionale Mehrfach-SR und verdeckte Konkurrenz
 - [ ] Fraktion und Gear-Track für Standard-BiS wählen, vorhandene Ausrüstung berücksichtigen
 - [x] HR/SR-Export nach Berechtigung als CSV und JSON sowie kopierbarer Discord-Text ohne Namen
-- [ ] Raidcomp mit Zusagen und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten
+- [x] Raidcomp mit Zusagen und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten
 
 ## Phase 4 – Charakter- und Gear-Management
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets

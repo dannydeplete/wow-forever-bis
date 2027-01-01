@@ -27,6 +27,7 @@ const accountClient={rpc:async(name,args)=>{
   return {data:{zone:'hyjal-summit',allowed:[647],signupSpec:'frost-mage',version:1,signupRevision:1,phase:'open',eligible:true,items:resItems,limit:1}};
  }
  if(name==='raid_by_code')return {data:saved};
+ if(name==='raid_move_seat')return {data:[{id:'p',revision:2,attendance:'yes',placement:args.p_place,seat:args.p_seat,spec:'frost-mage',character_name:'Test'}]};
  if(name==='raid_roster')return {data:[{id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'}]};
  if(name==='raid_my_signup')return {data:args.p_name?{character_name:args.p_name,spec:args.p_spec,attendance:args.p_attendance,revision:1,placement:'open'}:null};
  throw Error(name);
@@ -96,6 +97,25 @@ checks = """
   const picks=extra.querySelector('.rm-wishes');picks.value='my-list';picks.onchange();
   check(extra.textContent.includes('Prio hoch')&&!extra.textContent.includes('BiS #1'),'private preferences');
   check($('raidView').clientWidth>0&&$('raidView').scrollWidth<=$('raidView').clientWidth+1,'layout');
+  await rcOpen();
+  const board=$('rcBoard');
+  check(board.querySelectorAll('.rc-groups .rc-box').length===4,'20 seats');
+  const press=selector=>board.querySelector(selector).click();
+  press('[data-cmd=add]');press('[data-cmd=add]');
+  press('[data-seat="1"]');press('[data-seat="6"]');
+  check(board.querySelector('[data-seat="6"]').dataset.player==='local-1','click move');
+  const dt=new DataTransfer();
+  function drag(selector,event){board.querySelector(selector).dispatchEvent(new DragEvent(event,{bubbles:true,cancelable:true,dataTransfer:dt}))}
+  drag('[data-seat="6"]','dragstart');drag('[data-seat="2"]','dragover');drag('[data-seat="2"]','drop');
+  check(board.querySelector('[data-seat="2"]').dataset.player==='local-1','drag swap');
+  board.querySelector('[data-seat="2"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  press('[data-cmd=bench]');
+  check(!board.querySelector('[data-seat="2"]').dataset.player&&rcFree.rows[0].placement==='bench','bench');
+  check(board.scrollWidth<=board.clientWidth+1,'comp width');
+  await rcOpen(saved);press('[data-player=p]');press('[data-seat="3"]');await tick();
+  check(board.querySelector('[data-seat="3"]').dataset.player==='p','saved seat');
+  await rcOpen();check(rcFree.rows.length===2,'separate local state');
+  press('[data-cmd=close]');
   $('rmClear').click();check(!$('rmPreview').textContent,'clear');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}

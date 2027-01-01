@@ -774,3 +774,25 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(new Set(parts.join("\n").match(/\(#\d+\)/g)).size,600);
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
+
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
+ {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
+ {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
+test("groups are capped at five and respect a partial last group",()=>{
+ for(let n=1;n<=40;n++){
+  const g=rc.rcGroups(team,n);assert.equal(g.length,Math.ceil(n/5));assert.equal(g.flat().length,n);assert(g.every(x=>x.length<=5));
+ }
+});
+test("moving a substitute swaps the previous occupant back to the bench",()=>{
+ const plan=rc.rcPlan(team,6,"b",1);
+ assert.equal(plan.p_other_revision,2);assert.equal(plan.p_revision,3);
+ const next=rc.rcApply(team,plan);assert.equal(next[0].placement,"bench");assert.equal(next[0].seat,null);
+ assert.equal(next[1].seat,1);assert.equal(team[0].seat,1);
+ assert(rc.rcText(next,6).includes("Ersatzbank · Ada"));
+});
+test("only confirmed attendance can be placed, invalid seats are rejected",()=>{
+ for(const slot of [0,7,1.5,"bad"])assert.equal(rc.rcPlan(team,6,"b",slot),null);
+ assert.equal(rc.rcPlan(team,6,"c",2),null);assert.equal(rc.rcPlan(team,6,"a",1),null);
+ assert.equal(rc.rcRole("feral-bear-druid"),"Tank");assert.equal(rc.rcRole("holy-priest"),"Heal");
+});

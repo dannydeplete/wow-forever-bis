@@ -1,0 +1,34 @@
+begin;
+select set_config('request.jwt.claim.sub',(select id::text from auth.users limit 1),true) is not null;
+set local role authenticated;
+do $$
+declare c text; a uuid; b uuid; r jsonb;
+begin
+ if has_function_privilege('anon','public.raid_move_seat(text,uuid,integer,text,integer,uuid,integer)','execute') then raise exception 'anon';end if;
+ insert into public.raid_events(title,starts_at,capacity,web_signup) values('Seat smoke',now(),6,true) returning code into c;
+ update public.raid_events set published=true where code=c;
+ perform public.raid_my_signup(c,null,0,'Alice','frost-mage','yes');
+ perform public.raid_my_signup(c,repeat('a',64),0,'Bob','holy-priest','yes');
+ r:=public.raid_roster(c);
+ a:=(r->0->>'id')::uuid;b:=(r->1->>'id')::uuid;
+ perform public.raid_move_seat(c,a,1,'confirmed',1);
+ begin perform public.raid_move_seat(c,b,1,'confirmed',7);raise exception 'overflow';
+ exception when others then if sqlerrm<>'invalid seat' then raise;end if;end;
+ begin perform public.raid_move_seat(c,b,1,'confirmed',1);raise exception 'unexpected overwrite';
+ exception when others then if sqlerrm<>'seat changed' then raise;end if;end;
+ perform public.raid_move_seat(c,b,1,'confirmed',6);
+ r:=public.raid_move_seat(c,a,2,'confirmed',6,b,2);
+ if r#>>'{0,seat}' is distinct from '6' or r#>>'{1,seat}' is distinct from '1' then raise exception 'swap';end if;
+ begin perform public.raid_move_seat(c,a,2,'bench');raise exception 'stale';
+ exception when others then if sqlerrm<>'signup changed' then raise;end if;end;
+ perform public.raid_move_seat(c,b,3,'bench');
+ r:=public.raid_move_seat(c,b,4,'confirmed',6,a,3);
+ if r#>>'{0,placement}' is distinct from 'bench' or r#>>'{0,seat}' is not null then raise exception 'bench swap';end if;
+ perform public.raid_my_signup(c,repeat('a',64),5,'Bob','holy-priest','no');
+ r:=public.raid_roster(c);
+ if r#>>'{1,seat}' is not null or r#>>'{1,attendance}' is distinct from 'no' then raise exception 'cancel';end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.raid_move_seat(c,a,4,'confirmed',1);raise exception 'foreign';
+ exception when others then if sqlerrm<>'not available' then raise;end if;end;
+end $$;
+rollback;

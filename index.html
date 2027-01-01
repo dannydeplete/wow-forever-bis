@@ -1438,6 +1438,25 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
 .rm-loot-row img{width:34px;height:34px;float:left;margin-right:8px;border:1px solid currentColor;border-radius:6px}
 .rm-loot-row .q4{color:#c790ff}.rm-loot-row .q3{color:#78baff}.rm-loot-row .q5{color:#ff9944}.rm-loot-row .q2{color:#6bde65}
 #rmPublicRes:empty{display:none}
+.rc-shell{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px;display:grid;gap:12px;min-width:0}
+.rc-head,.rc-stats,.rc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-head strong{font-size:18px;flex:1;min-width:150px}
+.rc-stats span{background:var(--panel2);padding:6px 11px;border-radius:6px;font-size:13px}
+.rc-stats b,.rc-head strong{color:var(--gold)}
+.rc-layout{display:grid;grid-template-columns:minmax(178px,220px) minmax(0,1fr);gap:12px;align-items:start}
+.rc-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:10px;align-items:start}
+.rc-box{background:var(--bg);border:1px solid var(--line);padding:9px;min-width:0;border-radius:9px;display:grid;gap:6px}
+.rc-box header{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);padding:4px}
+.rc-seat{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:6px;text-align:left;min-height:49px;cursor:pointer;padding:7px 9px;width:100%;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.25}
+.rc-seat[data-player]{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--rc-color);color:var(--rc-color);cursor:grab;font-weight:700}
+.rc-seat small{display:block;font-weight:400}
+.rc-seat:hover,.rc-seat:focus-visible,.rc-seat[aria-pressed=true],.rc-over{outline:2px solid var(--gold);outline-offset:-2px}
+.rc-pool{display:grid;gap:6px;max-height:370px;overflow:auto;min-width:0}
+.rc-shell .btn{font-size:13px;height:auto;padding:8px 11px}
+.rc-shell .field{min-width:0}.rc-shell select{max-width:100%}
+.rc-shell .rc-actions{position:sticky;bottom:6px;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;z-index:2}
+@media(max-width:680px){.rc-layout{grid-template-columns:minmax(0,1fr)}.rc-pool{max-height:172px}.rc-shell{padding:10px}.rc-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}}
+#rcBoard{scroll-margin-top:calc(var(--tabs-sticky-height) + 24px)}
 .rm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
 .rm-stack{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .rm-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
@@ -1483,10 +1502,11 @@ body:has(.matrix-compare-dialog[open]){overflow:hidden}
  <div class="panel">
   <div class="panel-head"><h2>Raid Manager</h2><p>Raidcode eingeben oder einen eigenen Termin vorbereiten.</p></div>
   <div class="panel-body rm-stack">
-   <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button></form>
+   <form id="rmLookup" class="rm-row"><div class="field"><label for="rmCode">Raidcode</label><input id="rmCode" required placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></div><button class="btn">Raid öffnen</button><button type="button" class="btn" id="rcStart">Freie Raidcomp</button></form>
    <div id="rmGuest" aria-live="polite"></div><div id="rmJoin"></div><div id="rmPublicRes"></div>
   </div>
  </div>
+ <div id="rcBoard" hidden></div>
  <div class="rm-grid">
   <div class="panel">
    <div class="panel-head"><h2>Raid vorbereiten</h2></div>
@@ -7598,7 +7618,7 @@ function rmCard(r,owner){
  const link=rmEventId(r.discord_message)?'<a href="'+esc(r.discord_message)+'" target="_blank" rel="noopener noreferrer">In Discord an- oder abmelden ↗</a>':'';
  const published=!owner||r.published;
  const btn=(k,label)=>'<button class="btn" data-rm="'+k+'">'+label+'</button>';
- return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR · '+esc(rmZoneName(r.loot_zone))+'</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
+ return '<article class="rm-card" data-code="'+esc(r.code)+'"><b>'+(published?esc(r.code.match(/.{4}/g).join('-')):'Privater Entwurf')+'</b><strong>'+esc(r.title)+'</strong><span>'+esc(new Date(r.starts_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}))+' · '+r.capacity+' Plätze · '+r.sr_limit+' SR · '+esc(rmZoneName(r.loot_zone))+'</span><div class="rm-rules">'+esc(r.rules)+'</div>'+link+(owner?'<div class="rm-row">'+btn('toggle',published?'Freigabe stoppen':'Per Code freigeben')+btn('use','Als Vorlage')+btn('reserves','HR / SR')+(r.web_signup?btn('roster','Teilnehmer')+btn('comp','Raidcomp'):'')+(link?btn('read','Anmeldungen abrufen'):'')+(published?btn('link','Link kopieren')+btn('discord','Discord-Text kopieren'):'')+'</div>':'')+'</article>';
 }
 const rmSpecs={"balance-druid":"Balance Druid","feral-bear-druid":"Feral Druid (Bear)","feral-cat-druid":"Feral Druid (Cat)","restoration-druid":"Restoration Druid","beast-mastery-hunter":"Beast Mastery Hunter","marksmanship-hunter":"Marksmanship Hunter","melee-hunter":"Melee Hunter","survival-melee-weave-hunter":"Survival (Melee Weave) Hunter","survival-hunter":"Survival Hunter","arcane-fire-mage":"Arcane Fire Mage","arcane-mage":"Arcane Mage","fire-mage":"Fire Mage","frost-mage":"Frost Mage","frostfire-mage":"Frostfire Mage","holy-paladin":"Holy Paladin","protection-paladin":"Protection Paladin","retribution-paladin":"Retribution Paladin","shockadin-paladin":"Shockadin Paladin","discipline-priest":"Discipline Priest","holy-priest":"Holy Priest","shadow-priest":"Shadow Priest","assassination-rogue":"Assassination Rogue","combat-daggers-rogue":"Combat (Daggers) Rogue","combat-rogue":"Combat Rogue","subtlety-rogue":"Subtlety Rogue","elemental-shaman":"Elemental Shaman","enhancement-shaman":"Enhancement Shaman","restoration-shaman":"Restoration Shaman","affliction-warlock":"Affliction Warlock","demonology-fire-warlock":"Demonology (Fire Brand) Warlock","demonology-shadow-warlock":"Demonology (Shadow Brand) Warlock","demonology-warlock":"Demonology Warlock","destruction-warlock":"Destruction Warlock","arms-warrior":"Arms Warrior","fury-warrior":"Fury Warrior","protection-warrior":"Protection Warrior"};
 const rmPlaces={open:'Offen',confirmed:'Eingeplant',bench:'Ersatzbank'};
@@ -7697,8 +7717,10 @@ async function rmRoster(r,article,change={}){
     select.onchange=()=>rmRoster(r,article,{p_signup:s.id,p_revision:s.revision,p_place:select.value});
     line.append(select);
    }
+   if(s.seat)line.querySelector('small').textContent+=' · Gruppe '+Math.ceil(s.seat/5);
    panel.append(line);
   }
+  if(change.p_signup&&rcActive?.code===r.code)rcActive.refresh();
  }catch(err){panel.textContent=err?.message==='raid full'?'Raid voll. Erst einen Platz freigeben. Liste über Teilnehmer neu laden.':'Stand unbestätigt. Über Teilnehmer neu laden.';}
  finally{delete panel.dataset.busy;}
 }
@@ -7794,6 +7816,7 @@ $('rmList').onclick=async e=>{
  const r=rmEvents.find(x=>x.code===b.closest('article').dataset.code);if(!r)return;
  const action=b.dataset.rm,msg=$('rmStatus');
  if(action==='reserves'){await rmReservePanel(b.closest('article'),r.code,true,r.starts_at);return;}
+ if(action==='comp'){await rcOpen(r);return;}
  if(action==='roster'){await rmRoster(r,b.closest('article'));return;}
  if(action==='use'||action==='read'){
   if(($('rmTitle').value||$('rmTime').value||$('rmRules').value||$('rmDiscord').value)&&!confirm('Aktuelles Formular durch diesen Raid ersetzen?'))return;
@@ -8042,6 +8065,157 @@ function rmReservePanel(article,code,lead,start){
  };
  return update('read');
 }
+const rcColors={druid:'#ff943a',hunter:'#aad372',mage:'#69ccf0',paladin:'#f58cba',priest:'#fff',rogue:'#fff569',shaman:'#549ffe',warlock:'#b39ddb',warrior:'#c79c6e'};
+function rcRole(spec){
+ if(['feral-bear-druid','protection-paladin','protection-warrior'].includes(spec))return 'Tank';
+ if(['restoration-druid','restoration-shaman','holy-priest','discipline-priest','holy-paladin'].includes(spec))return 'Heal';
+ return 'DPS';
+}
+function rcPlan(rows,capacity,id,target){
+ const src=rows.find(p=>p.id===id&&p.attendance==='yes');
+ if(!src)return null;
+ const seat=Number(target),place=target==='bench'||target==='open'?target:'confirmed';
+ if(place==='confirmed'&&(!Number.isInteger(seat)||seat<1||seat>capacity))return null;
+ const dst=place==='confirmed'?rows.find(p=>p.seat===seat):null;
+ if(dst===src||(src.placement===place&&place!=='confirmed'))return null;
+ return {p_player:id,p_revision:src.revision,p_place:place,p_seat:place==='confirmed'?seat:null,
+  p_other:dst?.id??null,p_other_revision:dst?.revision??null};
+}
+function rcApply(rows,move){
+ const src=rows.find(p=>p.id===move.p_player);
+ return rows.map(p=>p.id===move.p_player?{...p,seat:move.p_seat,placement:move.p_place,revision:p.revision+1}:
+  p.id===move.p_other?{...p,seat:src.seat,placement:src.placement,revision:p.revision+1}:p);
+}
+function rcGroups(rows,capacity){
+ return Array.from({length:Math.ceil(capacity/5)},(_,g)=>Array.from({length:Math.min(5,capacity-g*5)},(_,i)=>{
+  const seat=g*5+i+1;return {seat,player:rows.find(p=>p.attendance==='yes'&&p.seat===seat)};
+ }));
+}
+function rcText(rows,capacity){
+ const label=p=>p.character_name+' ('+rmSpecs[p.spec]+')';
+ const lines=rcGroups(rows,capacity).map((group,i)=>'Gruppe '+(i+1)+' · '+group.map(s=>s.player?label(s.player):'—').join(' | '));
+ const bench=rows.filter(p=>p.placement==='bench'&&p.attendance==='yes').map(label);
+ if(bench.length)lines.push('Ersatzbank · '+bench.join(' | '));
+ return lines.join('\n');
+}
+const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
+let rcActive=null,rcNumber=0;
+function rcOpen(event){
+ const host=$('rcBoard'),local=!event,raid=event||rcFree;
+ const active={code:event?.code,refresh:()=>sync()};
+ rcActive=active;
+ let rows=local?rcFree.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
+ const btn=(key,text)=>'<button type="button" class="btn" data-cmd="'+key+'">'+text+'</button>';
+ function player(p,seat){
+  const pos=seat?' data-seat="'+seat+'"':'';
+  if(!p)return '<button type="button" class="rc-seat"'+pos+'>＋ Platz '+((seat-1)%5+1)+'</button>';
+  const color=rcColors[p.spec.split('-').at(-1)]||'#fff';
+  return '<button type="button" draggable="true" class="rc-seat" style="--rc-color:'+color+'" aria-pressed="'+(selected===p.id)+'" data-player="'+esc(p.id)+'"'+pos+'>'+esc(p.character_name)+'<small>'+esc(rmSpecs[p.spec])+'</small></button>';
+ }
+ function render(message=''){
+  const yes=rows.filter(p=>p.attendance==='yes'),placed=yes.filter(p=>p.seat),picked=yes.find(p=>p.id===selected);
+  const groups=rcGroups(yes,raid.capacity);
+  const pool=(label,list,action)=>'<div class="rc-box"><header>'+label+'<span>'+list.length+'</span></header><div class="rc-pool">'+list.map(p=>player(p,null)).join('')+'</div>'+
+    (action?'<button type="button" class="rc-seat" data-dest="'+action+'">'+(action==='bench'?'＋ Auf Ersatzbank':'＋ Nicht zugeteilt')+'</button>':'')+'</div>';
+  const options=Object.entries(rmSpecs).filter(([id])=>id.split('-').at(-1)===spec.split('-').at(-1)).sort((a,b)=>a[1].localeCompare(b[1]));
+  const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
+  const select=(id,label,items,value)=>field(id,label,'<select id="'+id+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>');
+  host.innerHTML='<div class="rc-shell"><div class="rc-head"><strong>'+esc(raid.title)+'</strong>'+
+   (local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen')+'</div>'+
+   '<small>'+(local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert. Nur Zusagen können eingeplant werden.')+'</small>'+
+   (local?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
+   select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
+   select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
+   '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
+   '<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>'+
+   '<div role="status" id="rcMessage">'+esc(message)+'</div><textarea hidden readonly id="rcOutput" aria-label="Gruppen zum Kopieren"></textarea>'+
+   '<div class="rc-layout"><div class="rm-stack">'+
+   (yes.some(p=>!p.seat&&p.placement==='confirmed')?pool('Eingeplant ohne Platz',yes.filter(p=>!p.seat&&p.placement==='confirmed')):'')+
+   pool('Offen',yes.filter(p=>p.placement==='open'),'open')+pool('Ersatzbank',yes.filter(p=>p.placement==='bench'),'bench')+
+   (local?'':'<small>Unsicher · '+rows.filter(p=>p.attendance==='maybe').length+' · Abgemeldet · '+rows.filter(p=>p.attendance==='no').length+'</small>')+
+   '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span></header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
+   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+btn('bench','Ersatzbank')+btn('open','Offen')+(local?btn('remove','Entfernen'):'')+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+ }
+ async function sync(move){
+  if(busy||rcActive!==active)return;
+  if(local){
+   if(move)rcFree.rows=rows=rcApply(rows,move);
+   selected='';render();return;
+  }
+  busy=true;host.inert=true;
+  try{
+   const {data,error}=await accountDeadline(accountClient.rpc(move?'raid_move_seat':'raid_roster',{p_code:raid.code,...move}));
+   if(rcActive!==active||accountReloading)return;
+   if(error||!Array.isArray(data))throw error;
+   rows=data;selected='';render(move?'Änderung gespeichert.':'');
+   const old=$('rmList').querySelector('[data-code="'+raid.code+'"] .rm-roster');
+   if(old)old.remove();
+  }catch(err){
+   if(rcActive===active){selected='';render(err?.message==='raid full'?'Raid voll. Zuerst bereits eingeplante Spieler verteilen.':'Stand unbestätigt. Bitte aktualisieren.');}
+  }finally{busy=false;if(rcActive===active)host.inert=false;}
+ }
+ function move(dest,id=selected){
+  const plan=rcPlan(rows,raid.capacity,id,dest);
+  if(plan)return sync(plan);
+  selected='';render(id?'':'Bitte zuerst einen Spieler auswählen.');
+ }
+ host.hidden=false;host.inert=false;host.innerHTML='<div class="rc-shell">Lade Gruppen …</div>';
+ host.oninput=e=>{if(e.target.id==='rcName')name=e.target.value;};
+ host.onchange=e=>{
+  const {id,value}=e.target;
+  if(id==='rcSize'){
+   if(rows.some(p=>p.seat>Number(value))){render('Bitte zuerst die hinteren Gruppen leeren.');return;}
+   raid.capacity=Number(value);
+  }else if(id==='rcClass')spec=Object.keys(rmSpecs).find(s=>s.endsWith('-'+value));
+  else if(id==='rcSpec')spec=value;
+  else return;
+  render();
+ };
+ host.onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  const {player:id,seat,dest,cmd}=b.dataset;
+  if(cmd==='close'){rcActive=null;host.hidden=true;host.replaceChildren();return;}
+  if(cmd==='refresh')return sync();
+  if(cmd==='copy'){
+   const output=$('rcOutput');output.value=rcText(rows,raid.capacity);
+   try{await navigator.clipboard.writeText(output.value);if(rcActive===active)$('rcMessage').textContent='Gruppen und Ersatzbank kopiert.';}
+   catch{output.hidden=false;output.select();}return;
+  }
+  if(local&&cmd==='add'){
+   if(rows.length>=160){$('rcMessage').textContent='Maximal 160 Spieler.';return;}
+   const free=rcGroups(rows,raid.capacity).flat().find(s=>!s.player);
+   const number=++rcNumber;
+   rows.push({id:'local-'+number,spec,revision:1,attendance:'yes',placement:free?'confirmed':'bench',seat:free?.seat||null,
+     character_name:name.trim()||'Spieler '+number});
+   name='';selected='';render();return;
+  }
+  if(local&&cmd==='remove'){rcFree.rows=rows=rows.filter(p=>p.id!==selected);selected='';render();return;}
+  if(cmd==='bench'||cmd==='open'||dest)return move(dest||cmd);
+  if(seat&&selected&&id!==selected)return move(seat);
+  if(seat&&!id)return move(seat);
+  selected=id&&id!==selected?id:'';render();
+ };
+ host.oncontextmenu=e=>{
+  const b=e.target.closest('[data-player]');if(!b)return;
+  e.preventDefault();selected=b.dataset.player;render();host.querySelector('.rc-actions')?.scrollIntoView({block:'nearest'});
+ };
+ host.ondragstart=e=>{
+  const b=e.target.closest('[data-player]');if(!b)return;
+  drag=b.dataset.player;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move';
+ };
+ host.ondragover=e=>{
+  const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
+  e.preventDefault();b.classList.add('rc-over');
+ };
+ host.ondragleave=e=>e.target.closest('[data-seat],[data-dest]')?.classList.remove('rc-over');
+ host.ondragend=()=>{drag='';host.querySelectorAll('.rc-over').forEach(b=>b.classList.remove('rc-over'));};
+ host.ondrop=e=>{
+  const b=e.target.closest('[data-seat],[data-dest]');if(!drag||!b)return;
+  e.preventDefault();const from=drag;host.ondragend();move(b.dataset.seat||b.dataset.dest,from);
+ };
+ host.scrollIntoView({block:'start'});return sync();
+}
+$('rcStart').onclick=()=>rcOpen();
 function rmOpen(){
  if(!rmLoaded){rmLoaded=true;rmList();const code=new URL(location.href).searchParams.get('raid');if(code){if(rmIncoming&&rmCodeValue(code))rmKeys.set(rmCodeValue(code),rmIncoming);$('rmCode').value=code;rmLookup();}}
 }

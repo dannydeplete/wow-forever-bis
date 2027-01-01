@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phase 3 · Raid Manager und Reservierungen. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 3 – Raidcomp und Ersatzbank verbinden, Gruppenplätze getrennt von Anmeldungen verwalten. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Phase 3 – Raidcomp um fixierte Plätze, Rückgängig und Spec-Icons erweitern. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Fortschritt je Phase
@@ -16,6 +16,12 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Freie Raidcomp ohne Konto im Raid Manager. Bis zu acht Fünfergruppen, Rollen, Platzhalter und Ersatzbank. Nur im Arbeitsspeicher bis zum Neuladen. Gruppen als Text kopierbar.
+- Bei aktivierter Website-Anmeldung öffnet die Leitung unter Meine Raids die gespeicherte Raidcomp. Nur Zusagen sind verschiebbar. Bestehende Einplanungen ohne Sitz bleiben erhalten. Änderungen an Teilnehmern über die bestehende Auswahl bleiben möglich. Fremde Änderungen über Aktualisieren übernehmen.
+- Supabase 20270101010327 angewendet. Atomarer Platztausch mit Prüfung beider Versionsstände, eindeutige Sitznummer pro Raid. Abmeldung gibt Platz frei. Rollback-Tests für Plätze, Rechte, Anmeldung und HR/SR bestanden. Lokal 81 Node- und 64 Python-Tests grün. Browser- und Deploymentprüfung ausstehend.
+- Offen bleiben echte parallele Kontositzungen, Touch auf physischem Gerät, Raid-Helper-Übernahme, Buff-Analyse und Freigabe der Aufstellung.
+
+## Vorheriger Arbeitslauf
 - HR/SR-Export nach neuem Abruf der Reservierungen, unabhängig vom Suchfilter. CSV für Tabellenprogramme und JSON mit Zeitstempel, Status und Version. Leitung erhält alle HR und SR einschließlich Charakternamen, Teilnehmer nur HR und eigene SR mit Konkurrenzzahl.
 - Discord-Vorschau ohne Namen in Teilen von maximal 1900 Zeichen, nur manuelles Kopieren. Keine Raidcodes, Gastzugänge, Einladungslinks oder privaten Wunschlisten im Export. Keine neuen DB-Rechte.
 - Berechtigungstest mit Rollback, 78 Node- und 64 Python-Tests bestanden. Chrome mit Testdaten für 380 und 1280 Pixel bestanden. Dateiinhalt für Gast-JSON und Leitungs-CSV sowie Discord-Vorschau geprüft. Pages-HTML bytegleich zum Teststand. CSV-Rücklesetest mit 1200 synthetischen Reservierungen über alle 600 IDs bestanden, 590/590 Icons und Statusseite bestätigt. Reale parallele Kontositzungen und Import in Excel noch offen.
