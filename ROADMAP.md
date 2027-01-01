@@ -103,6 +103,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen
 
 ## Querschnitt
+- [x] Opt-in-Vorschau der Navigation unter ?nav=preview mit Rollenfilter und Rückkehr zur bisherigen Leiste
+- [ ] Feedback zur Vorschau einholen, vor Freigabe keine Umstellung der Standardnavigation
 - [ ] Kompakte Sticky-Navigation, Such- und Filterleisten sowie Item-Spalten erhalten/optimieren
 - [ ] Öffentliche Oberfläche von technischen Admin-Daten trennen
 - [ ] Item-Suche zunächst aus BiS-Daten, zusätzlichen Katalog erst bei gezielter Suche laden

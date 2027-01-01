@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Navigationsentwurf auf Handy und Desktop beurteilen. Standard erst nach Freigabe ändern. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE VI ab 1dde784 · Kompakte Navigation nur über ?nav=preview. Drei Direktziele und „Mehr“ mit rollenabhängigen Gruppen. Die Vorschau verwendet die echten Seiten und Daten. „Zur bisherigen Leiste“ entfernt den Parameter ohne Neuladen. Lokale Tests mit 108 JS-, 67 Python-Prüfungen und Companion-Test bestanden. Keine Änderungen an Auth, Datenbank oder Standardnavigation.
+
+## FORGE V
 - FORGE V ab 3057dae · Forever BiS 0.1.0 im Raid Manager. ZIP mit Interface 16001, Ausrüstungsabgleich mit gespeicherter Liste, Gruppenimport nach Spec-Prüfung, lokale Lootvorschau und Tooltip-Codes für BiS und HR/SR. Keine automatische Vergabe oder Cloud-Übertragung. 108 JS- und 67 Python-Tests sowie Lua-Test mit simulierten Ereignissen bestanden. Boss und Empfänger sind Hinweise. Reale Client-APIs, Tooltip-Hooks, Zwischenablage und Lootformate offen.
 
 ## FORGE IV
