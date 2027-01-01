@@ -4,7 +4,7 @@ Stand: 01.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE IX ab b7b9867 · Freie Raidcomp mit Vorlagen, Archiv, optionalen Namen, Bearbeitung am Platz, Kopie in leere Gruppen, lokaler Sperre und PNG-Export mit Vorschau. Vorschläge nutzen mögliche Quellen für Raid- und Gruppenbuffs sowie Debuffs. Kein Eingriff in gespeicherte Anmeldungen. 118 JS- und 67 Python-Tests plus Companion-Test lokal bestanden.
+
+## FORGE VIII
 - FORGE VIII · Sechs Paletten, sechs Flächenfarben plus Akzent, Live-Vorschau, Verwerfen, Reset, automatische Kontrastanpassung und Cloud-Konfliktprüfung. 114 JS- und 67 Python-Prüfungen lokal erfolgreich. Erster Pages-Lauf 53196563677 für 71f2639 scheiterte beim Auffinden des Artefakts, dessen HTML danach bytegenau bestätigt wurde. Diese Auslieferung enthält beide Pakete.
 - FORGE VIII ab 1dd2bb6 · 21 Zaubericons, bei fehlenden Effekten direkte Auswahl passender Klassen. Feedback für angemeldete Konten, Eingang und Statusverwaltung für Admin und Owner. Migration 20270101203736 mit Rollback-Tests vor und nach Ausführung. 112 JS- und 67 Python-Prüfungen lokal bestanden. Test am echten Zweitkonto offen.
 

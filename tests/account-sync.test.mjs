@@ -779,7 +779,7 @@ test("Discord parts stay within budget and retain every item ID exactly once",()
  assert.equal(exportsUI.rmDiscordParts(exportsUI.rmExportData({...exportState,items:[]},new Map(),false)).length,0);
 });
 
-const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage,rcSuggest,rcSpecArt,rcNewPlace})",{rmSpecs:{"holy-priest":"Holy Priest"}});
+const rc=runInNewContext(extract("const rcColors=","const rcFree=")+"\n({rcGroups,rcPlan,rcApply,rcRole,rcText,rcInverse,rcBadge,rcCoverage,rcSuggest,rcSpecArt,rcNewPlace,rcAdvice,rcCloneGroup,rcTemplateRows})",{rmSpecs:{"holy-priest":"Holy Priest"}});
 const team=[{id:"a",revision:2,attendance:"yes",seat:1,placement:"confirmed",character_name:"Ada",spec:"holy-priest"},
  {id:"b",revision:3,attendance:"yes",seat:null,placement:"bench",character_name:"Ben",spec:"holy-priest"},
  {id:"c",revision:4,attendance:"maybe",seat:null,placement:"open"}];
@@ -1129,4 +1129,31 @@ test("Accent text keeps 4.5:1 contrast across all five surfaces of each preset",
    for(const bg of surfaces)assert.ok((lum(color)+.05)/(lum(bg)+.05)>=4.5,name+" "+color+" "+bg);
   }
  }
+});
+
+test("Raid templates preserve seats, validate pins and merge across devices",()=>{
+ const key="wowForeverBis.raidTemplates.v1";
+ const player={seat:1,attendance:'yes',seat_locked:true,character_name:'Secret',spec:'holy-priest'};
+ const row={id:'a',name:'First',capacity:10,archived:false,players:rc.rcTemplateRows([player],false)};
+ const data=r=>payload({[key]:JSON.stringify([r])});
+ assert.ok(!JSON.stringify(row).includes("Secret"));
+ assert.equal(rc.rcTemplateRows([player],true)[0].name,"Secret");
+ assert.doesNotThrow(()=>validate(data(row)));
+ for(const place of [0,11,'bench',null])assert.throws(()=>validate(data({...row,players:[{...row.players[0],place}]})));
+ assert.throws(()=>validate(data({...row,players:[...row.players,...row.players]})));
+ assert.equal(JSON.parse(threeWay(payload(),data(row),data({...row,id:'b'})).payload.storage[key]).length,2);
+ assert.equal(threeWay(payload(),data(row),data({...row,name:'Conflict'})).unresolved,1);
+});
+test("Group copies preserve gaps and never overwrite players",()=>{
+ const p={seat:3,attendance:'yes',seat_locked:true,spec:'holy-priest',character_name:'A'};
+ const clone=rc.rcCloneGroup([p],10,0,1);
+ assert.equal(clone[0].place,8);assert.equal(clone[0].pin,false);assert.equal(clone[0].name,'');
+ assert.equal(rc.rcCloneGroup([p,{...p,seat:6}],10,0,1).length,0);
+});
+test("Buff suggestions use open seats, exclude existing coverage and stop at capacity",()=>{
+ const p={seat:1,attendance:'yes',placement:'confirmed',spec:'holy-priest',character_name:'A'};
+ const advice=rc.rcAdvice([p],10);
+ assert.equal(advice.length,3);assert.equal(advice[0].cls,'shaman');
+ assert.ok(advice.every(x=>x.seat!==1&&!x.effects.includes('Power Word: Fortitude')));
+ assert.equal(rc.rcAdvice([p],1).length,0);
 });

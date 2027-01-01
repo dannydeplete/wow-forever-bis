@@ -59,7 +59,9 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [x] Freie Raidcomp mit 9 Klassen, 36 Specs und Build-Varianten, Rollenfilter, Anzahl, Drag & Drop und Zielwahl per Tap
 - [x] Sechs Paletten und anpassbare Flächen, Auswahl, Hover, Rahmen und Akzent mit Vorschau, Kontrastkorrektur, Cloud-Sync und Reset
 - [ ] Weitere Detailansichten auf feste Farben prüfen, Kontoabgleich auf einem zweiten Gerät testen
-- [ ] QoL-Ideen · Freie Aufstellungen als Vorlagen, Spec-Wechsel am Platz, Ersatz für fehlende Buffs finden
+- [x] Freie Aufstellung als Vorlage, Archiv, Kontoabgleich und Gastmodus, Namen optional
+- [x] Umbenennen, Spec-Wechsel, Gruppenkopie, Bearbeitungssperre im Tab, PNG-Vorschau und priorisierte Buff-Vorschläge je Gruppe
+- [ ] Vorlagen und PNG am echten Zweitgerät prüfen
 - [x] Mögliche Raid-, Gruppenbuffs und Debuffs anhand der eingeplanten Klassen gemäß WoWSims Forever
 - [ ] Im Spiel abgleichen und um Talent- und Begleiterinformationen ergänzen
 - [x] Freigabe mit Raidcode, Vorschau, optionalen Namen, Gruppenlink und Widerruf. Änderungen besetzter Plätze stoppen die Freigabe.

@@ -1594,6 +1594,29 @@ html[data-custom-accent] .btn:not(.matrix-preset-delete):not(:disabled){backgrou
 html[data-custom-accent] :is(.btn:not(:disabled),.matrix-collapse-toggle,.forge-nav .nav-trigger,.forge-nav .nav-sheet button,.rc-palette button,.bis-switch button,.rc-seat):hover{background:var(--hover,#263548)}
 html[data-custom-accent] :is(.nav-sheet button.active,.nav-trigger.active,.nav-trigger[aria-expanded=true],.bis-switch button[aria-current],.rc-filter[aria-pressed=true],.rc-seat.rc-targeted,.matrix-filter-chip[aria-pressed=true]:not([data-matrix-role]),.farm-view-mode button[aria-pressed=true],.raid-mode button[aria-pressed=true]){background:var(--highlight,#34485b);color:var(--gold);border-color:var(--gold);box-shadow:none}
 html[data-custom-accent] .rc-seat[data-player][aria-pressed=true]{background:var(--highlight,#34485b)}
+.rc-dialog{width:min(95vw,500px);max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.rc-dialog::backdrop{background:#050a11bf}
+.rc-dialog>header,.rc-book-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rc-dialog>header{font-size:17px;margin-bottom:12px}
+.rc-dialog .btn,.rc-shell .rc-mini{font-size:12px;height:auto;padding:8px 10px}
+.rc-dialog input:not([type=checkbox]),.rc-dialog select{display:block;width:100%;margin-top:5px;min-width:0}
+.rc-dialog input[type=checkbox]{width:auto;vertical-align:middle}
+.rc-dialog small,.rc-advice small{color:var(--muted)}
+.rc-dialog [role=status]{display:block;color:var(--gold);margin-top:8px}
+.rc-picture{width:min(96vw,1100px)}
+.rc-picture canvas{display:block;width:auto;max-width:100%;max-height:62dvh;margin:auto}
+.rc-book-list{max-height:33dvh;overflow:auto}
+.rc-book-row{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rc-advice{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.rc-advice summary{font-weight:650;cursor:pointer}
+.rc-advice button{display:flex;text-align:left;align-items:center;gap:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;width:100%;margin:6px 0;padding:9px;cursor:pointer}
+.rc-advice button:hover,.rc-advice button:focus-visible{border-color:var(--gold)}
+.rc-advice .rc-art{width:32px;height:32px;flex:none}
+.rc-advice small{display:block;overflow-wrap:anywhere}
+.rc-shell .rc-groups header{flex-wrap:wrap;gap:4px;align-items:center}
+.rc-shell .rc-mini{padding:5px 7px;font-size:11px}
+.rc-shell [data-cmd=lock][aria-pressed=true]{border:1px solid var(--gold);color:var(--gold)}
+.rc-shell .rc-seat:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -2252,7 +2275,27 @@ const accountStorage={
    prevent a stale device from silently overwriting a newer version. */
 const cloudPrefix='wowForeverBis.account.'+accountNamespace+'.';
 const cloudMetaKey=cloudPrefix+'__cloud_sync_meta_v1';
-const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1','wowForeverBis.theme.v1','wowForeverBis.matrixPanels.v1']);
+const cloudKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1','wowForeverBis.armoryOverlay.v1','wowForeverBis.playerProfile.v1','wowForeverBis.accent.v1','wowForeverBis.theme.v1','wowForeverBis.raidTemplates.v1','wowForeverBis.matrixPanels.v1']);
+const RC_BOOK='wowForeverBis.raidTemplates.v1';
+function rcReadBook(raw){
+ if(raw==null)return [];
+ const book=JSON.parse(raw),ids=new Set();
+ const bad=()=>{throw Error('Ungültige Raidvorlage.');};
+ if(!Array.isArray(book)||book.length>60)bad();
+ for(const x of book){
+  if(!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/i.test(x.id)||ids.has(x.id)||typeof x.name!=='string'||!x.name.trim()||x.name.length>48||
+     !Number.isInteger(x.capacity)||x.capacity<5||x.capacity>40||x.capacity%5||typeof x.archived!=='boolean'||!Array.isArray(x.players)||!x.players.length||x.players.length>160)bad();
+  ids.add(x.id);
+  const seats=new Set();
+  for(const p of x.players){
+   if(!p||typeof p.spec!=='string'||!/^[a-z-]{2,64}$/.test(p.spec)||typeof p.name!=='string'||p.name.length>80||typeof p.pin!=='boolean')bad();
+   if(p.place==='bench'||p.place==='open'){if(p.pin)bad();continue;}
+   if(!Number.isInteger(p.place)||p.place<1||p.place>x.capacity||seats.has(p.place))bad();
+   seats.add(p.place);
+  }
+ }
+ return book;
+}
 const cloudKeyPrefixes=['wowForeverBis.armoryMyBis.v1:','wowForeverBis.enchantPlan.v1:','wowForeverBis.farmOwned.v1:'];
 let cloudBusy=false,cloudTimer=null,cloudAgain=false,cloudAppReady=false,cloudConflict=false,cloudReview=null;
 const cloudAllowed=key=>cloudKeys.has(key)||cloudKeyPrefixes.some(prefix=>key.startsWith(prefix)&&key.length>prefix.length&&key.length<600);
@@ -2380,6 +2423,7 @@ function cloudValidate(data){
   const panels=JSON.parse(data.storage['wowForeverBis.matrixPanels.v1']);
   if(!panels||typeof panels!=='object'||Array.isArray(panels)||Object.entries(panels).some(([k,v])=>!['matrixPresetPanel','matrixFilterPanel'].includes(k)||typeof v!=='boolean'))throw Error('Ungültiger Filterstatus.');
  }
+ if(Object.hasOwn(data.storage,RC_BOOK))rcReadBook(data.storage[RC_BOOK]);
  if(Object.hasOwn(data.storage,THEME_KEY))themeDecode(data.storage[THEME_KEY]);
  if(Object.hasOwn(data.storage,ACCENT_KEY))accentValue(data.storage[ACCENT_KEY]);
  if(Object.hasOwn(data.storage,PLAYER_PROFILE_KEY))playerProfileDecode(data.storage[PLAYER_PROFILE_KEY]);
@@ -2494,8 +2538,9 @@ function cloudChanged(key){
 }
 // Additive import only: no removals and no guesses about conflicting records.
 // For the three ID-keyed lists, distinct IDs can be combined without changing existing records.
-const cloudMergeListKeys=new Set(['wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1']);
+const cloudMergeListKeys=new Set(['wowForeverBis.raidTemplates.v1','wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1']);
 function cloudMergeListRecord(key,row){
+ if(key==='wowForeverBis.raidTemplates.v1')return Array.isArray(row.players);
  if(typeof row.name!=='string')return false;
  if(key==='wowForeverBis.matrixViews.v1')return !!row.state&&typeof row.state==='object';
  if(key==='wowForeverBis.gearProgress.v1')return typeof row.specId==='string'&&Array.isArray(row.ownedItemIds);
@@ -2548,7 +2593,7 @@ function cloudMergeThreeWay(base,local,remote,choices=new Map()){
   if(choice==='remote')return r;
   unresolved++;return l;
  };
- const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe','wowForeverBis.theme.v1':'Flächen und Rahmen','wowForeverBis.matrixPanels.v1':'Matrixbereiche'};
+ const names={'wowForeverBis.matrixViews.v1':'Gespeicherte Ansicht','wowForeverBis.gearProgress.v1':'Gear-Profil','wowForeverBis.myBisLists.v1':'BiS-Liste','wowForeverBis.playerProfile.v1':'Persönliches Profil','wowForeverBis.accent.v1':'Akzentfarbe','wowForeverBis.theme.v1':'Flächen und Rahmen','wowForeverBis.raidTemplates.v1':'Raidvorlage','wowForeverBis.matrixPanels.v1':'Matrixbereiche'};
  const rowName=(...rows)=>rows.find(r=>r&&typeof r.name==='string')?.name||'';
  function combine(b,l,r,key,group,label){
   const toMap=rows=>new Map(rows.map(x=>[x[key],x]));
@@ -9168,7 +9213,84 @@ function rcSuggest(rows,capacity){
  }
  return rows.map(p=>updates.get(p.id)||p);
 }
-const rcFree={capacity:20,rows:[],title:'Freie Raidcomp'};
+function rcCloneGroup(rows,capacity,source,dest){
+ const groups=rcGroups(rows,capacity),from=groups[source],to=groups[dest];
+ if(!from||!to||to.some(p=>p.player))return [];
+ const copies=from.flatMap(({player},i)=>player&&to[i]?[{spec:player.spec,place:to[i].seat,name:'',pin:false}]:[]);
+ return copies.length+rows.length<=160?copies:[];
+}
+function rcTemplateRows(rows,names){
+ return rows.map(p=>({spec:p.spec,place:p.seat||p.placement,pin:!!p.seat_locked,name:names?p.character_name:''}));
+}
+function rcAdvice(rows,capacity){
+ const groups=rcGroups(rows,capacity);
+ const raid=['raid','debuff'].flatMap(scope=>rcCoverage(rows,capacity,scope)).filter(e=>!e.names.length);
+ const ideas=[];
+ groups.forEach((g,i)=>{
+  const free=g.find(s=>!s.player);
+  if(!free)return;
+  const party=rcCoverage(rows,capacity,String(i+1)).filter(e=>!e.names.length);
+  for(const cls of new Set([...raid,...party].map(e=>e.cls))){
+   const effects=[...raid,...party].filter(e=>e.cls===cls).map(e=>e.label);
+   const count=g.filter(x=>x.player?.spec.endsWith('-'+cls)).length;
+   ideas.push({cls,group:i+1,seat:free.seat,effects,count});
+  }
+ });
+ const best=[],seen=new Set();
+ for(const idea of ideas.sort((a,b)=>b.effects.length-a.effects.length||a.count-b.count||a.group-b.group||a.cls.localeCompare(b.cls))){
+  if(seen.has(idea.cls))continue;
+  best.push(idea);seen.add(idea.cls);if(best.length===3)break;
+ }
+ return best;
+}
+function rcCanvas(rows,capacity,names){
+ const groups=rcGroups(rows,capacity),cols=Math.min(4,groups.length);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const w=cols*322+26,h=150+Math.ceil(groups.length/cols)*366;
+ canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+ const rect=(x,y,width,height,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,width,height);};
+ function line(value,x,y,size,color,limit,weight=600){
+  ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.fillStyle=color;
+  let str=String(value);
+  if(ctx.measureText(str).width>limit){
+   const parts=Array.from(str);
+   while(parts.length&&ctx.measureText(parts.join('')+'…').width>limit)parts.pop();
+   str=parts.join('')+'…';
+  }
+  ctx.fillText(str,x,y);
+ }
+ const placed=rows.filter(p=>p.seat&&p.attendance==='yes');
+ const roles=['Tank','Heal','DPS'].map(r=>r+' '+placed.filter(p=>rcRole(p.spec)===r).length).join('     ');
+ const gold='#efc677',white='#eef4ff',soft='#a4b8ce';
+ rect(0,0,w,h,'#0b111b');rect(0,0,w,5,gold);
+ line('WoW Forever   /   BiS',24,36,14,gold,w-48);
+ line('Raidcomp   '+placed.length+' / '+capacity,24,71,26,white,w-48,750);
+ line(roles,24,100,16,soft,w-48);
+ groups.forEach((group,i)=>{
+  const x=20+i%cols*322,y=121+Math.floor(i/cols)*366;
+  rect(x,y,308,350,'#172334');
+  line('Gruppe '+(i+1),x+14,y+29,17,gold,220);
+  line(group.filter(s=>s.player).length+'/'+group.length,x+254,y+29,14,soft,50);
+  group.forEach(({player:p},j)=>{
+   const top=y+44+j*60;
+   rect(x+9,top,290,55,'#101a28');
+   if(!p){line('Freier Platz',x+24,top+33,14,soft,210,400);return;}
+   const color=rcColors[p.spec.split('-').at(-1)]||white;
+   rect(x+9,top,4,55,color);
+   line(names?p.character_name:rmSpecs[p.spec],x+22,top+23,16,color,263,700);
+   line(rcRole(p.spec)+(names?'  ·  '+rmSpecs[p.spec]:''),x+22,top+43,13,soft,269,450);
+  });
+ });
+ line('Nur Gruppen   ·   '+(names?'Mit Namen':'Ohne Namen'),22,h-15,12,soft,w-44);
+ return canvas;
+}
+function rcAdvicePanel(rows,capacity,open){
+ const ideas=rcAdvice(rows,capacity);
+ if(!ideas.length)return '';
+ return '<details class="rc-advice"'+(open?' open':'')+'><summary>Buff-Vorschläge · '+ideas.length+'</summary><small>Pro Klasse die Gruppe mit den meisten zusätzlichen möglichen Effekten. Talente und aktive Auren im Spiel prüfen.</small>'+
+  ideas.map(x=>'<button type="button" data-advice="'+x.cls+'" data-slot="'+x.seat+'">'+rcArt('classicon_'+x.cls,x.cls.slice(0,2))+'<span><b style="color:'+rcColors[x.cls]+'">'+x.cls[0].toUpperCase()+x.cls.slice(1)+'</b> · Gruppe '+x.group+' · +'+x.effects.length+'<small>'+x.effects.map(esc).join(' · ')+'</small></span></button>').join('')+'</details>';
+}
+const rcFree={capacity:20,rows:[],title:'Freie Raidcomp',locked:false,past:[],future:[]};
 let rcActive=null,rcNumber=0;
 function rcParseText(input){
  if(!input.trim()||input.length>50000)throw Error('Bitte bis zu 50.000 Zeichen einfügen.');
@@ -9238,7 +9360,8 @@ function rcReview(data,panel=$('rmReview')){
  function count(){
   const {additions,skipped}=preview(),n=additions.filter(p=>p.seat).length;
   note.textContent=n+' in Gruppen · '+(additions.length-n)+' auf die Bank · '+skipped+' ausgelassen (Spec, Doppelung oder Limit)';
-  apply.disabled=!additions.length;
+  if(rcFree.locked)note.textContent='Aufstellung gesperrt. Zum Import erst entsperren.';
+  apply.disabled=rcFree.locked||!additions.length;
  }
  const specs='<option value="">Spec prüfen</option>'+rmOptions(Object.fromEntries(options));
  let offset=0;
@@ -9264,14 +9387,14 @@ function rcReview(data,panel=$('rmReview')){
  page();count();
  apply.onclick=()=>{
   const {additions}=preview();
-  if(!additions.length){count();return;}
+  if(rcFree.locked||!additions.length){count();return;}
   rcOpen(null,null,additions);count();
  };
 }
 function rcOpen(event,fixture,additions,focusId=''){
  const host=$(fixture?'labBoard':'rcBoard'),local=!event,raid=fixture||event||rcFree;
  let scope='raid';
- const past=[],future=[];
+ const past=local&&!fixture?rcFree.past:[],future=local&&!fixture?rcFree.future:[];
  const snapshot=()=>({rows:[...rows],capacity:raid.capacity});
  function remember(){past.push(snapshot());if(past.length>50)past.shift();future.length=0;}
  const active={lab:!!fixture,code:event?.code,refresh:()=>sync(),free:local&&!fixture,pick:id=>{selected=id;render();}};
@@ -9279,6 +9402,7 @@ function rcOpen(event,fixture,additions,focusId=''){
  const freeMode=local&&!fixture;
  let role='',cls='',target='',template='';
  let rows=local?raid.rows:[],selected='',drag='',busy=false,spec='frost-mage',name='';
+ const locked=()=>freeMode&&!!raid.locked;
  const btn=(key,text)=>'<button type="button" class="btn" data-cmd="'+key+'">'+text+'</button>';
  function player(p,seat){
   const pos=seat?' data-seat="'+seat+'"':'';
@@ -9292,28 +9416,159 @@ function rcOpen(event,fixture,additions,focusId=''){
   const groups=rcGroups(yes,raid.capacity);
   if(Number(scope)>groups.length)scope='raid';
   const keepOpen=host.querySelector('.rc-effects')?.open;
+  const adviceOpen=host.querySelector('.rc-advice')?.open;
   const pool=(label,list,action)=>'<div class="rc-box"><header>'+label+'<span>'+list.length+'</span></header><div class="rc-pool">'+list.map(p=>player(p,null)).join('')+'</div>'+
     (action?'<button type="button" class="rc-seat" data-dest="'+action+'">'+(action==='bench'?'＋ Auf Ersatzbank':'＋ Nicht zugeteilt')+'</button>':'')+'</div>';
   const options=Object.entries(rmSpecs).filter(([id])=>id.split('-').at(-1)===spec.split('-').at(-1)).sort((a,b)=>a[1].localeCompare(b[1]));
   const field=(id,label,html)=>'<div class="field"><label for="'+id+'">'+label+'</label>'+html+'</div>';
   const select=(id,label,items,value)=>field(id,label,'<select id="'+id+'">'+items.map(([v,n])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>');
   host.innerHTML='<div class="rc-shell"><div class="rc-head"><strong>'+esc(raid.title)+'</strong>'+
-   btn('suggest','Gruppenvorschlag')+(past.length?btn('undo','Rückgängig'):'')+(future.length?btn('redo','Wiederholen'):'')+
+   (freeMode?btn('lock',locked()?'Entsperren':'Sperren')+btn('book','Vorlagen')+btn('png','PNG-Export'):'')+
+   (locked()?'':btn('suggest','Gruppenvorschlag')+(past.length?btn('undo','Rückgängig'):'')+(future.length?btn('redo','Wiederholen'):''))+
    (fixture?'':(local?'':btn('refresh','Aktualisieren'))+btn('copy','Gruppen kopieren')+btn('close','Schließen'))+'</div>'+
-   '<small>'+(fixture?'Testaufstellung · Änderungen nur im Testcenter.':local?'Freie Planung · bleibt bis zum Neuladen in diesem Tab.':'Nur Raidleitung · Änderungen werden sofort gespeichert und stoppen die Freigabe der Aufstellung.')+'</small>'+
-   '<div class="rc-preview rc-box" hidden></div>'+(local&&!fixture?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
+   '<small>'+(fixture?'Testaufstellung · Änderungen nur im Testcenter.':local?(locked()?'Gesperrt · Änderungen und Importe sind bis zum Entsperren deaktiviert.':'Freie Planung · vor dem Neuladen als Vorlage speichern.'):'Nur Raidleitung · Änderungen werden sofort gespeichert und stoppen die Freigabe der Aufstellung.')+'</small>'+
+   '<div class="rc-preview rc-box" hidden></div>'+(freeMode&&!locked()?'<div class="rm-row">'+select('rcSize','Plätze',[5,10,15,20,25,30,35,40].map(n=>[n,n]),raid.capacity)+
    select('rcClass','Klasse',rmClasses().map(k=>[k,k[0].toUpperCase()+k.slice(1)]),spec.split('-').at(-1))+
    select('rcSpec','Spec',options,spec)+field('rcName','Name (optional)','<input id="rcName" maxlength="32" value="'+esc(name)+'" placeholder="Platzhalter">')+btn('add','Hinzufügen')+'</div>':'')+
    '<div class="rc-stats"><span><b>'+placed.length+' / '+raid.capacity+'</b> Plätze</span>'+['Tank','Heal','DPS'].map(role=>'<span>'+role+' <b>'+placed.filter(p=>rcRole(p.spec)===role).length+'</b></span>').join('')+'</div>'+
-   rcEffectPanel(rows,raid.capacity,scope,keepOpen,freeMode)+
-   (freeMode?'<small>Spec klicken oder auf freien Platz ziehen. Am Handy zuerst den Zielplatz antippen. Volle Gruppen → Bank.</small>':'<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>')+
+   rcEffectPanel(rows,raid.capacity,scope,keepOpen,freeMode&&!locked())+
+   (freeMode&&!locked()?rcAdvicePanel(rows,raid.capacity,adviceOpen):'')+
+   (locked()?'':
+   (freeMode?'<small>Spec klicken oder auf freien Platz ziehen. Am Handy zuerst den Zielplatz antippen. Volle Gruppen → Bank.</small>':'<small>Spieler ziehen oder antippen und Ziel wählen. Belegte Plätze werden getauscht. Rechtsklick öffnet die Auswahl.</small>'))+
    '<div role="status" id="rcMessage">'+esc(message)+'</div><textarea hidden readonly id="rcOutput" aria-label="Gruppen zum Kopieren"></textarea>'+
-   '<div class="rc-layout'+(freeMode?' rc-free-layout':'')+'">'+(freeMode?rcPalette(rows,role,cls,target):'')+'<div class="rm-stack">'+
+   '<div class="rc-layout'+(freeMode&&!locked()?' rc-free-layout':'')+'">'+(freeMode&&!locked()?rcPalette(rows,role,cls,target):'')+'<div class="rm-stack">'+
    (yes.some(p=>!p.seat&&p.placement==='confirmed')?pool('Eingeplant ohne Platz',yes.filter(p=>!p.seat&&p.placement==='confirmed')):'')+
    pool('Offen',yes.filter(p=>p.placement==='open'),'open')+pool('Ersatzbank',yes.filter(p=>p.placement==='bench'),'bench')+
    (local?'':'<small>Unsicher · '+rows.filter(p=>p.attendance==='maybe').length+' · Abgemeldet · '+rows.filter(p=>p.attendance==='no').length+'</small>')+
-   '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span></header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
-   (picked?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+(picked.seat?btn('pin',picked.seat_locked?'Lösen':'Fixieren'):'')+(picked.seat_locked?'':btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):''))+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+   '</div><div class="rc-groups">'+groups.map((g,i)=>'<div class="rc-box"><header>Gruppe '+(i+1)+'<span>'+g.filter(x=>x.player).length+'/'+g.length+'</span>'+(freeMode&&!locked()&&g.some(x=>x.player)?'<button type="button" class="btn rc-mini" data-duplicate="'+i+'" aria-label="Gruppe '+(i+1)+' duplizieren">Kopieren</button>':'')+'</header>'+g.map(s=>player(s.player,s.seat)).join('')+'</div>').join('')+'</div></div>'+
+   (picked&&!locked()?'<div class="rc-actions"><b>'+esc(picked.character_name)+'</b>'+(freeMode&&!picked.seat_locked?btn('edit','Name & Spec'):'')+(picked.seat?btn('pin',picked.seat_locked?'Lösen':'Fixieren'):'')+(picked.seat_locked?'':btn('bench','Ersatzbank')+btn('open','Offen')+(local&&!fixture?btn('remove','Entfernen'):''))+btn('cancel','Abbrechen')+'</div>':'')+'</div>';
+  if(freeMode)host.querySelector('[data-cmd=lock]').setAttribute('aria-pressed',String(locked()));
+  if(locked())for(const b of host.querySelectorAll('button.rc-seat')){b.disabled=true;b.draggable=false;}
+ }
+ function modal(title){
+  const d=document.createElement('dialog');d.className='rc-dialog';
+  d.innerHTML='<header><strong>'+esc(title)+'</strong><button class="btn" type="button" aria-label="Schließen">✕</button></header><div class="rm-stack"></div><small role="status"></small>';
+  d.setAttribute('aria-label',title);
+  document.body.append(d);
+  d.querySelector('button').onclick=()=>d.close();
+  d.onclose=()=>d.remove();
+  return {d,box:d.querySelector('div'),note:d.querySelector('small')};
+ }
+ function commitRows(next,message,capacity=raid.capacity){
+  remember();raid.capacity=capacity;raid.rows=rows=next;
+  selected=cls=target=drag=template='';render(message);
+ }
+ function materialize(players){
+  return players.map(p=>{
+   const n=++rcNumber,seat=Number.isInteger(p.place)?p.place:null;
+   return {id:'local-'+n,character_name:p.name||'Spieler '+n,spec:p.spec,attendance:'yes',seat,seat_locked:p.pin,revision:1,placement:seat?'confirmed':p.place};
+  });
+ }
+ function editPlayer(){
+  const p=rows.find(p=>p.id===selected);
+  if(!p||p.seat_locked||raid.locked)return;
+  const {d,box,note}=modal('Spieler bearbeiten');
+  box.innerHTML='<form class="rm-stack"><label>Name<input name="player" maxlength="80" required></label><label>Klasse<select name="cls"></select></label><label>Spec<select name="spec"></select></label><button class="btn">Änderung übernehmen</button></form>';
+  const form=box.querySelector('form'),fields=form.elements;
+  fields.player.value=p.character_name;
+  for(const key of rmClasses())fields.cls.add(new Option(key[0].toUpperCase()+key.slice(1),key));
+  fields.cls.value=p.spec.split('-').at(-1);
+  const fill=()=>{fields.spec.innerHTML=rmSpecOptions(fields.cls.value);};
+  fields.cls.onchange=fill;fill();fields.spec.value=p.spec;
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const value=fields.player.value.trim(),choice=fields.spec.value;
+   if(!value||!Object.hasOwn(rmSpecs,choice)){note.textContent='Name und Spec prüfen.';return;}
+   if(rcActive!==active||raid.locked||!rows.includes(p)){d.close();return;}
+   if(value!==p.character_name&&rows.some(q=>q!==p&&q.character_name.normalize('NFKC').toLowerCase()===value.normalize('NFKC').toLowerCase())){note.textContent='Dieser Name ist bereits vergeben.';return;}
+   d.close();
+   if(value!==p.character_name||choice!==p.spec)commitRows(rows.map(q=>q===p?{...q,spec:choice,character_name:value}:q),'Spieler aktualisiert.');
+  };
+  d.showModal();fields.player.select();
+ }
+ function cloneGroup(i){
+  const {d,box,note}=modal('Gruppe '+(i+1)+' duplizieren');
+  box.innerHTML='<label>Leere Zielgruppe<select></select></label><small>Specs und Positionen werden übernommen. Kopien bekommen Platzhalternamen und sind nicht fixiert.</small>'+btn('duplicate','Duplizieren');
+  const select=box.querySelector('select');
+  rcGroups(rows,raid.capacity).forEach((_,j)=>{if(rcCloneGroup(rows,raid.capacity,i,j).length)select.add(new Option('Gruppe '+(j+1),j));});
+  if(!select.options.length){note.textContent='Keine leere Zielgruppe verfügbar oder Spielerlimit erreicht.';box.hidden=true;}
+  box.querySelector('button').onclick=()=>{
+   const copies=rcCloneGroup(rows,raid.capacity,i,Number(select.value));
+   if(rcActive!==active||raid.locked||!copies.length)return;
+   d.close();commitRows(rows.concat(materialize(copies)),'Gruppe '+(Number(select.value)+1)+' erstellt.');
+  };
+  d.showModal();
+ }
+ function picture(){
+  const {d,box,note}=modal('PNG für Discord');d.classList.add('rc-picture');
+  box.innerHTML='<label><input type="checkbox"> Spielernamen anzeigen</label><div></div><small>Nur Gruppenplätze. Die Datei wird lokal erstellt und nicht automatisch geteilt.</small>'+btn('download','PNG herunterladen');
+  const names=box.querySelector('input'),preview=box.querySelector('div');
+  const draw=()=>preview.replaceChildren(rcCanvas(rows,raid.capacity,names.checked));
+  names.onchange=draw;
+  box.querySelector('button').onclick=()=>{
+   const link=document.createElement('a');link.download='Forever-Raidcomp-'+raid.capacity+'.png';
+   try{link.href=preview.firstChild.toDataURL('image/png');link.click();}
+   catch{note.textContent='PNG konnte nicht erstellt werden.';}
+  };
+  draw();d.showModal();
+ }
+ function bookDialog(){
+  const {d,box,note}=modal('Raidvorlagen');
+  let raw,book,archived=false;
+  const user=accountUser?.id;
+  function read(){
+   try{raw=accountStorage.getItem(RC_BOOK);book=rcReadBook(raw);return true;}
+   catch{note.textContent='Vorlagen nicht lesbar. Keine Änderung.';return false;}
+  }
+  function persist(next){
+   if(!current())return false;
+   try{
+    const encoded=JSON.stringify(next);rcReadBook(encoded);
+    accountStorage.setItem(RC_BOOK,encoded);book=next;raw=encoded;return true;
+   }catch{note.textContent='Speichern nicht möglich. Vorlagen oder Speicherlimit prüfen.';return false;}
+  }
+  function current(){
+   if(rcActive!==active||accountReloading||accountUser?.id!==user||cloudBusy||!cloudAppReady){note.textContent='Bitte nach dem Abgleich erneut öffnen.';return false;}
+   try{if(accountStorage.getItem(RC_BOOK)===raw)return true;}catch{}
+   note.textContent='Vorlagenstand geändert. Bitte neu öffnen.';return false;
+  }
+  function draw(){
+   box.innerHTML='<small>'+(user?'Im Konto · Cloud-Status unter Account prüfen.':'Gast · nur in diesem Browser.')+' Gruppen, Bank und offene Plätze werden gespeichert.</small>'+
+    '<label>Neue Vorlage<input type="text" maxlength="48" placeholder="z. B. Hyjal – Donnerstag"></label><label><input type="checkbox"> Spielernamen mitspeichern</label>'+btn('saveNew','Als neue Vorlage speichern')+
+    '<div class="rm-row">'+btn('archive',archived?'Aktive Vorlagen':'Archiv')+'</div><div class="rc-book-list"></div>';
+   const save=box.querySelector('[data-cmd=saveNew]'),input=box.querySelector('input[type=text]');
+   save.disabled=!rows.length||raid.locked;
+   save.onclick=()=>{
+    const label=input.value.trim();
+    if(!label||book.some(x=>!x.archived&&x.name.toLowerCase()===label.toLowerCase())){note.textContent='Bitte einen neuen, eindeutigen Namen wählen.';return;}
+    if(book.length>=60){note.textContent='Maximal 60 Vorlagen inklusive Archiv.';return;}
+    const item={id:crypto.randomUUID(),name:label,archived:false,capacity:raid.capacity,players:rcTemplateRows(rows,box.querySelector('[type=checkbox]').checked)};
+    if(persist([...book,item])){archived=false;draw();note.textContent='Vorlage gespeichert.';}
+   };
+   box.querySelector('[data-cmd=archive]').onclick=()=>{archived=!archived;draw();note.textContent='';};
+   const list=box.querySelector('.rc-book-list');
+   for(const item of book.filter(t=>t.archived===archived).reverse()){
+    const row=document.createElement('div');row.className='rc-book-row';
+    row.innerHTML='<strong>'+esc(item.name)+'</strong><small>'+item.players.filter(p=>Number.isInteger(p.place)).length+'/'+item.capacity+' Plätze · '+(item.players.some(p=>p.name)?'mit Namen':'ohne Namen')+'</small><div class="rm-row">'+(archived?'':btn('load','Laden'))+btn('toggle',archived?'Wiederherstellen':'Archivieren')+'</div>';
+    const load=row.querySelector('[data-cmd=load]');
+    if(load){
+     load.disabled=!!raid.locked;
+     load.onclick=()=>{
+      if(!current()||raid.locked)return;
+      if(item.players.some(p=>!Object.hasOwn(rmSpecs,p.spec))){note.textContent='Unbekannte Spec. Die Aufstellung bleibt erhalten.';return;}
+      if(rows.length&&!load.dataset.confirm){load.dataset.confirm='yes';load.textContent='Aufstellung ersetzen';note.textContent='Die aktuelle Aufstellung inklusive Fixierungen wird ersetzt. Rückgängig ist möglich.';return;}
+      d.close();commitRows(materialize(item.players),'Vorlage geladen · '+item.name,item.capacity);
+     };
+    }
+    row.querySelector('[data-cmd=toggle]').onclick=()=>{
+     if(archived&&book.some(x=>!x.archived&&x.name.toLowerCase()===item.name.toLowerCase())){note.textContent='Name bereits vergeben.';return;}
+     if(persist(book.map(x=>x===item?{...x,archived:!archived}:x))){draw();note.textContent=archived?'Wiederhergestellt.':'Archiviert.';}
+    };
+    list.append(row);
+   }
+   if(!list.childElementCount)list.textContent=archived?'Archiv leer.':'Noch keine Vorlagen.';
+  }
+  if(read())draw();d.showModal();
  }
  function showTarget(){
   if(target)host.querySelector('[data-seat="'+target+'"]')?.classList.add('rc-targeted');
@@ -9321,7 +9576,7 @@ function rcOpen(event,fixture,additions,focusId=''){
   if(box&&(cls||matchMedia('(max-width:760px)').matches))box.scrollIntoView({block:'nearest'});
  }
  function insert(key,to){
-  if(!freeMode)return;
+  if(!freeMode||locked())return;
   const place=rcNewPlace(rows,raid.capacity,to);
   if(!place){$('rcMessage').textContent='Platz belegt. Bitte einen freien Platz wählen.';return;}
   if(rmClasses().includes(key)){
@@ -9365,6 +9620,7 @@ function rcOpen(event,fixture,additions,focusId=''){
   }finally{busy=false;if(rcActive===active)host.inert=false;}
  }
  function move(dest,id=selected){
+  if(locked())return;
   if(rows.some(p=>p.seat_locked&&(p.id===id||p.seat===Number(dest)))){selected='';render('Platz fixiert. Erst die Fixierung lösen.');return;}
   const plan=rcPlan(rows,raid.capacity,id,dest);
   if(plan)return sync(plan);
@@ -9373,7 +9629,7 @@ function rcOpen(event,fixture,additions,focusId=''){
  host.hidden=false;host.inert=false;host.innerHTML='<div class="rc-shell">Lade Gruppen …</div>';
  host.oninput=e=>{if(e.target.id==='rcName')name=e.target.value;};
  host.onkeydown=e=>{
-  if(!freeMode)return;
+  if(!freeMode||locked())return;
   if(e.key==='Escape'&&(target||cls||role)){target=cls=role='';render();}
   if(e.key==='Enter'&&e.target.id==='rcName'){e.preventDefault();insert(spec,target);}
  };
@@ -9384,6 +9640,7 @@ function rcOpen(event,fixture,additions,focusId=''){
  host.onchange=e=>{
   const {id,value}=e.target;
   if(id==='rcScope'){scope=value;render();host.querySelector('#rcScope').focus({preventScroll:true});return;}
+  if(locked())return;
   if(id==='rcSize'){
    target=cls='';
    if(rows.some(p=>p.seat>Number(value))){render('Bitte zuerst die hinteren Gruppen leeren.');return;}
@@ -9397,6 +9654,13 @@ function rcOpen(event,fixture,additions,focusId=''){
   const b=e.target.closest('button');if(!b||busy)return;
   const {player:id,seat,dest,cmd}=b.dataset;
   if(freeMode){
+   if(cmd==='lock'){raid.locked=!raid.locked;name=selected=role=cls=target=drag=template='';render();return;}
+   if(cmd==='book')return bookDialog();
+   if(cmd==='png')return picture();
+   if(locked()&&!['copy','close'].includes(cmd))return;
+   if(cmd==='edit')return editPlayer();
+   if(b.dataset.duplicate!==undefined)return cloneGroup(Number(b.dataset.duplicate));
+   if(b.dataset.advice){role='';insert(b.dataset.advice,b.dataset.slot);return;}
    if(b.hasAttribute('data-reset-palette')){role=cls=target='';render();return;}
    if(b.dataset.roleFilter){role=role===b.dataset.roleFilter?'':b.dataset.roleFilter;cls='';render();return;}
    if(b.dataset.provider){
@@ -9456,10 +9720,12 @@ function rcOpen(event,fixture,additions,focusId=''){
   selected=id&&id!==selected?id:'';render();
  };
  host.oncontextmenu=e=>{
+  if(locked())return;
   const b=e.target.closest('[data-player]');if(!b)return;
   e.preventDefault();selected=b.dataset.player;render();host.querySelector('.rc-actions')?.scrollIntoView({block:'nearest'});
  };
  host.ondragstart=e=>{
+  if(locked()){e.preventDefault();return;}
   const tile=e.target.closest('.rc-tile');
   if(freeMode&&tile){
    template=tile.dataset.template;drag='';e.dataTransfer.setData('text/plain',template);e.dataTransfer.effectAllowed='copy';return;
@@ -9480,7 +9746,7 @@ function rcOpen(event,fixture,additions,focusId=''){
   if(kind)return insert(kind,to);
   target=cls='';move(to,from);
  };
- if(local&&!fixture&&additions?.length){
+ if(freeMode&&!locked()&&additions?.length){
   remember();
   raid.rows=rows=rows.concat(additions.map(p=>({...p,id:'local-'+(++rcNumber)})));
  }

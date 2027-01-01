@@ -12,6 +12,7 @@ logic = html[html.index("function rmCodeValue("):html.index("function navigation
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
+logic += html[html.index("const RC_BOOK="):html.index("const cloudKeyPrefixes=")]
 logic += html[html.index("const ACCENT_KEY="):html.index("const PLAYER_PROFILE_KEY=")]
 logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=()=>{")]
 markup += html[html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'):html.index('</section>',html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'))+10]+'<div id="matrixFavorites"></div>'
@@ -24,7 +25,8 @@ const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',acco
 let tint=null,matrixPresets=[];
 const MATRIX_PRESET_STORAGE_KEY='view';
 let surfaces=null;
-const accountStorage={getItem:k=>k===THEME_KEY?surfaces:tint,setItem:(key,v)=>{if(key===THEME_KEY)surfaces=v;else tint=v;},removeItem:key=>{if(key===THEME_KEY)surfaces=null;else tint=null;}};
+let bookRaw=null;
+const accountStorage={getItem:k=>k===RC_BOOK?bookRaw:k===THEME_KEY?surfaces:tint,setItem:(key,v)=>{if(key===RC_BOOK)bookRaw=v;else if(key===THEME_KEY)surfaces=v;else tint=v;},removeItem:key=>{if(key===THEME_KEY)surfaces=null;else tint=null;}};
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
@@ -45,7 +47,8 @@ const Blob=class extends window.Blob{
 };
 function readExport(){return new TextDecoder().decode(exportBytes.get(files.pop()))}
 URL.createObjectURL=blob=>{files.push(blob);return 'blob:fixture'};
-HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true'};
+let png=false;
+HTMLAnchorElement.prototype.click=function(){this.dataset.clicked='true';if(this.download.endsWith('.png'))png=this.href.startsWith('data:image/png;base64,iVBOR');};
 let allowed=false,labCalls=0;const accountIsAdmin=()=>allowed,accountRefreshRole=async()=>allowed;
 let approval='hidden',approvalVer=0;
 let saved=null,accountUser={id:'fixture'},accountReloading=false;
@@ -264,6 +267,28 @@ checks = """
   press('[data-cmd=suggest]');check(rcFree.rows[1].seat===2,'suggestion is read only');
   press('[data-cmd=applyPlan]');check(rcFree.rows[1].seat===6,'spread mages');
   press('[data-cmd=undo]');check(rcFree.rows[1].seat===2,'undo plan');
+  const dialogNow=()=>document.querySelector('dialog.rc-dialog[open]');
+  press('[data-cmd=lock]');
+  check(!board.querySelector('.rc-palette')&&board.querySelector('[data-seat="1"]').disabled,'lineup frozen');
+  await rcOpen(null,null,[{spec:'fire-mage'}]);check(rcFree.rows.length===2&&rcFree.locked,'import guarded');
+  press('[data-cmd=png]');
+  check(dialogNow().querySelector('canvas').width===2628&&!dialogNow().querySelector('input').checked,'anonymous canvas');
+  dialogNow().querySelector('[data-cmd=download]').click();check(png,'valid PNG download');dialogNow().close();
+  press('[data-cmd=lock]');
+  board.querySelector('[data-seat="1"]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  press('[data-cmd=edit]');
+  const editForm=dialogNow().querySelector('form');
+  editForm.elements.player.value='Testname';editForm.elements.cls.value='priest';editForm.elements.cls.onchange();editForm.elements.spec.value='holy-priest';
+  editForm.requestSubmit();check(rcFree.rows[0].seat===1&&rcFree.rows[0].spec==='holy-priest'&&rcFree.rows[0].character_name==='Testname','rename and respec');press('[data-cmd=undo]');
+  press('[data-duplicate="0"]');dialogNow().querySelector('[data-cmd=duplicate]').click();
+  check(rcFree.rows.length===4&&rcFree.rows[2].seat===6,'duplicate group');press('[data-cmd=undo]');
+  press('[data-cmd=book]');dialogNow().querySelector('input[type=text]').value='My raid';
+  dialogNow().querySelector('[data-cmd=saveNew]').click();check(bookRaw&&!bookRaw.includes('Spieler'),'anonymous template');
+  dialogNow().querySelector('[data-cmd=load]').click();dialogNow().querySelector('[data-cmd=load]').click();
+  check(rcFree.rows.length===2&&rcFree.rows[0].id!=='local-1','load template');press('[data-cmd=undo]');
+  check(rcFree.rows[0].id==='local-1','undo load');
+  board.querySelector('.rc-advice').open=true;press('[data-advice]');
+  check(board.querySelector('.rc-choose')&&rcFree.rows.length===2,'suggest without mutation');press('[data-reset-palette]');
   board.querySelector('.rc-effects').open=true;
   check(board.querySelector('.rc-coverage').textContent.includes('Mage · Spieler 1'),'coverage');
   check(board.querySelectorAll('.rc-effect img').length===8,'buff icons');
