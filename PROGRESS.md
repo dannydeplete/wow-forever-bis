@@ -19,6 +19,7 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Geplant: Addon und Spiel-/Website-Datenaustausch.
 
 ## Dieser Arbeitslauf
+- Abschluss FORGE IV · Alle fünf Auslieferungen anhand der Pages-Artefakte geprüft. Der mobile Status enthält alle fünf Pakete. Letzter Test mit Konto und Gast bestätigt den Schutz vor fremden Gruppenänderungen und den Erhalt der Wünsche bei Platztausch. 15 SQL-Suiten mit Rollback bestanden. Desktop- und Mobilbreite über Browser-Fixtures, echte externe Abläufe noch offen.
 - FORGE IV · Alle fünf Pakete umgesetzt. Raid-Helper zeigt bei erneuter Abfrage oder erneutem JSON-Import Änderungen nach Namen. Absagen, Bank, fehlende und doppelte Namen getrennt. Manuelle Auswahl in der freien Planung, keine automatische Änderung von Anmeldungen. 105 JS- und 67 Python-Tests lokal, Katalog mit 216 Kombinationen und 600 IDs geprüft. Echte Discord-Anmeldung, Gerätesync und Loot am Spielclient offen.
 - Gruppenvorschläge mit Rollen-, Klassen- und Buffvorschau, freie Planung mit Undo und atomare Speicherung durch Raidleitung. Migration 20270101085358 aktiv, 15 SQL-Suiten vor und nach Migration in Rollback-Transaktionen geprüft.
 - Freiwillige BiS-Freigabe je Konto und Raid, gefiltert nach Spec und Loot-Katalog. Vorschau, Widerruf, Ablauf bei Absage, Spec- oder Charakterwechsel und Ende der Raidfreigabe. Unter Loot prüfen nur freigegebene Prioritäten, kein simulierter Leistungsgewinn. Migration 20270101085122, 14 SQL-Tests, 103 JS- und 67 Python-Tests erfolgreich.
@@ -157,6 +158,7 @@ Stand: 01.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 91bf0471c965469e0e1a8b4601a886a79d9d70ee · Raid-Helper. Pages 53116076661 inkl. Browser und Armory 53116076699 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - c1b306a527c1eb65206be235488e45f30f9c0349 · Gruppenvorschläge. Pages 53115869252 inkl. Browser und Armory 53115869092 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - ca62b2109c171f733a2462904fe5412c20ef51c4 · BiS-Wunschfreigabe. Pages 53115569857 inkl. Browser und Armory 53115569778 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
 - 3862bed68426b8c3d7c8478822164e18037a3886 · Private Loot-Historie. Pages 53115308138 inkl. Browser und Armory 53115308089 erfolgreich, HTML im Artefakt bytegleich mit Teststand.
