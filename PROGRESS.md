@@ -180,6 +180,7 @@ Stand: 02.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- b866002f423b3f47c9057008a7896534c2939746 · FORGE X. Pages 53279703363 inkl. Browser bei 380, 768 und 1280 px und Armory 53279703304 erfolgreich. Archiv e095fa6. HTML bytegleich und Statusseite geprüft. 601 Treffer über Namen und 600 über numerische IDs verifiziert. Shirt ohne BiS-Slot, Lesser Arcanum of Voracity ohne numerische ID. Echte Geräte- und Kontoprüfung ausstehend.
 - 7577d79 · Armory 53279436895 erfolgreich. Browserprüfung 53279436961 scheiterte durch vorzeitig entfernte Desktop-Navigation im Test. Mit 87ae547 und wiederhergestellter Testnavigation Pages 53279526308 bei 380, 768 und 1280 px erfolgreich. Archiv b6dd7b1.
 - 2f5d0e49209733ab0fd7e0cc0984a781d54d7d31 · PNG-Schriftkorrektur. Pages 53198605044 inkl. Browser bei 380, 768 und 1280 px und Armory 53198604947 erfolgreich. Archiv 604a25b. HTML bytegleich, Statusseite geprüft, PNG für alle acht Raidgrößen gerendert. Ohne Namen bytegleich nach Namenswechsel. Echte Geräte- und Kontoprüfung ausstehend.
 - 2c464319a0b7f9b30c29a598655f3cf2feb17373 · FORGE IX. Pages 53198394544 inkl. Browser bei 380, 768 und 1280 px und Armory 53198394565 erfolgreich. Archiv bf275f3. HTML bytegleich und Statusseite geprüft.
