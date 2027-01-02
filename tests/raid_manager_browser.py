@@ -427,6 +427,7 @@ checks = """
   $('matrixPresetName').value='New';matrixViewEdit('rename');
   check(JSON.parse(tint)[0].favorite&&JSON.parse(tint)[0].name==='New'&&JSON.parse(tint)[0].state.search==='ring','rename');
   tint='[]';matrixViewEdit('star');check(tint==='[]'&&!matrixPresets.length,'stale tab');
+  document.body.prepend(nav);
   const mem=new Map();
   accountStorage.getItem=k=>mem.get(k);
   accountStorage.setItem=(k,v)=>mem.set(k,v);
