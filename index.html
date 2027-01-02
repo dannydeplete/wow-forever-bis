@@ -1644,6 +1644,9 @@ html[data-custom-accent] .rc-seat[data-player][aria-pressed=true]{background:var
 #quickFarm h3{margin:0 0 8px;font-size:15px;color:var(--gold)}
 #quickFarm strong{display:block;font-size:13px;margin:9px 0 4px}
 #quickFarm .quick-row small{flex-shrink:0;max-width:42%}
+.rm-goals[hidden]{display:none!important}.rm-goals{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.rm-goals .btn[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.rm-goals .field,.rm-goals label,.rm-goals select{display:block;width:100%;min-width:0;max-width:100%}
 </style>
 </head>
 <body>
@@ -8656,7 +8659,7 @@ function rmLootIndex(items){
   const n=Number(x.itemId);
   if(!rmLootIds.has(n)||String(x.tooltip?.itemId)!==String(x.itemId)||!x.name)continue;
   const source=x.sourceSummary||x.tooltip.sourceSummary||'';
-  index.set(n,{n,name:x.name,quality:Number(x.quality),icon:x.icon,source,
+  index.set(n,{n,name:x.name,quality:Number(x.quality),icon:x.icon,source,sources:Array.isArray(x.tooltip.sources)&&x.tooltip.sources.length?x.tooltip.sources:[source],
    search:[x.name,n,source,x.catalogSlot,...(x.classRestrictions||[])].join(' ').toLowerCase()});
  }
  return index;
@@ -8944,6 +8947,71 @@ function rmDesk(host,state,index,notes,simulate,refresh,code){
  find.oninput=search;area.querySelector('[data-check]').onclick=()=>host.querySelector('[data-reserve=desk]').click();
  records();search();find.focus({preventScroll:true});
 }
+function rmRankGains(entries,profile,spec,faction,track,slots,gearAt){
+ const gains=new Map();
+ if(!profile||!spec||!faction)return gains;
+ const rows=entries.filter(e=>e.specId===spec&&e.factionId===faction&&(!track||e.gearTrackId===track)&&e.slotId&&e.gearTrackId&&[1,2,3].includes(e.rank));
+ if(new Set(rows.map(e=>e.gearTrackId)).size!==1)return gains;
+ const equipped=rmEquippedIds(profile);
+ for(const slot of new Set(Object.values(slots))){
+  const ranks=new Map();
+  for(const e of rows.filter(e=>e.slotId===slot)){
+   const id=Number(String(e.itemId).replace(/^item:/,''));
+   if(Number.isSafeInteger(id)&&id>0)ranks.set(id,Math.min(e.rank,ranks.get(id)||4));
+  }
+  const current=Object.keys(slots).filter(k=>slots[k]===slot).map(k=>gearAt(profile,k)).map(x=>ranks.get(Number(String(x?.itemId||'').replace(/^item:/,''))));
+  if(current.some(r=>!r))continue;
+  const from=Math.max(...current);
+  for(const [id,to] of ranks)if(!equipped.has(id)&&to<from){
+   const old=gains.get(id);
+   if(!old||from-to>old.from-old.to)gains.set(id,{from,to,slot:rows.find(e=>e.slotId===slot)?.slotName||slot});
+  }
+ }
+ return gains;
+}
+function rmPersonalTargets(index,wishes,marks,equipped,gains,state){
+ const targets=new Map(),groups=new Map(state.items.map(g=>[g.item,g]));
+ const saved=new Map(marks.filter(r=>r.farm||r.favorite).map(r=>[Number(r.id.slice(5)),r]));
+ for(const [id,x] of index){
+  const wish=wishes.get(id),mark=saved.get(id),g=groups.get(id);
+  if(!x.sources||(!wish&&!mark)||equipped.has(id))continue;
+  const bosses=new Set();
+  for(const s of x.sources){
+   const rec=typeof s==='string'?specSourceParseText(s):s;
+   if(!rec||rec.kind!=='drop')continue;
+   const zone=rec.zone||rec.zoneName||rec.zone_name||'';
+   if(state.zone&&state.zone!=='all'&&matrixRaidIdFromSource(zone)!==state.zone)continue;
+   if(rec.name)bosses.add([zone,rec.name].filter(Boolean).join(' · '));
+  }
+  if(!bosses.size)bosses.add('Ohne Bosszuordnung');
+  targets.set(id,{bosses,gain:gains.get(id),favorite:!!mark?.favorite,farm:!!mark?.farm,open:!g?.hr&&!g?.mine});
+ }
+ return targets;
+}
+function rmTargetControls(host,targets,focus,boss,change,reason){
+ const bosses=new Map();
+ for(const t of targets.values())for(const key of t.bosses)bosses.set(key,(bosses.get(key)||0)+1);
+ if(!bosses.has(boss))boss='';
+ const options=[...bosses].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'de'));
+ const buttons=[['open','Ohne HR & eigene SR'],['gain','Besserer BiS-Rang'],['farm','Farm-Liste'],['favorite','★ Favoriten']];
+ host.innerHTML='<div class="field"><label>Meine Ziele · '+targets.size+' Items<select aria-label="Boss auswählen"><option value="">Alle Bosse</option>'+
+  options.map(([name,count])=>'<option value="'+esc(name)+'">'+esc(name)+' ('+count+')</option>').join('')+'</select></label></div>'+
+  '<div class="rm-row">'+buttons.map(([key,label])=>'<button type="button" class="btn" aria-pressed="'+focus.has(key)+'" data-goal="'+key+'">'+label+'</button>').join('')+
+  '<button class="btn" type="button" data-clear-goals>Reset</button></div><small data-goal-count aria-live="polite"></small><small>'+esc(reason||'Vergleich nach BiS-Rang, keine DPS-Prognose.')+'</small>';
+ const select=host.querySelector('select');select.value=boss;
+ select.onchange=()=>change(select.value);
+ for(const button of host.querySelectorAll('[data-goal]'))button.onclick=()=>{
+  const key=button.dataset.goal;
+  if(focus.has(key))focus.delete(key);else focus.add(key);
+  button.setAttribute('aria-pressed',String(focus.has(key)));change(select.value);
+ };
+ host.querySelector('[data-clear-goals]').onclick=()=>{
+  focus.clear();select.value='';
+  for(const b of host.querySelectorAll('[data-goal]'))b.setAttribute('aria-pressed','false');
+  change('',true);
+ };
+ return boss;
+}
 const rmNotes=new Map();let rmNoteNumber=0;
 function rmReservePanel(article,code,lead,start,simulate){
  let host=article.querySelector('.rm-reserve');
@@ -8953,13 +9021,17 @@ function rmReservePanel(article,code,lead,start,simulate){
  if(lead&&!rmNotes.has(noteKey))rmNotes.set(noteKey,{id:++rmNoteNumber,query:'',rows:[]});
  let state,index,model,query='',mode='all',busy=false,choice='',lists=[],wishes=new Map();
  let faction='',track='',gearKey='',equipped=new Set(),lastSpec='';
+ let targets=new Map(),boss='';
+ const focus=new Set();
  const args={p_code:code,p_lead:lead,p_secret:lead||simulate?null:rmSecret(code)};
  function render(){
   const locked=state.phase==='locked',draft=state.phase==='draft';
   const btn=(act,label)=>'<button type="button" class="btn" data-reserve="'+act+'">'+label+'</button>';
   const used=rmUsed(state);
   const spec=lead?'':state.signupSpec;
-  if(spec!==lastSpec){faction=track=gearKey=choice='';lastSpec=spec;}
+  if(spec!==lastSpec){faction=track=gearKey=choice=boss='';focus.clear();lastSpec=spec;}
+  const personal=!!(spec&&!simulate&&accountUser&&!args.p_secret&&!accountReloading);
+  if(!personal&&mode==='goals')mode='all';
   const profiles=spec&&!simulate&&accountUser&&!args.p_secret&&typeof armoryProfilesCache!=='undefined'?armoryProfilesCache.filter(p=>p.key&&Array.isArray(p.gear)&&p.gear.length):[];
   if(!profiles.some(p=>p.key===gearKey))gearKey='';
   equipped=rmEquippedIds(profiles.find(p=>p.key===gearKey));
@@ -8974,8 +9046,27 @@ function rmReservePanel(article,code,lead,start,simulate){
   if(!spec&&mode==='wish'||!gearKey&&mode==='needed')mode='all';
   const options=lists.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name+' · '+l.faction+' · '+l.trackId)+'</option>').join('');
   const wishControl=spec?'<div class="field"><label>BiS-Empfehlungen · '+esc(rmSpecs[spec]||spec)+'<select class="rm-wishes"><option value="">Standard · bester Rang der Auswahl</option>'+options+'</select></label></div>':'';
-  const recalc=()=>{wishes=rmWishMap(entries,spec,lists.find(l=>l.id===choice),faction,track);};
-  recalc();
+  const recalc=()=>{
+   const selected=lists.find(l=>l.id===choice);
+   wishes=rmWishMap(entries,spec,selected,faction,track);
+   targets=new Map();
+   if(!personal)return;
+   const profile=profiles.find(p=>p.key===gearKey);
+   const side=profile?armoryMyBisFaction(profile).toLowerCase():'';
+   const chosenSide=selected?String(selected.faction).toLowerCase():faction;
+   const chosenTrack=selected?selected.trackId:track;
+   let reason='';
+   if(!profile)reason='Für einen Rangvergleich bitte Ausrüstung wählen.';
+   else if(!side||chosenSide&&side!==chosenSide)reason='Fraktion fehlt oder passt nicht zum Charakter.';
+   else if(!armorySpecsForProfile(profile).some(s=>s.id===spec))reason='Charakter und angemeldete Spec passen nicht zusammen.';
+   else if(!chosenTrack&&new Set(entries.filter(e=>e.factionId===side).map(e=>e.gearTrackId)).size>1)reason='Für einen eindeutigen Vergleich Gear-Track wählen.';
+   if(mode==='goals'&&!selected&&side&&!faction)wishes=rmWishMap(entries,spec,null,side,track);
+   const gains=reason?new Map():rmRankGains(entries,profile,spec,side,chosenTrack,ARMORY_BIS_SLOT_BY_ARMORY_SLOT,armorySlotGear);
+   let marks=[];
+   try{marks=quickRead();}catch{reason+=' Merkliste nicht lesbar.';}
+   targets=rmPersonalTargets(index,wishes,marks,equipped,gains,state);
+   boss=rmTargetControls(host.querySelector('.rm-goals'),targets,focus,boss,(value,reset)=>{boss=value;if(reset)search.value=query='';list();},reason||('BiS-Rang · '+(side==='horde'?'Horde':'Allianz')+' · keine DPS-Prognose'));
+  };
   host.innerHTML='<div class="rm-row"><b>HR / SR · '+(locked?'Gesperrt':draft?'Privater Entwurf':'Offen')+'</b>'+
     (state.blind?'<b>Verdeckte SR</b>':'')+btn('read','Aktualisieren')+(simulate?'':btn('export','Export vorbereiten'))+(lead?btn('desk','Loot prüfen')+btn(locked||draft?'open':'locked',locked?'Wieder öffnen':draft?'HR/SR öffnen':'Sperren'):'')+'</div>'+
     '<div class="rm-export rm-stack" hidden></div><div class="rm-desk rm-stack" hidden></div>'+
@@ -8984,9 +9075,9 @@ function rmReservePanel(article,code,lead,start,simulate){
     '<small>Loot · '+esc(rmZoneName(state.zone))+' · '+index.size+' Items</small>'+wishControl+
     (spec?'<div class="rm-row rm-standard"'+(choice?' hidden':'')+'>'+standard+'</div><div class="rm-row">'+gear+'</div>':'')+
     '<div class="rm-row"><div class="field"><label>Item, ID, Boss oder Instanz<input type="search" placeholder="z. B. Hyjal Summit" maxlength="100"></label></div>'+
-    '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(spec?'<option value="wish">BiS & Wünsche</option><option value="needed"'+(gearKey?'':' hidden')+'>Noch nicht ausgerüstet · Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
+    '<div class="field"><label>Anzeige<select class="rm-display"><option value="all">Alle Items</option>'+(personal?'<option value="goals">Meine Raidziele</option>':'')+(spec?'<option value="wish">BiS & Wünsche</option><option value="needed"'+(gearKey?'':' hidden')+'>Noch nicht ausgerüstet · Wünsche</option>':'')+'<option value="taken">Reserviert</option><option value="hr">Hard Reserves</option>'+
     (lead?'':'<option value="mine">Meine SR</option>')+(state.blind&&!lead?'':'<option value="conflict">Mehrere Spieler</option>')+'</select></label></div></div>'+
-    '<div role="status"></div><div class="rm-loot"></div>';
+    (personal?'<div class="rm-goals rm-stack" hidden></div>':'')+'<div role="status"></div><div class="rm-loot"></div>';
   const search=host.querySelector('input'),filter=host.querySelector('.rm-display');
   const picker=host.querySelector('.rm-wishes');
   if(picker){
@@ -9002,24 +9093,34 @@ function rmReservePanel(article,code,lead,start,simulate){
   }
   search.value=query;filter.value=mode;
   search.oninput=()=>{query=search.value;list();};
-  filter.onchange=()=>{mode=filter.value;list();};
-  list();
+  filter.onchange=()=>{mode=filter.value;recalc();list();};
+  recalc();list();
  }
  function list(){
   const groups=new Map(state.items.map(g=>[g.item,g]));
+  const controls=host.querySelector('.rm-goals');
+  if(controls)controls.hidden=mode!=='goals';
   const results=[...index.values()].filter(x=>{
+   if(mode==='goals'){
+    const target=targets.get(x.n);
+    return target&&(!boss||target.bosses.has(boss))&&[...focus].every(key=>target[key])&&
+     (x.search+' '+[...target.bosses].join(' ').toLowerCase()).includes(query.trim().toLowerCase());
+   }
    const g=groups.get(x.n);
    return x.search.includes(query.trim().toLowerCase())&&
     (mode==='all'||mode==='wish'&&wishes.has(x.n)||mode==='needed'&&wishes.has(x.n)&&!equipped.has(x.n)||mode==='taken'&&g||mode==='mine'&&g?.mine||mode==='hr'&&g?.hr||mode==='conflict'&&(g?.players??g?.count)>1);
-  }).sort((a,b)=>Number(groups.has(b.n))-Number(groups.has(a.n))||(wishes.get(a.n)?.rank||9)-(wishes.get(b.n)?.rank||9)||a.name.localeCompare(b.name));
+  }).sort((a,b)=>(mode==='goals'?Number(targets.get(b.n).open)-Number(targets.get(a.n).open)||Number(!!targets.get(b.n).gain)-Number(!!targets.get(a.n).gain):Number(groups.has(b.n))-Number(groups.has(a.n)))||(wishes.get(a.n)?.rank||9)-(wishes.get(b.n)?.rank||9)||a.name.localeCompare(b.name));
+  if(mode==='goals'&&controls)controls.querySelector('[data-goal-count]').textContent=results.length+' Treffer · nur für dich sichtbar';
   const box=host.querySelector('.rm-loot');
   box.innerHTML=results.map(x=>{
    const g=groups.get(x.n),action=rmReserveAction(lead,state,g);
+   const target=mode==='goals'?targets.get(x.n):null,gain=target?.gain;
+   const extra=target?[target.favorite?'★ Favorit':'',target.farm?'Farm-Liste':'',gain?gain.slot+' · BiS #'+gain.from+' → #'+gain.to:''].filter(Boolean).join(' · '):'';
    const own=g?.mine?'Meine SR'+(state.perItem>1?' ×'+g.ownCount:''):'';
    const badge=g?.hr?'HR':g&&state.blind&&!lead?own:g?(own?own+' · ':'')+g.count+' SR'+(state.perItem>1?' · '+g.players+' Spieler':''):'';
    const image=/^https:\/\/wow\.zamimg\.com\//.test(x.icon)?'<img loading="lazy" src="'+esc(x.icon)+'" alt="">':'';
    const tag=g?.names?.length?' · '+esc([...new Set(g.names)].map(n=>n+(g.names.indexOf(n)===g.names.lastIndexOf(n)?'':' ×'+g.names.filter(x=>x===n).length)).join(', ')):'';
-   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(equipped.has(x.n)?' <b class="rm-bis">Ausgerüstet</b>':'')+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
+   return '<div class="rm-loot-row"><span class="q'+(x.quality||0)+'" data-item-tooltip-name="'+esc(x.name)+'" data-item-id="item:'+x.n+'">'+image+esc(x.name)+(equipped.has(x.n)?' <b class="rm-bis">Ausgerüstet</b>':'')+(wishes.has(x.n)?' <b class="rm-bis">'+esc(wishes.get(x.n).label)+'</b>':'')+(extra?'<small class="rm-bis">'+esc(extra)+'</small>':'')+'<small>#'+x.n+' · '+esc(x.source)+'</small></span>'+
     '<span><b>'+badge+'</b>'+tag+'</span>'+(action?'<div class="rm-stepper">'+
      '<button type="button" class="btn" data-item="'+x.n+'" data-reserve="'+(action.startsWith('+')?'add':'remove')+'" aria-label="'+action+' '+esc(x.name)+'">'+action+'</button>'+
      (!lead&&rmMore(state,g)?'<button type="button" class="btn" data-item="'+x.n+'" data-reserve="increase" aria-label="Weitere SR für '+esc(x.name)+'">+ SR</button>':'')+'</div>':'')+'</div>';

@@ -4,7 +4,7 @@ Stand: 02.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Farmroute mit echten Charakteren und mobiler Zwischenablage prüfen. Schnellsuche, BiS-Entwürfe und Merkliste mit zwei echten Geräten prüfen. Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Raidziele mit echten Anmeldungen und verdeckten SR prüfen. Farmroute mit echten Charakteren und mobiler Zwischenablage prüfen. Schnellsuche, BiS-Entwürfe und Merkliste mit zwei echten Geräten prüfen. Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 02.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE XII ab 7d4e7fa · Teilnehmer mit Account und angemeldeter Spec finden unter HR/SR → Anzeige → Meine Raidziele persönliche Wünsche, Farmziele und Favoriten im Raidkatalog. Filter für Boss, bessere BiS-Ränge, Farmziele, Favoriten und Items ohne HR oder eigene SR. Nur lokaler Vergleich der Armory-Ausrüstung. Keine automatische Reservierung, zusätzliche Freigabe oder Änderung der DB-Rechte. Rangvergleich nur mit eindeutiger Fraktion, Spec und Gear-Variante sowie bekannten Rängen. Keine DPS-Prognose. 125 JS-Tests, 67 Python-Tests und Companion lokal bestanden. 1.840 Rangvergleiche mit synthetischer Ausrüstung aus 70 Modellvarianten geprüft.
+
+## FORGE XI
 - FORGE XI ab b76d26b · Farmroute direkt aus den Item-Aktionen öffnen. Gear-Fortschritt gruppiert manuell gemerkte Ziele nach Quelle und Boss. Suche, Favoriten, Kategorien und Kopie der gefilterten Route mit manueller Alternative. Mehrfachquellen zählen einmal pro Item. Keine DB- oder Rechteänderung. 123 JS-Tests, 67 Python-Tests und Companion lokal bestanden. Alle 600 numerischen IDs gegen das letzte Modell für Allianz, Horde und beide geprüft.
 
 ## FORGE X

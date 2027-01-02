@@ -28,6 +28,7 @@ logic += html[html.index("function gearSourceFactionAllowed("):html.index("funct
 logic += html[html.index("const SPEC_SOURCE_CATEGORIES="):html.index("function specSourceItemSources(")]
 logic += html[html.index("function farmSources("):html.index("let raidMode=")]
 fixture = """
+const armoryMyBisFaction=p=>p.faction||'',armorySpecsForProfile=()=>[{id:'frost-mage'}],ARMORY_BIS_SLOT_BY_ARMORY_SLOT={HEAD:'head'},armorySlotGear=p=>p.gear[0];
 const activeFaction='Horde';
 const $=id=>document.getElementById(id);
 const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',accountDialog=new EventTarget();
@@ -35,7 +36,7 @@ let tint=null,matrixPresets=[];
 const MATRIX_PRESET_STORAGE_KEY='view';
 let surfaces=null;
 let bookRaw=null;
-const accountStorage={getItem:k=>k===RC_BOOK?bookRaw:k===THEME_KEY?surfaces:tint,setItem:(key,v)=>{if(key===RC_BOOK)bookRaw=v;else if(key===THEME_KEY)surfaces=v;else tint=v;},removeItem:key=>{if(key===THEME_KEY)surfaces=null;else tint=null;}};
+const accountStorage={getItem:k=>k===QUICK_KEY?JSON.stringify([{id:'item:647',name:'Test Gear',favorite:true,farm:true}]):k===RC_BOOK?bookRaw:k===THEME_KEY?surfaces:tint,setItem:(key,v)=>{if(key===RC_BOOK)bookRaw=v;else if(key===THEME_KEY)surfaces=v;else tint=v;},removeItem:key=>{if(key===THEME_KEY)surfaces=null;else tint=null;}};
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
@@ -251,7 +252,7 @@ checks = """
   desk.querySelector('.rm-ledger .rm-names button').click();await tick();
   check(desk.textContent.includes('Korrektur für #1'),'reverse logged');
   resItems=[];leader.remove();
-  check(!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
+  check(!box.querySelector('.rm-goals')&&!box.querySelector('.rm-gear')&&!box.querySelector('.rm-wishes option[value="my-list"]'),'guest gear isolated');
   accountUser={id:'fixture'};
   const opts=document.createElement('section');$('rmPublicRes').append(opts);
   rmOfferWishes(opts,saved.code,{spec:'frost-mage',revision:1});
@@ -266,6 +267,15 @@ checks = """
   const extra=document.createElement('article');$('rmPublicRes').append(extra);
   await rmReservePanel(extra,'AAAA11112222',false);
   const setChoice=(sel,v)=>{const el=extra.querySelector(sel);el.value=v;el.onchange()};
+  setChoice('.rm-display','goals');
+  const panel=extra.querySelector('.rm-goals');
+  check(!panel.hidden&&extra.querySelector('.rm-loot').textContent.includes('★ Favorit'),'private goals');
+  panel.querySelector('[data-goal=gain]').click();
+  check(!extra.querySelector('.rm-loot [data-item]'),'no rank claim without profile');
+  panel.querySelector('[data-clear-goals]').click();
+  check(extra.querySelector('.rm-loot [data-item]')&&panel.scrollWidth<=panel.clientWidth+1,'goal reset and layout');
+  setChoice('.rm-gear','a');check(!extra.querySelector('.rm-loot [data-item]'),'equipped target hidden');
+  setChoice('.rm-gear','');setChoice('.rm-display','all');
   setChoice('.rm-faction','horde');check(extra.textContent.includes('BiS #3'),'horde filter');
   setChoice('.rm-track','damage');check(!extra.textContent.includes('BiS #3'),'track filter');
   setChoice('.rm-gear','a');check(extra.textContent.includes('Ausgerüstet'),'equipped');

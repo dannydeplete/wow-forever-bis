@@ -86,6 +86,7 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Gemessene Upgrade-Vergleiche mit verlässlichen Simulationsdaten ergänzen
 
 ## Phase 4 – Charakter- und Gear-Management
+- [x] FORGE XII · Private Raidziele im HR/SR-Bereich, Bossfilter und Vergleich bekannter BiS-Ränge für die ausgewählte Armory-Ausrüstung.
 - [x] FORGE XI · Farm-Merkliste mit Gruppierung nach Ort und Boss, Fraktionsbezug, kombinierbaren Filtern und Textausgabe.
 - [x] Öffentlicher Armory-Import, persönliche BiS-Listen, Gear-Planer, Enchant- und Farm-Planungsgrundlagen; getrennte WoWSims-Presets
 - [ ] Charakterverwaltung und Upgrade-Potenzial weiterentwickeln

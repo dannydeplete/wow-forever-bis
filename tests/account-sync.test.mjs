@@ -1207,3 +1207,26 @@ test("quick route excludes faction-locked sources",()=>{
  const text=routeTools.quickRoute(loc,'all',false,'').text;
  assert.match(text,/Horde vendor/);assert.doesNotMatch(text,/Alliance vendor/);
 });
+
+const goalTools=runInNewContext(extract("function rmEquippedIds(","function rmWishMap(")+extract("function rmRankGains(","function rmTargetControls(")+extract("const MATRIX_RAIDS=","const MATRIX_PANEL_STORAGE_KEY=")+extract("function matrixNormalizeSourceText(","function matrixItemRaidIds(")+"\n({rmRankGains,rmPersonalTargets})");
+test("raid gains require known ranks, consistent tracks and complete paired slots",()=>{
+ const rows=[1,2,3].map(rank=>({rank,itemId:'item:'+rank,specId:'s',factionId:'horde',slotId:'finger',gearTrackId:'damage'}));
+ const compare=(ids,entries=rows,track='')=>goalTools.rmRankGains(entries,{gear:ids.map(itemId=>({itemId}))},'s','horde',track,{0:'finger',1:'finger'},(p,k)=>p.gear[k]);
+ assert.equal(compare([2,3]).get(1).from,3);
+ assert.equal(compare([2,3]).size,1);
+ assert.equal(compare([1,2]).size,0);
+ assert.equal(compare([2]).size,0);
+ assert.equal(compare([2,99]).size,0);
+ const mixed=[...rows,{...rows[0],gearTrackId:'healing'}];
+ assert.equal(compare([2,3],mixed).size,0);
+ assert.equal(compare([2,3],mixed,'damage').size,1);
+ assert.equal(compare([2,3],rows.map(r=>({...r,factionId:'alliance'}))).size,0);
+});
+test("private goals respect raid scope, blind SR and HR without leaking others",()=>{
+ const index=new Map([1,2,3,4,5].map(id=>[id,{sources:[{kind:'drop',name:'Boss',zone:'Hyjal Summit'},{kind:'drop',name:'Wrong',zone:'Barrow Deeps'}]}]));
+ const state={zone:'hyjal-summit',blind:true,items:[{item:1,hr:true},{item:2,mine:true},{item:3,count:4,names:['secret']}]};
+ const out=goalTools.rmPersonalTargets(index,new Map([[1,{}],[2,{}]]),[3,4,6].map(id=>({id:'item:'+id,farm:true})),new Set([4]),new Map(),state);
+ assert.equal(out.size,3);assert.equal(out.get(1).open,false);assert.equal(out.get(2).open,false);assert.equal(out.get(3).open,true);
+ assert.equal([...out.get(3).bosses].join(','),'Hyjal Summit · Boss');
+ assert.ok(!JSON.stringify([...out]).includes('secret'));
+});
