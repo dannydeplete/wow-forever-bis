@@ -67886,15 +67886,15 @@
       "Distanz"
     ]
   },
-  "generated": "01.01.2027",
+  "generated": "02.01.2027",
   "meta": {
     "provider": "WoW Forever BiS List",
     "sourceId": "wow-forever-bis-list",
     "rankingType": "estimated-stat-weights",
     "phase": "Raid Phase 1",
     "scope": "All class/spec Raid BiS builds",
-    "updatedAt": "2027-01-01T06:15:25+00:00",
-    "sourceUpdatedAt": "2026-12-30",
+    "updatedAt": "2027-01-02T05:59:41+00:00",
+    "sourceUpdatedAt": "2027-01-01",
     "factionsAvailable": [
       "Alliance",
       "Horde"
@@ -67920,7 +67920,7 @@
         "spec": "Balance Druid",
         "specId": "balance-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/balance/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67931,7 +67931,7 @@
         "spec": "Feral Druid (Cat)",
         "specId": "feral-cat-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/feral-dps/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67942,7 +67942,7 @@
         "spec": "Feral Druid (Bear)",
         "specId": "feral-bear-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/feral-tank/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67953,7 +67953,7 @@
         "spec": "Restoration Druid",
         "specId": "restoration-druid",
         "url": "https://wowforeverbislist.com/raidp1/druid/restoration/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67964,7 +67964,7 @@
         "spec": "Beast Mastery Hunter",
         "specId": "beast-mastery-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/beast-mastery/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67975,7 +67975,7 @@
         "spec": "Marksmanship Hunter",
         "specId": "marksmanship-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/marksmanship/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67986,7 +67986,7 @@
         "spec": "Survival Hunter",
         "specId": "survival-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/survival/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -67997,7 +67997,7 @@
         "spec": "Arcane Mage",
         "specId": "arcane-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/arcane/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68008,7 +68008,7 @@
         "spec": "Fire Mage",
         "specId": "fire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/fire/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68019,7 +68019,7 @@
         "spec": "Frost Mage",
         "specId": "frost-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/frost/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68030,7 +68030,7 @@
         "spec": "Frostfire Mage",
         "specId": "frostfire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/frostfire/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68041,7 +68041,7 @@
         "spec": "Holy Paladin",
         "specId": "holy-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/holy/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68052,7 +68052,7 @@
         "spec": "Protection Paladin",
         "specId": "protection-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/protection/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68063,7 +68063,7 @@
         "spec": "Retribution Paladin",
         "specId": "retribution-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/retribution/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68074,7 +68074,7 @@
         "spec": "Discipline Priest",
         "specId": "discipline-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/discipline/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68085,7 +68085,7 @@
         "spec": "Holy Priest",
         "specId": "holy-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/holy/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68096,7 +68096,7 @@
         "spec": "Shadow Priest",
         "specId": "shadow-priest",
         "url": "https://wowforeverbislist.com/raidp1/priest/shadow/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68107,7 +68107,7 @@
         "spec": "Assassination Rogue",
         "specId": "assassination-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/assassination/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68118,7 +68118,7 @@
         "spec": "Combat Rogue",
         "specId": "combat-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/combat/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68129,7 +68129,7 @@
         "spec": "Subtlety Rogue",
         "specId": "subtlety-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/subtlety/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68140,7 +68140,7 @@
         "spec": "Elemental Shaman",
         "specId": "elemental-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/elemental/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68151,7 +68151,7 @@
         "spec": "Enhancement Shaman",
         "specId": "enhancement-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/enhancement/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68162,7 +68162,7 @@
         "spec": "Restoration Shaman",
         "specId": "restoration-shaman",
         "url": "https://wowforeverbislist.com/raidp1/shaman/restoration/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68173,7 +68173,7 @@
         "spec": "Affliction Warlock",
         "specId": "affliction-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/affliction/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68184,7 +68184,7 @@
         "spec": "Destruction Warlock",
         "specId": "destruction-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/destruction/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68195,7 +68195,7 @@
         "spec": "Arms Warrior",
         "specId": "arms-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/arms/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68206,7 +68206,7 @@
         "spec": "Fury Warrior",
         "specId": "fury-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/fury/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68217,7 +68217,7 @@
         "spec": "Protection Warrior",
         "specId": "protection-warrior",
         "url": "https://wowforeverbislist.com/raidp1/warrior/protection/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68228,7 +68228,7 @@
         "spec": "Melee Hunter",
         "specId": "melee-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/survival-melee/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68239,7 +68239,7 @@
         "spec": "Shockadin Paladin",
         "specId": "shockadin-paladin",
         "url": "https://wowforeverbislist.com/raidp1/paladin/holy-shock/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68250,7 +68250,7 @@
         "spec": "Survival (Melee Weave) Hunter",
         "specId": "survival-melee-weave-hunter",
         "url": "https://wowforeverbislist.com/raidp1/hunter/sv-weave/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68261,7 +68261,7 @@
         "spec": "Arcane Fire Mage",
         "specId": "arcane-fire-mage",
         "url": "https://wowforeverbislist.com/raidp1/mage/arcane-fire/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68272,7 +68272,7 @@
         "spec": "Combat (Daggers) Rogue",
         "specId": "combat-daggers-rogue",
         "url": "https://wowforeverbislist.com/raidp1/rogue/combat-daggers/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68283,7 +68283,7 @@
         "spec": "Demonology (Shadow Brand) Warlock",
         "specId": "demonology-shadow-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/demonology-shadow/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
@@ -68294,7 +68294,7 @@
         "spec": "Demonology (Fire Brand) Warlock",
         "specId": "demonology-fire-warlock",
         "url": "https://wowforeverbislist.com/raidp1/warlock/demonology/",
-        "sourceUpdatedAt": "2026-12-30",
+        "sourceUpdatedAt": "2027-01-01",
         "factions": [
           "Alliance",
           "Horde"
