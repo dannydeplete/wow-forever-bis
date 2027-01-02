@@ -22,7 +22,13 @@ markup += html[html.index('<section class="matrix-collapsible-panel matrix-prese
 logic += html[html.index("let matrixSource="):html.index("const MATRIX_CASTER_SPEC_IDS=")]
 esc = next(line for line in html.splitlines() if line.startswith("const esc = "))
 logic += html[html.index('function mountForgeNavigation('):html.index("mountForgeNavigation(primaryTabs);")]
+logic += html[html.index("const MATRIX_RAIDS="):html.index("const MATRIX_PANEL_STORAGE_KEY=")]
+logic += html[html.index("function matrixNormalizeSourceText("):html.index("function matrixItemRaidIds(")]
+logic += html[html.index("function gearSourceFactionAllowed("):html.index("function gearLootKindLabel(")]
+logic += html[html.index("const SPEC_SOURCE_CATEGORIES="):html.index("function specSourceItemSources(")]
+logic += html[html.index("function farmSources("):html.index("let raidMode=")]
 fixture = """
+const activeFaction='Horde';
 const $=id=>document.getElementById(id);
 const accountGet=$,cloudBusy=false,cloudAppReady=true,cloudPrefix='fixture',accountDialog=new EventTarget();
 let tint=null,matrixPresets=[];
@@ -460,6 +466,18 @@ checks = """
   $('quickApply').click();await applied;await tick();
   check(quickView==='myBisView'&&changedDraft&&myBisDraft.slots.head.id==='item:647'&&myBisDraft.slots.back.id==='item:123','right-click updates only compatible slot');
   check(!mem.has('wowForeverBis.myBisLists.v1'),'draft not persisted');
+  const farmHost=document.createElement('details');farmHost.id='quickFarm';farmHost.open=true;document.body.append(farmHost);
+  normalizedModel.items[0].tooltip={sources:[{kind:'drop',zone:'Hyjal Summit',name:'Boss A'},{kind:'drop',zone:'Dire Maul',name:'Boss B'}]};
+  quickFarmRender();
+  const routeEl=selector=>farmHost.querySelector(selector);
+  check(farmHost.querySelectorAll('.quick-row').length===2&&routeEl('small').textContent.startsWith('1 / 1'),'two paths count once');
+  routeEl('[data-category=raid]').click();
+  check(routeEl('[data-route]').textContent.includes('Boss A')&&!routeEl('[data-route]').textContent.includes('Boss B'),'raid only');
+  routeEl('[data-star]').click();check(routeEl('[data-copy]').disabled,'no favorites');
+  routeEl('[data-reset]').click();routeEl('input').value='maul helm';routeEl('input').oninput();
+  check(routeEl('[data-route]').textContent.includes('Boss B')&&farmHost.querySelectorAll('.quick-row').length===1,'combined source search');
+  check(farmHost.scrollWidth<=farmHost.clientWidth+1,'farm route width');
+  accountUser=null;quickFarmRender();check(farmHost.hidden&&!farmHost.textContent,'clear guest route');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();

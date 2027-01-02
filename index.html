@@ -1635,6 +1635,15 @@ html[data-custom-accent] .rc-seat[data-player][aria-pressed=true]{background:var
 #quickFarm{margin:10px 0}#quickFarm summary{cursor:pointer;padding:9px 0}
 #quickNote{color:var(--gold);font-size:14px;margin-top:8px}
 #quickToast:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:20000;padding:12px 18px;max-width:92vw;width:max-content;background:var(--panel);color:var(--gold);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);pointer-events:none}
+#quickFarm .qf-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}
+#quickFarm input{flex:1 1 200px;min-width:0}
+#quickFarm textarea{width:100%;min-height:110px}
+#quickFarm button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#quickFarm [data-route]{max-height:55vh;overflow:auto;overflow-wrap:anywhere}
+#quickFarm section{padding:10px 0}
+#quickFarm h3{margin:0 0 8px;font-size:15px;color:var(--gold)}
+#quickFarm strong{display:block;font-size:13px;margin:9px 0 4px}
+#quickFarm .quick-row small{flex-shrink:0;max-width:42%}
 </style>
 </head>
 <body>
@@ -10061,16 +10070,87 @@ function quickResolve(id,name){
  const item=normalizedModel?.items?.find(match)||itemCatalog.find(match)||catalogItemRecord(id,name);
  return id&&quickId(item)!==id?null:item;
 }
-function quickFarmRender(){
+function quickLocations(rows,faction,resolve){
+ const targets=rows.filter(r=>r.farm).map(r=>{
+  const x=resolve(r.id,r.name)||{};
+  return {slot:{key:r.id},target:{id:r.id,name:r.name,priority:r.favorite?'high':'normal',
+   sourceSummary:x.sourceSummary||x.source_summary||'',tooltip:x.tooltip},favorite:r.favorite};
+ });
+ return farmBuildLocations(targets,faction);
+}
+function quickRoute(locations,category,star,query){
+ const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const result=[],ids=new Set(),lines=[];
+ for(const loc of locations){
+  if(category!=='all'&&(category==='other'?['raid','dungeon'].includes(loc.category):category!==loc.category))continue;
+  const bosses=[];
+  for(const boss of loc.bosses){
+   const rows=[...boss.rows.values()].filter(r=>{
+    if(star&&!r.favorite)return false;
+    const label=[loc.location,boss.label,r.target.name,r.target.id].join(' ').toLowerCase();
+    return words.every(w=>{
+     if(/^#?\d+$/.test(w))return r.target.id==='item:'+w.replace(/^#/,'');
+     if(w.length===1&&words.length>1)return label.split(/[^\p{L}\p{N}]+/u).includes(w);
+     return label.includes(w);
+    });
+   }).sort((a,b)=>farmPriority(a)-farmPriority(b)||a.target.name.localeCompare(b.target.name,'de'));
+   if(!rows.length)continue;
+   rows.forEach(r=>ids.add(r.target.id));
+   bosses.push({label:boss.label,rows});
+  }
+  if(!bosses.length)continue;
+  const title=SPEC_SOURCE_CATEGORIES[loc.category]+' · '+loc.location;
+  result.push({title,bosses});
+  lines.push([title,...bosses.map(b=>b.label+' → '+b.rows.map(r=>(r.favorite?'★ ':'')+r.target.name).join(', '))].join('\n'));
+ }
+ return {groups:result,count:ids.size,text:lines.join('\n\n')};
+}
+function quickFarmRender(reset=false){
  const host=$('quickFarm');if(!host)return;
- host.hidden=true;if(!accountUser)return;
+ const prior=reset?null:host.querySelector('[data-category][aria-pressed=true]');
+ const state={category:prior?.dataset.category||'all',star:!reset&&host.querySelector('[data-star]')?.getAttribute('aria-pressed')==='true',query:reset?'':host.querySelector('input')?.value||''};
+ host.hidden=true;host.replaceChildren();
+ if(!accountUser)return;
  try{
   const rows=quickRead().filter(x=>x.farm);
-  host.hidden=!rows.length;
-  host.innerHTML='<summary>Meine Farm-Merkliste · '+rows.length+'</summary>'+rows.map(r=>{
-   const x=quickResolve(r.id,r.name);
-   return '<button class="quick-row" type="button" data-quick-id="'+esc(r.id)+'" data-quick-name="'+esc(r.name)+'">'+esc(r.name)+'<small>'+esc(x?.sourceSummary||x?.source_summary||r.id)+'</small></button>';
-  }).join('');
+  if(!rows.length)return;
+  host.hidden=false;
+  const locations=quickLocations(rows,activeFaction,quickResolve);
+  const filters=[['all','Alle'],['raid','Raids'],['dungeon','Dungeons'],['other','Sonstige']];
+  host.innerHTML='<summary>Meine Farm-Merkliste · '+rows.length+'</summary><div class="qf-tools">'+
+   filters.map(([id,label])=>'<button type="button" data-category="'+id+'">'+label+'</button>').join('')+
+   '<button type="button" data-star>★ Favoriten</button><input type="search" aria-label="Farm-Merkliste filtern" placeholder="Ort, Boss, Item oder ID …"><button type="button" data-reset>Reset</button><button type="button" data-copy>Route kopieren</button></div><small role="status"></small><textarea hidden readonly aria-label="Route manuell kopieren"></textarea><div data-route></div>';
+  const get=s=>host.querySelector(s),field=get('input'),copy=get('[data-copy]'),note=get('small'),fallback=get('textarea');
+  let route;
+  function paint(){
+   route=quickRoute(locations,state.category,state.star,state.query);
+   fallback.hidden=true;fallback.value='';
+   copy.disabled=!route.count;
+   for(const b of host.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===state.category));
+   get('[data-star]').setAttribute('aria-pressed',String(state.star));
+   note.textContent=route.count+' / '+rows.length+' Items · '+route.groups.length+' Fundorte';
+   get('[data-route]').innerHTML=route.groups.map(g=>'<section><h3>'+esc(g.title)+'</h3>'+g.bosses.map(b=>
+    '<strong>'+esc(b.label)+'</strong>'+b.rows.map(({target:t,favorite,alternative})=>
+     '<button type="button" class="quick-row" data-quick-id="'+esc(t.id)+'" data-quick-name="'+esc(t.name)+'"><span>'+(favorite?'★ ':'')+esc(t.name)+'</span><small>'+(alternative?'Mehrere Quellen · ':'')+'#'+esc(t.id.slice(5))+'</small></button>').join('')).join('')+'</section>').join('')||'<p>Keine passenden Farmziele.</p>';
+  }
+  field.value=state.query;
+  field.oninput=()=>{state.query=field.value;paint();};
+  for(const b of host.querySelectorAll('[data-category]'))b.onclick=()=>{state.category=state.category===b.dataset.category?'all':b.dataset.category;paint();};
+  get('[data-star]').onclick=()=>{state.star=!state.star;paint();};
+  get('[data-reset]').onclick=()=>{state.category='all';state.star=false;field.value=state.query='';paint();};
+  copy.onclick=async()=>{
+   const snapshot=route;
+   if(!snapshot.count)return;
+   try{
+    await navigator.clipboard.writeText(snapshot.text);
+    if(snapshot===route)note.textContent=snapshot.count+' Items kopiert.';
+   }catch{
+    if(snapshot!==route||!copy.isConnected)return;
+    note.textContent='Zum Kopieren den markierten Text verwenden.';
+    fallback.value=snapshot.text;fallback.hidden=false;fallback.focus();fallback.select();
+   }
+  };
+  paint();
  }catch{host.hidden=false;host.innerHTML='<summary>Merkliste konnte nicht gelesen werden.</summary>';}
 }
 function quickSetup(){
@@ -10170,6 +10250,19 @@ function quickSetup(){
    };
   }
   toggle($('quickFavorite'),'favorite');toggle($('quickPlan'),'farm');
+  if(accountUser){
+   const jump=document.createElement('button');jump.type='button';jump.textContent='Farmroute öffnen';
+   jump.hidden=!saved?.farm;
+   $('quickPlan').after(jump);
+   $('quickPlan').addEventListener('click',()=>{jump.hidden=$('quickPlan').getAttribute('aria-pressed')!=='true';});
+   jump.onclick=()=>close(async()=>{
+    setView('gearView');await loadNormalizedModel();
+    if(accountReloading||!accountUser||!$('gearView').classList.contains('active'))return;
+    quickFarmRender(true);
+    const host=$('quickFarm');host.open=true;host.querySelector('input')?.focus({preventScroll:true});
+    host.scrollIntoView({block:'center'});
+   });
+  }
   $('quickBack').focus();
   if(!id)note.textContent='Keine eindeutige Item-ID verfügbar.';
   if(!accountUser||!id)return;
@@ -10706,6 +10799,7 @@ fillControls();
 $('itemSearch').value=items.includes('Bark of the Scale')?'Bark of the Scale':items[0]||'';
 $('globalFaction').addEventListener('change',()=>{
   activeFaction=$('globalFaction').value;
+  if($('gearView').classList.contains('active'))quickFarmRender();
   rebuildFactionData(); fillControls();
   $('itemSearch').value=items.includes($('itemSearch').value)?$('itemSearch').value:(items.includes('Bark of the Scale')?'Bark of the Scale':items[0]||'');
   renderItem();renderMatrix();renderSpec();renderCatalogView();

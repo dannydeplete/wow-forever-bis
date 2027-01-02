@@ -4,7 +4,7 @@ Stand: 02.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Schnellsuche, BiS-Entwürfe und Merkliste mit zwei echten Geräten prüfen. Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Farmroute mit echten Charakteren und mobiler Zwischenablage prüfen. Schnellsuche, BiS-Entwürfe und Merkliste mit zwei echten Geräten prüfen. Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 02.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE XI ab b76d26b · Farmroute direkt aus den Item-Aktionen öffnen. Gear-Fortschritt gruppiert manuell gemerkte Ziele nach Quelle und Boss. Suche, Favoriten, Kategorien und Kopie der gefilterten Route mit manueller Alternative. Mehrfachquellen zählen einmal pro Item. Keine DB- oder Rechteänderung. 123 JS-Tests, 67 Python-Tests und Companion lokal bestanden. Alle 600 numerischen IDs gegen das letzte Modell für Allianz, Horde und beide geprüft.
+
+## FORGE X
 - FORGE X ab f63d476 · Strg/⌘ K und Lupe für Items, Specs, Charaktere und Seiten. Rechtsklick oder Item-Aktionen für Favoriten, Farm-Liste und kompatible BiS-Slots. Änderungen am BiS-Entwurf erst nach Speichern dauerhaft. Eigene Merkliste mit maximal 500 Items in der Kontosynchronisierung, zehn zuletzt angesehene Items nur lokal. Zurück schließt die Suche. 121 JS- und 67 Python-Tests sowie Addon-Test lokal bestanden. Einträge ohne numerische ID über den Namen auffindbar, Speichern gesperrt. Keine Migration oder Rechteänderung.
 
 ## FORGE IX

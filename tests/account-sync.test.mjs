@@ -1178,3 +1178,32 @@ test("name-only records are searchable but do not get an invented item ID",()=>{
  assert.equal(quickFind([x],"voracity")[0],x);
  assert.equal(quickId(x),"");
 });
+
+const routeTools=runInNewContext(extract("const MATRIX_RAIDS=","const MATRIX_PANEL_STORAGE_KEY=")+
+ extract("function matrixNormalizeSourceText(","function matrixItemRaidIds(")+
+ extract("function gearSourceFactionAllowed(","function gearLootKindLabel(")+
+ extract("const SPEC_SOURCE_CATEGORIES=","function specSourceItemSources(")+
+ extract("function farmPriority(","let raidMode=")+
+ extract("function quickLocations(","function quickFarmRender(")+
+ "\n({quickLocations,quickRoute})",{normalizedModel:null});
+test("farm route counts distinct items, prioritizes stars and exports only visible sources",()=>{
+ const rows=['Ring','Crown','Boots','Hidden'].map((name,i)=>({name,id:'item:'+(i+1),farm:i<3,favorite:i===1}));
+ const raid={kind:'drop',name:'Boss A',zone:'Hyjal Summit'},dungeon={kind:'drop',name:'Boss B',zone:'Dire Maul'};
+ const sources=[[raid,raid,dungeon],[raid],[]];
+ const loc=routeTools.quickLocations(rows,'Horde',id=>({tooltip:{sources:sources[Number(id.slice(5))-1]}}));
+ const all=routeTools.quickRoute(loc,'all',false,'');
+ assert.equal(all.count,3);assert.equal(all.groups.length,3);assert.ok(!all.text.includes('Hidden'));
+ assert.equal(routeTools.quickRoute(loc,'raid',false,'').text,'Raids · Hyjal Summit\nBoss A → ★ Crown, Ring');
+ assert.equal(routeTools.quickRoute(loc,'all',true,'').count,1);
+ assert.equal(routeTools.quickRoute(loc,'other',false,'Boots').count,1);
+ assert.equal(routeTools.quickRoute(loc,'dungeon',false,'maul ring').count,1);
+ assert.equal(routeTools.quickRoute(loc,'raid',false,'Boss B').text,'');
+ assert.equal(routeTools.quickRoute(loc,'all',false,'#1').count,1);
+ assert.equal(routeTools.quickRoute(loc,'all',false,'2').count,1);
+});
+test("quick route excludes faction-locked sources",()=>{
+ const resolve=()=>({tooltip:{sources:[{kind:'vendor',name:'Alliance vendor',extra:'Alliance',zone:'City'},{kind:'vendor',name:'Horde vendor',extra:'Horde',zone:'Town'}]}});
+ const loc=routeTools.quickLocations([{name:'Item',id:'item:1',farm:true}],'Horde',resolve);
+ const text=routeTools.quickRoute(loc,'all',false,'').text;
+ assert.match(text,/Horde vendor/);assert.doesNotMatch(text,/Alliance vendor/);
+});
