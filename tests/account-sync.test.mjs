@@ -1157,3 +1157,17 @@ test("Buff suggestions use open seats, exclude existing coverage and stop at cap
  assert.ok(advice.every(x=>x.seat!==1&&!x.effects.includes('Power Word: Fortitude')));
  assert.equal(rc.rcAdvice([p],1).length,0);
 });
+
+test("quick cloud list validates IDs, flags and duplicates, excluding device history",()=>{
+ const r={id:'item:647',name:'Test',farm:false,favorite:true};
+ const snapshot=(rows,key='wowForeverBis.quickItems.v1')=>({version:1,characters:[],storage:{[key]:JSON.stringify(rows)}});
+ validate(snapshot([r]));
+ for(const invalid of [[r,r],[{...r,farm:"1"}],[{...r,id:"name:1"}],[{...r,icon:"url"}]])assert.throws(()=>validate(snapshot(invalid)));
+ assert.throws(()=>validate(snapshot([r],'wowForeverBis.recent.v1')));
+});
+test("quick search ranks item IDs, prefixes and distinct variants",()=>{
+ const find=runInNewContext(extract("function quickId(","function quickRead(")+"\nquickFind");
+ const rows=[{item_id:31,name:'The Helm'},{id:'item:7',name:'Helm'},{itemId:7,name:'Helm'},{id:8,name:'Helm'}];
+ assert.equal(find(rows,'helm').map(x=>x.name).join(','),'Helm,Helm,The Helm');
+ assert.equal(find(rows,'#31')[0].name,'The Helm');
+});

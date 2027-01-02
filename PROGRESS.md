@@ -1,10 +1,10 @@
 # Projektstatus
 
-Stand: 01.01.2027 · FORGE
+Stand: 02.01.2027 · FORGE
 
 ## Aktueller Fokus
 - Phasen 3–6 · Raid Manager, Charakterfortschritt und Personalisierung. Browser-Abnahme der früheren Phasen bleibt offen.
-- Nächster Schritt: Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
+- Nächster Schritt: Schnellsuche, BiS-Entwürfe und Merkliste mit zwei echten Geräten prüfen. Vorlagen und PNG auf echtem Zweitgerät abnehmen. Darstellung mit Zweitgerät prüfen und verbleibende feste Farben sichten. Freie Raidcomp auf Touch-Gerät prüfen. Navigation mit realem Benutzer- und Admin-Konto auf Handy und Desktop prüfen. Phase 6 – /fbis im Forever-Client mit zwei Sprachen und realen Raidmeldungen prüfen. Phase 3 – Freigabe und Rücknahme mit zwei Konten, echtem Raid-Helper-Event und Gast am Handy prüfen. Fehlende Archivbelege und automatischer DB-/Deploy-Abgleich bleiben offen. Echte Browser-Abnahme der Benutzerverwaltung bleibt offen, soweit Testzugang vorhanden. OAuth-Anbindung erst bei verfügbaren Entwicklerzugängen und verifizierter Kostenfreiheit.
 - Keine bestehende Oberfläche ersetzt und keine produktiven Nutzerdaten direkt verändert.
 
 ## Morgenabgleich abgeschlossen
@@ -19,6 +19,9 @@ Stand: 01.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
+- FORGE X ab f63d476 · Strg/⌘ K und Lupe für Items, Specs, Charaktere und Seiten. Rechtsklick oder Item-Aktionen für Favoriten, Farm-Liste und kompatible BiS-Slots. Änderungen am BiS-Entwurf erst nach Speichern dauerhaft. Eigene Merkliste mit maximal 500 Items in der Kontosynchronisierung, zehn zuletzt angesehene Items nur lokal. Zurück schließt die Suche. 120 JS- und 67 Python-Tests sowie Addon-Test lokal bestanden. Keine Migration oder Rechteänderung.
+
+## FORGE IX
 - FORGE IX ab b7b9867 · Freie Raidcomp mit Vorlagen, Archiv, optionalen Namen, Bearbeitung am Platz, Kopie in leere Gruppen, lokaler Sperre und PNG-Export mit Vorschau. Vorschläge nutzen mögliche Quellen für Raid- und Gruppenbuffs sowie Debuffs. Kein Eingriff in gespeicherte Anmeldungen. 118 JS- und 67 Python-Tests plus Companion-Test lokal bestanden.
 
 ## FORGE VIII

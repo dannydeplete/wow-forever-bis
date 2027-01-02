@@ -109,6 +109,8 @@ Verbindlicher Arbeitsplan. Vor jeder Änderung PROGRESS.md und aktuellen Git-Sta
 - [ ] Website-/Spiel-Synchronisierung unter Berücksichtigung der technischen Einschränkungen
 
 ## Querschnitt
+- [x] FORGE X · Schnellsuche, Item-Aktionen, Favoriten, lokaler Verlauf, manuelle Farm-Merkliste und Übernahme in persönliche BiS-Entwürfe.
+- [ ] Kontowechsel, Konflikt zweier Geräte und Zurücknavigation am Smartphone prüfen.
 - [x] Feedback aus dem Account und geschützter Eingang für Admins und Owner mit Status und Versionsschutz
 - [x] 21 Effekte mit Zaubericons und Klassenauswahl für fehlende Effekte in der freien Planung
 - [x] Hauptmenüs Datenbank, Charakter, Raids, Account und Admin mit rollenabhängigen Zielen, Hover, Touch und Tastatur

@@ -12,7 +12,7 @@ logic = html[html.index("function rmCodeValue("):html.index("function navigation
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
-logic += html[html.index("const RC_BOOK="):html.index("const cloudKeyPrefixes=")]
+logic += html[html.index("const QUICK_KEY="):html.index("const cloudKeyPrefixes=")]
 logic += html[html.index("const ACCENT_KEY="):html.index("const PLAYER_PROFILE_KEY=")]
 logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=()=>{")]
 markup += html[html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'):html.index('</section>',html.index('<section class="matrix-collapsible-panel matrix-preset-panel"'))+10]+'<div id="matrixFavorites"></div>'
@@ -30,7 +30,11 @@ const accountStorage={getItem:k=>k===RC_BOOK?bookRaw:k===THEME_KEY?surfaces:tint
 const id="998707032230203474",link="https://discord.com/channels/"+[id,id,id].join('/');
 const loadNormalizedModel=async()=>({bisEntries:[{specId:'frost-mage',itemId:'item:647',rank:1,factionId:'alliance',gearTrackId:'damage'},{specId:'frost-mage',itemId:'item:647',rank:3,factionId:'horde',gearTrackId:'healing'}],items:[{name:'Excluded gear',itemId:'812',tooltip:{itemId:812}},{itemId:'647',name:'Test Gear',quality:4,tooltip:{itemId:647}}]});
 const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:647}]}];
-const normalizedModel=null;const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
+let normalizedModel=null;
+const SEARCH_MIN_LENGTH=3,itemCatalogLoaded=true,itemCatalogError=false,itemCatalog=[];
+const modelClassSpecEntries=()=>[],accountCanView=id=>id!=='adminView';
+const MY_BIS_SLOTS=[{key:'head',label:'Kopf'}],myBisFits=()=>true,initializeMyBis=()=>{},myBisStorageError=false,myBisDirty=true,myBisDraft={slots:{},name:'Draft',faction:'Alliance'};
+const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let sharedItems={};const ledger=[];let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
 // Headless --dump-dom can finish while Blob.text() still waits for file IO.
@@ -423,6 +427,24 @@ checks = """
   $('matrixPresetName').value='New';matrixViewEdit('rename');
   check(JSON.parse(tint)[0].favorite&&JSON.parse(tint)[0].name==='New'&&JSON.parse(tint)[0].state.search==='ring','rename');
   tint='[]';matrixViewEdit('star');check(tint==='[]'&&!matrixPresets.length,'stale tab');
+  const mem=new Map();
+  accountStorage.getItem=k=>mem.get(k);
+  accountStorage.setItem=(k,v)=>mem.set(k,v);
+  normalizedModel={items:[{id:'item:647',name:'Test <helm>',catalogSlot:'Head'}]};
+  accountUser={id:'fixture'};
+  quickSetup();
+  $('quickOpen').click();
+  check($('quickBox').open&&!$('quickResults').textContent.includes('Admin'),'quick guest admin filter');
+  $('quickQuery').value='647';$('quickQuery').oninput();
+  $('quickQuery').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  await new Promise(resolve=>setTimeout(resolve,10));
+  check($('quickTarget').options.length===1&&$('quickSlot').options.length===1&&!$('quickResults').querySelector('helm'),'dirty draft and text escaping');
+  $('quickFavorite').click();$('quickPlan').click();$('quickFavorite').click();
+  check(quickRead()[0].farm&&!quickRead()[0].favorite&&quickRead(QUICK_RECENT).length===1,'independent quick toggles');
+  check($('quickBox').scrollWidth<=$('quickBox').clientWidth+1,'quick width');
+  const popped=new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
+  history.back();await popped;
+  check(!$('quickBox').open,'back closes search');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();
