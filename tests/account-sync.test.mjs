@@ -1171,3 +1171,10 @@ test("quick search ranks item IDs, prefixes and distinct variants",()=>{
  assert.equal(find(rows,'helm').map(x=>x.name).join(','),'Helm,Helm,The Helm');
  assert.equal(find(rows,'#31')[0].name,'The Helm');
 });
+
+test("name-only records are searchable but do not get an invented item ID",()=>{
+ const {quickFind,quickId}=runInNewContext(extract("function quickId(","function quickRead(")+"\n({quickFind,quickId})");
+ const x={name:"Lesser Arcanum of Voracity",id:"item-name:unknown",itemId:null};
+ assert.equal(quickFind([x],"voracity")[0],x);
+ assert.equal(quickId(x),"");
+});

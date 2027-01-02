@@ -19,7 +19,7 @@ Stand: 02.01.2027 · FORGE
 - Phase 6 · Companion 0.1.0 als Beta. Spieltest ausstehend.
 
 ## Dieser Arbeitslauf
-- FORGE X ab f63d476 · Strg/⌘ K und Lupe für Items, Specs, Charaktere und Seiten. Rechtsklick oder Item-Aktionen für Favoriten, Farm-Liste und kompatible BiS-Slots. Änderungen am BiS-Entwurf erst nach Speichern dauerhaft. Eigene Merkliste mit maximal 500 Items in der Kontosynchronisierung, zehn zuletzt angesehene Items nur lokal. Zurück schließt die Suche. 120 JS- und 67 Python-Tests sowie Addon-Test lokal bestanden. Keine Migration oder Rechteänderung.
+- FORGE X ab f63d476 · Strg/⌘ K und Lupe für Items, Specs, Charaktere und Seiten. Rechtsklick oder Item-Aktionen für Favoriten, Farm-Liste und kompatible BiS-Slots. Änderungen am BiS-Entwurf erst nach Speichern dauerhaft. Eigene Merkliste mit maximal 500 Items in der Kontosynchronisierung, zehn zuletzt angesehene Items nur lokal. Zurück schließt die Suche. 121 JS- und 67 Python-Tests sowie Addon-Test lokal bestanden. Einträge ohne numerische ID über den Namen auffindbar, Speichern gesperrt. Keine Migration oder Rechteänderung.
 
 ## FORGE IX
 - FORGE IX ab b7b9867 · Freie Raidcomp mit Vorlagen, Archiv, optionalen Namen, Bearbeitung am Platz, Kopie in leere Gruppen, lokaler Sperre und PNG-Export mit Vorschau. Vorschläge nutzen mögliche Quellen für Raid- und Gruppenbuffs sowie Debuffs. Kein Eingriff in gespeicherte Anmeldungen. 118 JS- und 67 Python-Tests plus Companion-Test lokal bestanden.
@@ -180,6 +180,7 @@ Stand: 02.01.2027 · FORGE
 - Keine zusätzlichen Credits oder kostenpflichtigen Ressourcen aktiviert.
 
 ## Letzte verifizierte Veröffentlichung
+- 7577d79 · Armory 53279436895 erfolgreich. Browserprüfung 53279436961 scheiterte durch vorzeitig entfernte Desktop-Navigation im Test. Mit 87ae547 und wiederhergestellter Testnavigation Pages 53279526308 bei 380, 768 und 1280 px erfolgreich. Archiv b6dd7b1.
 - 2f5d0e49209733ab0fd7e0cc0984a781d54d7d31 · PNG-Schriftkorrektur. Pages 53198605044 inkl. Browser bei 380, 768 und 1280 px und Armory 53198604947 erfolgreich. Archiv 604a25b. HTML bytegleich, Statusseite geprüft, PNG für alle acht Raidgrößen gerendert. Ohne Namen bytegleich nach Namenswechsel. Echte Geräte- und Kontoprüfung ausstehend.
 - 2c464319a0b7f9b30c29a598655f3cf2feb17373 · FORGE IX. Pages 53198394544 inkl. Browser bei 380, 768 und 1280 px und Armory 53198394565 erfolgreich. Archiv bf275f3. HTML bytegleich und Statusseite geprüft.
 - 38208199bb3e2583df5011c21f7939201c333b3e · FORGE VIII inklusive Feedback und Effekticons. Pages 53196954396 inkl. Browser bei 380, 768 und 1280 px und Armory 53196954402 erfolgreich. Archiv cd8d354. HTML bytegleich und Statusseite geprüft. 115 JS-Tests lokal einschließlich 150 Kontrastkombinationen. Zusätzlicher SQL-Test mit temporärem Standardkonto für Versand, Limit und Adminzugriff mit Rollback bestanden.

@@ -12,6 +12,9 @@ logic = html[html.index("function rmCodeValue("):html.index("function navigation
 logic += html[html.index("function farmPriority("):html.index("function farmSources(")]
 logic += html[html.index("function agendaCalendar("):html.index("function dashboardRender(")]
 markup += html[html.index('<section id="accentPanel"'):html.index('</section>',html.index('<section id="accentPanel"'))+10]
+logic += html[html.index("function myBisRef("):html.index("function myBisRemember(")]
+logic += html[html.index("function myBisFits("):html.index("function myBisCandidates(")]
+logic += html[html.index("const MY_BIS_SLOTS="):html.index("let myBisLists=")]
 logic += html[html.index("const QUICK_KEY="):html.index("const cloudKeyPrefixes=")]
 logic += html[html.index("const ACCENT_KEY="):html.index("const PLAYER_PROFILE_KEY=")]
 logic += html[html.index("let accentSaved="):html.index("accountProfileHasDraft=()=>{")]
@@ -33,7 +36,9 @@ const armoryProfilesCache=[{key:'a',name:'Gear Test',region:'eu',gear:[{itemId:6
 let normalizedModel=null;
 const SEARCH_MIN_LENGTH=3,itemCatalogLoaded=true,itemCatalogError=false,itemCatalog=[];
 const modelClassSpecEntries=()=>[],accountCanView=id=>id!=='adminView';
-const MY_BIS_SLOTS=[{key:'head',label:'Kopf'}],myBisFits=()=>true,initializeMyBis=()=>{},myBisStorageError=false,myBisDirty=true,myBisDraft={slots:{},name:'Draft',faction:'Alliance'};
+let myBisMode='standard',quickView='',changedDraft=false;
+const setView=id=>{quickView=id;},myBisRemember=()=>{},myBisDirtyNow=()=>{changedDraft=true;},myBisRenderSlots=()=>{},myBisStatus=()=>{};
+const initializeMyBis=()=>{},myBisStorageError=false,myBisDirty=true,myBisDraft={slots:{},name:'Draft',faction:'Alliance'};
 const myBisRead=()=>[{id:'my-list',specId:'frost-mage',name:'List',faction:'Alliance',trackId:'damage',slots:{head:{id:'item:647',priority:'high'}}}];
 let sharedItems={};const ledger=[];let resItems=[],liveCalls=0;
 let savedPlayer={id:'p',revision:1,attendance:'yes',placement:'open',spec:'frost-mage',character_name:'<Test>'};
@@ -446,6 +451,15 @@ checks = """
   const popped=new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
   history.back();await popped;
   check(!$('quickBox').open,'back closes search');
+  const slotRoot=document.createElement('div');slotRoot.id='myBisSlots';document.body.append(slotRoot);
+  myBisDraft.slots.back={id:'item:123'};
+  const testItem=document.createElement('button');testItem.dataset.itemId='item:647';document.body.append(testItem);
+  testItem.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  await tick();
+  const applied=new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
+  $('quickApply').click();await applied;await tick();
+  check(quickView==='myBisView'&&changedDraft&&myBisDraft.slots.head.id==='item:647'&&myBisDraft.slots.back.id==='item:123','right-click updates only compatible slot');
+  check(!mem.has('wowForeverBis.myBisLists.v1'),'draft not persisted');
   document.body.dataset.result='pass';
  }catch(e){document.body.dataset.result=String(e)}
 })();

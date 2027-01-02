@@ -2562,7 +2562,7 @@ function cloudChanged(key){
  if(cloudBusy){cloudAgain=true;return;}clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudRun('background'),2200);
 }
 // Additive import only: no removals and no guesses about conflicting records.
-// For the three ID-keyed lists, distinct IDs can be combined without changing existing records.
+// For ID-keyed lists, distinct IDs can be combined without changing existing records.
 const cloudMergeListKeys=new Set(['wowForeverBis.quickItems.v1','wowForeverBis.raidTemplates.v1','wowForeverBis.matrixViews.v1','wowForeverBis.gearProgress.v1','wowForeverBis.myBisLists.v1']);
 function cloudMergeListRecord(key,row){
  if(key==='wowForeverBis.quickItems.v1')return typeof row.favorite==='boolean'&&typeof row.farm==='boolean';
@@ -10040,8 +10040,8 @@ function quickId(x){
 function quickFind(rows,q){
  const seen=new Set(),hits=[],id=q.replace(/^(item:|#)/,'');
  for(const x of rows){
-  const key=quickId(x),name=String(x.name||'').trim().toLowerCase();
-  if(!name||!key||seen.has(key))continue;
+  const name=String(x.name||'').trim().toLowerCase(),key=quickId(x)||'name:'+name;
+  if(!name||seen.has(key))continue;
   const rank=key==='item:'+id||name===q?0:name.startsWith(q)?1:name.includes(q)?2:3;
   if(rank<3){seen.add(key);hits.push({x,rank});}
  }
@@ -10121,7 +10121,7 @@ function quickSetup(){
   let html='';
   const match=s=>String(s).toLowerCase().includes(q);
   const group=(title,body)=>{if(body)html+='<p>'+title+'</p>'+body;};
-  const itemRow=(x,hint)=>row(x.name,hint,()=>detail(quickResolve(quickId(x),x.name)||x),x);
+  const itemRow=(x,hint)=>row(x.name,hint,()=>detail(quickId(x)?quickResolve(quickId(x),x.name)||x:x),x);
   try{
    const saved=quickRead();
    group('Favoriten',saved.filter(x=>x.favorite&&match(x.name)).map(x=>itemRow(x,'★')).join(''));
@@ -10129,7 +10129,7 @@ function quickSetup(){
   }catch{note.textContent='Gespeicherte Items konnten nicht geladen werden.';}
   if(q){
    const hits=quickFind([...(normalizedModel?.items||[]),...(q.length>=SEARCH_MIN_LENGTH?itemCatalog:[])],q);
-   group('Items',hits.map(x=>itemRow(x,'#'+quickId(x).slice(5))).join(''));
+   group('Items',hits.map(x=>itemRow(x,quickId(x)?'#'+quickId(x).slice(5):'Ohne ID')).join(''));
    group('Klassen & Gear',modelClassSpecEntries().filter(x=>match(x.className+' '+x.label)).map(x=>row(x.label,x.className,()=>close(()=>{
     setView('catalogView');configureClassSpecPair('catalogClassSelect','catalogSpecSelect',modelClassSpecEntries(),false,x.value);
     updateCatalogTrackControls();
